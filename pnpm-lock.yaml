@@ -143,6 +143,9 @@ importers:
 
   packages/ember:
     dependencies:
+      '@ember-joinery/primitives':
+        specifier: ^1.0.1
+        version: 1.0.1(@babel/core@7.29.16(supports-color@7.2.0))(@glimmer/component@2.2.1)(@glint/template@1.11.1)(ember-source@7.3.1(@glimmer/component@2.2.1)(supports-color@7.2.0))(supports-color@7.2.0)
       '@ember-lattice/core':
         specifier: workspace:*
         version: link:../core
@@ -210,6 +213,76 @@ importers:
       tsup:
         specifier: ^8.5.1
         version: 8.5.1(postcss@8.5.34)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1)
+
+  packages/test-support:
+    dependencies:
+      '@embroider/addon-shim':
+        specifier: ^1.10.3
+        version: 1.11.0
+      '@harnessed-ts/core':
+        specifier: ^0.10.0
+        version: 0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(esbuild@0.27.7)(typescript@6.0.3)
+      '@harnessed-ts/dom':
+        specifier: ^0.10.0
+        version: 0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@testing-library/dom@10.4.2)(@testing-library/user-event@14.6.13(@testing-library/dom@10.4.2))(esbuild@0.27.7)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.27.7)(terser@5.51.4)(yaml@2.9.1)))
+      decorator-transforms:
+        specifier: ^2.4.0
+        version: 2.4.0(@babel/core@7.29.16(supports-color@7.2.0))
+    devDependencies:
+      '@babel/core':
+        specifier: ^7.29.7
+        version: 7.29.16(supports-color@7.2.0)
+      '@babel/plugin-proposal-decorators':
+        specifier: ^7.29.7
+        version: 7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0)
+      '@babel/plugin-transform-class-static-block':
+        specifier: ^7.29.14
+        version: 7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0)
+      '@babel/plugin-transform-typescript':
+        specifier: ^7.29.7
+        version: 7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0)
+      '@babel/runtime':
+        specifier: ^7.29.7
+        version: 7.29.16
+      '@ember/library-tsconfig':
+        specifier: ^3.0.0
+        version: 3.0.0
+      '@embroider/addon-dev':
+        specifier: ^8.4.2
+        version: 8.6.0(@glint/template@1.11.1)(rollup@4.69.1)(supports-color@7.2.0)
+      '@glimmer/component':
+        specifier: ^2.2.1
+        version: 2.2.1
+      '@glimmer/tracking':
+        specifier: ^1.1.2
+        version: 1.1.2
+      '@glint/ember-tsc':
+        specifier: ^1.14.2
+        version: 1.14.4(ember-source@7.3.1(@glimmer/component@2.2.1)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@glint/template':
+        specifier: ^1.9.0
+        version: 1.11.1
+      '@rollup/plugin-babel':
+        specifier: ^7.1.0
+        version: 7.2.0(@babel/core@7.29.16(supports-color@7.2.0))(rollup@4.69.1)(supports-color@7.2.0)
+      babel-plugin-ember-template-compilation:
+        specifier: ^4.0.1
+        version: 4.0.2
+      ember-source:
+        specifier: ~7.3.0
+        version: 7.3.1(@glimmer/component@2.2.1)(supports-color@7.2.0)
+      rollup:
+        specifier: ^4.64.6
+        version: 4.69.1
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+
+  packages/theme:
+    devDependencies:
+      '@ember-joinery/ember':
+        specifier: ^1.0.1
+        version: 1.0.1(@babel/core@7.29.16(supports-color@7.2.0))(@glimmer/component@2.2.1)(@glint/template@1.11.1)(ember-source@7.3.1(@glimmer/component@2.2.1)(supports-color@7.2.0))(supports-color@7.2.0)
 
   packages/virtual:
     dependencies:
@@ -301,6 +374,12 @@ importers:
       '@ember-lattice/protocol':
         specifier: workspace:*
         version: link:../packages/protocol
+      '@ember-lattice/test-support':
+        specifier: workspace:*
+        version: link:../packages/test-support
+      '@ember-lattice/theme':
+        specifier: workspace:*
+        version: link:../packages/theme
       '@ember-lattice/virtual':
         specifier: workspace:*
         version: link:../packages/virtual
@@ -346,6 +425,15 @@ importers:
       '@glint/template':
         specifier: ^1.9.0
         version: 1.11.1
+      '@harnessed-ts/core':
+        specifier: ^0.10.0
+        version: 0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(esbuild@0.27.7)(typescript@6.0.3)
+      '@harnessed-ts/ember':
+        specifier: ^0.10.0
+        version: 0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@ember/test-helpers@5.8.1(@babel/core@7.29.16(supports-color@7.2.0)))(@testing-library/dom@10.4.2)(esbuild@0.27.7)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.27.7)(terser@5.51.4)(yaml@2.9.1)))
+      '@harnessed-ts/qunit':
+        specifier: ^0.10.0
+        version: 0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(esbuild@0.27.7)(qunit@2.26.0)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.27.7)(terser@5.51.4)(yaml@2.9.1)))
       '@rollup/plugin-babel':
         specifier: ^7.1.0
         version: 7.2.0(@babel/core@7.29.16(supports-color@7.2.0))(rollup@4.69.1)(supports-color@7.2.0)
@@ -1426,6 +1514,88 @@ packages:
   '@glint/template@1.11.1':
     resolution: {integrity: sha512-E6jqIzkgeM0wq0dRHstf0UXx68DSmK+xozh0E6JsorHLdcu+1tDW7T+Espun2zeWjBQxnUH0F6Hn7IF3CmmyGg==}
 
+  '@harnessed-ts/core@0.10.0':
+    resolution: {integrity: sha512-wTe2i68mVcXblC1G31C5yLK0siY9TId4Xpg8Z7mkXX25mIvPg+ijbF4zt0OuLGO4+AaM7GZ+e3/HqBlIBEJpTw==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@babel/core': '>=7.24.0 <8'
+      '@babel/plugin-proposal-decorators': '>=7.24.0 <8'
+      '@babel/plugin-syntax-jsx': '>=7.24.0 <8'
+      '@babel/plugin-transform-class-static-block': '>=7.24.0 <8'
+      '@babel/plugin-transform-typescript': '>=7.24.0 <8'
+      esbuild: '>=0.21'
+      typescript: '>=5.2'
+    peerDependenciesMeta:
+      '@babel/core':
+        optional: true
+      '@babel/plugin-proposal-decorators':
+        optional: true
+      '@babel/plugin-syntax-jsx':
+        optional: true
+      '@babel/plugin-transform-class-static-block':
+        optional: true
+      '@babel/plugin-transform-typescript':
+        optional: true
+      esbuild:
+        optional: true
+      typescript:
+        optional: true
+
+  '@harnessed-ts/dom@0.10.0':
+    resolution: {integrity: sha512-RoWZ4DsU8nW0lQyJk1MNamUM5WODUc3aXzAL01qQCasm51c6NrRK0IpKvqMydyDmv2GCvQ8gHZoBfvlsYvTl5Q==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@mswjs/interceptors': '>=0.39'
+      '@testing-library/dom': '>=10'
+      '@testing-library/user-event': '>=14'
+      '@types/bun': '>=1.2'
+      vitest: '>=2'
+    peerDependenciesMeta:
+      '@mswjs/interceptors':
+        optional: true
+      '@types/bun':
+        optional: true
+      vitest:
+        optional: true
+
+  '@harnessed-ts/ember@0.10.0':
+    resolution: {integrity: sha512-Oy4V6gbr7A1aLUyuYr5srkPwAEnzuiV/TIB20mP6Nqcis90VeI8FPv1grQrUPEcQWxw4yDWBTT1CxWwhMTKJQA==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@ember/test-helpers': '>=5'
+      '@mswjs/interceptors': '>=0.39'
+      '@testing-library/dom': '>=10'
+    peerDependenciesMeta:
+      '@mswjs/interceptors':
+        optional: true
+
+  '@harnessed-ts/mock@0.10.0':
+    resolution: {integrity: sha512-TW2x0jVlKEQUEH7awMg7Q32oYdYQ+fBsEL2rmM3dGNoSDs+V4IK9MEUh7rqAJpOGtUE7icczLBX+8z/aO6F4tg==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@mswjs/interceptors': '>=0.39'
+      graphql: '>=16'
+      vitest: '>=2'
+    peerDependenciesMeta:
+      '@mswjs/interceptors':
+        optional: true
+      graphql:
+        optional: true
+      vitest:
+        optional: true
+
+  '@harnessed-ts/qunit@0.10.0':
+    resolution: {integrity: sha512-QW8NgxTpf2rW+LjF/ieN1Ohy4Hz6g0eLb7yWq6Wqxt9Z5Ig1Zo2aTxWQy7KU/n6ANO4opUGoOuMb4LUAE29y/g==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      qunit: '>=2.19'
+
+  '@harnessed-ts/resolve@0.10.0':
+    resolution: {integrity: sha512-t37qM8Lzl1KZkwIActz5Q5zPDOslvBXFcejv0oaUwDFJkijTcAhrv+FlYc5ga5fob703SrH4SmIzUxuHZr8YLw==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@testing-library/dom': '>=10'
+
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
     engines: {node: '>=18.18.0'}
@@ -2137,6 +2307,12 @@ packages:
     peerDependenciesMeta:
       vitest:
         optional: true
+
+  '@testing-library/user-event@14.6.13':
+    resolution: {integrity: sha512-2LVZGptuB5un1Cu/u31o9adkCwbsUTMp4B4p04xupI7uobvTIpgKidSdShqZiReo/mQmvR9xjgdgTgge4oAbYA==}
+    engines: {node: '>=12', npm: '>=6'}
+    peerDependencies:
+      '@testing-library/dom': '>=7.21.4'
 
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
@@ -7456,6 +7632,96 @@ snapshots:
 
   '@glint/template@1.11.1': {}
 
+  '@harnessed-ts/core@0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(esbuild@0.27.7)(typescript@6.0.3)':
+    optionalDependencies:
+      '@babel/core': 7.29.16(supports-color@7.2.0)
+      '@babel/plugin-proposal-decorators': 7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0)
+      '@babel/plugin-transform-class-static-block': 7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0)
+      '@babel/plugin-transform-typescript': 7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0)
+      esbuild: 0.27.7
+      typescript: 6.0.3
+
+  '@harnessed-ts/dom@0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@testing-library/dom@10.4.2)(@testing-library/user-event@14.6.13(@testing-library/dom@10.4.2))(esbuild@0.27.7)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.27.7)(terser@5.51.4)(yaml@2.9.1)))':
+    dependencies:
+      '@harnessed-ts/core': 0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(esbuild@0.27.7)(typescript@6.0.3)
+      '@harnessed-ts/mock': 0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(esbuild@0.27.7)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.27.7)(terser@5.51.4)(yaml@2.9.1)))
+      '@harnessed-ts/resolve': 0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@testing-library/dom@10.4.2)(esbuild@0.27.7)(typescript@6.0.3)
+      '@testing-library/dom': 10.4.2
+      '@testing-library/user-event': 14.6.13(@testing-library/dom@10.4.2)
+    optionalDependencies:
+      vitest: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.27.7)(terser@5.51.4)(yaml@2.9.1))
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@babel/plugin-proposal-decorators'
+      - '@babel/plugin-syntax-jsx'
+      - '@babel/plugin-transform-class-static-block'
+      - '@babel/plugin-transform-typescript'
+      - esbuild
+      - graphql
+      - typescript
+
+  '@harnessed-ts/ember@0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@ember/test-helpers@5.8.1(@babel/core@7.29.16(supports-color@7.2.0)))(@testing-library/dom@10.4.2)(esbuild@0.27.7)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.27.7)(terser@5.51.4)(yaml@2.9.1)))':
+    dependencies:
+      '@ember/test-helpers': 5.8.1(@babel/core@7.29.16(supports-color@7.2.0))
+      '@harnessed-ts/core': 0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(esbuild@0.27.7)(typescript@6.0.3)
+      '@harnessed-ts/mock': 0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(esbuild@0.27.7)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.27.7)(terser@5.51.4)(yaml@2.9.1)))
+      '@harnessed-ts/resolve': 0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@testing-library/dom@10.4.2)(esbuild@0.27.7)(typescript@6.0.3)
+      '@testing-library/dom': 10.4.2
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@babel/plugin-proposal-decorators'
+      - '@babel/plugin-syntax-jsx'
+      - '@babel/plugin-transform-class-static-block'
+      - '@babel/plugin-transform-typescript'
+      - esbuild
+      - graphql
+      - typescript
+      - vitest
+
+  '@harnessed-ts/mock@0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(esbuild@0.27.7)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.27.7)(terser@5.51.4)(yaml@2.9.1)))':
+    dependencies:
+      '@harnessed-ts/core': 0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(esbuild@0.27.7)(typescript@6.0.3)
+    optionalDependencies:
+      vitest: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.27.7)(terser@5.51.4)(yaml@2.9.1))
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@babel/plugin-proposal-decorators'
+      - '@babel/plugin-syntax-jsx'
+      - '@babel/plugin-transform-class-static-block'
+      - '@babel/plugin-transform-typescript'
+      - esbuild
+      - typescript
+
+  '@harnessed-ts/qunit@0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(esbuild@0.27.7)(qunit@2.26.0)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.27.7)(terser@5.51.4)(yaml@2.9.1)))':
+    dependencies:
+      '@harnessed-ts/core': 0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(esbuild@0.27.7)(typescript@6.0.3)
+      '@harnessed-ts/mock': 0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(esbuild@0.27.7)(typescript@6.0.3)(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.27.7)(terser@5.51.4)(yaml@2.9.1)))
+      qunit: 2.26.0
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@babel/plugin-proposal-decorators'
+      - '@babel/plugin-syntax-jsx'
+      - '@babel/plugin-transform-class-static-block'
+      - '@babel/plugin-transform-typescript'
+      - '@mswjs/interceptors'
+      - esbuild
+      - graphql
+      - typescript
+      - vitest
+
+  '@harnessed-ts/resolve@0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@testing-library/dom@10.4.2)(esbuild@0.27.7)(typescript@6.0.3)':
+    dependencies:
+      '@harnessed-ts/core': 0.10.0(@babel/core@7.29.16(supports-color@7.2.0))(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-class-static-block@7.29.14(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(@babel/plugin-transform-typescript@7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0))(esbuild@0.27.7)(typescript@6.0.3)
+      '@testing-library/dom': 10.4.2
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@babel/plugin-proposal-decorators'
+      - '@babel/plugin-syntax-jsx'
+      - '@babel/plugin-transform-class-static-block'
+      - '@babel/plugin-transform-typescript'
+      - esbuild
+      - typescript
+
   '@humanfs/core@0.19.2':
     dependencies:
       '@humanfs/types': 0.15.0
@@ -7969,6 +8235,10 @@ snapshots:
       redent: 3.0.0
     optionalDependencies:
       vitest: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.27.7)(terser@5.51.4)(yaml@2.9.1))
+
+  '@testing-library/user-event@14.6.13(@testing-library/dom@10.4.2)':
+    dependencies:
+      '@testing-library/dom': 10.4.2
 
   '@tybys/wasm-util@0.10.5':
     dependencies:

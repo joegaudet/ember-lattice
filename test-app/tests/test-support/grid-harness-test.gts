@@ -1,0 +1,503 @@
+// The harnesses drive a static fixture that follows docs/m2-grid-contract.md section 2.
+// The Grid component is not used here: these tests pin the harness, not the Grid.
+import { module, test } from 'qunit'
+import * as QUnit from 'qunit'
+import { setupRenderingTest } from 'ember-qunit'
+import { find, render } from '@ember/test-helpers'
+import { on } from '@ember/modifier'
+import { tracked } from '@glimmer/tracking'
+import type { TOC } from '@ember/component/template-only'
+import { a11yAudit } from 'ember-a11y-testing/test-support'
+import { ember } from '@harnessed-ts/ember'
+import { install } from '@harnessed-ts/qunit'
+import { GridHarness } from '@ember-lattice/test-support'
+
+install(QUnit)
+
+class ScrollState {
+  @tracked scrolled = false
+  onScroll = () => {
+    this.scrolled = true
+  }
+}
+
+const ROW = 'position: absolute; inset-inline-start: 0; block-size: 32px; display: flex'
+const CELL = 'inline-size: 120px'
+
+// Contract section 2 gives .lt-scroller tabindex=-1. Inside role=grid, axe then reports
+// aria-required-children (a focusable generic node), so the fixture leaves it out.
+const Fixture: TOC<{ Args: { state: ScrollState } }> = <template>
+  <div
+    class="lt-grid"
+    role="grid"
+    aria-label="Orders"
+    aria-rowcount="102"
+    aria-colcount="3"
+    aria-multiselectable="true"
+    data-lt-density="normal"
+    data-lt-borders="rows"
+  >
+    <div
+      class="lt-scroller"
+      style="block-size: 200px; overflow: auto; position: relative"
+      {{on "scroll" @state.onScroll}}
+    >
+      <div class="lt-sizer" style="block-size: 3200px; position: relative">
+        <div
+          class="lt-header"
+          role="rowgroup"
+          style="position: sticky; inset-block-start: 0; z-index: 1; background: white"
+        >
+          <div class="lt-row lt-header-row" role="row" aria-rowindex="1" style="display: flex">
+            <div
+              class="lt-header-cell"
+              role="columnheader"
+              aria-colindex="1"
+              aria-colspan="2"
+              data-column-id="customer"
+              style="inline-size: 240px"
+            >
+              <span class="lt-header-label">Customer</span>
+            </div>
+            <div
+              class="lt-header-cell"
+              role="columnheader"
+              aria-colindex="3"
+              data-column-id="amounts"
+              style="inline-size: 120px"
+            >
+              <span class="lt-header-label">Amounts</span>
+            </div>
+          </div>
+          <div class="lt-row lt-header-row" role="row" aria-rowindex="2" style="display: flex">
+            <div
+              class="lt-header-cell"
+              role="columnheader"
+              aria-colindex="1"
+              data-column-id="name"
+              data-pinned="start"
+              style="inline-size: 120px; position: sticky; inset-inline-start: 0px"
+            >
+              <span class="lt-header-label">Name</span>
+              <div
+                class="lt-resize-handle"
+                role="separator"
+                tabindex="-1"
+                aria-orientation="vertical"
+                aria-valuenow="120"
+                aria-valuemin="40"
+                aria-valuemax="600"
+                aria-label="Resize Name"
+                style="display: inline-block; inline-size: 6px; block-size: 20px"
+              ></div>
+            </div>
+            <div
+              class="lt-header-cell"
+              role="columnheader"
+              aria-colindex="2"
+              data-column-id="city"
+              style="inline-size: 150px"
+            >
+              <span class="lt-header-label">City</span>
+              <div
+                class="lt-resize-handle"
+                role="separator"
+                tabindex="-1"
+                aria-orientation="vertical"
+                aria-valuenow="150"
+                aria-valuemin="40"
+                aria-valuemax="600"
+                aria-label="Resize City"
+                style="display: inline-block; inline-size: 6px; block-size: 20px"
+              ></div>
+            </div>
+            <div
+              class="lt-header-cell"
+              role="columnheader"
+              aria-colindex="3"
+              aria-sort="ascending"
+              data-column-id="total"
+              data-pinned="end"
+              style="inline-size: 120px; position: sticky; inset-inline-end: 0px"
+            >
+              <span class="lt-header-label">Total</span>
+              <div
+                class="lt-resize-handle"
+                role="separator"
+                tabindex="-1"
+                aria-orientation="vertical"
+                aria-valuenow="120"
+                aria-valuemin="40"
+                aria-valuemax="600"
+                aria-label="Resize Total"
+                style="display: inline-block; inline-size: 6px; block-size: 20px"
+              ></div>
+            </div>
+          </div>
+        </div>
+        <div class="lt-body" role="rowgroup" style="position: relative">
+          <div
+            class="lt-row"
+            role="row"
+            aria-rowindex="3"
+            data-row-id="r0"
+            data-slot="0"
+            style="{{ROW}}; transform: translateY(0px)"
+          >
+            <div class="lt-spacer" aria-hidden="true"></div>
+            <div
+              class="lt-cell"
+              role="gridcell"
+              aria-colindex="1"
+              data-column-id="name"
+              data-pinned="start"
+              tabindex="-1"
+              style={{CELL}}
+            >Ada</div>
+            <div
+              class="lt-cell"
+              role="gridcell"
+              aria-colindex="2"
+              data-column-id="city"
+              tabindex="0"
+              style={{CELL}}
+            >London</div>
+            <div
+              class="lt-cell"
+              role="gridcell"
+              aria-colindex="3"
+              data-column-id="total"
+              data-pinned="end"
+              tabindex="-1"
+              style={{CELL}}
+            >10</div>
+            <div class="lt-spacer" aria-hidden="true"></div>
+          </div>
+          <div
+            class="lt-row"
+            role="row"
+            aria-rowindex="4"
+            aria-selected="true"
+            data-row-id="r1"
+            data-slot="1"
+            style="{{ROW}}; transform: translateY(32px)"
+          >
+            <div
+              class="lt-cell"
+              role="gridcell"
+              aria-colindex="1"
+              data-column-id="name"
+              data-pinned="start"
+              tabindex="-1"
+              style={{CELL}}
+            >Grace</div>
+            <div
+              class="lt-cell"
+              role="gridcell"
+              aria-colindex="2"
+              data-column-id="city"
+              tabindex="-1"
+              style={{CELL}}
+            >Arlington</div>
+            <div
+              class="lt-cell"
+              role="gridcell"
+              aria-colindex="3"
+              data-column-id="total"
+              data-pinned="end"
+              tabindex="-1"
+              style={{CELL}}
+            >20</div>
+          </div>
+          <div
+            class="lt-row"
+            role="row"
+            aria-rowindex="5"
+            data-row-id="r2"
+            data-slot="2"
+            style="{{ROW}}; transform: translateY(64px)"
+          >
+            <div
+              class="lt-cell"
+              role="gridcell"
+              aria-colindex="1"
+              data-column-id="name"
+              data-pinned="start"
+              tabindex="-1"
+              style={{CELL}}
+            >Linus</div>
+            <div
+              class="lt-cell"
+              role="gridcell"
+              aria-colindex="2"
+              data-column-id="city"
+              tabindex="-1"
+              style={{CELL}}
+            >Helsinki</div>
+            <div
+              class="lt-cell"
+              role="gridcell"
+              aria-colindex="3"
+              data-column-id="total"
+              data-pinned="end"
+              tabindex="-1"
+              style={{CELL}}
+            >30</div>
+          </div>
+          {{#if @state.scrolled}}
+            <div
+              class="lt-row"
+              role="row"
+              aria-rowindex="52"
+              data-row-id="r49"
+              data-slot="3"
+              style="{{ROW}}; transform: translateY(1568px)"
+            >
+              <div
+                class="lt-cell"
+                role="gridcell"
+                aria-colindex="1"
+                data-column-id="name"
+                data-pinned="start"
+                tabindex="-1"
+                style={{CELL}}
+              >Late</div>
+              <div
+                class="lt-cell"
+                role="gridcell"
+                aria-colindex="2"
+                data-column-id="city"
+                tabindex="-1"
+                style={{CELL}}
+              >Oslo</div>
+              <div
+                class="lt-cell"
+                role="gridcell"
+                aria-colindex="3"
+                data-column-id="total"
+                data-pinned="end"
+                tabindex="-1"
+                style={{CELL}}
+              >40</div>
+            </div>
+          {{/if}}
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+/** Records the events of the given types that reach the document. */
+function recordEvents(...types: string[]) {
+  const seen: Event[] = []
+  const listener = (event: Event) => seen.push(event)
+  for (const type of types) document.addEventListener(type, listener, true)
+  return {
+    seen,
+    stop: () => types.forEach(type => document.removeEventListener(type, listener, true)),
+  }
+}
+
+module('test-support | GridHarness', function (hooks) {
+  setupRenderingTest(hooks)
+
+  let state: ScrollState
+  hooks.beforeEach(async function () {
+    const current = new ScrollState()
+    state = current
+    await render(<template><Fixture @state={{current}} /></template>)
+  })
+
+  test('it finds the grid by its accessible name', async function (assert) {
+    await assert.harness(GridHarness.named(ember(), 'Orders')).isPresent()
+    await assert.harness(GridHarness.named(ember(), 'Invoices')).isAbsent()
+    await a11yAudit()
+  })
+
+  test('rowCount, columnCount and renderedRowIndexes read the ARIA counts', async function (assert) {
+    const grid = GridHarness.named(ember(), 'Orders')
+    assert.strictEqual(await grid.rowCount(), 100, 'aria-rowcount minus the 2 header rows')
+    assert.strictEqual(await grid.columnCount(), 3)
+    assert.deepEqual(await grid.renderedRowIndexes(), [3, 4, 5])
+    await a11yAudit()
+  })
+
+  test('headers() lists every column header in DOM order', async function (assert) {
+    const grid = GridHarness.named(ember(), 'Orders')
+    assert.strictEqual(await grid.headers().count(), 5)
+    assert.deepEqual(await grid.headers().map(header => header.text()), [
+      'Customer',
+      'Amounts',
+      'Name',
+      'City',
+      'Total',
+    ])
+    await a11yAudit()
+  })
+
+  test('header(name) reads the sort, the width and the pin side', async function (assert) {
+    const grid = GridHarness.named(ember(), 'Orders')
+    const name = grid.header('Name')
+    assert.strictEqual(await name.text(), 'Name')
+    assert.strictEqual(await name.sort(), 'none')
+    assert.strictEqual(await name.width(), 120)
+    assert.strictEqual(await name.isPinned(), 'start')
+    assert.strictEqual(await grid.header('City').isPinned(), null)
+    assert.strictEqual(await grid.header('City').width(), 150)
+    assert.strictEqual(await grid.header('Total').sort(), 'ascending')
+    assert.strictEqual(await grid.header('Total').isPinned(), 'end')
+    await assert.harness(grid.header('Nope')).isAbsent()
+    await a11yAudit()
+  })
+
+  test('toggleSort clicks the header', async function (assert) {
+    const events = recordEvents('click')
+    await GridHarness.named(ember(), 'Orders').header('City').toggleSort()
+    events.stop()
+    assert.strictEqual(events.seen.length, 1)
+    assert.strictEqual(
+      (events.seen[0]!.target as Element)
+        .closest('[role="columnheader"]')
+        ?.getAttribute('data-column-id'),
+      'city',
+    )
+    await a11yAudit()
+  })
+
+  test('resizeBy drags the separator by dx with pointer events', async function (assert) {
+    const events = recordEvents('pointerdown', 'pointermove', 'pointerup')
+    await GridHarness.named(ember(), 'Orders').header('City').resizeBy(40)
+    events.stop()
+    const seen = events.seen as PointerEvent[]
+    assert.deepEqual(
+      seen.map(event => event.type),
+      ['pointerdown', 'pointermove', 'pointerup'],
+    )
+    assert.true(
+      seen.every(event => (event.target as Element).getAttribute('aria-label') === 'Resize City'),
+    )
+    assert.strictEqual(seen[1]!.clientX - seen[0]!.clientX, 40)
+    assert.strictEqual(seen[2]!.clientX - seen[0]!.clientX, 40)
+    await a11yAudit()
+  })
+
+  test('a header from headers() can resize too', async function (assert) {
+    const events = recordEvents('pointerdown')
+    await GridHarness.named(ember(), 'Orders').headers().nth(2).resizeBy(-10)
+    events.stop()
+    assert.strictEqual(
+      (events.seen[0]!.target as Element).getAttribute('aria-label'),
+      'Resize Name',
+    )
+    await a11yAudit()
+  })
+
+  test('cell(rowIndex, column) finds a cell by column id or by header text', async function (assert) {
+    const grid = GridHarness.named(ember(), 'Orders')
+    assert.strictEqual(await grid.cell(0, 'name').text(), 'Ada')
+    assert.strictEqual(await grid.cell(1, 'City').text(), 'Arlington')
+    assert.strictEqual(await grid.cell(2, 'total').text(), '30')
+    await assert.harness(grid.cell(1, 'Name')).readsAs('Grace')
+    await assert.harness(grid.cell(60, 'name')).isAbsent()
+    await a11yAudit()
+  })
+
+  test('a cell reports if it is active or selected', async function (assert) {
+    const grid = GridHarness.named(ember(), 'Orders')
+    assert.true(await grid.cell(0, 'city').isActive())
+    assert.false(await grid.cell(0, 'name').isActive())
+    assert.true(await grid.cell(1, 'name').isSelected())
+    assert.false(await grid.cell(0, 'name').isSelected())
+    await a11yAudit()
+  })
+
+  test('activeCell gives the position of the tab stop', async function (assert) {
+    const grid = GridHarness.named(ember(), 'Orders')
+    assert.deepEqual(await grid.activeCell(), { rowIndex: 0, column: 'city' })
+    find('[tabindex="0"]')!.setAttribute('tabindex', '-1')
+    assert.strictEqual(await grid.activeCell(), null)
+    await a11yAudit()
+  })
+
+  test('cell focus, click and doubleClick reach the cell', async function (assert) {
+    const grid = GridHarness.named(ember(), 'Orders')
+    await grid.cell(2, 'city').focus()
+    assert.strictEqual(document.activeElement?.textContent, 'Helsinki')
+
+    const events = recordEvents('click', 'dblclick')
+    await grid.cell(1, 'total').click()
+    assert.deepEqual(
+      events.seen.map(event => [event.type, (event.target as Element).textContent]),
+      [['click', '20']],
+    )
+    events.seen.length = 0
+    await grid.cell(0, 'total').doubleClick()
+    events.stop()
+    assert.deepEqual(
+      events.seen.map(event => [event.type, (event.target as Element).textContent]),
+      [
+        ['click', '10'],
+        ['click', '10'],
+        ['dblclick', '10'],
+      ],
+    )
+    await a11yAudit()
+  })
+
+  test('press sends a key to the active cell, with or without modifiers', async function (assert) {
+    const grid = GridHarness.named(ember(), 'Orders')
+    const events = recordEvents('keydown')
+    await grid.press('ArrowDown')
+    await grid.press('Home', { ctrlKey: true })
+    await grid.press(' ', { shiftKey: true })
+    events.stop()
+    const seen = events.seen as KeyboardEvent[]
+    assert.deepEqual(
+      seen.map(event => [
+        event.key,
+        event.ctrlKey,
+        event.shiftKey,
+        (event.target as Element).textContent,
+      ]),
+      [
+        ['ArrowDown', false, false, 'London'],
+        ['Home', true, false, 'London'],
+        [' ', false, true, 'London'],
+      ],
+    )
+    await a11yAudit()
+  })
+
+  test('scrollToRow sets scrollTop from the row height', async function (assert) {
+    await GridHarness.named(ember(), 'Orders').scrollToRow(2)
+    assert.strictEqual(find('.lt-scroller')!.scrollTop, 64)
+    await a11yAudit()
+  })
+
+  test('scrollToRow waits until the row renders', async function (assert) {
+    const grid = GridHarness.named(ember(), 'Orders')
+    await grid.scrollToRow(49)
+    assert.strictEqual(find('.lt-scroller')!.scrollTop, 49 * 32)
+    assert.deepEqual(await grid.renderedRowIndexes(), [3, 4, 5, 52])
+    assert.strictEqual(await grid.cell(49, 'name').text(), 'Late')
+    await a11yAudit()
+  })
+
+  test('scrollToRow maps the offset when the sizer is scaled (ADR 0003)', async function (assert) {
+    // A sizer of half the total height: ratio = (3200 - 200) / (1600 - 200).
+    ;(find('.lt-sizer') as HTMLElement).style.blockSize = '1600px'
+    await GridHarness.named(ember(), 'Orders').scrollToRow(49)
+    const expected = (49 * 32 * (1600 - 200)) / (3200 - 200)
+    assert.true(Math.abs(find('.lt-scroller')!.scrollTop - expected) <= 1)
+    await a11yAudit()
+  })
+
+  test('scrollToRow rejects when the row does not render in time', async function (assert) {
+    state.scrolled = true // the late row is already there; row 80 never comes
+    await assert.rejects(
+      GridHarness.named(ember(), 'Orders').scrollToRow(80, { timeout: 50 }),
+      /row 80/,
+    )
+    await a11yAudit()
+  })
+})

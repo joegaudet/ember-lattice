@@ -42,7 +42,11 @@ interface ResolvedAggregationFnsCacheEntry<TFeatures extends TableFeatures, TDat
   value: ReadonlyArray<ResolvedAggregationFn<TFeatures, TData>>
 }
 
-function isAggregationFnDef<T>(value: T): value is Extract<T, { aggregate: unknown }> {
+// The predicate names the definition type. `Extract<T, { aggregate: unknown }>` does not
+// resolve when an augmented `AggregationFns` makes the key union a deferred conditional type.
+function isAggregationFnDef<TFeatures extends TableFeatures, TData extends RowData>(
+  value: AggregationFnRef<TFeatures, TData, unknown, unknown>,
+): value is AggregationFnDef<TFeatures, TData, unknown, unknown> {
   return !!value && typeof value === 'object' && 'aggregate' in value
 }
 

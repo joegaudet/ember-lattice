@@ -114,3 +114,18 @@ the absolute times change between runs. The ratios stay stable.
   one keyed full column: one new button for each new row.
 - The cost of the hybrid grows with the number of full columns. This supports the dev-mode
   warning for full renderers in columns with many visible cells (plan, section 4.6).
+
+## Amendment 1 (2026-12-01, accepted by the maintainer)
+
+Decision 1 changes for the focused row and the edited row. They do not move into a separate
+held layer. The Grid uses sticky slots:
+
+- A row keeps its slot while it is in the range.
+- The active row keeps its slot, marked `data-held`, when it scrolls out of the range.
+- The element stays the same, so DOM focus and component state stay.
+
+Reason: in the M2 Grid, a click on a button in a full cell makes its row active. With a
+separate held layer, the row moved to a new element, and the cell lost its focus and its local
+state. The M2 Grid tests (`test-app/tests/grid/`) cover the sticky slots. The edited row in M3
+uses the same sticky slot. Decision 4 (focus goes back to the cell in a new element) no longer
+applies to the active row.

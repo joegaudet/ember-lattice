@@ -4,7 +4,13 @@ import ember from 'eslint-plugin-ember/recommended'
 import prettier from 'eslint-config-prettier'
 import globals from 'globals'
 
-const emberFiles = ['packages/core/**', 'packages/virtual/**', 'packages/ember/**', 'test-app/**']
+const emberFiles = [
+  'packages/core/**',
+  'packages/virtual/**',
+  'packages/ember/**',
+  'packages/test-support/**',
+  'test-app/**',
+]
 
 export default tseslint.config(
   {
@@ -65,7 +71,7 @@ export default tseslint.config(
   },
   {
     // The scripts are plain Node modules. No TypeScript project has them.
-    files: ['scripts/**/*.mjs', 'packages/cli/**/*.mjs'],
+    files: ['scripts/**/*.mjs', 'packages/cli/**/*.mjs', 'packages/theme/*.mjs'],
     languageOptions: {
       parserOptions: { projectService: false, project: null },
       globals: globals.node,

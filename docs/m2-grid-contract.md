@@ -1,0 +1,185 @@
+# M2 contract: the Grid surface
+
+Date: 2026-12-01. This file is the contract between the three M2 tracks: the Grid surface
+(`@ember-lattice/ember`), the theme (`@ember-lattice/theme`) and the harnesses
+(`@ember-lattice/test-support`). Each track builds against this file. To change the contract,
+change this file first and say so in the report.
+
+Sources: plan sections 4.6 to 4.10, ADR 0002 (row recycling), ADR 0003 (scaled scroll), ADR
+0004 (pinned columns and RTL).
+
+## 1. Component API
+
+```hbs
+<LatticeGrid
+  @table={{this.table}}
+  {{! a table from @ember-lattice/core constructTable }}
+  @label='Orders'
+  {{! required: the accessible name (aria-label) }}
+  @rowHeight={{32}}
+  {{! optional; else the computed --lt-row-height (section 2) }}
+  @overscan={{4}}
+  {{! rows outside the view on each side }}
+  @getRowId={{this.rowId}}
+  {{! optional; defaults to the table row id }}
+  @onCellActivate={{this.open}}
+  {{! optional: Enter or double click on a cell }}
+/>
+```
+
+- `LatticeGrid` is the export name from `@ember-lattice/ember`.
+- The grid reads the table only. It writes state only through table APIs (`column.toggleSorting`,
+  `column.getToggleSortingHandler`, `table.setColumnSizing`, `table.setColumnOrder`,
+  `row.toggleSelected`). It never writes state during render.
+- Column options live in `columnDef.meta.lattice` (typed by a `ColumnMeta` augmentation in
+  `@ember-lattice/ember`):
+
+  | Key        | Type                           | Meaning                                                                                                                               |
+  | ---------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+  | `cell`     | component                      | A full cell component. Signature: `{ Args: { cell, row, column, value, state } }`.                                                    |
+  | `cellKind` | `'cheap' \| 'full'`            | `'cheap'` cells reuse row slots. `'full'` cells are keyed by row ID (ADR 0002). Default: `'full'` when `cell` is set, else `'cheap'`. |
+  | `format`   | `(value) => string`            | The text of a cheap cell. Default: `String(value ?? '')`.                                                                             |
+  | `align`    | `'start' \| 'end' \| 'center'` | Text alignment (logical).                                                                                                             |
+
+- `state` is the `cell.state` store: a tracked map keyed by row ID and column ID. A full cell
+  keeps its own state there, so it stays correct when slots recycle.
+
+## 2. DOM
+
+```
+div.lt-grid  role=grid  aria-label  aria-rowcount  aria-colcount  aria-multiselectable?
+             data-lt-density  data-lt-borders  data-lt-zebra?  dir?
+  div.lt-scroller                     the one scroll container (ADR 0004); no tabindex: axe flags it in role=grid
+    div.lt-sizer                      block-size = body rows only, no header (or the scaled size)
+      div.lt-header  role=rowgroup    sticky, inset-block-start: 0
+        div.lt-row.lt-header-row  role=row  aria-rowindex
+          div.lt-header-cell  role=columnheader  aria-colindex  aria-sort?  data-column-id
+                              data-pinned=start|end?  style="inline-size: <px>"
+            span.lt-header-label
+            div.lt-resize-handle  role=separator  aria-orientation=vertical
+                                  aria-valuenow  aria-valuemin  aria-valuemax  aria-label
+      div.lt-body  role=rowgroup
+        div.lt-row  role=row  aria-rowindex  aria-selected?  data-row-id  data-slot
+                    data-held?  style="transform: translateY(<px>)"
+          div.lt-spacer  aria-hidden=true     before the column range (inline-size)
+          div.lt-cell  role=gridcell  aria-colindex  data-column-id  data-pinned?  tabindex=-1|0
+          div.lt-spacer  aria-hidden=true     after the column range
+  div.lt-overlay                       editors and popovers; outside role=grid (ADR 0002)
+```
+
+Rules:
+
+- Body rows use `translateY` from the top of `.lt-body`, with no header offset.
+- Row height: `@rowHeight` is optional. When it is given, the Grid sets `--lt-row-height`
+  inline to the same value. When it is not given, the Grid reads the computed
+  `--lt-row-height`, so the density presets work.
+- `.lt-overlay` is a 0×0 anchor at the inline start. It must not cover the grid, or axe
+  checks no nodes.
+- `aria-rowcount` counts all rows plus the header rows. `aria-rowindex` is 1-based and
+  includes the header rows. `aria-colcount` and `aria-colindex` count all leaf columns,
+  also the ones that are not rendered.
+- Header groups (from `table.getHeaderGroups()`) give one `lt-header-row` each. A group header
+  cell has `aria-colspan`.
+- Pinned cells use `position: sticky` with `inset-inline-start` or `inset-inline-end`, set as
+  an inline style with the sum of the earlier pinned widths.
+- Rows are as wide as all columns (`inline-size` on each row, ADR 0004 rule 1).
+- Held rows (the focused row, the edited row) render in the body with `data-held` and keep
+  their `aria-rowindex`, also when they are outside the range.
+- One tab stop: the cell with `tabindex=0` is the active cell. All other cells have
+  `tabindex=-1`.
+
+## 3. Keyboard (APG grid pattern)
+
+| Key                  | Action                                                    |
+| -------------------- | --------------------------------------------------------- |
+| Arrow keys           | Move the active cell. In RTL, Left and Right swap.        |
+| Home / End           | First or last cell in the row.                            |
+| Ctrl+Home / Ctrl+End | First or last cell in the grid.                           |
+| PageUp / PageDown    | Move by the number of rows in view.                       |
+| Enter                | `@onCellActivate`; on a sortable header, toggle the sort. |
+| Space                | On a row with selection: toggle the row selection.        |
+| Shift+Space          | Select the row (when selection is on).                    |
+| Ctrl+A               | Select all rows (when multi-select is on).                |
+
+The active cell scrolls into view. When the active row leaves the range, it is held (ADR 0002).
+
+## 4. Theme
+
+- Classes are `.lt-*`, inside `:where()` for zero specificity, in `@layer lattice`. The app
+  loads Joinery's `tokens.css` and a Joinery theme first.
+- Tokens, on `.lt-grid`, with Joinery tokens as defaults:
+
+  | Token                                | Default                                                                        |
+  | ------------------------------------ | ------------------------------------------------------------------------------ |
+  | `--lt-row-height`                    | `32px` (compact `28px`, comfortable `40px`)                                    |
+  | `--lt-header-height`                 | `var(--lt-row-height)`                                                         |
+  | `--lt-cell-padding-inline`           | `0.5rem`                                                                       |
+  | `--lt-font-size`                     | `0.875rem`                                                                     |
+  | `--lt-bg`                            | `var(--background)`                                                            |
+  | `--lt-fg`                            | `var(--foreground)`                                                            |
+  | `--lt-header-bg`                     | `var(--muted)`                                                                 |
+  | `--lt-header-fg`                     | `--muted-foreground` mixed with 30% `--foreground` (4.5:1 contrast)            |
+  | `--lt-border-color`                  | `var(--border)`                                                                |
+  | `--lt-row-hover-bg`                  | a mix of `--muted` and `--background`                                          |
+  | `--lt-row-selected-bg`               | a mix of `--primary` and `--background`                                        |
+  | `--lt-zebra-bg`                      | a light mix of `--muted`                                                       |
+  | `--lt-focus-ring`                    | `--ring` mixed with 35% `--foreground` (3:1 contrast; `--ring` alone is 2.6:1) |
+  | `--lt-pinned-shadow`                 | a shadow on the inner edge of pinned columns                                   |
+  | `--lt-range-bg`, `--lt-range-border` | for cell ranges (M6)                                                           |
+  | `--lt-resize-handle`                 | `var(--primary)`                                                               |
+
+- Presets are data attributes on `.lt-grid`: `data-lt-density="compact|normal|comfortable"`,
+  `data-lt-borders="none|rows|cells"`, `data-lt-zebra`, and `data-lt-preset="sheet"`
+  (A1-style grid lines). `list` and `board` presets come in M3.
+- Light, dark (the Joinery `.dark` class; Joinery has no `prefers-color-scheme` rules) and
+  `forced-colors` must all work. Text contrast is 4.5:1 or more in every preset.
+
+## 5. Harnesses (`@ember-lattice/test-support`)
+
+Built on harnessed (`ComponentHarness`, `@ByRole`). The grid harness finds `role=grid` by its
+accessible name.
+
+```ts
+class GridHarness extends ComponentHarness {
+  rowCount(): Promise<number> // aria-rowcount minus header rows
+  columnCount(): Promise<number> // aria-colcount
+  renderedRowIndexes(): Promise<number[]> // aria-rowindex of rendered body rows
+  headers(): Query<HeaderCellHarness> // in visual order
+  header(name: string): HeaderCellHarness // by its label text
+  cell(rowIndex: number, column: string): CellHarness // rowIndex: 0-based data row
+  activeCell(): Promise<{ rowIndex: number; column: string } | null>
+  scrollToRow(rowIndex: number): Promise<void>
+  press(key: string, modifiers?: Modifiers): Promise<void> // on the active cell
+}
+class HeaderCellHarness {
+  text()
+  sort(): Promise<'ascending' | 'descending' | 'none'>
+  toggleSort()
+  width()
+  resizeBy(dx: number)
+  isPinned(): Promise<'start' | 'end' | null>
+}
+class CellHarness {
+  text()
+  focus()
+  isActive()
+  isSelected()
+  click()
+  doubleClick()
+}
+```
+
+The harness reads only the DOM in section 2 and the ARIA attributes. It never reads Lattice
+internals, so the same harness works under QUnit and Playwright.
+
+## 6. M2 feature list
+
+- Row virtualization (fixed height) and column virtualization, with scaled scroll above
+  10M px.
+- Hybrid row recycling, the held layer, the `cell.state` store (ADR 0002).
+- Header groups, sorting (click, Shift+click for multi-sort, `aria-sort`), column resize
+  (pointer drag on the handle, and the keyboard on the separator), column reorder (pointer
+  drag of a header), pinning (sticky), visibility, row selection (a checkbox column from
+  Joinery `Checkbox`).
+- Keyboard and focus as in section 3.
+- Each render test ends with an axe audit.

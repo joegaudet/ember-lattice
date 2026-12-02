@@ -1,0 +1,206 @@
+<!doctype html>
+<!--
+  A static copy of the grid DOM in docs/m2-grid-contract.md section 2, for the theme tests.
+  Query parameters: dark, dir=rtl, density=, borders=, zebra, preset=.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lattice theme fixture</title>
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/tokens.css" />
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/themes/zinc.css" />
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/joinery.css" />
+    <link rel="stylesheet" href="../dist/lattice.css" />
+    <style>
+      body {
+        margin: 16px;
+        background: var(--background);
+        color: var(--foreground);
+        font-family: system-ui, sans-serif;
+      }
+      .host {
+        inline-size: 600px;
+        block-size: 300px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="host"></main>
+    <script>
+      const params = new URLSearchParams(location.search)
+      if (params.has('dark')) document.documentElement.classList.add('dark')
+
+      const columns = [
+        { id: 'select', label: 'Select', width: 60, pinned: 'start' },
+        { id: 'id', label: 'ID', width: 80, pinned: 'start' },
+        ...Array.from({ length: 10 }, (_, i) => ({
+          id: `c${i}`,
+          label: `Column ${i}`,
+          width: 120,
+        })),
+        { id: 'total', label: 'Total', width: 100, pinned: 'end' },
+      ]
+      const rowCount = 30
+      const headerRows = 2
+      const selectedRow = 5
+      const activeRow = 2
+      const activeColumn = 'c1'
+      const totalWidth = columns.reduce((sum, c) => sum + c.width, 0)
+
+      const el = (tag, cls, attrs = {}, style = {}) => {
+        const node = document.createElement(tag)
+        if (cls) node.className = cls
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v)
+        Object.assign(node.style, style)
+        return node
+      }
+      const pinStyle = (col, i) => {
+        const style = { inlineSize: `${col.width}px` }
+        if (col.pinned === 'start')
+          style.insetInlineStart = `${columns.slice(0, i).reduce((s, c) => s + c.width, 0)}px`
+        if (col.pinned === 'end') style.insetInlineEnd = '0px'
+        return style
+      }
+      const pinAttr = col => (col.pinned ? { 'data-pinned': col.pinned } : {})
+
+      const grid = el('div', 'lt-grid', {
+        role: 'grid',
+        'aria-label': 'Orders',
+        'aria-rowcount': String(rowCount + headerRows),
+        'aria-colcount': String(columns.length),
+        'aria-multiselectable': 'true',
+        'data-lt-density': params.get('density') ?? 'normal',
+        'data-lt-borders': params.get('borders') ?? 'rows',
+      })
+      if (params.has('zebra')) grid.setAttribute('data-lt-zebra', '')
+      if (params.get('preset')) grid.setAttribute('data-lt-preset', params.get('preset'))
+      if (params.get('dir')) grid.setAttribute('dir', params.get('dir'))
+      document.querySelector('.host').append(grid)
+
+      const scroller = el('div', 'lt-scroller', { tabindex: '-1' })
+      const sizer = el('div', 'lt-sizer')
+      const header = el('div', 'lt-header', { role: 'rowgroup' })
+      const body = el('div', 'lt-body', { role: 'rowgroup' })
+      grid.append(scroller, el('div', 'lt-overlay'))
+      scroller.append(sizer)
+      sizer.append(header, body)
+
+      // The group row: start-pinned group, one group over the middle columns, end-pinned group.
+      const groupRow = el(
+        'div',
+        'lt-row lt-header-row',
+        { role: 'row', 'aria-rowindex': '1' },
+        { inlineSize: `${totalWidth}px` },
+      )
+      const groups = [
+        { label: '', from: 0, to: 2, pinned: 'start' },
+        { label: 'Details', from: 2, to: 12 },
+        { label: '', from: 12, to: 13, pinned: 'end' },
+      ]
+      for (const g of groups) {
+        const width = columns.slice(g.from, g.to).reduce((s, c) => s + c.width, 0)
+        const cell = el(
+          'div',
+          'lt-header-cell',
+          {
+            role: 'columnheader',
+            'aria-colindex': String(g.from + 1),
+            'aria-colspan': String(g.to - g.from),
+            ...pinAttr(g),
+          },
+          pinStyle({ ...g, width }, g.from),
+        )
+        cell.append(Object.assign(el('span', 'lt-header-label'), { textContent: g.label }))
+        groupRow.append(cell)
+      }
+      header.append(groupRow)
+
+      const leafRow = el(
+        'div',
+        'lt-row lt-header-row',
+        { role: 'row', 'aria-rowindex': '2' },
+        { inlineSize: `${totalWidth}px` },
+      )
+      columns.forEach((col, i) => {
+        const cell = el(
+          'div',
+          'lt-header-cell',
+          {
+            role: 'columnheader',
+            'aria-colindex': String(i + 1),
+            'data-column-id': col.id,
+            ...(col.id === 'id' ? { 'aria-sort': 'ascending' } : {}),
+            ...pinAttr(col),
+          },
+          pinStyle(col, i),
+        )
+        cell.append(Object.assign(el('span', 'lt-header-label'), { textContent: col.label }))
+        cell.append(
+          el('div', 'lt-resize-handle', {
+            role: 'separator',
+            'aria-orientation': 'vertical',
+            'aria-valuenow': String(col.width),
+            'aria-valuemin': '40',
+            'aria-valuemax': '800',
+            'aria-label': `Resize ${col.label}`,
+            tabindex: '-1',
+          }),
+        )
+        leafRow.append(cell)
+      })
+      header.append(leafRow)
+
+      const rowHeight = parseFloat(getComputedStyle(grid).getPropertyValue('--lt-row-height')) || 32
+      sizer.style.blockSize = `${rowCount * rowHeight}px`
+      for (let r = 0; r < rowCount; r++) {
+        const row = el(
+          'div',
+          'lt-row',
+          {
+            role: 'row',
+            'aria-rowindex': String(r + headerRows + 1),
+            'data-row-id': `r${r}`,
+            'data-slot': String(r),
+            ...(r === selectedRow ? { 'aria-selected': 'true' } : {}),
+          },
+          { inlineSize: `${totalWidth}px`, transform: `translateY(${r * rowHeight}px)` },
+        )
+        const cells = columns.map((col, i) => {
+          const cell = el(
+            'div',
+            'lt-cell',
+            {
+              role: 'gridcell',
+              'aria-colindex': String(i + 1),
+              'data-column-id': col.id,
+              tabindex: r === activeRow && col.id === activeColumn ? '0' : '-1',
+              ...pinAttr(col),
+            },
+            pinStyle(col, i),
+          )
+          cell.textContent =
+            col.id === 'select'
+              ? r === selectedRow
+                ? 'Yes'
+                : 'No'
+              : col.id === 'id'
+                ? `#${1000 + r}`
+                : col.id === 'total'
+                  ? `$${(r * 37.5).toFixed(2)}`
+                  : `Row ${r + 1}, ${col.label}`
+          return cell
+        })
+        // Spacers keep their place in the DOM; this fixture renders all middle columns.
+        row.append(
+          ...cells.slice(0, 2),
+          el('div', 'lt-spacer', { 'aria-hidden': 'true' }, { inlineSize: '0px' }),
+          ...cells.slice(2, 12),
+          el('div', 'lt-spacer', { 'aria-hidden': 'true' }, { inlineSize: '0px' }),
+          cells[12],
+        )
+        body.append(row)
+      }
+      window.fixtureReady = true
+    </script>
+  </body>
+</html>

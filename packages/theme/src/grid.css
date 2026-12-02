@@ -1,0 +1,220 @@
+/*
+ * The grid DOM in docs/m2-grid-contract.md section 2. Only logical properties: dir="rtl" needs
+ * no layout rules (ADR 0004). The pinned shadow is the one exception, at the end of this file.
+ */
+@layer lattice {
+  :where(.lt-grid) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    min-block-size: 0;
+    font-size: var(--lt-font-size);
+    color: var(--lt-fg);
+    background: var(--lt-bg);
+  }
+  :where(.dark .lt-grid) {
+    color-scheme: dark;
+  }
+
+  /* The one scroll container (ADR 0004). */
+  :where(.lt-scroller) {
+    position: relative;
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+  }
+  :where(.lt-scroller:focus) {
+    outline: none;
+  }
+
+  /*
+   * The component sets the sizer block-size to the rows height. The body takes the same
+   * height, and the sizer grows to hold the header too, so the sticky header holds to the end.
+   */
+  :where(.lt-sizer) {
+    position: relative;
+    min-block-size: max-content;
+  }
+  :where(.lt-body) {
+    position: relative;
+    block-size: inherit;
+  }
+
+  :where(.lt-header) {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    color: var(--lt-header-fg);
+    font-weight: 500;
+  }
+
+  /* Rows are as wide as all columns (an inline style). Body rows move with a transform. */
+  :where(.lt-row) {
+    display: flex;
+    block-size: var(--lt-row-height);
+    --_lt-row-bg: var(--lt-bg);
+  }
+  :where(.lt-header-row) {
+    block-size: var(--lt-header-height);
+    --_lt-row-bg: var(--lt-header-bg);
+  }
+  :where(.lt-body .lt-row) {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+  }
+
+  :where(.lt-cell, .lt-header-cell) {
+    box-sizing: border-box;
+    flex: none;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    padding-inline: var(--lt-cell-padding-inline);
+    overflow: hidden;
+    white-space: nowrap;
+    /* Cells are opaque, so pinned cells hide the cells that scroll under them. */
+    background: var(--_lt-row-bg);
+    border-block-end: var(--_lt-row-line) solid var(--lt-border-color);
+    border-inline-end: var(--_lt-col-line) solid var(--lt-border-color);
+  }
+  :where(.lt-header-cell) {
+    position: relative;
+    border-block-end: 1px solid var(--lt-border-color);
+  }
+  :where(.lt-header-label) {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :where(.lt-spacer) {
+    flex: none;
+  }
+
+  /* Sort. The arrow is decoration: aria-sort gives the state to assistive technology. */
+  :where(.lt-header-cell[aria-sort='ascending'], .lt-header-cell[aria-sort='descending']) {
+    color: var(--lt-fg);
+  }
+  :where(.lt-header-cell[aria-sort='ascending'] .lt-header-label)::after {
+    content: ' \2191' / '';
+  }
+  :where(.lt-header-cell[aria-sort='descending'] .lt-header-label)::after {
+    content: ' \2193' / '';
+  }
+
+  /* Row states, in order of priority: zebra, hover, selected. */
+  :where(
+    .lt-grid[data-lt-zebra]
+      .lt-body
+      .lt-row:is(
+        [aria-rowindex$='0'],
+        [aria-rowindex$='2'],
+        [aria-rowindex$='4'],
+        [aria-rowindex$='6'],
+        [aria-rowindex$='8']
+      )
+  ) {
+    --_lt-row-bg: var(--lt-zebra-bg);
+  }
+  :where(.lt-body .lt-row:hover) {
+    --_lt-row-bg: var(--lt-row-hover-bg);
+  }
+  :where(.lt-body .lt-row[aria-selected='true']) {
+    --_lt-row-bg: var(--lt-row-selected-bg);
+  }
+
+  /* The active cell. The ring is inside the cell, so the next cell does not hide it. */
+  :where(.lt-cell, .lt-header-cell):focus-visible {
+    outline: 2px solid var(--lt-focus-ring);
+    outline-offset: -2px;
+  }
+
+  /* Pinned cells (ADR 0004). The component sets the inset as an inline style. */
+  :where(.lt-cell[data-pinned], .lt-header-cell[data-pinned]) {
+    position: sticky;
+    z-index: 1;
+  }
+
+  /* The resize handle, on the inline-end edge of the header cell. */
+  :where(.lt-resize-handle) {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: 8px;
+    cursor: col-resize;
+    touch-action: none;
+    opacity: 0;
+    background: linear-gradient(var(--lt-resize-handle), var(--lt-resize-handle)) center / 2px 100%
+      no-repeat;
+  }
+  :where(.lt-header-cell:hover > .lt-resize-handle, .lt-resize-handle:focus-visible) {
+    opacity: 1;
+  }
+  :where(.lt-resize-handle:focus-visible) {
+    outline: 2px solid var(--lt-focus-ring);
+    outline-offset: -2px;
+  }
+
+  /* Editors and popovers, above the grid and outside role=grid (ADR 0002). */
+  /*
+   * A 0 by 0 anchor at the start corner, not a cover over the grid: an element over the cells
+   * stops axe from finding the cell background (bgOverlap). Children overflow it.
+   */
+  :where(.lt-overlay) {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 0;
+    block-size: 0;
+    overflow: visible;
+    z-index: 3;
+  }
+
+  /*
+   * The pinned shadow, on the inner edge only. The clip removes it on the other three sides.
+   * clip-path has no logical form, so this is the one rule set for each direction.
+   */
+  :where(.lt-cell[data-pinned], .lt-header-cell[data-pinned]) {
+    box-shadow: var(--lt-pinned-shadow);
+  }
+  :where(.lt-cell[data-pinned='start'], .lt-header-cell[data-pinned='start']),
+  :where(.lt-grid:dir(rtl))
+    :where(.lt-cell[data-pinned='end'], .lt-header-cell[data-pinned='end']) {
+    clip-path: inset(0 -16px 0 0);
+  }
+  :where(.lt-cell[data-pinned='end'], .lt-header-cell[data-pinned='end']),
+  :where(.lt-grid:dir(rtl))
+    :where(.lt-cell[data-pinned='start'], .lt-header-cell[data-pinned='start']) {
+    clip-path: inset(0 0 0 -16px);
+  }
+
+  /* Forced colors: the system colors keep focus, selection and borders visible. */
+  @media (forced-colors: active) {
+    :where(.lt-cell, .lt-header-cell, .lt-resize-handle):focus-visible {
+      outline: 2px solid CanvasText;
+    }
+    :where(.lt-body .lt-row[aria-selected='true']) > :where(.lt-cell) {
+      forced-color-adjust: none;
+      /* Highlight can be translucent. Canvas under it keeps pinned cells opaque. */
+      background: linear-gradient(Highlight, Highlight) Canvas;
+      color: HighlightText;
+    }
+    :where(.lt-body .lt-row[aria-selected='true']) > :where(.lt-cell):focus-visible {
+      outline-color: HighlightText;
+    }
+    :where(.lt-cell, .lt-header-cell) {
+      border-color: CanvasText;
+    }
+    :where(.lt-cell[data-pinned='start'], .lt-header-cell[data-pinned='start']) {
+      border-inline-end: 1px solid CanvasText;
+    }
+    :where(.lt-cell[data-pinned='end'], .lt-header-cell[data-pinned='end']) {
+      border-inline-start: 1px solid CanvasText;
+    }
+    :where(.lt-resize-handle) {
+      forced-color-adjust: none;
+      background: linear-gradient(CanvasText, CanvasText) center / 2px 100% no-repeat;
+    }
+  }
+}

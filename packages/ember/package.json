@@ -48,6 +48,7 @@
     "prepack": "node ../../scripts/legal-files.mjs . && rm -rf declarations && rollup --config"
   },
   "dependencies": {
+    "@ember-joinery/primitives": "^1.0.1",
     "@ember-lattice/core": "workspace:*",
     "@ember-lattice/virtual": "workspace:*",
     "@ember/test-waiters": "^4.1.2",

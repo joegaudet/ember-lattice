@@ -1,0 +1,122 @@
+// LatticeGrid: column virtualization, pinned columns and RTL (ADR 0004).
+import { module, test } from 'qunit'
+import { setupRenderingTest } from 'ember-qunit'
+import { find, findAll, focus, render, scrollTo, triggerKeyEvent } from '@ember/test-helpers'
+import { a11yAudit } from 'ember-a11y-testing/test-support'
+import { LatticeGrid } from '@ember-lattice/ember'
+import GridStyles from 'test-app/grid/grid-styles'
+import { makeTable } from 'test-app/grid/fixtures'
+
+const SCROLLER = '.lt-scroller'
+const rectOf = (el: Element) => el.getBoundingClientRect()
+const near = (assert: Assert, actual: number, expected: number, message: string) =>
+  assert.true(Math.abs(actual - expected) < 1, `${message} (${actual} vs ${expected})`)
+const colIndexes = (row: Element) =>
+  [...row.querySelectorAll('[aria-colindex]')].map(c => Number(c.getAttribute('aria-colindex')))
+
+module('Grid | columns', function (hooks) {
+  setupRenderingTest(hooks)
+
+  test('renders only the center columns in view, with spacers that keep the row width', async function (assert) {
+    const table = makeTable({ rowCount: 20, colCount: 50 })
+    await render(
+      <template>
+        <GridStyles />
+        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} />
+      </template>,
+    )
+    assert.dom('.lt-grid').hasAria('colcount', '50')
+    const row = find('.lt-body .lt-row[aria-rowindex="3"]')!
+    const before = colIndexes(row)
+    assert.true(before.length < 12, `a range of columns is rendered (${before.join(', ')})`)
+    assert.strictEqual(before[0], 1)
+    assert.dom(row).hasStyle({ width: '5000px' }, 'the row is as wide as all columns')
+
+    await scrollTo(SCROLLER, 2000, 0)
+    const after = colIndexes(find('.lt-body .lt-row[aria-rowindex="3"]')!)
+    assert.true(after.includes(21) && !after.includes(5), `the range moved (${after.join(', ')})`)
+    const header = find('.lt-header-row')!
+    assert.true(colIndexes(header).includes(21), 'the header row has the same range')
+    const spacers = findAll('.lt-body .lt-row[aria-rowindex="3"] > .lt-spacer')
+    assert.true(spacers.length >= 1, 'a spacer stands for the columns that are not rendered')
+    assert.dom(spacers[0]).hasAria('hidden', 'true')
+    await a11yAudit()
+  })
+
+  test('the active cell stays in the DOM after a far scroll on both axes: one tab stop', async function (assert) {
+    const table = makeTable({ rowCount: 10_000, colCount: 50 })
+    await render(
+      <template>
+        <GridStyles />
+        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} />
+      </template>,
+    )
+    const cell = find('.lt-row[aria-rowindex="3"] > [aria-colindex="2"]')!
+    await focus(cell)
+    await scrollTo(SCROLLER, 3000, 5000 * 32)
+    assert.strictEqual(findAll('[tabindex="0"]').length, 1, 'one tab stop')
+    assert.strictEqual(document.activeElement, cell, 'the active cell keeps DOM focus')
+    await triggerKeyEvent(cell, 'keydown', 'ArrowRight')
+    assert.dom(document.activeElement).hasAria('colindex', '3')
+    await a11yAudit()
+  })
+
+  test('ArrowRight to a column outside the range scrolls it into view', async function (assert) {
+    const table = makeTable({ rowCount: 10, colCount: 50 })
+    await render(
+      <template>
+        <GridStyles />
+        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} />
+      </template>,
+    )
+    await focus('.lt-row[aria-rowindex="2"] > [aria-colindex="1"]')
+    await triggerKeyEvent(document.activeElement!, 'keydown', 'End')
+    assert.dom(document.activeElement).hasAria('colindex', '50')
+    assert.true(find(SCROLLER)!.scrollLeft > 4000, 'the grid scrolled to the last column')
+    await a11yAudit()
+  })
+
+  for (const dir of ['ltr', 'rtl'] as const) {
+    const sign = dir === 'ltr' ? 1 : -1
+
+    test(`[${dir}] pinned cells stay at the inline-start and inline-end edges after a horizontal scroll`, async function (assert) {
+      const table = makeTable({
+        rowCount: 20,
+        colCount: 43,
+        pinning: { start: ['c0', 'c1'], end: ['c42'] },
+      })
+      await render(
+        <template>
+          <GridStyles />
+          <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} dir={{dir}} />
+        </template>,
+      )
+      assert.dom('.lt-header-cell[data-column-id="c0"]').hasAttribute('data-pinned', 'start')
+      assert.dom('.lt-header-cell[data-column-id="c42"]').hasAttribute('data-pinned', 'end')
+      assert
+        .dom('.lt-row[aria-rowindex="3"] [data-column-id="c1"]')
+        .hasAttribute('data-pinned', 'start')
+        .hasAria('colindex', '2')
+      await scrollTo(SCROLLER, sign * 1500, 0)
+      const box = rectOf(find(SCROLLER)!)
+      for (const row of [find('.lt-header-row')!, find('.lt-row[aria-rowindex="5"]')!]) {
+        const first = rectOf(row.querySelector('[aria-colindex="1"]')!)
+        const second = rectOf(row.querySelector('[aria-colindex="2"]')!)
+        const last = rectOf(row.querySelector('[aria-colindex="43"]')!)
+        if (dir === 'ltr') {
+          near(assert, first.left, box.left, 'pinned column 1 is at the inline-start edge')
+          near(assert, second.left, first.right, 'pinned column 2 is next to column 1')
+          near(assert, last.right, box.right, 'the end-pinned column is at the inline-end edge')
+        } else {
+          near(assert, first.right, box.right, 'pinned column 1 is at the inline-start edge')
+          near(assert, second.right, first.left, 'pinned column 2 is next to column 1')
+          near(assert, last.left, box.left, 'the end-pinned column is at the inline-end edge')
+        }
+      }
+      const middle = colIndexes(find('.lt-row[aria-rowindex="5"]')!)
+      assert.false(middle.includes(3), 'the first middle column left the range')
+      assert.true(middle.includes(18), `the range follows the scroll (${middle.join(', ')})`)
+      await a11yAudit()
+    })
+  }
+})
