@@ -1,6 +1,7 @@
 <!doctype html>
 <!--
-  A static copy of the grid DOM in docs/m2-grid-contract.md section 2, for the theme tests.
+  A static copy of the grid DOM in docs/m2-grid-contract.md sections 2 and 7, for the theme
+  tests: a treegrid with a skeleton row, a failed row and two group rows.
   Query parameters: dark, dir=rtl, density=, borders=, zebra, preset=.
 -->
 <html lang="en">
@@ -31,7 +32,7 @@
       if (params.has('dark')) document.documentElement.classList.add('dark')
 
       const columns = [
-        { id: 'select', label: 'Select', width: 60, pinned: 'start' },
+        { id: 'select', label: 'Select', width: 120, pinned: 'start' },
         { id: 'id', label: 'ID', width: 80, pinned: 'start' },
         ...Array.from({ length: 10 }, (_, i) => ({
           id: `c${i}`,
@@ -45,6 +46,13 @@
       const selectedRow = 5
       const activeRow = 2
       const activeColumn = 'c1'
+      const skeletonRow = 7
+      const failedRow = 8
+      // Group rows: the toggle and the label are in the first cell (aria-colindex 1).
+      const groupRows = {
+        10: { level: 1, expanded: true, label: 'Europe' },
+        11: { level: 2, expanded: false, label: 'Paris' },
+      }
       const totalWidth = columns.reduce((sum, c) => sum + c.width, 0)
 
       const el = (tag, cls, attrs = {}, style = {}) => {
@@ -64,7 +72,7 @@
       const pinAttr = col => (col.pinned ? { 'data-pinned': col.pinned } : {})
 
       const grid = el('div', 'lt-grid', {
-        role: 'grid',
+        role: 'treegrid',
         'aria-label': 'Orders',
         'aria-rowcount': String(rowCount + headerRows),
         'aria-colcount': String(columns.length),
@@ -75,13 +83,15 @@
       if (params.has('zebra')) grid.setAttribute('data-lt-zebra', '')
       if (params.get('preset')) grid.setAttribute('data-lt-preset', params.get('preset'))
       if (params.get('dir')) grid.setAttribute('dir', params.get('dir'))
-      document.querySelector('.host').append(grid)
+      const gridRoot = el('div', 'lt-grid-root')
+      gridRoot.append(grid, el('div', 'lt-overlay'))
+      document.querySelector('.host').append(gridRoot)
 
       const scroller = el('div', 'lt-scroller', { tabindex: '-1' })
       const sizer = el('div', 'lt-sizer')
       const header = el('div', 'lt-header', { role: 'rowgroup' })
       const body = el('div', 'lt-body', { role: 'rowgroup' })
-      grid.append(scroller, el('div', 'lt-overlay'))
+      grid.append(scroller)
       scroller.append(sizer)
       sizer.append(header, body)
 
@@ -153,15 +163,21 @@
       const rowHeight = parseFloat(getComputedStyle(grid).getPropertyValue('--lt-row-height')) || 32
       sizer.style.blockSize = `${rowCount * rowHeight}px`
       for (let r = 0; r < rowCount; r++) {
+        const group = groupRows[r]
+        const loading = r === skeletonRow || r === failedRow
         const row = el(
           'div',
           'lt-row',
           {
             role: 'row',
             'aria-rowindex': String(r + headerRows + 1),
-            'data-row-id': `r${r}`,
+            'aria-level': String(group?.level ?? 1),
+            ...(loading ? {} : { 'data-row-id': `r${r}` }),
             'data-slot': String(r),
             ...(r === selectedRow ? { 'aria-selected': 'true' } : {}),
+            ...(r === skeletonRow ? { 'aria-busy': 'true' } : {}),
+            ...(r === failedRow ? { 'data-failed': '' } : {}),
+            ...(group ? { 'aria-expanded': String(group.expanded) } : {}),
           },
           { inlineSize: `${totalWidth}px`, transform: `translateY(${r * rowHeight}px)` },
         )
@@ -178,6 +194,23 @@
             },
             pinStyle(col, i),
           )
+          if (loading) {
+            cell.setAttribute('data-loading', '')
+            return cell
+          }
+          if (group) {
+            if (i === 0) {
+              cell.append(
+                el('button', 'lt-group-toggle', {
+                  type: 'button',
+                  tabindex: '-1',
+                  'aria-label': group.expanded ? 'Collapse' : 'Expand',
+                }),
+                Object.assign(el('span', 'lt-group-label'), { textContent: group.label }),
+              )
+            }
+            return cell
+          }
           cell.textContent =
             col.id === 'select'
               ? r === selectedRow

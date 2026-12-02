@@ -1,9 +1,8 @@
 // The Grid demo: 100k rows and 50 columns, with selection, pinned columns, a column group and
-// full cell components. The maintainer wires the route.
+// full cell components. The /grid route shows it.
 import Component from '@glimmer/component'
 import { LatticeGrid, selectionColumn } from '@ember-lattice/ember'
 import type { LatticeCellSignature } from '@ember-lattice/ember'
-import GridStyles from './grid-styles.gts'
 import { makeTable } from './fixtures.ts'
 import type { TableSpec } from './fixtures.ts'
 
@@ -35,7 +34,8 @@ export default class DemoGrid extends Component {
   table = makeTable(DEMO_SPEC)
 
   <template>
-    <GridStyles />
-    <LatticeGrid @table={{this.table}} @label="Orders" @rowHeight={{32}} />
+    <div style="block-size: 70vh">
+      <LatticeGrid @table={{this.table}} @label="Orders" @rowHeight={{32}} />
+    </div>
   </template>
 }

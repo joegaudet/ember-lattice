@@ -2,9 +2,8 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { find, findAll, render, waitUntil } from '@ember/test-helpers'
-import { a11yAudit } from 'ember-a11y-testing/test-support'
+import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
-import GridStyles from 'test-app/grid/grid-styles'
 import { makeTable } from 'test-app/grid/fixtures'
 import DemoGrid from 'test-app/grid/demo-grid'
 
@@ -14,10 +13,7 @@ module('Grid | render', function (hooks) {
   test('renders the headers and the rows with the ARIA of a grid', async function (assert) {
     const table = makeTable({ rowCount: 5, colCount: 3 })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
     )
 
     assert
@@ -26,6 +22,10 @@ module('Grid | render', function (hooks) {
       .hasAria('label', 'Orders')
       .hasAria('rowcount', '6', 'the data rows plus the header row')
       .hasAria('colcount', '3')
+    assert.dom('.lt-grid-root').doesNotHaveAttribute('role')
+    assert.dom('.lt-grid-root > .lt-grid').exists('the root holds the grid')
+    assert.dom('.lt-grid-root > .lt-overlay').exists('and the overlay, outside role=grid')
+    assert.dom('.lt-grid .lt-overlay').doesNotExist()
     assert.dom('.lt-grid > .lt-scroller').doesNotHaveAttribute('tabindex')
     assert.dom('.lt-header').hasAttribute('role', 'rowgroup')
     assert.dom('.lt-body').hasAttribute('role', 'rowgroup')
@@ -71,7 +71,7 @@ module('Grid | render', function (hooks) {
     assert
       .dom('.lt-row[aria-rowindex="2"] [aria-colindex="1"]')
       .hasAttribute('tabindex', '0', 'the first data cell is the active cell')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 
   test('the demo: 100k rows, 51 columns, selection, pinning, a group and full cells', async function (assert) {
@@ -84,14 +84,13 @@ module('Grid | render', function (hooks) {
     assert
       .dom('.lt-row[aria-rowindex="3"] [data-column-id="c49"]')
       .hasAttribute('data-pinned', 'end')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 
   test('with no @rowHeight, the rows take the computed --lt-row-height', async function (assert) {
     const table = makeTable({ rowCount: 20, colCount: 2 })
     await render(
       <template>
-        <GridStyles />
         <LatticeGrid @table={{table}} @label="Orders" style="--lt-row-height: 40px" />
       </template>,
     )
@@ -100,21 +99,46 @@ module('Grid | render', function (hooks) {
     )
     assert.dom('.lt-header-row').hasStyle({ height: '40px' })
     assert.dom('.lt-row[aria-rowindex="3"]').hasStyle({ height: '40px' })
-    await a11yAudit()
+    await a11yAuditChecked()
+  })
+
+  test('the root has the direction of the grid, so the overlay has it too', async function (assert) {
+    const table = makeTable({ rowCount: 3, colCount: 2 })
+    await render(
+      <template>
+        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} dir="rtl" />
+      </template>,
+    )
+    await waitUntil(() => find('.lt-grid-root')?.getAttribute('dir'))
+    assert.dom('.lt-grid-root').hasAttribute('dir', 'rtl')
+    assert.strictEqual(getComputedStyle(find('.lt-overlay')!).direction, 'rtl')
+    await a11yAuditChecked()
+  })
+
+  test('an LTR grid in an RTL page keeps LTR on the root', async function (assert) {
+    const table = makeTable({ rowCount: 3, colCount: 2 })
+    await render(
+      <template>
+        <div dir="rtl">
+          <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} dir="ltr" />
+        </div>
+      </template>,
+    )
+    await waitUntil(() => find('.lt-grid-root')?.getAttribute('dir'))
+    assert.dom('.lt-grid-root').hasAttribute('dir', 'ltr')
+    assert.strictEqual(getComputedStyle(find('.lt-overlay')!).direction, 'ltr')
+    await a11yAuditChecked()
   })
 
   test('an empty table renders the headers and one tab stop', async function (assert) {
     const table = makeTable({ rowCount: 0, colCount: 3 })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
     )
     assert.dom('.lt-grid').hasAria('rowcount', '1')
     assert.dom('.lt-body .lt-row').doesNotExist()
     assert.strictEqual(findAll('[tabindex="0"]').length, 1, 'one tab stop')
     assert.dom('.lt-header-cell[data-column-id="c0"]').hasAttribute('tabindex', '0')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 })

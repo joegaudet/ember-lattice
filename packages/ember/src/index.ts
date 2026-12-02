@@ -4,6 +4,8 @@ export { CellState, CellStateStore } from './grid/cell-state.ts'
 export type {
   GridCell,
   GridColumn,
+  GridGroupInfo,
+  GridRowModel,
   GridHeader,
   GridHeaderGroup,
   GridRow,
@@ -12,5 +14,11 @@ export type {
   LatticeColumnMeta,
   PinSide,
 } from './grid/types.ts'
+export { GridStateHandle } from './grid/state-host.ts'
+export type { GridCellRef, GridHostState, GridScrollOffset } from './grid/state-host.ts'
 export { selectionColumn } from './grid/selection.gts'
 export type { SelectionColumnDef } from './grid/selection.gts'
+export { default as LatticeList } from './list/lattice-list.gts'
+export type { LatticeListSignature, ListRole, ListTable } from './list/lattice-list.gts'
+export { default as LatticeBoard } from './board/lattice-board.gts'
+export type { LatticeBoardSignature } from './board/lattice-board.gts'

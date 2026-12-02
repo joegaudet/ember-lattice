@@ -7,6 +7,7 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
+import { contrast } from './contrast.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const fixture = pathToFileURL(join(root, 'fixtures/grid.html')).href
@@ -82,6 +83,31 @@ describe('tokens', () => {
   })
 })
 
+test('the grid root holds the grid and the 0 by 0 overlay, and is the overlay position context', async () => {
+  const page = await open()
+  const r = await page.evaluate(() => {
+    const root = document.querySelector('.lt-grid-root')
+    const grid = document.querySelector('.lt-grid')
+    const overlay = document.querySelector('.lt-overlay')
+    const box = overlay.getBoundingClientRect()
+    return {
+      parents: [grid.parentElement === root, overlay.parentElement === root],
+      inGrid: grid.contains(overlay),
+      offsetParent: overlay.offsetParent === root,
+      size: [box.width, box.height],
+      gridHeight: grid.getBoundingClientRect().height,
+      rootHeight: root.getBoundingClientRect().height,
+    }
+  })
+  assert.deepEqual(r.parents, [true, true])
+  assert.equal(r.inGrid, false, 'the overlay is outside role=grid')
+  assert.equal(r.offsetParent, true)
+  assert.deepEqual(r.size, [0, 0])
+  assert.equal(r.gridHeight, r.rootHeight, 'the grid fills the root')
+  assert.equal(r.rootHeight, 300, 'the root fills its container')
+  await page.close()
+})
+
 test('all rules are in @layer lattice, and all selectors have zero specificity', () => {
   const css = readFileSync(join(root, 'dist/lattice.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
   assert.match(css, /^\s*@layer joinery, lattice;/)
@@ -90,7 +116,9 @@ test('all rules are in @layer lattice, and all selectors have zero specificity',
     .replace(/@layer lattice \{[\s\S]*?\n\}/g, '')
     .replace('@layer joinery, lattice;', '')
   assert.equal(outside.trim(), '')
-  const selectors = [...css.matchAll(/^\s*([^@\s{}][^{}]*?)\s*\{/gm)].map(m => m[1])
+  // Keyframe stops (from, to, 50%) are not element selectors.
+  const rules = css.replace(/@keyframes [\w-]+ \{[\s\S]*?\n {2}\}/g, '')
+  const selectors = [...rules.matchAll(/^\s*([^@\s{}][^{}]*?)\s*\{/gm)].map(m => m[1])
   assert.ok(selectors.length > 20)
   for (const list of selectors)
     for (const sel of list.split(/,\s*(?![^()]*\))/)) assert.match(sel.trim(), /^:where\(/, sel)
@@ -146,13 +174,13 @@ describe('sticky layout', () => {
       if (dir === 'ltr') {
         near(r.startBody.left, r.v.left, 'start body')
         near(r.startHeader.left, r.v.left, 'start header')
-        near(r.second.left, r.v.left + 60, 'second pinned')
+        near(r.second.left, r.v.left + 120, 'second pinned')
         near(r.endBody.right, r.v.right, 'end body')
         near(r.endHeader.right, r.v.right, 'end header')
       } else {
         near(r.startBody.right, r.v.right, 'start body')
         near(r.startHeader.right, r.v.right, 'start header')
-        near(r.second.right, r.v.right - 60, 'second pinned')
+        near(r.second.right, r.v.right - 120, 'second pinned')
         near(r.endBody.left, r.v.left, 'end body')
         near(r.endHeader.left, r.v.left, 'end header')
       }
@@ -346,6 +374,161 @@ describe('focus and the resize handle', () => {
     assert.notEqual(r.border, r.plainBg)
     await page.screenshot({ path: join(out, 'forced-colors.png') })
     await page.close()
+  })
+})
+
+describe('server rows (contract section 7)', () => {
+  const skeleton = '.lt-row[aria-busy="true"] .lt-cell[data-loading]:not([data-pinned])'
+  const failed = '.lt-row[data-failed] .lt-cell[data-loading]'
+
+  test('a skeleton cell shows a shimmer bar in --lt-skeleton-bg', async () => {
+    const page = await open()
+    const r = await page.evaluate(sel => {
+      const cell = document.querySelector(sel)
+      const bar = getComputedStyle(cell, '::after')
+      return {
+        token: getComputedStyle(cell).getPropertyValue('--lt-skeleton-bg').trim(),
+        content: bar.content,
+        width: parseFloat(bar.inlineSize),
+        height: parseFloat(bar.blockSize),
+        color: bar.backgroundColor,
+        animation: bar.animationName,
+      }
+    }, skeleton)
+    assert.ok(r.token.length > 0, 'the --lt-skeleton-bg token')
+    assert.notEqual(r.content, 'none')
+    assert.ok(r.width > 10 && r.height > 4, `bar ${r.width} x ${r.height}`)
+    assert.notEqual(r.color, 'rgba(0, 0, 0, 0)')
+    assert.notEqual(r.animation, 'none')
+    await page.close()
+  })
+
+  test('the shimmer does not move with prefers-reduced-motion: reduce', async () => {
+    const page = await open('', { reducedMotion: 'reduce' })
+    const animation = await page.evaluate(
+      sel => getComputedStyle(document.querySelector(sel), '::after').animationName,
+      skeleton,
+    )
+    assert.equal(animation, 'none')
+    await page.close()
+  })
+
+  test('a failed row has a still marker in --lt-failed-fg', async () => {
+    const page = await open()
+    const r = await page.evaluate(sel => {
+      const cells = document.querySelectorAll(sel)
+      const s = getComputedStyle(cells[0])
+      return {
+        token: s.getPropertyValue('--lt-failed-fg').trim(),
+        color: s.color,
+        marker: parseFloat(s.borderInlineStartWidth),
+        markerColor: s.borderInlineStartColor,
+        second: parseFloat(getComputedStyle(cells[1]).borderInlineStartWidth),
+        animation: getComputedStyle(cells[1], '::after').animationName,
+      }
+    }, failed)
+    assert.ok(r.token.length > 0, 'the --lt-failed-fg token')
+    assert.ok(r.marker >= 3, `marker ${r.marker}px`)
+    assert.equal(r.markerColor, r.color)
+    assert.equal(r.second, 0, 'the marker is on the first cell only')
+    assert.equal(r.animation, 'none', 'a failed row does not shimmer')
+    await page.close()
+  })
+
+  for (const mode of ['light', 'dark']) {
+    test(`--lt-failed-fg has 4.5:1 contrast on the row (${mode})`, async t => {
+      const page = await open(mode === 'dark' ? 'dark' : '')
+      const { fg, bg } = await page.evaluate(sel => {
+        const s = getComputedStyle(document.querySelector(sel))
+        return { fg: s.color, bg: s.backgroundColor }
+      }, failed)
+      const ratio = await contrast(page, fg, bg)
+      t.diagnostic(`ratio ${ratio.toFixed(2)}`)
+      assert.ok(ratio >= 4.5, `ratio ${ratio.toFixed(2)}`)
+      await page.close()
+    })
+  }
+})
+
+describe('treegrid group rows', () => {
+  const chevron = async (query, media) => {
+    const page = await open(query, media)
+    const r = await page.evaluate(() =>
+      ['true', 'false'].map(expanded => {
+        const cell = document.querySelector(`.lt-row[aria-expanded="${expanded}"] .lt-cell`)
+        const toggle = cell.querySelector('.lt-group-toggle')
+        const c = getComputedStyle(toggle, '::before')
+        const s = getComputedStyle(cell)
+        return {
+          level: Number(cell.parentElement.getAttribute('aria-level')),
+          content: c.content,
+          transform: c.transform,
+          line: parseFloat(c.borderInlineEndWidth),
+          lineStyle: c.borderInlineEndStyle,
+          lineColor: c.borderInlineEndColor,
+          canvas: getComputedStyle(toggle).backgroundColor,
+          paddingStart: parseFloat(s.paddingInlineStart),
+          paddingLeft: parseFloat(s.paddingLeft),
+          paddingRight: parseFloat(s.paddingRight),
+          indent: parseFloat(s.getPropertyValue('--lt-indent')) * 16,
+          label: getComputedStyle(cell.querySelector('.lt-group-label')).fontWeight,
+        }
+      }),
+    )
+    await page.close()
+    return r
+  }
+
+  test('the toggle shows a chevron that turns with aria-expanded', async () => {
+    const [open1, closed] = await chevron()
+    for (const c of [open1, closed]) {
+      assert.notEqual(c.content, 'none')
+      assert.ok(c.line >= 1.5, `chevron line ${c.line}px`)
+      assert.equal(c.lineStyle, 'solid')
+    }
+    assert.notEqual(open1.transform, closed.transform)
+    assert.ok(Number(open1.label) >= 500, `label weight ${open1.label}`)
+  })
+
+  test('each aria-level indents the group cell by --lt-indent, on the inline start', async () => {
+    for (const dir of ['ltr', 'rtl']) {
+      const [l1, l2] = await chevron(`dir=${dir}`)
+      assert.equal(l2.level - l1.level, 1)
+      assert.ok(l1.indent > 0, 'the --lt-indent token')
+      assert.equal(l2.paddingStart - l1.paddingStart, l1.indent, dir)
+      const [start1, start2] =
+        dir === 'rtl' ? [l1.paddingRight, l2.paddingRight] : [l1.paddingLeft, l2.paddingLeft]
+      assert.equal(start2 - start1, l1.indent, `${dir}: the indent is on the start side`)
+    }
+  })
+
+  test('the chevron points to the inline end when collapsed, also in RTL', async () => {
+    const [, ltr] = await chevron('dir=ltr')
+    const [, rtl] = await chevron('dir=rtl')
+    assert.notEqual(ltr.transform, rtl.transform)
+  })
+
+  test('the chevron stays visible in forced colors', async () => {
+    const [c] = await chevron('', { forcedColors: 'active' })
+    assert.ok(c.line >= 1.5)
+    assert.equal(c.lineStyle, 'solid')
+    assert.notEqual(c.lineColor, c.canvas)
+    assert.notEqual(c.lineColor, 'rgba(0, 0, 0, 0)')
+  })
+
+  test('screenshot of the server rows', async () => {
+    const shots = {
+      light: ['', {}],
+      dark: ['dark', {}],
+      rtl: ['dir=rtl', {}],
+      forced: ['', { forcedColors: 'active' }],
+    }
+    for (const [name, [query, media]] of Object.entries(shots)) {
+      const page = await open(query, media)
+      await page.evaluate(() => (document.querySelector('.lt-scroller').scrollTop = 6 * 32))
+      await page.screenshot({ path: join(out, `${name}-server-rows.png`) })
+      await page.close()
+    }
   })
 })
 

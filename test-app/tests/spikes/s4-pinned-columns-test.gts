@@ -65,7 +65,7 @@ module('Spike | S4 pinned columns', function (hooks) {
       const group = rectOf(find('[aria-rowindex="2"]')!)
       near(assert, header.top, box.top, 'the header row is at the top')
       near(assert, group.top, header.bottom, 'the group row is under the header row')
-      const label = rectOf(find('.lt-group-label')!)
+      const label = rectOf(find('.s4-group-label')!)
       if (dir === 'ltr') near(assert, label.left, box.left, 'the group label is at inline start')
       else near(assert, label.right, box.right, 'the group label is at inline start')
       await a11yAudit()

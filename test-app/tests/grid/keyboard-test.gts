@@ -10,10 +10,9 @@ import {
   triggerKeyEvent,
   waitUntil,
 } from '@ember/test-helpers'
-import { a11yAudit } from 'ember-a11y-testing/test-support'
+import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridColumn, GridRow } from '@ember-lattice/ember'
-import GridStyles from 'test-app/grid/grid-styles'
 import { makeTable } from 'test-app/grid/fixtures'
 
 const ROW_H = 32
@@ -39,10 +38,7 @@ module('Grid | keyboard', function (hooks) {
   test('the arrow keys, Home and End move the active cell and the one tab stop', async function (assert) {
     const table = makeTable({ rowCount: 100, colCount: 4 })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} /></template>,
     )
     await focus(cellAt(2, 1))
     await press('ArrowDown')
@@ -63,16 +59,13 @@ module('Grid | keyboard', function (hooks) {
     await press('ArrowUp')
     assert.deepEqual(activeCell(), [1, 1], 'and stops there')
     assert.strictEqual(findAll('[tabindex="0"]').length, 1, 'one tab stop')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 
   test('Ctrl+End and Ctrl+Home go to the last and the first cell, through the virtual range', async function (assert) {
     const table = makeTable({ rowCount: 10_000, colCount: 4 })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} /></template>,
     )
     await focus(cellAt(2, 1))
     await press('End', { ctrlKey: true })
@@ -85,16 +78,13 @@ module('Grid | keyboard', function (hooks) {
     await press('Home', { ctrlKey: true })
     assert.deepEqual(activeCell(), [1, 1], 'Ctrl+Home')
     assert.strictEqual(findAll('[tabindex="0"]').length, 1, 'one tab stop')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 
   test('PageDown and PageUp move by the rows in view', async function (assert) {
     const table = makeTable({ rowCount: 1000, colCount: 2 })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} /></template>,
     )
     // 400 px of grid, 32 px of header: 11 whole rows in view.
     await focus(cellAt(2, 1))
@@ -102,14 +92,13 @@ module('Grid | keyboard', function (hooks) {
     assert.deepEqual(activeCell(), [13, 1], 'PageDown')
     await press('PageUp')
     assert.deepEqual(activeCell(), [2, 1], 'PageUp')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 
   test('in RTL, ArrowLeft and ArrowRight swap', async function (assert) {
     const table = makeTable({ rowCount: 10, colCount: 3 })
     await render(
       <template>
-        <GridStyles />
         <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} dir="rtl" />
       </template>,
     )
@@ -118,7 +107,7 @@ module('Grid | keyboard', function (hooks) {
     assert.deepEqual(activeCell(), [2, 2], 'ArrowLeft goes to the inline end')
     await press('ArrowRight')
     assert.deepEqual(activeCell(), [2, 1], 'ArrowRight goes to the inline start')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 
   test('Enter and a double click call @onCellActivate with the row and the column', async function (assert) {
@@ -128,7 +117,6 @@ module('Grid | keyboard', function (hooks) {
       calls.push(`${row.id}/${column.id}`)
     await render(
       <template>
-        <GridStyles />
         <LatticeGrid
           @table={{table}}
           @label="Orders"
@@ -141,6 +129,6 @@ module('Grid | keyboard', function (hooks) {
     await press('Enter')
     await doubleClick(cellAt(4, 3))
     assert.deepEqual(calls, ['r1/c1', 'r2/c2'])
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 })

@@ -1,0 +1,54 @@
+{
+  "name": "@ember-lattice/data-graphql",
+  "version": "0.0.0",
+  "description": "A Lattice DataSource over GraphQL Relay connections, for infinite lists. Not built yet; private until it is.",
+  "keywords": [
+    "data-grid",
+    "server-side-row-model",
+    "protocol"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet <joe@joegaudet.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/ember-lattice.git",
+    "directory": "packages/data-graphql"
+  },
+  "homepage": "https://joegaudet.com/ember-lattice/",
+  "bugs": "https://github.com/joegaudet/ember-lattice/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE.md",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "prepack": "node ../../scripts/legal-files.mjs . && tsup"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@ember-lattice/data": "workspace:*",
+    "@ember-lattice/protocol": "workspace:*"
+  },
+  "private": true
+}

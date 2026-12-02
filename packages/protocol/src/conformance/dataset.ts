@@ -1,3 +1,4 @@
+import { LIMITS } from '../limits'
 import type { AllowList, Row } from '../types'
 
 /** ASCII strings and integers only, so every language and database gives the same values. */
@@ -130,3 +131,14 @@ export const peopleRows: Row[] = [
     active: false,
   },
 ]
+
+/** One more distinct `bucket` value than `LIMITS.maxPivotValues`, for the pivot width case. */
+export const wideColumns: AllowList = [
+  { name: 'id', type: 'number', key: true, sort: true, aggregate: ['count'] },
+  { name: 'bucket', type: 'number', group: true },
+]
+
+export const wideRows: Row[] = Array.from({ length: LIMITS.maxPivotValues + 1 }, (_, i) => ({
+  id: i + 1,
+  bucket: i + 1,
+}))

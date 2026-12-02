@@ -34,10 +34,21 @@ export const RESERVED_NAMES: ReadonlySet<string> = new Set([
   'prototype',
 ])
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/
+/**
+ * No string in a request can hold U+0000 (Postgres cannot store it in text) or a lone UTF-16
+ * surrogate (Ruby and Python reject invalid UTF-8). With the `u` flag, `\p{Cs}` matches only a
+ * lone surrogate.
+ */
+const badString = (s: string) => s.includes('\u0000') || /\p{Cs}/u.test(s)
+const BAD_STRING = 'must not contain U+0000 or a lone surrogate'
 
-/** Date-only or date-time, ISO 8601. A date-time without a zone is UTC. */
+/**
+ * Date-only or date-time, ISO 8601. A date-time without a zone is UTC. The written year is 0001
+ * to 9999. The groups are year, month, day, hour, minute, second, fraction, offset hour and
+ * offset minute.
+ */
 export const ISO_DATE =
-  /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})?)?$/
+  /^(?!0000)(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(\.\d{1,9})?)?(?:Z|[+-](\d{2}):(\d{2}))?)?$/
 
 const SCALAR_OPS = new Set<FilterOp>([
   'eq',
@@ -70,8 +81,28 @@ export function aggregateFitsType(fn: AggregateFn, type: ColumnType): boolean {
   return fn === 'sum' || fn === 'avg' ? type === 'number' : true
 }
 
+/**
+ * True when the string has the `ISO_DATE` form and each field exists on the calendar. Hour 24 is
+ * permitted only as `24:00`, `24:00:00` or with a zero fraction (the ISO 8601 end of the day).
+ */
 export function isDateString(value: unknown): value is string {
-  return isString(value) && ISO_DATE.test(value) && !Number.isNaN(Date.parse(value))
+  const m = isString(value) ? ISO_DATE.exec(value) : null
+  if (!m) return false
+  const [y, mo, d, h, mi, s, frac, oh, om] = m.slice(1).map(x => Number(x ?? 0))
+  const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)
+  const days = mo === 2 ? (leap ? 29 : 28) : [4, 6, 9, 11].includes(mo) ? 30 : 31
+  const endOfDay = h === 24 && mi === 0 && s === 0 && frac === 0
+  return (
+    mo >= 1 &&
+    mo <= 12 &&
+    d >= 1 &&
+    d <= days &&
+    (h < 24 || endOfDay) &&
+    mi < 60 &&
+    s < 60 &&
+    oh < 24 &&
+    om < 60
+  )
 }
 
 class Issues {
@@ -158,6 +189,10 @@ class Parser {
       this.err(path, 'too_long', `at most ${max} characters`)
       return undefined
     }
+    if (badString(input)) {
+      this.err(path, 'bad_string', BAD_STRING)
+      return undefined
+    }
     return input
   }
 
@@ -191,6 +226,10 @@ class Parser {
     }
     if (isString(input) && input.length > LIMITS.maxString) {
       this.err(path, 'too_long', `at most ${LIMITS.maxString} characters`)
+      return undefined
+    }
+    if (isString(input) && badString(input)) {
+      this.err(path, 'bad_string', BAD_STRING)
       return undefined
     }
     return input as Scalar
@@ -452,6 +491,10 @@ class Parser {
       const a: Aggregate = { column: col.name, fn: afn }
       if (Object.hasOwn(o, 'as')) {
         const as = o['as']
+        if (isString(as) && badString(as)) {
+          this.err(`${p}.as`, 'bad_string', BAD_STRING)
+          return
+        }
         if (!isString(as) || as.length > 64 || !IDENTIFIER.test(as) || RESERVED_NAMES.has(as)) {
           this.err(`${p}.as`, 'invalid', 'must be an identifier of at most 64 characters')
           return

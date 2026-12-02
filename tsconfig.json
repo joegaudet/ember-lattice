@@ -1,4 +1,20 @@
 {
   "files": [],
-  "references": [{ "path": "./packages/protocol" }]
+  "references": [
+    {
+      "path": "./packages/protocol"
+    },
+    {
+      "path": "./packages/server"
+    },
+    {
+      "path": "./packages/data-fetch"
+    },
+    {
+      "path": "./packages/data-graphql"
+    },
+    {
+      "path": "./packages/data-ag-grid"
+    }
+  ]
 }

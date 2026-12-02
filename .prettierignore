@@ -23,3 +23,7 @@ docs-app/app/templates/components/meta.json
 # Spike code with vendored sources, venvs and Rust build output.
 spikes/
 .upstream/
+
+# The server ports have their own formatters (ruff, rubocop).
+python/
+ruby/

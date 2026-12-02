@@ -1,0 +1,389 @@
+// The server row model (plan 5.2): lazy group levels, a block cache for each group node, server
+// group, aggregate and pivot, the grand total and transactions by route (group path).
+import { cached, tracked } from '@glimmer/tracking'
+import is from '@sindresorhus/is'
+import type { ColumnDef, ExpandedState, TableFeatures } from '@ember-lattice/core'
+import {
+  GROUP_COUNT_KEY,
+  type Aggregate,
+  type GroupKey,
+  type PivotColumn,
+  type RowsRequest,
+  type Transaction,
+} from '@ember-lattice/protocol'
+import { BaseRowModel, type RowModelOptions } from './base.ts'
+import { BlockState } from './block.ts'
+import { BlockCache, checkBlockOptions } from './block-cache.ts'
+import { toRowsRequest } from './request.ts'
+
+export interface ServerRowModelOptions<
+  TFeatures extends TableFeatures,
+  Row extends object,
+> extends RowModelOptions<TFeatures, Row> {
+  /** Rows in one block of each group node. Default 100. */
+  blockSize?: number
+  /** Blocks in the cache of each group node. Default 10. */
+  maxBlocks?: number
+  /** The aggregates of group rows and of the grand total. Each value is under its column id. */
+  aggregate?: ReadonlyArray<Omit<Aggregate, 'as'>>
+  pivot?: RowsRequest['pivot']
+}
+
+/** A group row that a block of a node loaded: its local index and its group key. */
+interface LoadedGroup {
+  index: number
+  key: GroupKey
+}
+
+/** One level of rows: the root, or the children of one group row. */
+class GroupNode<Row> {
+  readonly route: GroupKey[]
+  /** The index of the group row in the parent node. It moves when the parent loads again. */
+  index: number
+  readonly cache: BlockCache<Row>
+  /** The rows of the level, or null before the first block loads. */
+  @tracked count: number | null = null
+  /** The loaded group rows of the level, by group row ID. */
+  @tracked groups = new Map<string, LoadedGroup>()
+  private childrenOf: (node: GroupNode<Row>) => GroupNode<Row>[]
+
+  constructor(
+    route: GroupKey[],
+    index: number,
+    cache: (node: GroupNode<Row>) => BlockCache<Row>,
+    childrenOf: (node: GroupNode<Row>) => GroupNode<Row>[],
+  ) {
+    this.route = route
+    this.index = index
+    this.cache = cache(this)
+    this.childrenOf = childrenOf
+  }
+
+  get level() {
+    return this.route.length
+  }
+
+  /** The expanded child nodes, in index order. They come from the table expanded state. */
+  @cached get children(): GroupNode<Row>[] {
+    return this.childrenOf(this)
+  }
+}
+
+/** A plain column def fits each feature set: the feature options of a def are all optional. */
+const asColumnDef = <TFeatures extends TableFeatures, Row extends object>(def: object) =>
+  def as ColumnDef<TFeatures, Row>
+
+const groupId = (route: readonly GroupKey[]) => `group:${JSON.stringify(route)}`
+
+const sameRoute = (a: readonly GroupKey[], b: readonly GroupKey[]) =>
+  a.length === b.length && a.every((k, i) => k === b[i])
+
+export class ServerRowModel<
+  TFeatures extends TableFeatures,
+  Row extends object,
+> extends BaseRowModel<TFeatures, Row> {
+  readonly blockSize: number
+  private maxBlocks: number
+  private options: ServerRowModelOptions<TFeatures, Row>
+  @tracked private root: GroupNode<Row>
+  /** The aggregates over all rows (the grand total row). */
+  @tracked grandTotal: Record<string, unknown> | undefined = undefined
+  @tracked pivotColumns: PivotColumn[] | undefined = undefined
+  private groupIds = new WeakMap<Row, string>()
+  private key: string | null = null
+  /** The node of each expanded group row that rendered, by group row ID. */
+  private childNodes = new Map<string, GroupNode<Row>>()
+  /** The expanded state when the table has no row expanding feature. */
+  @tracked private ownExpanded: Record<string, boolean> = {}
+  /**
+   * The column defs of the table before the pivot columns.
+   * shortcut: read once; an app `setOptions` that changes the columns is lost at the next pivot change. Read them per change if apps do that.
+   */
+  private baseColumns: ReadonlyArray<ColumnDef<TFeatures, Row>>
+
+  constructor(options: ServerRowModelOptions<TFeatures, Row>) {
+    super(options)
+    this.options = options
+    this.blockSize = options.blockSize ?? 100
+    this.maxBlocks = options.maxBlocks ?? 10
+    checkBlockOptions(this.blockSize, this.maxBlocks)
+    this.baseColumns = this.table.options.columns
+    this.root = this.node([], 0)
+  }
+
+  /** The expanded group rows: `table.state.expanded` when the table has the feature. */
+  private get expanded(): ExpandedState {
+    if (!this.hasExpanding) return this.ownExpanded
+    return (this.table.store.state as { expanded?: ExpandedState }).expanded ?? {}
+  }
+
+  private get hasExpanding() {
+    return is.function(Reflect.get(this.table, 'setExpanded'))
+  }
+
+  private isExpanded(id: string) {
+    const expanded = this.expanded
+    return expanded === true || expanded[id] === true
+  }
+
+  private setExpanded(id: string, open: boolean) {
+    const next = (old: ExpandedState): Record<string, boolean> => {
+      // shortcut: `true` (all expanded) becomes the loaded group rows; rows not loaded collapse.
+      const all = old === true ? this.loadedGroupIds() : { ...old }
+      if (open) all[id] = true
+      else delete all[id]
+      return all
+    }
+    if (this.hasExpanding) {
+      const set = Reflect.get(this.table, 'setExpanded') as (
+        updater: (old: ExpandedState) => ExpandedState,
+      ) => void
+      set.call(this.table, next)
+    } else this.ownExpanded = next(this.ownExpanded)
+  }
+
+  private loadedGroupIds(): Record<string, boolean> {
+    const ids: Record<string, boolean> = {}
+    for (const node of this.nodes()) for (const id of node.groups.keys()) ids[id] = true
+    return ids
+  }
+
+  /** The child nodes of the expanded group rows that `node` has loaded. */
+  private childrenOf = (node: GroupNode<Row>): GroupNode<Row>[] => {
+    const children: GroupNode<Row>[] = []
+    for (const [id, group] of node.groups) {
+      if (!this.isExpanded(id)) continue
+      let child = this.childNodes.get(id)
+      if (!child) {
+        child = this.node([...node.route, group.key], group.index)
+        this.childNodes.set(id, child)
+      }
+      child.index = group.index
+      children.push(child)
+    }
+    return children.sort((a, b) => a.index - b.index)
+  }
+
+  private get groupBy(): readonly string[] {
+    return this.query.grouping ?? []
+  }
+
+  get tree() {
+    return this.groupBy.length > 0
+  }
+
+  private node(route: GroupKey[], index: number): GroupNode<Row> {
+    const make = (node: GroupNode<Row>) => {
+      const { aggregate, pivot } = this.options
+      return new BlockCache<Row>({
+        blockSize: this.blockSize,
+        maxBlocks: this.maxBlocks,
+        request: block =>
+          toRowsRequest(this.query, {
+            range: { start: block.start, end: block.start + this.blockSize },
+            keys: node.route,
+            ...(aggregate && { aggregate }),
+            ...(pivot && { pivot }),
+            count: block.index === 0,
+          }),
+        fetch: (request, signal) => this.source.getRows(request, signal),
+        onLoad: (block, response) => {
+          if (response.count !== undefined) node.count = response.count
+          else if (response.rows.length < this.blockSize)
+            node.count = block.start + response.rows.length
+          if (node.level < this.groupBy.length) {
+            const column = this.groupBy[node.level]!
+            const groups = new Map(node.groups)
+            response.rows.forEach((row, i) => {
+              const key = Reflect.get(row, column) as GroupKey
+              const id = groupId([...node.route, key])
+              this.groupIds.set(row, id)
+              groups.set(id, { index: block.start + i, key })
+            })
+            node.groups = groups
+          }
+          if (node === this.root && block.index === 0) {
+            this.grandTotal = response.total
+            if (response.total) this.groupIds.set(response.total as Row, 'total')
+            this.setPivotColumns(response.pivotColumns)
+          }
+        },
+        onPending: this.onPending,
+      })
+    }
+    return new GroupNode<Row>(route, index, make, this.childrenOf)
+  }
+
+  /** The grand total as an engine row, so the columns of the table read and format it. */
+  get totalRow() {
+    const total = this.grandTotal as Row | undefined
+    return total ? this.engineRow(total, -1) : undefined
+  }
+
+  /**
+   * The pivot result columns become leaf columns of the table, after its own columns: one
+   * header group for each pivot key, with a leaf for each value. The leaf ID is the field.
+   */
+  private setPivotColumns(columns: PivotColumn[] | undefined) {
+    if (JSON.stringify(columns) === JSON.stringify(this.pivotColumns)) return
+    this.pivotColumns = columns
+    const groups = new Map<string, ColumnDef<TFeatures, Row>[]>()
+    for (const column of columns ?? []) {
+      const header = column.keys.map(k => (k === null ? '(blank)' : String(k))).join(' / ')
+      const leaves = groups.get(header) ?? []
+      leaves.push(
+        asColumnDef<TFeatures, Row>({
+          id: column.field,
+          header: column.value,
+          accessorFn: (row: Row) => Reflect.get(row, column.field) as unknown,
+        }),
+      )
+      groups.set(header, leaves)
+    }
+    const pivot = [...groups].map(([header, leaves], i) =>
+      asColumnDef<TFeatures, Row>({ id: `pivot:${i}`, header, columns: leaves }),
+    )
+    this.table.setOptions(old => ({ ...old, columns: [...this.baseColumns, ...pivot] }))
+  }
+
+  /** The display rows of a node: its own rows and the rows of its expanded children. */
+  private lengthOf(node: GroupNode<Row>): number {
+    let length = node.count ?? 1
+    for (const child of node.children) length += this.lengthOf(child)
+    return length
+  }
+
+  private countsKnown(node: GroupNode<Row>): boolean {
+    return node.count !== null && node.children.every(c => this.countsKnown(c))
+  }
+
+  /** The node and the index in the node of a display row. */
+  private locate(
+    index: number,
+    node: GroupNode<Row> = this.root,
+  ): { node: GroupNode<Row>; local: number } {
+    let pos = index
+    for (const child of node.children) {
+      if (pos <= child.index) return { node, local: pos }
+      const rel = pos - child.index - 1
+      const length = this.lengthOf(child)
+      if (rel < length) return this.locate(rel, child)
+      pos -= length
+    }
+    return { node, local: pos }
+  }
+
+  get displayCount(): number {
+    return this.lengthOf(this.root)
+  }
+
+  get rowCount(): number | null {
+    return this.countsKnown(this.root) ? this.displayCount : null
+  }
+
+  rowAt(index: number) {
+    const { node, local } = this.locate(index)
+    const row = node.cache.rowAt(local)
+    return row === undefined ? undefined : this.engineRow(row, index, node.level)
+  }
+
+  protected override rowId(original: Row): string {
+    return this.groupIds.get(original) ?? this.source.getRowId(original)
+  }
+
+  failedAt(index: number): boolean {
+    const { node, local } = this.locate(index)
+    return node.cache.blockOf(local)?.state === BlockState.Failed
+  }
+
+  levelAt(index: number): number {
+    return this.locate(index).node.level + 1
+  }
+
+  groupAt(index: number) {
+    const { node, local } = this.locate(index)
+    const column = this.groupBy[node.level]
+    const row = node.cache.rowAt(local)
+    if (column === undefined || row === undefined) return undefined
+    const key: unknown = Reflect.get(row, column)
+    const count: unknown = Reflect.get(row, GROUP_COUNT_KEY)
+    return {
+      level: node.level + 1,
+      expanded: this.isExpanded(this.rowId(row)),
+      label: `${key === null ? '(blank)' : String(key)} (${String(count)})`,
+    }
+  }
+
+  /** Expand or collapse the group row at a display index. Its rows load when they come in view. */
+  toggleGroup(index: number) {
+    const { node, local } = this.locate(index)
+    const column = this.groupBy[node.level]
+    const row = node.cache.rowAt(local)
+    if (column === undefined || row === undefined) return
+    const id = this.rowId(row)
+    const open = this.isExpanded(id)
+    if (open) {
+      // A group that opens again loads its rows again.
+      this.childNodes.get(id)?.cache.refresh(true)
+      this.childNodes.delete(id)
+    }
+    this.setExpanded(id, !open)
+    this.schedule()
+  }
+
+  protected flush() {
+    const key = this.queryKey
+    if (key !== this.key) {
+      if (this.key !== null) this.reset()
+      this.key = key
+    }
+    // The local range of each node in view.
+    const ranges = new Map<GroupNode<Row>, [number, number]>()
+    const [start, end] = this.range
+    for (let i = start; i < Math.max(end, start + 1); i++) {
+      const { node, local } = this.locate(i)
+      const r = ranges.get(node)
+      ranges.set(node, r ? [Math.min(r[0], local), Math.max(r[1], local + 1)] : [local, local + 1])
+    }
+    for (const [node, [from, to]] of ranges) node.cache.ensure(from, to)
+  }
+
+  private reset() {
+    this.clear(this.root)
+    this.childNodes.clear()
+    this.root = this.node([], 0)
+    this.grandTotal = undefined
+  }
+
+  private clear(node: GroupNode<Row>) {
+    node.cache.refresh(true)
+    for (const child of node.children) this.clear(child)
+  }
+
+  private nodes(node: GroupNode<Row> = this.root): GroupNode<Row>[] {
+    return [node, ...node.children.flatMap(c => this.nodes(c))]
+  }
+
+  /** Load the rows again. Without `purge` the old rows stay on screen until the new rows come. */
+  refresh({ purge = false }: { purge?: boolean } = {}) {
+    if (purge) this.reset()
+    else for (const node of this.nodes()) node.cache.refresh(false)
+    this.schedule()
+  }
+
+  retryFailed() {
+    for (const node of this.nodes()) node.cache.retryFailed()
+  }
+
+  /** Apply a transaction to the node of its route. Adds and removes reload that node. */
+  applyTransaction(tx: Transaction<Row>) {
+    const route = tx.route ?? []
+    const node = this.nodes().find(n => sameRoute(n.route, route))
+    if (!node) return
+    if (tx.update?.length) node.cache.update(tx.update, row => this.rowId(row))
+    if (tx.add?.length || tx.remove?.length) {
+      node.cache.refresh(false)
+      this.schedule()
+    }
+  }
+}

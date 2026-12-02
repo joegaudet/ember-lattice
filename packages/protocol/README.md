@@ -47,10 +47,16 @@ Limit the request body size before you parse it.
 | `group.by` and `pivot.by`                    | 16              |
 | Rows in one page                             | 10000           |
 | String value, search and cursor (characters) | 1024, 256, 4096 |
+| Distinct pivot values in the scope           | 200             |
+
+No string in a request can contain U+0000 (error code `bad_string`). A date has a year from
+0001 to 9999. The pivot limit depends on the data, so `evaluate` checks it at run time (error
+code `pivot_too_wide`). A server counts the distinct pivot values before it builds the SQL.
 
 ## Conformance
 
-The suite is in `conformance/cases.v1.json`, which the package ships. The Node server can use
+The suite is in `conformance/cases.v1.json`, which the package ships. It has more than one
+dataset: each case names its dataset. The Node server can use
 `checkCase(case, handler)`. The Ruby and Python ports read the JSON file and follow these
 rules:
 

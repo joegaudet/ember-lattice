@@ -3,10 +3,9 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { find, render, rerender, scrollTo } from '@ember/test-helpers'
-import { a11yAudit } from 'ember-a11y-testing/test-support'
+import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { LatticeColumnMeta } from '@ember-lattice/ember'
-import GridStyles from 'test-app/grid/grid-styles'
 import { BadgeCell } from 'test-app/grid/demo-grid'
 import { makeTable } from 'test-app/grid/fixtures'
 
@@ -23,10 +22,7 @@ module('Grid | performance', function (hooks) {
     for (let col = 1; col <= 20; col++) lattice[col] = { cell: BadgeCell }
     const table = makeTable({ rowCount: 1_000_000, colCount: 200, lattice })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
     )
     const scroller = find('.lt-scroller') as HTMLElement
     const step = scroller.clientHeight
@@ -47,6 +43,6 @@ module('Grid | performance', function (hooks) {
     console.log(`Grid perf ${JSON.stringify(result)}`)
     assert.true(find('.lt-body .lt-row') !== null, 'rows render')
     assert.true(result.medianMs > 0, `median ${result.medianMs} ms for ${JUMPS} jumps`)
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 })

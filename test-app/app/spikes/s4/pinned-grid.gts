@@ -58,51 +58,51 @@ export default class PinnedGrid extends Component<{ Args: { dir: 'ltr' | 'rtl' }
     <style>
       @layer lattice {
         :where(.s4-scroller) {
-          --lt-row-height: 32px;
-          --lt-pinned-shadow: 0 0 0 1px GrayText;
+          --s4-row-height: 32px;
+          --s4-pinned-shadow: 0 0 0 1px GrayText;
           overflow: auto;
           block-size: 300px;
           inline-size: 600px;
           scrollbar-width: none;
         }
-        :where(.s4-scroller .lt-grid) {
+        :where(.s4-scroller .s4-grid) {
           inline-size: 4300px;
         }
-        :where(.s4-scroller .lt-row) {
+        :where(.s4-scroller .s4-row) {
           display: flex;
-          block-size: var(--lt-row-height);
+          block-size: var(--s4-row-height);
           inline-size: 4300px;
         }
-        :where(.s4-scroller .lt-header) {
+        :where(.s4-scroller .s4-header) {
           position: sticky;
           inset-block-start: 0;
           z-index: 2;
           background: Canvas;
         }
-        :where(.s4-scroller .lt-group) {
+        :where(.s4-scroller .s4-group) {
           position: sticky;
-          inset-block-start: var(--lt-row-height);
+          inset-block-start: var(--s4-row-height);
           z-index: 2;
           background: Canvas;
         }
-        :where(.s4-scroller .lt-cell) {
+        :where(.s4-scroller .s4-cell) {
           flex: none;
           inline-size: 100px;
           background: Canvas;
         }
-        :where(.s4-scroller .lt-pinned) {
+        :where(.s4-scroller .s4-pinned) {
           position: sticky;
           z-index: 1;
-          box-shadow: var(--lt-pinned-shadow);
+          box-shadow: var(--s4-pinned-shadow);
         }
-        :where(.s4-scroller .lt-spacer) {
+        :where(.s4-scroller .s4-spacer) {
           flex: none;
         }
-        :where(.s4-scroller .lt-group-cell) {
+        :where(.s4-scroller .s4-group-cell) {
           flex: none;
           inline-size: 100%;
         }
-        :where(.s4-scroller .lt-group-label) {
+        :where(.s4-scroller .s4-group-label) {
           display: inline-block;
           position: sticky;
           inset-inline-start: 0;
@@ -112,16 +112,16 @@ export default class PinnedGrid extends Component<{ Args: { dir: 'ltr' | 'rtl' }
     <div class="s4-scroller" dir={{@dir}} {{on "scroll" this.onScroll}}>
       <div
         role="grid"
-        class="lt-grid"
+        class="s4-grid"
         aria-label="Spike S4 grid"
         aria-rowcount={{ARIA_ROW_COUNT}}
         aria-colcount={{COL_COUNT}}
       >
-        <div role="row" class="lt-row lt-header" aria-rowindex="1">
+        <div role="row" class="s4-row s4-header" aria-rowindex="1">
           {{#each START_COLS as |col|}}
             <div
               role="columnheader"
-              class="lt-cell lt-pinned"
+              class="s4-cell s4-pinned"
               aria-colindex={{col}}
               style={{pinStart col}}
             >
@@ -129,15 +129,15 @@ export default class PinnedGrid extends Component<{ Args: { dir: 'ltr' | 'rtl' }
               {{col}}
             </div>
           {{/each}}
-          <div class="lt-spacer" style={{this.spacerBefore}}></div>
+          <div class="s4-spacer" style={{this.spacerBefore}}></div>
           {{#each this.middleCols key="@identity" as |col|}}
-            <div role="columnheader" class="lt-cell" aria-colindex={{col}}>Column {{col}}</div>
+            <div role="columnheader" class="s4-cell" aria-colindex={{col}}>Column {{col}}</div>
           {{/each}}
-          <div class="lt-spacer" style={{this.spacerAfter}}></div>
+          <div class="s4-spacer" style={{this.spacerAfter}}></div>
           {{#each END_COLS as |col|}}
             <div
               role="columnheader"
-              class="lt-cell lt-pinned"
+              class="s4-cell s4-pinned"
               aria-colindex={{col}}
               style={{pinEnd col}}
             >
@@ -146,36 +146,36 @@ export default class PinnedGrid extends Component<{ Args: { dir: 'ltr' | 'rtl' }
             </div>
           {{/each}}
         </div>
-        <div role="row" class="lt-row lt-group" aria-rowindex="2">
-          <div role="gridcell" class="lt-group-cell" aria-colindex="1" aria-colspan={{COL_COUNT}}>
-            <span class="lt-group-label">Group A</span>
+        <div role="row" class="s4-row s4-group" aria-rowindex="2">
+          <div role="gridcell" class="s4-group-cell" aria-colindex="1" aria-colspan={{COL_COUNT}}>
+            <span class="s4-group-label">Group A</span>
           </div>
         </div>
         {{#each DATA_ROWS as |row|}}
-          <div role="row" class="lt-row" aria-rowindex={{row}}>
+          <div role="row" class="s4-row" aria-rowindex={{row}}>
             {{#each START_COLS as |col|}}
               <div
                 role="gridcell"
-                class="lt-cell lt-pinned"
+                class="s4-cell s4-pinned"
                 aria-colindex={{col}}
                 tabindex={{focusable row col}}
                 style={{pinStart col}}
               >{{row}}:{{col}}</div>
             {{/each}}
-            <div class="lt-spacer" style={{this.spacerBefore}}></div>
+            <div class="s4-spacer" style={{this.spacerBefore}}></div>
             {{#each this.middleCols key="@identity" as |col|}}
               <div
                 role="gridcell"
-                class="lt-cell"
+                class="s4-cell"
                 aria-colindex={{col}}
                 tabindex="-1"
               >{{row}}:{{col}}</div>
             {{/each}}
-            <div class="lt-spacer" style={{this.spacerAfter}}></div>
+            <div class="s4-spacer" style={{this.spacerAfter}}></div>
             {{#each END_COLS as |col|}}
               <div
                 role="gridcell"
-                class="lt-cell lt-pinned"
+                class="s4-cell s4-pinned"
                 aria-colindex={{col}}
                 tabindex="-1"
                 style={{pinEnd col}}

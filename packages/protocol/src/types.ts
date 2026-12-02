@@ -191,5 +191,9 @@ export type IssueCode =
   | 'too_many_keys'
   | 'too_deep'
   | 'too_long'
+  /** A string holds U+0000. Postgres cannot store it. */
+  | 'bad_string'
+  /** The scope has more distinct pivot values than `LIMITS.maxPivotValues`. */
+  | 'pivot_too_wide'
 
 export type ParseResult<T> = { ok: true; value: T } | { ok: false; errors: ProtocolIssue[] }

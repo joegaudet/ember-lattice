@@ -19,6 +19,11 @@ export const LIMITS = {
   maxString: 1024,
   maxSearch: 256,
   maxCursor: 4096,
+  /**
+   * Distinct `pivot.by` value tuples in the scope of a request. The values come from the data, so
+   * `evaluate` checks this at run time. A server counts them before it builds the pivot SQL.
+   */
+  maxPivotValues: 200,
   /** `parseRowsRequest` stops after this many errors. */
   maxErrors: 50,
 } as const

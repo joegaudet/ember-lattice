@@ -1,0 +1,75 @@
+# @ember-lattice/data
+
+Row models for Lattice: client, infinite, cursor, server and viewport, over one `DataSource`
+interface, with block caches, transactions and live updates. The design is in
+[ADR 0010](../../docs/adr/0010-row-models.md).
+
+Part of [Lattice](https://joegaudet.com/ember-lattice/). Not released yet.
+
+## A row model on the grid
+
+Make the table in manual mode. The server sorts, filters and groups the rows.
+
+```ts
+import { constructTable } from '@ember-lattice/core'
+import { InfiniteRowModel } from '@ember-lattice/data'
+import { fetchDataSource } from '@ember-lattice/data-fetch'
+
+const table = constructTable({
+  features,
+  columns,
+  data: [],
+  manualSorting: true,
+  manualFiltering: true,
+  manualGrouping: true,
+})
+const source = fetchDataSource({ url: '/people/rows', getRowId: row => String(row.id) })
+const rows = new InfiniteRowModel({ source, table, blockSize: 100, maxBlocks: 10 })
+```
+
+```hbs
+<LatticeGrid @table={{this.table}} @rowModel={{this.rows}} @label='People' />
+```
+
+## Row models
+
+| Model              | Use it for                                                                  |
+| ------------------ | --------------------------------------------------------------------------- |
+| `loadAllRows`      | Small sets. It loads all rows; give them to `constructTable({ data })`.     |
+| `InfiniteRowModel` | Big flat sets. Offset blocks, an LRU block cache, and abort on fast scroll. |
+| `CursorRowModel`   | Lists and deep scroll. Keyset blocks in two directions from an anchor.      |
+| `ServerRowModel`   | Server groups, aggregates and pivot. Group rows expand lazily.              |
+| `ViewportRowModel` | Live data at a high rate. Only the rows in view, with pushed changes.       |
+
+Each model has `refresh({ purge })`, `retryFailed()`, `applyTransaction(tx)` and
+`applyTransactionAsync(tx)`. The async form applies all the transactions of one frame in one
+update. Call `disconnect()` on a viewport model to stop its live updates.
+
+## Column filters
+
+A column filter value becomes one filter leaf:
+
+- A string is `contains`.
+- A number or a boolean is `eq`.
+- An array is `in`.
+- `{ op, value }` is that op, for example `{ op: 'between', value: [1, 9] }`.
+
+## A data source
+
+```ts
+interface DataSource<Row> {
+  capabilities: DataSourceCapabilities
+  getRows(request: RowsRequest, signal: AbortSignal): Promise<RowsResponse<Row>>
+  subscribe?(onChange: (tx: Transaction<Row>) => void): () => void
+  mutate?(ops: RowOp<Row>[]): Promise<MutateResult<Row>>
+  getRowId(row: Row): string
+}
+```
+
+`arrayDataSource(rows, allowList)` is a source over rows in memory, for tests and demos. Its
+`push(tx)` sends a transaction to the subscribers, as a server does.
+
+## Block states
+
+A Switchyard machine runs each block: `idle`, `loading`, `loaded`, `stale`, `reloading` and
+`failed`. Only the load path uses the machine. Scroll and render read tracked fields.

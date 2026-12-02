@@ -6,10 +6,9 @@ import { click, find, findAll, focus, render, scrollTo, waitUntil } from '@ember
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
-import { a11yAudit } from 'ember-a11y-testing/test-support'
+import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { LatticeCellSignature } from '@ember-lattice/ember'
-import GridStyles from 'test-app/grid/grid-styles'
 import { makeTable } from 'test-app/grid/fixtures'
 
 const ROW_H = 32
@@ -53,7 +52,6 @@ module('Grid | row recycling', function (hooks) {
     const table = makeTable({ rowCount: 100_000, colCount: 3 })
     await render(
       <template>
-        <GridStyles />
         <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} @overscan={{2}} />
       </template>,
     )
@@ -77,16 +75,13 @@ module('Grid | row recycling', function (hooks) {
     const rect = row.getBoundingClientRect()
     const body = find('.lt-scroller')!.getBoundingClientRect()
     assert.true(rect.top >= body.top - 1 && rect.bottom <= body.bottom + 1, 'the row is in view')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 
   test('a stateful full cell does not carry its state to another row', async function (assert) {
     const table = makeTable({ rowCount: 10_000, colCount: 3, lattice: { 1: { cell: ExpandCell } } })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} /></template>,
     )
     await click(`${'.lt-row[aria-rowindex="4"]'} [data-column-id="c1"] button`)
     assert
@@ -104,16 +99,13 @@ module('Grid | row recycling', function (hooks) {
     assert
       .dom(cellIn(4, 'c1'))
       .hasText('More', 'local state goes away with the row, as ADR 0002 says')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 
   test('cell.state keeps the state by row ID and column ID under recycling', async function (assert) {
     const table = makeTable({ rowCount: 10_000, colCount: 3, lattice: { 1: { cell: StoreCell } } })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} /></template>,
     )
     await click(`.lt-row[aria-rowindex="4"] [data-column-id="c1"] button`)
     await scrollTo(SCROLLER, 0, 3000 * ROW_H)
@@ -126,16 +118,13 @@ module('Grid | row recycling', function (hooks) {
     )
     await scrollTo(SCROLLER, 0, 0)
     assert.dom(cellIn(4, 'c1')).hasText('Less', 'the state comes back with its row')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 
   test('the focused cell survives a far scroll and back, with DOM focus kept', async function (assert) {
     const table = makeTable({ rowCount: 100_000, colCount: 3 })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} /></template>,
     )
     await focus(cellIn(4, 'c1')!)
     const focused = document.activeElement
@@ -154,22 +143,19 @@ module('Grid | row recycling', function (hooks) {
     assert.strictEqual(document.activeElement, focused, 'it keeps DOM focus after the scroll back')
     assert.strictEqual(findAll('.lt-row[aria-rowindex="4"]').length, 1, 'the held row renders once')
     assert.strictEqual(findAll('[tabindex="0"]').length, 1, 'one tab stop')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 
   test('a held row far outside the range does not grow the scroll area', async function (assert) {
     const table = makeTable({ rowCount: 1000, colCount: 3 })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} /></template>,
     )
     const scroller = find(SCROLLER)!
     const height = scroller.scrollHeight
     await scrollTo(SCROLLER, 0, 500 * ROW_H)
     await waitUntil(() => rowIndexes().some(i => i > 400))
     assert.strictEqual(scroller.scrollHeight, height, 'the scroll height is the same')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 })

@@ -9,6 +9,9 @@ const emberFiles = [
   'packages/virtual/**',
   'packages/ember/**',
   'packages/test-support/**',
+  'packages/data/**',
+  'packages/state/**',
+  'packages/data-warp-drive/**',
   'test-app/**',
 ]
 
@@ -20,6 +23,8 @@ export default tseslint.config(
       '**/*.d.ts',
       'docs/**',
       'spikes/**',
+      'python/**',
+      'ruby/**',
       '.upstream/**',
       'test-app/config/**',
       'test-app/tmp/**',

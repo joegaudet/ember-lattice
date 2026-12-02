@@ -1,4 +1,5 @@
 import { isArray, isBoolean, isNull, isNumber, isString } from '@sindresorhus/is'
+import { LIMITS } from './limits'
 import { aggregateKey, parseRowsRequest } from './parse'
 import {
   GROUP_COUNT_KEY,
@@ -16,7 +17,10 @@ import {
   type SortItem,
 } from './types'
 
-/** `evaluate` throws this when the request fails `parseRowsRequest`, or the cursor is bad. */
+/**
+ * `evaluate` throws this when the request fails `parseRowsRequest`, the cursor is bad, or the scope
+ * has more distinct pivot values than `LIMITS.maxPivotValues`.
+ */
 export class ProtocolValidationError extends Error {
   constructor(readonly errors: ProtocolIssue[]) {
     super(errors.map(e => `${e.path}: ${e.code}: ${e.message}`).join('; '))
@@ -223,6 +227,10 @@ export function evaluate(
     const combos = groupRows(scope, pivot.by)
       .map(g => g.keys)
       .sort((a, b) => compareTuples(a, b, pkeys))
+    if (combos.length > LIMITS.maxPivotValues) {
+      const message = `${combos.length} distinct pivot values; at most ${LIMITS.maxPivotValues}`
+      throw new ProtocolValidationError([{ path: 'pivot', code: 'pivot_too_wide', message }])
+    }
     pivotColumns = combos.flatMap(k =>
       pivot.values.map(v => ({
         field: JSON.stringify([...k, aggregateKey(v)]),
@@ -246,6 +254,7 @@ export function evaluate(
   // 4. The rows of the level: group rows, one pivot row, or leaf rows. Object.fromEntries never calls a
   // `__proto__` setter, so a data value cannot change a prototype.
   let out: Row[]
+  let project = (r: Row) => r
   let tuple: (r: Row) => Value[]
   let outKeys: SortKey[]
   if (keys.length < by.length) {
@@ -279,7 +288,9 @@ export function evaluate(
       : allowList.map(c => c.name)
     outKeys = leafKeys
     tuple = leafTuple
-    out = scope.map(r => Object.fromEntries(names.map(n => [n, cell(r, n)])))
+    // Project only the page: the cursor needs the sort values of the full row.
+    out = scope
+    project = r => Object.fromEntries(names.map(n => [n, cell(r, n)]))
   }
 
   // 5. Page.
@@ -311,7 +322,7 @@ export function evaluate(
     if (from > 0 && to > from) c.prev = JSON.stringify(tuple(out[from]!))
     res.cursor = c
   }
-  res.rows = out.slice(from, to)
+  res.rows = out.slice(from, to).map(project)
   if (req.count === true || to >= out.length) res.count = out.length
   if (pivotColumns) res.pivotColumns = pivotColumns
   if (req.aggregate.length > 0) res.total = Object.fromEntries(aggs(scope, req.aggregate))

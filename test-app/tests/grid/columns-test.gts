@@ -1,10 +1,17 @@
 // LatticeGrid: column virtualization, pinned columns and RTL (ADR 0004).
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { find, findAll, focus, render, scrollTo, triggerKeyEvent } from '@ember/test-helpers'
-import { a11yAudit } from 'ember-a11y-testing/test-support'
+import {
+  find,
+  findAll,
+  focus,
+  render,
+  scrollTo,
+  settled,
+  triggerKeyEvent,
+} from '@ember/test-helpers'
+import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
-import GridStyles from 'test-app/grid/grid-styles'
 import { makeTable } from 'test-app/grid/fixtures'
 
 const SCROLLER = '.lt-scroller'
@@ -20,10 +27,7 @@ module('Grid | columns', function (hooks) {
   test('renders only the center columns in view, with spacers that keep the row width', async function (assert) {
     const table = makeTable({ rowCount: 20, colCount: 50 })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
     )
     assert.dom('.lt-grid').hasAria('colcount', '50')
     const row = find('.lt-body .lt-row[aria-rowindex="3"]')!
@@ -40,16 +44,13 @@ module('Grid | columns', function (hooks) {
     const spacers = findAll('.lt-body .lt-row[aria-rowindex="3"] > .lt-spacer')
     assert.true(spacers.length >= 1, 'a spacer stands for the columns that are not rendered')
     assert.dom(spacers[0]).hasAria('hidden', 'true')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 
   test('the active cell stays in the DOM after a far scroll on both axes: one tab stop', async function (assert) {
     const table = makeTable({ rowCount: 10_000, colCount: 50 })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
     )
     const cell = find('.lt-row[aria-rowindex="3"] > [aria-colindex="2"]')!
     await focus(cell)
@@ -58,22 +59,56 @@ module('Grid | columns', function (hooks) {
     assert.strictEqual(document.activeElement, cell, 'the active cell keeps DOM focus')
     await triggerKeyEvent(cell, 'keydown', 'ArrowRight')
     assert.dom(document.activeElement).hasAria('colindex', '3')
-    await a11yAudit()
+    await a11yAuditChecked()
+  })
+
+  test('a column range change does not move the focused cell: no blur, same element', async function (assert) {
+    const table = makeTable({ rowCount: 20, colCount: 50 })
+    await render(
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+    )
+    // Columns are 100 px. At scrollLeft 350 the range starts at column index 2 (overscan 1),
+    // so columns 0 and 1 leave before it: a keyed list then moves the cell of column 2.
+    const cell = find('.lt-row[aria-rowindex="3"] > [aria-colindex="3"]')!
+    await focus(cell)
+    let blurs = 0
+    cell.addEventListener('focusout', () => blurs++)
+    await scrollTo(SCROLLER, 350, 0)
+    const now = colIndexes(find('.lt-body .lt-row[aria-rowindex="3"]')!)
+    assert.true(!now.includes(1) && !now.includes(2), `the range moved (${now.join(', ')})`)
+    assert.strictEqual(blurs, 0, 'the cell did not lose the focus')
+    assert.strictEqual(document.activeElement, cell, 'the cell keeps DOM focus')
+    await scrollTo(SCROLLER, 2500, 0)
+    assert.strictEqual(blurs, 0, 'a far scroll does not move it either')
+    assert.strictEqual(document.activeElement, cell)
+    await a11yAuditChecked()
+  })
+
+  test('a script blur() on the active cell is a real blur: the grid does not take the focus back', async function (assert) {
+    const table = makeTable({ rowCount: 20, colCount: 5 })
+    await render(
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+    )
+    const cell = find('.lt-row[aria-rowindex="3"] > [aria-colindex="2"]') as HTMLElement
+    await focus(cell)
+    cell.blur()
+    await settled()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    assert.notStrictEqual(document.activeElement, cell, 'the focus stays out')
+    assert.dom(cell).hasAttribute('tabindex', '0', 'the cell is still the tab stop')
+    await a11yAuditChecked()
   })
 
   test('ArrowRight to a column outside the range scrolls it into view', async function (assert) {
     const table = makeTable({ rowCount: 10, colCount: 50 })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
     )
     await focus('.lt-row[aria-rowindex="2"] > [aria-colindex="1"]')
     await triggerKeyEvent(document.activeElement!, 'keydown', 'End')
     assert.dom(document.activeElement).hasAria('colindex', '50')
     assert.true(find(SCROLLER)!.scrollLeft > 4000, 'the grid scrolled to the last column')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 
   for (const dir of ['ltr', 'rtl'] as const) {
@@ -87,7 +122,6 @@ module('Grid | columns', function (hooks) {
       })
       await render(
         <template>
-          <GridStyles />
           <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} dir={{dir}} />
         </template>,
       )
@@ -116,7 +150,7 @@ module('Grid | columns', function (hooks) {
       const middle = colIndexes(find('.lt-row[aria-rowindex="5"]')!)
       assert.false(middle.includes(3), 'the first middle column left the range')
       assert.true(middle.includes(18), `the range follows the scroll (${middle.join(', ')})`)
-      await a11yAudit()
+      await a11yAuditChecked()
     })
   }
 })

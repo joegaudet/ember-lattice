@@ -2,9 +2,8 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { find, findAll, render, rerender } from '@ember/test-helpers'
-import { a11yAudit } from 'ember-a11y-testing/test-support'
+import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
-import GridStyles from 'test-app/grid/grid-styles'
 import { makeTable } from 'test-app/grid/fixtures'
 
 const headerIds = (row = '.lt-header-row:last-child') =>
@@ -16,10 +15,7 @@ module('Grid | headers', function (hooks) {
   test('a hidden column is not rendered and not counted', async function (assert) {
     const table = makeTable({ rowCount: 5, colCount: 3 })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
     )
     table.setColumnVisibility({ c1: false })
     await rerender()
@@ -30,16 +26,13 @@ module('Grid | headers', function (hooks) {
     table.setColumnVisibility({})
     await rerender()
     assert.deepEqual(headerIds(), ['c0', 'c1', 'c2'], 'the column comes back')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 
   test('header groups give one header row each, and a group header has aria-colspan', async function (assert) {
     const table = makeTable({ rowCount: 5, colCount: 4, groups: [{ header: 'Group A', size: 2 }] })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
     )
     const rows = findAll('.lt-header .lt-header-row')
     assert.strictEqual(rows.length, 2, 'two header rows')
@@ -68,6 +61,6 @@ module('Grid | headers', function (hooks) {
       Math.abs(groupRect.bottom - leaf.top) < 1,
       'the leaf header row is under the group row',
     )
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 })

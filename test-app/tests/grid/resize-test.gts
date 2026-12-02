@@ -2,9 +2,14 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { click, find, focus, render, triggerEvent, triggerKeyEvent } from '@ember/test-helpers'
-import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { LatticeGrid } from '@ember-lattice/ember'
-import GridStyles from 'test-app/grid/grid-styles'
+import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+import {
+  columnSizingFeature,
+  constructTable,
+  emberReactivityBindings,
+  tableFeatures,
+} from '@ember-lattice/core'
+import { LatticeGrid, selectionColumn } from '@ember-lattice/ember'
 import { makeTable } from 'test-app/grid/fixtures'
 
 const HANDLE = '.lt-header-cell[data-column-id="c1"] .lt-resize-handle'
@@ -18,7 +23,6 @@ module('Grid | column resize', function (hooks) {
       const table = makeTable({ rowCount: 10, colCount: 3 })
       await render(
         <template>
-          <GridStyles />
           <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} dir={{dir}} />
         </template>,
       )
@@ -43,17 +47,14 @@ module('Grid | column resize', function (hooks) {
       assert.dom('.lt-row[aria-rowindex="2"] [data-column-id="c1"]').hasStyle({ width: '130px' })
       assert.dom(HANDLE).hasAria('valuenow', '130')
       assert.deepEqual(table.atoms.sorting.get(), [], 'the drag does not sort')
-      await a11yAudit()
+      await a11yAuditChecked()
     })
   }
 
   test('ArrowRight and ArrowLeft on the separator resize by 10 px', async function (assert) {
     const table = makeTable({ rowCount: 10, colCount: 3 })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
     )
     await focus(HANDLE)
     await triggerKeyEvent(HANDLE, 'keydown', 'ArrowRight')
@@ -65,6 +66,38 @@ module('Grid | column resize', function (hooks) {
     assert.strictEqual(document.activeElement, find(HANDLE), 'the separator keeps the focus')
     await click(HANDLE)
     assert.deepEqual(table.atoms.sorting.get(), [], 'a click on the separator does not sort')
-    await a11yAudit()
+    await a11yAuditChecked()
+  })
+
+  test('a column with enableResizing: false has no separator', async function (assert) {
+    const table = makeTable({ rowCount: 10, colCount: 2, before: [selectionColumn()] })
+    await render(
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+    )
+    assert
+      .dom('.lt-header-cell[data-column-id="__lattice_select"] .lt-resize-handle')
+      .doesNotExist()
+    assert.dom(HANDLE).exists('the other columns have one')
+    await a11yAuditChecked()
+  })
+
+  test('a table without the column resizing feature has no separators', async function (assert) {
+    const table = constructTable({
+      features: tableFeatures({
+        coreReactivityFeature: emberReactivityBindings(),
+        columnSizingFeature,
+      }),
+      columns: [
+        { id: 'a', accessorKey: 'a', header: 'A' },
+        { id: 'b', accessorKey: 'b', header: 'B' },
+      ],
+      data: [{ a: 'one', b: 'two' }],
+    })
+    await render(
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+    )
+    assert.dom('.lt-header-cell').exists({ count: 2 })
+    assert.dom('.lt-resize-handle').doesNotExist()
+    await a11yAuditChecked()
   })
 })

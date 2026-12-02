@@ -12,6 +12,7 @@ columns, and it uses the ARIA grid pattern. The contract is in `docs/m2-grid-con
 ```gts
 import {
   columnPinningFeature,
+  columnResizingFeature,
   columnSizingFeature,
   constructTable,
   createSortedRowModel,
@@ -26,6 +27,7 @@ import { LatticeGrid, selectionColumn } from '@ember-lattice/ember'
 const features = tableFeatures({
   coreReactivityFeature: emberReactivityBindings(),
   columnPinningFeature,
+  columnResizingFeature,
   columnSizingFeature,
   rowSelectionFeature,
   rowSortingFeature,
@@ -44,7 +46,7 @@ const table = constructTable({
 })
 
 <template>
-  <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} @overscan={{4}} />
+  <LatticeGrid @table={{table}} @label='Orders' @rowHeight={{32}} @overscan={{4}} />
 </template>
 ```
 
@@ -58,8 +60,18 @@ const table = constructTable({
 - `@getRowId`: the ID of a row. Default: the table row ID.
 - `@onCellActivate`: the grid calls it on Enter or a double click on a data cell, with
   `{ row, column }`.
+- `@rowModel`: a row model from `@ember-lattice/data` (infinite, cursor, server or viewport).
+  The grid then shows the rows of the model, not `table.getRowModel()`. Rows that are not
+  loaded show as skeleton rows. Contract: `docs/m2-grid-contract.md`, section 7.
+- `@stateHost`: a handle from `LatticeGrid.stateHost()`. The grid saves and restores the
+  scroll offset and the active cell through it. Give the same handle to
+  `persistGridState({ host })`. Make it before the grid renders (ADR 0011).
 
-Give the grid a size with CSS (for example `block-size` on `.lt-grid`). Load the styles of
+### Size
+
+The theme gives `.lt-grid-root` and `.lt-grid` a `block-size` of `100%`. The root must have a
+parent with a height, or the grid has no height and cannot virtualize. Give the parent a
+height with CSS, or set `block-size` on `.lt-grid-root`. Load the styles of
 `@ember-lattice/theme`: the grid needs them for its layout.
 
 ### Features
@@ -69,8 +81,9 @@ that feature.
 
 - Sorting (`rowSortingFeature`): click a header. Shift+click adds a column to the sort. Enter
   on a header also sorts.
-- Column sizing (`columnSizingFeature`): drag the separator at the end of a header, or focus
-  it and push ArrowLeft or ArrowRight (10 px).
+- Column resizing (`columnResizingFeature` and `columnSizingFeature`): the grid shows a
+  resize handle only when the table has `columnResizingFeature`. Drag the separator at the
+  end of a header, or focus it and push ArrowLeft or ArrowRight (10 px).
 - Column order (`columnOrderingFeature`): drag a header to a different header.
 - Pinning (`columnPinningFeature`): pinned columns stay at the inline start or the inline end.
 - Visibility (`columnVisibilityFeature`): the grid shows only the visible columns.
@@ -103,6 +116,10 @@ class Expand extends Component<LatticeCellSignature> {
 }
 ```
 
+In development, the grid warns once (`ember-lattice.full-cells`) when the table has more than
+100,000 rows and a column has a `cell` component with `cellKind` not set to `'cheap'`. Each
+new row in view then makes new components. The warning does nothing in production builds.
+
 A `'cheap'` cell component is not keyed: it gets a different row when its slot gets a
 different row. Use `'cheap'` only for a component with no state of its own.
 
@@ -116,3 +133,8 @@ row stays in the DOM when you scroll it out of the view, so it keeps the focus.
 
 Above 10M px of rows, the grid scales the scroll range (ADR 0003). The wheel and the keys
 still move by the same number of rows.
+
+## List and Board
+
+- `LatticeList`: a virtual list with measured heights. See `src/list/README.md`.
+- `LatticeBoard`: items in lanes. See `src/board/README.md`.

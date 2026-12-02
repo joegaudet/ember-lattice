@@ -43,9 +43,12 @@ fixed-height virtualizer, because `@ember-lattice/virtual` is not ported yet.
    correct for cell state, but it is 4 to 8 times slower on scroll. It also loses the focused
    cell and the editor when their row leaves the range. B needs the same held layer and
    overlay as the hybrid, so B gives no simplification.
-4. When a row moves into the held layer, its element is new. The held row gives DOM focus
-   back to its cell. The code does not wait for `blur` or `focusout` on removal, because
-   browsers differ there.
+4. The Grid does not move the active cell to a new element (see Amendment 1). The active row
+   keeps its slot and its element, so DOM focus stays on the cell. The Grid has no code that
+   restores focus after a row moves. The earlier guess (give focus back after a move) was
+   removed. The Grid focuses a cell only when a key or a click makes it the active cell.
+   Column range changes keep the cell elements too. The Grid renders a stable keyed list of
+   all leaf columns in each row. A change of the column range only adds or removes cells.
 
 ## Consequences
 

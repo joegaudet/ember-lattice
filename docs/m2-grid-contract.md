@@ -47,6 +47,7 @@ Sources: plan sections 4.6 to 4.10, ADR 0002 (row recycling), ADR 0003 (scaled s
 ## 2. DOM
 
 ```
+div.lt-grid-root                       no role; dir? (see the rules); holds the grid and the overlay
 div.lt-grid  role=grid  aria-label  aria-rowcount  aria-colcount  aria-multiselectable?
              data-lt-density  data-lt-borders  data-lt-zebra?  dir?
   div.lt-scroller                     the one scroll container (ADR 0004); no tabindex: axe flags it in role=grid
@@ -64,19 +65,35 @@ div.lt-grid  role=grid  aria-label  aria-rowcount  aria-colcount  aria-multisele
           div.lt-spacer  aria-hidden=true     before the column range (inline-size)
           div.lt-cell  role=gridcell  aria-colindex  data-column-id  data-pinned?  tabindex=-1|0
           div.lt-spacer  aria-hidden=true     after the column range
-  div.lt-overlay                       editors and popovers; outside role=grid (ADR 0002)
+      div.lt-footer  role=rowgroup        only with a grand total; sticky, inset-block-end: 0
+        div.lt-row.lt-total-row  role=row  aria-rowindex   cells as in a body row
+  div.lt-overlay  (sibling of div.lt-grid, inside div.lt-grid-root, outside role=grid; ADR 0002)
 ```
 
 Rules:
 
+- `dir`: the Grid measures `.lt-grid` after the first render. It then sets `dir` on
+  `div.lt-grid-root` to the computed direction of `.lt-grid` (`ltr` or `rtl`). `.lt-grid` has
+  the `dir` that the app gives it. The root copies it, so the overlay has the same direction.
+- Grand total: with a row model that has `totalRow`, the Grid renders a third `rowgroup`,
+  `.lt-footer`, after `.lt-body`. It has one `.lt-total-row`. It is sticky at the block end of
+  the scroller. Column 1 shows "Total" when its column has no total value. `aria-rowcount`
+  counts the total row, and its `aria-rowindex` is after the last data row.
+- Pivot columns: with a server row model that has a pivot, the result columns become leaf
+  columns of the table, after its own columns. Each pivot key gives one header group, and
+  each value gives one leaf. The leaf ID is the field of the result.
 - Body rows use `translateY` from the top of `.lt-body`, with no header offset.
+- The scroll range includes the sticky header. The Grid's virtualizer counts the header as
+  `paddingStart`. The theme gives `.lt-sizer` `min-block-size: max-content`, so the real scroll
+  height is header plus body. Above the cap, the scale ratio is
+  `(rows height + header - viewport) / (scrollHeight - viewport)` (ADR 0003).
 - Row height: `@rowHeight` is optional. When it is given, the Grid sets `--lt-row-height`
   inline to the same value. When it is not given, the Grid reads the computed
   `--lt-row-height`, so the density presets work.
 - `.lt-overlay` is a 0×0 anchor at the inline start. It must not cover the grid, or axe
   checks no nodes.
-- `aria-rowcount` counts all rows plus the header rows. `aria-rowindex` is 1-based and
-  includes the header rows. `aria-colcount` and `aria-colindex` count all leaf columns,
+- `aria-rowcount` counts all rows, the header rows and the total row. `aria-rowindex` is
+  1-based and includes the header rows. `aria-colcount` and `aria-colindex` count all leaf columns,
   also the ones that are not rendered.
 - Header groups (from `table.getHeaderGroups()`) give one `lt-header-row` each. A group header
   cell has `aria-colspan`.
@@ -87,6 +104,10 @@ Rules:
   their `aria-rowindex`, also when they are outside the range.
 - One tab stop: the cell with `tabindex=0` is the active cell. All other cells have
   `tabindex=-1`.
+
+Decision (2026-12-01): `.lt-overlay` is outside `role=grid`. `LatticeGrid` renders
+`div.lt-grid-root` (no role). It holds `div.lt-grid` (role=grid) and `div.lt-overlay` as
+siblings. Editors and popovers render in the overlay (M6).
 
 ## 3. Keyboard (APG grid pattern)
 
@@ -136,12 +157,13 @@ The active cell scrolls into view. When the active row leaves the range, it is h
 
 ## 5. Harnesses (`@ember-lattice/test-support`)
 
-Built on harnessed (`ComponentHarness`, `@ByRole`). The grid harness finds `role=grid` by its
-accessible name.
+Built on harnessed (`ComponentHarness`, `@ByRole`). The grid harness finds the grid by its
+accessible name. Use `GridHarness.named(env, label, scope, role)`. The `role` is `'grid'`
+(default) or `'treegrid'`.
 
 ```ts
 class GridHarness extends ComponentHarness {
-  rowCount(): Promise<number> // aria-rowcount minus header rows
+  rowCount(): Promise<number> // aria-rowcount minus the header rows and the total row
   columnCount(): Promise<number> // aria-colcount
   renderedRowIndexes(): Promise<number[]> // aria-rowindex of rendered body rows
   headers(): Query<HeaderCellHarness> // in visual order
@@ -183,3 +205,18 @@ internals, so the same harness works under QUnit and Playwright.
   Joinery `Checkbox`).
 - Keyboard and focus as in section 3.
 - Each render test ends with an axe audit.
+
+## 7. Server row models (M4, 2026-12-01)
+
+- `@rowModel` (optional): a row model from `@ember-lattice/data` (infinite, cursor, server,
+  viewport). Without it, the Grid uses the client model of the table.
+- Unloaded rows render as skeleton rows: `aria-busy="true"` on the row and `data-loading` on
+  its cells. Rows of a failed block have `data-failed`.
+- `aria-rowcount` is `-1` when the row count is not known (ARIA rule).
+- With server groups the Grid is `role="treegrid"`. Group rows have `aria-level` and
+  `aria-expanded`. The toggle is `button.lt-group-toggle`, and the label is
+  `span.lt-group-label`. Enter on a group row toggles it.
+- The theme styles `.lt-cell[data-loading]`, `[data-failed]` and the toggle chevron.
+- `LatticeGrid.stateHost()` returns a `GridStateHandle` (`packages/ember/src/grid/state-host.ts`).
+  Give it to `@stateHost` and to `persistGridState({ host })` (ADR 0011).
+- The harness finds `role=grid` and `role=treegrid` (see section 5).

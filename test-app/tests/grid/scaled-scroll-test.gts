@@ -11,10 +11,9 @@ import {
   triggerKeyEvent,
   waitUntil,
 } from '@ember/test-helpers'
-import { a11yAudit } from 'ember-a11y-testing/test-support'
+import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { SAFE_MAX } from '@ember-lattice/virtual'
 import { LatticeGrid } from '@ember-lattice/ember'
-import GridStyles from 'test-app/grid/grid-styles'
 import { makeTable } from 'test-app/grid/fixtures'
 
 const ROW_H = 32
@@ -37,7 +36,6 @@ module('Grid | scaled scroll', function (hooks) {
     const table = makeTable({ rowCount: COUNT, colCount: 3 })
     await render(
       <template>
-        <GridStyles />
         <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} @overscan={{2}} />
       </template>,
     )
@@ -57,14 +55,13 @@ module('Grid | scaled scroll', function (hooks) {
     )
     const first = find(`.lt-row[aria-rowindex="${rows[3]! + 2}"]`)!
     assert.true(inView(first), 'the rendered rows are in view')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 
   test('1M rows: one wheel step moves the rows by the step in virtual px', async function (assert) {
     const table = makeTable({ rowCount: COUNT, colCount: 3 })
     await render(
       <template>
-        <GridStyles />
         <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} @overscan={{0}} />
       </template>,
     )
@@ -73,16 +70,13 @@ module('Grid | scaled scroll', function (hooks) {
     await waitUntil(() => dataRows()[0]! >= 9)
     assert.strictEqual(dataRows()[0], 9, 'the range starts at row 9, not at 9 times the ratio')
     assert.true(find(SCROLLER)!.scrollTop < 320, 'the real offset is scaled down')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 
   test('1M rows: Ctrl+End shows the last row', async function (assert) {
     const table = makeTable({ rowCount: COUNT, colCount: 3 })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} /></template>,
     )
     await focus('.lt-row[aria-rowindex="2"] > [aria-colindex="1"]')
     await triggerKeyEvent(document.activeElement!, 'keydown', 'End', { ctrlKey: true })
@@ -92,6 +86,6 @@ module('Grid | scaled scroll', function (hooks) {
     assert.dom(document.activeElement).hasText(`${COUNT - 1}:2`)
     assert.true(inView(find(last)!), 'the last row is in view')
     assert.strictEqual(findAll(last).length, 1, 'the last row renders once')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 })

@@ -10,7 +10,7 @@ import type {
   RowsRequest,
   RowsResponse,
 } from '../types'
-import { peopleColumns, peopleRows } from './dataset'
+import { peopleColumns, peopleRows, wideColumns, wideRows } from './dataset'
 
 /** A request and the exact response every server must give. */
 export interface ResponseCase {
@@ -249,12 +249,26 @@ const walkCases: [string, RowsRequest][] = [
     'cursor walk with filter',
     req({ range: { limit: 2 }, filter: { column: 'salary', op: 'gte', value: 75 } }),
   ],
+  [
+    'cursor walk with a projection that leaves out a sort column',
+    req({
+      range: { limit: 3 },
+      sort: [{ column: 'salary', dir: 'desc' }],
+      columns: ['id', 'name'],
+    }),
+  ],
+  // The key column is always in the row, so a walk stays correct without it in `columns`.
+  [
+    'cursor walk with a projection that leaves out the key',
+    req({ range: { limit: 4 }, columns: ['name'] }),
+  ],
 ]
 
 let deep: unknown = { column: 'name', op: 'blank' }
 for (let i = 0; i < LIMITS.maxFilterDepth; i++) deep = { op: 'not', node: deep }
 
-const errorCases: [string, unknown, IssueCode][] = [
+/** The last item is the dataset, `people` when absent. */
+const errorCases: [string, unknown, IssueCode, string?][] = [
   ['reject unknown column', where({ column: 'password', op: 'eq', value: 'x' }), 'unknown_column'],
   [
     'reject op not allowed',
@@ -302,6 +316,28 @@ const errorCases: [string, unknown, IssueCode][] = [
     'unknown_key',
   ],
   ['reject a bad cursor', req({ range: { after: '%%%', limit: 2 } }), 'bad_cursor'],
+  [
+    'reject a NUL character in a string',
+    where({ column: 'name', op: 'eq', value: 'a\u0000b' }),
+    'bad_string',
+  ],
+  [
+    'reject a date with year 0000',
+    where({ column: 'hired', op: 'gt', value: '0000-01-01' }),
+    'invalid',
+  ],
+  ['reject a lone surrogate', where({ column: 'name', op: 'eq', value: 'a\uD800b' }), 'bad_string'],
+  [
+    'reject a date that does not exist',
+    where({ column: 'hired', op: 'gt', value: '2021-02-29' }),
+    'invalid',
+  ],
+  [
+    'reject a pivot with too many distinct values',
+    req({ pivot: { by: ['bucket'], values: [{ column: 'id', fn: 'count' }] } }),
+    'pivot_too_wide',
+    'wide',
+  ],
 ]
 
 /**
@@ -310,8 +346,13 @@ const errorCases: [string, unknown, IssueCode][] = [
  * read that file.
  */
 export function conformanceCases(): ConformanceSuite {
+  const datasets = {
+    people: { columns: peopleColumns, rows: peopleRows },
+    wide: { columns: wideColumns, rows: wideRows },
+  }
   const dataset = 'people'
-  const run = (r: RowsRequest) => evaluate(r, peopleRows, peopleColumns)
+  const run = (r: RowsRequest, d: keyof typeof datasets = dataset) =>
+    evaluate(r, datasets[d].rows, datasets[d].columns)
   const cases: ConformanceCase[] = [
     ...responseCases.map(([name, request]) => ({ name, dataset, request, expected: run(request) })),
     ...walkCases.map(([name, request]) => {
@@ -327,18 +368,18 @@ export function conformanceCases(): ConformanceSuite {
       }
       return { name, dataset, request, pages, count: res.count! }
     }),
-    ...errorCases.map(([name, request, error]) => {
-      const codes = errorCodes(() => run(request as RowsRequest))
+    ...errorCases.map(([name, request, error, d = dataset]) => {
+      const codes = errorCodes(() => run(request as RowsRequest, d as keyof typeof datasets))
       if (!codes.includes(error))
         throw new Error(`conformance case "${name}": evaluator gave ${codes.join(', ')}`)
-      return { name, dataset, request, error }
+      return { name, dataset: d, request, error }
     }),
   ]
   // A JSON round trip: plain data only, and an own `__proto__` key stays a key.
   return JSON.parse(
     JSON.stringify({
       version: 1,
-      datasets: { [dataset]: { columns: peopleColumns, rows: peopleRows } },
+      datasets,
       cases,
     }),
   ) as ConformanceSuite

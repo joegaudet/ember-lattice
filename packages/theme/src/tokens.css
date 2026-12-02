@@ -1,6 +1,7 @@
 /* Lattice grid tokens on top of the Joinery tokens. See docs/m2-grid-contract.md section 4. */
 @layer lattice {
-  :where(.lt-grid) {
+  /* One rule for the grid and the list, so both have the same tokens. */
+  :where(.lt-grid, .lt-list-root) {
     --lt-row-height: 32px;
     --lt-header-height: var(--lt-row-height);
     --lt-cell-padding-inline: 0.5rem;
@@ -21,6 +22,10 @@
     --lt-range-bg: color-mix(in oklch, var(--primary) 8%, transparent);
     --lt-range-border: var(--primary);
     --lt-resize-handle: var(--primary);
+    --lt-skeleton-bg: color-mix(in oklch, var(--muted), var(--foreground) 10%);
+    /* --destructive alone can be near 4.5:1. A little --foreground keeps the text 4.5:1 or more. */
+    --lt-failed-fg: color-mix(in oklch, var(--destructive), var(--foreground) 25%);
+    --lt-indent: 1rem;
 
     /* Internal: the line widths that the borders presets set. */
     --_lt-row-line: 1px;

@@ -73,6 +73,7 @@ The limits are in `LIMITS`:
 | `group.by` and `pivot.by`                                                | 16              |
 | Rows in one page                                                         | 10000           |
 | String value, search, cursor length                                      | 1024, 256, 4096 |
+| Distinct pivot values in the scope (checked at run time)                 | 200             |
 | Errors returned                                                          | 50              |
 
 The parser checks a length before it reads a list, and a depth before it reads a node. A server
@@ -109,7 +110,9 @@ are possible in plain SQL on Postgres, MySQL and SQLite:
   nulls last. Each group row has a cell for each pivot column. At the leaf level, the response has
   one aggregate row.
 - **Projection.** Leaf rows hold only allow-listed columns. With `columns`, they hold those
-  columns and the key.
+  columns and the key. The key is always in the row, also when `columns` does not name it.
+  The cursor comes from the full row, not the projected row. So a SQL server selects the sort
+  columns also when `columns` leaves them out.
 - **Paging.** An offset range is `[start, end)`. A cursor range is keyset paging. A cursor is
   opaque: only the server that made it reads it. A cursor response has `cursor.next` when rows
   follow, and `cursor.prev` when rows come before.
@@ -186,6 +189,45 @@ The mapping:
   `ag-grid-enterprise`). Lattice null groups do not work with an AG Grid client.
 - The translator rejects date presets, custom filter options, `bigint` filters and
   `sort.type: 'absolute'`. It throws `AgGridTranslationError`.
+
+## v1 changes (2026-12-01)
+
+These changes apply to version 1. The three server ports must follow them.
+
+1. **Cursor and projection.** A cursor holds the sort values of the full row. Before this
+   change, the reference evaluator made the cursor from the projected row. When `columns` left
+   out a sort column, that value became null and a walk skipped rows. Two walk cases now use a
+   projection: one leaves out a sort column, and one leaves out the key.
+2. **NUL.** The parser rejects every string that contains U+0000, with the code `bad_string`.
+   This applies to values, `in` lists, search, cursors, column names, group keys and aggregate
+   `as`. Postgres cannot store U+0000 in text. The JSON Schema strings have the pattern
+   `^[^\u0000]*$`.
+3. **Dates.** A date or a date-time must have a written year from 0001 to 9999 (ISO 8601 with
+   four digits). The parser rejects other years with the code `invalid`. The check uses the
+   year as written, not the year after the zone offset.
+4. **Pivot width.** `LIMITS.maxPivotValues` is 200. It limits the distinct `pivot.by` value
+   tuples in the scope of the request (after the filter, the search and the group keys). A null
+   value counts as one value. The number of value aggregates does not change the count. The
+   values come from the data, so the check is at run time: `evaluate` throws
+   `ProtocolValidationError` with the code `pivot_too_wide` and the path `pivot`. A server must
+   count the distinct pivot values before it builds the pivot SQL, and reject the request with
+   HTTP 400 when the count is too high.
+5. **Lone surrogates.** The parser rejects every string that contains a lone UTF-16 surrogate,
+   with the code `bad_string`. A lone surrogate is a high surrogate without a low surrogate
+   after it, or a low surrogate without a high surrogate before it. This applies in the same
+   places as the NUL rule. Ruby and Python reject invalid UTF-8, so all servers must agree. A
+   valid surrogate pair (for example an emoji) is permitted.
+6. **Calendar dates.** The parser rejects a date or a date-time with a field that does not
+   exist on the calendar, with the code `invalid`. The month is 01 to 12. The day is 01 to the
+   last day of the month. February has 29 days in a leap year: a year that 4 divides, except a
+   year that 100 divides and 400 does not (2000 and 2024 are leap years, 1900 is not). The hour
+   is 00 to 23, the minute and the second are 00 to 59, and there is no leap second. Hour 24 is
+   permitted only as the end of the day: `24:00`, `24:00:00` or `24:00:00.000`. The offset hour
+   is 00 to 23 and the offset minute is 00 to 59. Before this change, the parser accepted some
+   of these values, because JavaScript `Date` moves `2020-02-30` to `2020-03-01`.
+
+The conformance suite now has two datasets: `people`, and `wide` for the pivot width case. Each
+case names its dataset, so a port must load every dataset in the file.
 
 ## Consequences
 

@@ -3,6 +3,11 @@
  * no layout rules (ADR 0004). The pinned shadow is the one exception, at the end of this file.
  */
 @layer lattice {
+  /* The grid and the overlay. It fills its container and is the overlay position context. */
+  :where(.lt-grid-root) {
+    position: relative;
+    block-size: 100%;
+  }
   :where(.lt-grid) {
     position: relative;
     display: flex;
@@ -156,7 +161,7 @@
     outline-offset: -2px;
   }
 
-  /* Editors and popovers, above the grid and outside role=grid (ADR 0002). */
+  /* Editors and popovers, above the grid, in the grid root, outside role=grid (ADR 0002). */
   /*
    * A 0 by 0 anchor at the start corner, not a cover over the grid: an element over the cells
    * stops axe from finding the cell background (bgOverlap). Children overflow it.
@@ -189,6 +194,121 @@
     clip-path: inset(0 0 0 -16px);
   }
 
+  /*
+   * Server rows (contract section 7). A skeleton cell shows a bar with a slow shimmer. A failed
+   * row has --lt-failed-fg text, a still bar and a line on the inline start of the first cell.
+   */
+  :where(.lt-cell[data-loading])::after {
+    content: '';
+    inline-size: 60%;
+    max-inline-size: 12rem;
+    block-size: 0.625em;
+    border-radius: 999px;
+    background: linear-gradient(
+        90deg,
+        transparent 30%,
+        color-mix(in oklch, var(--lt-bg) 55%, transparent) 50%,
+        transparent 70%
+      )
+      0 0 / 300% 100% var(--lt-skeleton-bg);
+    animation: lt-shimmer 1.6s ease-in-out infinite;
+  }
+  :where(.lt-row[data-failed] > .lt-cell) {
+    color: var(--lt-failed-fg);
+  }
+  :where(.lt-row[data-failed] > .lt-cell[aria-colindex='1']) {
+    border-inline-start: 3px solid currentColor;
+  }
+  :where(.lt-row[data-failed] > .lt-cell[data-loading])::after {
+    animation: none;
+    background: color-mix(in oklch, var(--lt-failed-fg) 25%, transparent);
+  }
+  @keyframes lt-shimmer {
+    from {
+      background-position-x: 100%;
+    }
+    to {
+      background-position-x: 0%;
+    }
+  }
+
+  /* Treegrid (contract section 7). The first cell is indented by one --lt-indent per level. */
+  :where(.lt-row[aria-level='2']) {
+    --_lt-depth: 1;
+  }
+  :where(.lt-row[aria-level='3']) {
+    --_lt-depth: 2;
+  }
+  :where(.lt-row[aria-level='4']) {
+    --_lt-depth: 3;
+  }
+  :where(.lt-row[aria-level='5']) {
+    --_lt-depth: 4;
+  }
+  :where(.lt-row[aria-level='6']) {
+    --_lt-depth: 5;
+  }
+  :where(.lt-row[aria-level] > .lt-cell[aria-colindex='1']) {
+    padding-inline-start: calc(
+      var(--lt-cell-padding-inline) + var(--_lt-depth, 0) * var(--lt-indent)
+    );
+  }
+
+  /* The toggle. The chevron is two borders, so forced colors keeps it (it is currentColor). */
+  :where(.lt-group-toggle) {
+    appearance: none;
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0;
+    margin-inline-end: 0.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    /* The turn direction: the collapsed chevron points to the inline end. */
+    --_lt-turn: 1;
+  }
+  :where(.lt-group-toggle:dir(rtl)) {
+    --_lt-turn: -1;
+  }
+  :where(.lt-group-toggle:hover) {
+    background: color-mix(in oklch, var(--lt-fg) 10%, transparent);
+  }
+  :where(.lt-group-toggle)::before {
+    content: '';
+    box-sizing: border-box;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border: 0 solid currentColor;
+    border-inline-end-width: 2px;
+    border-block-end-width: 2px;
+    transform: rotate(calc(-45deg * var(--_lt-turn)));
+    transition: transform 120ms ease-out;
+  }
+  :where(.lt-row[aria-expanded='true'] .lt-group-toggle)::before {
+    transform: rotate(calc(45deg * var(--_lt-turn)));
+  }
+  :where(.lt-group-label) {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(.lt-cell[data-loading])::after {
+      animation: none;
+    }
+    :where(.lt-group-toggle)::before {
+      transition: none;
+    }
+  }
+
   /* Forced colors: the system colors keep focus, selection and borders visible. */
   @media (forced-colors: active) {
     :where(.lt-cell, .lt-header-cell, .lt-resize-handle):focus-visible {
@@ -211,6 +331,9 @@
     }
     :where(.lt-cell[data-pinned='end'], .lt-header-cell[data-pinned='end']) {
       border-inline-start: 1px solid CanvasText;
+    }
+    :where(.lt-cell[data-loading])::after {
+      border: 1px solid GrayText;
     }
     :where(.lt-resize-handle) {
       forced-color-adjust: none;

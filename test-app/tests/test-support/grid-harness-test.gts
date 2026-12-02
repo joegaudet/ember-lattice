@@ -1,18 +1,17 @@
 // The harnesses drive a static fixture that follows docs/m2-grid-contract.md section 2.
 // The Grid component is not used here: these tests pin the harness, not the Grid.
 import { module, test } from 'qunit'
-import * as QUnit from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { find, render } from '@ember/test-helpers'
+import { find, render, waitUntil } from '@ember/test-helpers'
 import { on } from '@ember/modifier'
 import { tracked } from '@glimmer/tracking'
 import type { TOC } from '@ember/component/template-only'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { ember } from '@harnessed-ts/ember'
-import { install } from '@harnessed-ts/qunit'
 import { GridHarness } from '@ember-lattice/test-support'
-
-install(QUnit)
+import { LatticeGrid } from '@ember-lattice/ember'
+import { ServerRowModel } from '@ember-lattice/data'
+import { makeServerTable, peopleSource } from 'test-app/data/fixtures'
 
 class ScrollState {
   @tracked scrolled = false
@@ -484,10 +483,16 @@ module('test-support | GridHarness', function (hooks) {
   })
 
   test('scrollToRow maps the offset when the sizer is scaled (ADR 0003)', async function (assert) {
-    // A sizer of half the total height: ratio = (3200 - 200) / (1600 - 200).
+    // A sizer of half the rows height. As in the Grid (ADR 0003), both ranges include the sticky
+    // header: ratio = (rows + header - viewport) / (scrollHeight - viewport).
     ;(find('.lt-sizer') as HTMLElement).style.blockSize = '1600px'
+    const scroller = find('.lt-scroller') as HTMLElement
+    const header = (find('.lt-header') as HTMLElement).offsetHeight
+    const virtualRange = 3200 + header - scroller.clientHeight
+    const realRange = scroller.scrollHeight - scroller.clientHeight
+    assert.true(realRange < virtualRange, 'the fixture is scaled')
     await GridHarness.named(ember(), 'Orders').scrollToRow(49)
-    const expected = (49 * 32 * (1600 - 200)) / (3200 - 200)
+    const expected = (49 * 32 * realRange) / virtualRange
     assert.true(Math.abs(find('.lt-scroller')!.scrollTop - expected) <= 1)
     await a11yAudit()
   })
@@ -498,6 +503,55 @@ module('test-support | GridHarness', function (hooks) {
       GridHarness.named(ember(), 'Orders').scrollToRow(80, { timeout: 50 }),
       /row 80/,
     )
+    await a11yAudit()
+  })
+})
+
+module('test-support | GridHarness on a treegrid', function (hooks) {
+  setupRenderingTest(hooks)
+
+  test('it finds a server-grouped grid (role=treegrid) and reads its rows', async function (assert) {
+    const source = peopleSource(30)
+    source.auto = true
+    const table = makeServerTable(['team'])
+    const model = new ServerRowModel({ source, table, blockSize: 20 })
+    await render(
+      <template>
+        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{32}} />
+      </template>,
+    )
+    await waitUntil(() => find('.lt-group-label'))
+    const grid = GridHarness.named(ember(), 'People', [], 'treegrid')
+    await assert.harness(grid).isPresent()
+    assert.strictEqual(await grid.rowCount(), 3, 'three group rows')
+    assert.strictEqual(await grid.columnCount(), 3)
+    assert.deepEqual(await grid.renderedRowIndexes(), [2, 3, 4])
+    assert.strictEqual(await grid.cell(0, 'Team').text(), 'blue (10)', 'the group cell')
+    await grid.cell(0, 'name').click()
+    assert.deepEqual(await grid.activeCell(), { rowIndex: 0, column: 'name' })
+    await grid.scrollToRow(2)
+    await assert.harness(GridHarness.named(ember(), 'People')).isAbsent()
+    await a11yAudit()
+  })
+
+  test('rowCount does not count the grand total row', async function (assert) {
+    const source = peopleSource(30)
+    source.auto = true
+    const table = makeServerTable(['team'])
+    const model = new ServerRowModel({
+      source,
+      table,
+      blockSize: 20,
+      aggregate: [{ column: 'salary', fn: 'sum' }],
+    })
+    await render(
+      <template>
+        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{32}} />
+      </template>,
+    )
+    await waitUntil(() => find('.lt-total-row') && find('.lt-group-label'))
+    const grid = GridHarness.named(ember(), 'People', [], 'treegrid')
+    assert.strictEqual(await grid.rowCount(), 3, 'three group rows, not the total row')
     await a11yAudit()
   })
 })

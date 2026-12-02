@@ -2,9 +2,8 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { click, find, findAll, render, triggerEvent } from '@ember/test-helpers'
-import { a11yAudit } from 'ember-a11y-testing/test-support'
+import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
-import GridStyles from 'test-app/grid/grid-styles'
 import { makeTable } from 'test-app/grid/fixtures'
 
 const header = (id: string) => `.lt-header-cell[data-column-id="${id}"]`
@@ -34,10 +33,7 @@ module('Grid | column reorder', function (hooks) {
   test('a header drag moves the column, and the drag does not sort', async function (assert) {
     const table = makeTable({ rowCount: 5, colCount: 4 })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
     )
     await drag('c0', 'c2')
     assert.deepEqual(headerIds(), ['c1', 'c2', 'c0', 'c3'], 'the headers are in the new order')
@@ -53,22 +49,19 @@ module('Grid | column reorder', function (hooks) {
 
     await drag('c3', 'c1')
     assert.deepEqual(headerIds(), ['c3', 'c1', 'c2', 'c0'], 'a drag toward the start')
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 
   test('a press with no move is a click: it sorts', async function (assert) {
     const table = makeTable({ rowCount: 5, colCount: 3 })
     await render(
-      <template>
-        <GridStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} />
-      </template>,
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
     )
     await triggerEvent(header('c1'), 'pointerdown', { pointerId: 1, button: 0, clientX: 10 })
     await triggerEvent(document, 'pointerup', { pointerId: 1, clientX: 11 })
     await click(header('c1'))
     assert.dom(header('c1')).hasAria('sort', 'ascending')
     assert.deepEqual(headerIds(), ['c0', 'c1', 'c2'])
-    await a11yAudit()
+    await a11yAuditChecked()
   })
 })

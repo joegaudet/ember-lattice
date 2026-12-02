@@ -36,7 +36,12 @@ export default defineConfig({
       ...babel({
         babelHelpers: 'bundled',
         extensions: ['.ts'],
-        include: ['packages/core/**', 'packages/virtual/**'],
+        include: [
+          'packages/core/**',
+          'packages/virtual/**',
+          'packages/data/**',
+          'packages/state/**',
+        ],
         plugins: [
           [
             '@babel/plugin-transform-typescript',

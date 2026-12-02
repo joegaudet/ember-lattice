@@ -50,9 +50,12 @@
   "dependencies": {
     "@ember-joinery/primitives": "^1.0.1",
     "@ember-lattice/core": "workspace:*",
+    "@ember-lattice/data": "workspace:*",
     "@ember-lattice/virtual": "workspace:*",
     "@ember/test-waiters": "^4.1.2",
     "@embroider/addon-shim": "^1.10.3",
+    "@embroider/macros": "^1.21.4",
+    "@sindresorhus/is": "^7.2.0",
     "decorator-transforms": "^2.4.0",
     "ember-modifier": "^4.3.0"
   },

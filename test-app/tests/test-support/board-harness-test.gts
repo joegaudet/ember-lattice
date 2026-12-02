@@ -1,0 +1,77 @@
+// BoardHarness drives a real LatticeBoard. It reads only the DOM and the ARIA of
+// docs/m3-list-board-contract.md, section 2.
+import { module, test } from 'qunit'
+import * as QUnit from 'qunit'
+import { setupRenderingTest } from 'ember-qunit'
+import { render } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
+import { install } from '@harnessed-ts/qunit'
+import { LatticeBoard } from '@ember-lattice/ember'
+import { BoardHarness } from '@ember-lattice/test-support'
+import ListStyles from 'test-app/list/list-styles'
+import BoardStyles from 'test-app/board/board-styles'
+import {
+  IssueBoard,
+  IssueCard,
+  STATUSES,
+  issueId,
+  makeIssues,
+  statusLabel,
+  statusOf,
+} from 'test-app/board/fixtures'
+import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+
+install(QUnit)
+
+module('Test support | BoardHarness', function (hooks) {
+  setupRenderingTest(hooks)
+
+  test('reads the lanes and the cards; moves a card by pointer and by keyboard', async function (assert) {
+    const data = new IssueBoard(makeIssues(3))
+    await render(
+      <template>
+        <ListStyles />
+        <BoardStyles />
+        <LatticeBoard
+          @items={{data.issues}}
+          @label="Issues"
+          @getItemId={{issueId}}
+          @lanes={{STATUSES}}
+          @laneOf={{statusOf}}
+          @laneLabel={{statusLabel}}
+          @onMove={{data.move}}
+          @estimateSize={{40}}
+          as |issue|
+        >
+          <IssueCard @issue={{issue}} />
+        </LatticeBoard>
+      </template>,
+    )
+    await assert.harness(BoardHarness.named(ember(), 'Issues')).isPresent()
+    await assert.harness(BoardHarness.named(ember(), 'Other')).isAbsent()
+    const board = BoardHarness.named(ember(), 'Issues')
+    assert.deepEqual(await board.lanes(), ['todo', 'doing', 'done'])
+    assert.deepEqual(await board.cardsIn('todo'), ['todo-0', 'todo-1', 'todo-2'])
+    const doing = await board.lane('doing')
+    assert.strictEqual(await doing.itemCount(), 3, 'lane() gives the ListHarness of the lane')
+
+    await board.drag('todo-0', 'doing', 1)
+    assert.deepEqual(data.calls.at(-1), {
+      id: 'todo-0',
+      toLane: 'doing',
+      toIndex: 1,
+      fromLane: 'todo',
+    })
+    assert.deepEqual(await board.cardsIn('doing'), ['doing-0', 'todo-0', 'doing-1', 'doing-2'])
+    assert.strictEqual(await board.announcement(), 'Dropped To do 0 in Doing, position 2 of 4.')
+
+    await board.drag('todo-1', 'todo', 1)
+    assert.deepEqual(await board.cardsIn('todo'), ['todo-2', 'todo-1'], 'a drag down in a lane')
+
+    await board.keyboardMove('done-0', [' ', 'ArrowDown', 'ArrowLeft', ' '])
+    assert.deepEqual(data.calls.at(-1)?.toLane, 'doing')
+    assert.true((await board.cardsIn('doing')).includes('done-0'))
+    assert.true((await board.announcement()).startsWith('Dropped Done 0 in Doing'))
+    await a11yAuditChecked()
+  })
+})

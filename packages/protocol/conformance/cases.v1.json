@@ -166,6 +166,828 @@
           "active": false
         }
       ]
+    },
+    "wide": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "number",
+          "key": true,
+          "sort": true,
+          "aggregate": ["count"]
+        },
+        {
+          "name": "bucket",
+          "type": "number",
+          "group": true
+        }
+      ],
+      "rows": [
+        {
+          "id": 1,
+          "bucket": 1
+        },
+        {
+          "id": 2,
+          "bucket": 2
+        },
+        {
+          "id": 3,
+          "bucket": 3
+        },
+        {
+          "id": 4,
+          "bucket": 4
+        },
+        {
+          "id": 5,
+          "bucket": 5
+        },
+        {
+          "id": 6,
+          "bucket": 6
+        },
+        {
+          "id": 7,
+          "bucket": 7
+        },
+        {
+          "id": 8,
+          "bucket": 8
+        },
+        {
+          "id": 9,
+          "bucket": 9
+        },
+        {
+          "id": 10,
+          "bucket": 10
+        },
+        {
+          "id": 11,
+          "bucket": 11
+        },
+        {
+          "id": 12,
+          "bucket": 12
+        },
+        {
+          "id": 13,
+          "bucket": 13
+        },
+        {
+          "id": 14,
+          "bucket": 14
+        },
+        {
+          "id": 15,
+          "bucket": 15
+        },
+        {
+          "id": 16,
+          "bucket": 16
+        },
+        {
+          "id": 17,
+          "bucket": 17
+        },
+        {
+          "id": 18,
+          "bucket": 18
+        },
+        {
+          "id": 19,
+          "bucket": 19
+        },
+        {
+          "id": 20,
+          "bucket": 20
+        },
+        {
+          "id": 21,
+          "bucket": 21
+        },
+        {
+          "id": 22,
+          "bucket": 22
+        },
+        {
+          "id": 23,
+          "bucket": 23
+        },
+        {
+          "id": 24,
+          "bucket": 24
+        },
+        {
+          "id": 25,
+          "bucket": 25
+        },
+        {
+          "id": 26,
+          "bucket": 26
+        },
+        {
+          "id": 27,
+          "bucket": 27
+        },
+        {
+          "id": 28,
+          "bucket": 28
+        },
+        {
+          "id": 29,
+          "bucket": 29
+        },
+        {
+          "id": 30,
+          "bucket": 30
+        },
+        {
+          "id": 31,
+          "bucket": 31
+        },
+        {
+          "id": 32,
+          "bucket": 32
+        },
+        {
+          "id": 33,
+          "bucket": 33
+        },
+        {
+          "id": 34,
+          "bucket": 34
+        },
+        {
+          "id": 35,
+          "bucket": 35
+        },
+        {
+          "id": 36,
+          "bucket": 36
+        },
+        {
+          "id": 37,
+          "bucket": 37
+        },
+        {
+          "id": 38,
+          "bucket": 38
+        },
+        {
+          "id": 39,
+          "bucket": 39
+        },
+        {
+          "id": 40,
+          "bucket": 40
+        },
+        {
+          "id": 41,
+          "bucket": 41
+        },
+        {
+          "id": 42,
+          "bucket": 42
+        },
+        {
+          "id": 43,
+          "bucket": 43
+        },
+        {
+          "id": 44,
+          "bucket": 44
+        },
+        {
+          "id": 45,
+          "bucket": 45
+        },
+        {
+          "id": 46,
+          "bucket": 46
+        },
+        {
+          "id": 47,
+          "bucket": 47
+        },
+        {
+          "id": 48,
+          "bucket": 48
+        },
+        {
+          "id": 49,
+          "bucket": 49
+        },
+        {
+          "id": 50,
+          "bucket": 50
+        },
+        {
+          "id": 51,
+          "bucket": 51
+        },
+        {
+          "id": 52,
+          "bucket": 52
+        },
+        {
+          "id": 53,
+          "bucket": 53
+        },
+        {
+          "id": 54,
+          "bucket": 54
+        },
+        {
+          "id": 55,
+          "bucket": 55
+        },
+        {
+          "id": 56,
+          "bucket": 56
+        },
+        {
+          "id": 57,
+          "bucket": 57
+        },
+        {
+          "id": 58,
+          "bucket": 58
+        },
+        {
+          "id": 59,
+          "bucket": 59
+        },
+        {
+          "id": 60,
+          "bucket": 60
+        },
+        {
+          "id": 61,
+          "bucket": 61
+        },
+        {
+          "id": 62,
+          "bucket": 62
+        },
+        {
+          "id": 63,
+          "bucket": 63
+        },
+        {
+          "id": 64,
+          "bucket": 64
+        },
+        {
+          "id": 65,
+          "bucket": 65
+        },
+        {
+          "id": 66,
+          "bucket": 66
+        },
+        {
+          "id": 67,
+          "bucket": 67
+        },
+        {
+          "id": 68,
+          "bucket": 68
+        },
+        {
+          "id": 69,
+          "bucket": 69
+        },
+        {
+          "id": 70,
+          "bucket": 70
+        },
+        {
+          "id": 71,
+          "bucket": 71
+        },
+        {
+          "id": 72,
+          "bucket": 72
+        },
+        {
+          "id": 73,
+          "bucket": 73
+        },
+        {
+          "id": 74,
+          "bucket": 74
+        },
+        {
+          "id": 75,
+          "bucket": 75
+        },
+        {
+          "id": 76,
+          "bucket": 76
+        },
+        {
+          "id": 77,
+          "bucket": 77
+        },
+        {
+          "id": 78,
+          "bucket": 78
+        },
+        {
+          "id": 79,
+          "bucket": 79
+        },
+        {
+          "id": 80,
+          "bucket": 80
+        },
+        {
+          "id": 81,
+          "bucket": 81
+        },
+        {
+          "id": 82,
+          "bucket": 82
+        },
+        {
+          "id": 83,
+          "bucket": 83
+        },
+        {
+          "id": 84,
+          "bucket": 84
+        },
+        {
+          "id": 85,
+          "bucket": 85
+        },
+        {
+          "id": 86,
+          "bucket": 86
+        },
+        {
+          "id": 87,
+          "bucket": 87
+        },
+        {
+          "id": 88,
+          "bucket": 88
+        },
+        {
+          "id": 89,
+          "bucket": 89
+        },
+        {
+          "id": 90,
+          "bucket": 90
+        },
+        {
+          "id": 91,
+          "bucket": 91
+        },
+        {
+          "id": 92,
+          "bucket": 92
+        },
+        {
+          "id": 93,
+          "bucket": 93
+        },
+        {
+          "id": 94,
+          "bucket": 94
+        },
+        {
+          "id": 95,
+          "bucket": 95
+        },
+        {
+          "id": 96,
+          "bucket": 96
+        },
+        {
+          "id": 97,
+          "bucket": 97
+        },
+        {
+          "id": 98,
+          "bucket": 98
+        },
+        {
+          "id": 99,
+          "bucket": 99
+        },
+        {
+          "id": 100,
+          "bucket": 100
+        },
+        {
+          "id": 101,
+          "bucket": 101
+        },
+        {
+          "id": 102,
+          "bucket": 102
+        },
+        {
+          "id": 103,
+          "bucket": 103
+        },
+        {
+          "id": 104,
+          "bucket": 104
+        },
+        {
+          "id": 105,
+          "bucket": 105
+        },
+        {
+          "id": 106,
+          "bucket": 106
+        },
+        {
+          "id": 107,
+          "bucket": 107
+        },
+        {
+          "id": 108,
+          "bucket": 108
+        },
+        {
+          "id": 109,
+          "bucket": 109
+        },
+        {
+          "id": 110,
+          "bucket": 110
+        },
+        {
+          "id": 111,
+          "bucket": 111
+        },
+        {
+          "id": 112,
+          "bucket": 112
+        },
+        {
+          "id": 113,
+          "bucket": 113
+        },
+        {
+          "id": 114,
+          "bucket": 114
+        },
+        {
+          "id": 115,
+          "bucket": 115
+        },
+        {
+          "id": 116,
+          "bucket": 116
+        },
+        {
+          "id": 117,
+          "bucket": 117
+        },
+        {
+          "id": 118,
+          "bucket": 118
+        },
+        {
+          "id": 119,
+          "bucket": 119
+        },
+        {
+          "id": 120,
+          "bucket": 120
+        },
+        {
+          "id": 121,
+          "bucket": 121
+        },
+        {
+          "id": 122,
+          "bucket": 122
+        },
+        {
+          "id": 123,
+          "bucket": 123
+        },
+        {
+          "id": 124,
+          "bucket": 124
+        },
+        {
+          "id": 125,
+          "bucket": 125
+        },
+        {
+          "id": 126,
+          "bucket": 126
+        },
+        {
+          "id": 127,
+          "bucket": 127
+        },
+        {
+          "id": 128,
+          "bucket": 128
+        },
+        {
+          "id": 129,
+          "bucket": 129
+        },
+        {
+          "id": 130,
+          "bucket": 130
+        },
+        {
+          "id": 131,
+          "bucket": 131
+        },
+        {
+          "id": 132,
+          "bucket": 132
+        },
+        {
+          "id": 133,
+          "bucket": 133
+        },
+        {
+          "id": 134,
+          "bucket": 134
+        },
+        {
+          "id": 135,
+          "bucket": 135
+        },
+        {
+          "id": 136,
+          "bucket": 136
+        },
+        {
+          "id": 137,
+          "bucket": 137
+        },
+        {
+          "id": 138,
+          "bucket": 138
+        },
+        {
+          "id": 139,
+          "bucket": 139
+        },
+        {
+          "id": 140,
+          "bucket": 140
+        },
+        {
+          "id": 141,
+          "bucket": 141
+        },
+        {
+          "id": 142,
+          "bucket": 142
+        },
+        {
+          "id": 143,
+          "bucket": 143
+        },
+        {
+          "id": 144,
+          "bucket": 144
+        },
+        {
+          "id": 145,
+          "bucket": 145
+        },
+        {
+          "id": 146,
+          "bucket": 146
+        },
+        {
+          "id": 147,
+          "bucket": 147
+        },
+        {
+          "id": 148,
+          "bucket": 148
+        },
+        {
+          "id": 149,
+          "bucket": 149
+        },
+        {
+          "id": 150,
+          "bucket": 150
+        },
+        {
+          "id": 151,
+          "bucket": 151
+        },
+        {
+          "id": 152,
+          "bucket": 152
+        },
+        {
+          "id": 153,
+          "bucket": 153
+        },
+        {
+          "id": 154,
+          "bucket": 154
+        },
+        {
+          "id": 155,
+          "bucket": 155
+        },
+        {
+          "id": 156,
+          "bucket": 156
+        },
+        {
+          "id": 157,
+          "bucket": 157
+        },
+        {
+          "id": 158,
+          "bucket": 158
+        },
+        {
+          "id": 159,
+          "bucket": 159
+        },
+        {
+          "id": 160,
+          "bucket": 160
+        },
+        {
+          "id": 161,
+          "bucket": 161
+        },
+        {
+          "id": 162,
+          "bucket": 162
+        },
+        {
+          "id": 163,
+          "bucket": 163
+        },
+        {
+          "id": 164,
+          "bucket": 164
+        },
+        {
+          "id": 165,
+          "bucket": 165
+        },
+        {
+          "id": 166,
+          "bucket": 166
+        },
+        {
+          "id": 167,
+          "bucket": 167
+        },
+        {
+          "id": 168,
+          "bucket": 168
+        },
+        {
+          "id": 169,
+          "bucket": 169
+        },
+        {
+          "id": 170,
+          "bucket": 170
+        },
+        {
+          "id": 171,
+          "bucket": 171
+        },
+        {
+          "id": 172,
+          "bucket": 172
+        },
+        {
+          "id": 173,
+          "bucket": 173
+        },
+        {
+          "id": 174,
+          "bucket": 174
+        },
+        {
+          "id": 175,
+          "bucket": 175
+        },
+        {
+          "id": 176,
+          "bucket": 176
+        },
+        {
+          "id": 177,
+          "bucket": 177
+        },
+        {
+          "id": 178,
+          "bucket": 178
+        },
+        {
+          "id": 179,
+          "bucket": 179
+        },
+        {
+          "id": 180,
+          "bucket": 180
+        },
+        {
+          "id": 181,
+          "bucket": 181
+        },
+        {
+          "id": 182,
+          "bucket": 182
+        },
+        {
+          "id": 183,
+          "bucket": 183
+        },
+        {
+          "id": 184,
+          "bucket": 184
+        },
+        {
+          "id": 185,
+          "bucket": 185
+        },
+        {
+          "id": 186,
+          "bucket": 186
+        },
+        {
+          "id": 187,
+          "bucket": 187
+        },
+        {
+          "id": 188,
+          "bucket": 188
+        },
+        {
+          "id": 189,
+          "bucket": 189
+        },
+        {
+          "id": 190,
+          "bucket": 190
+        },
+        {
+          "id": 191,
+          "bucket": 191
+        },
+        {
+          "id": 192,
+          "bucket": 192
+        },
+        {
+          "id": 193,
+          "bucket": 193
+        },
+        {
+          "id": 194,
+          "bucket": 194
+        },
+        {
+          "id": 195,
+          "bucket": 195
+        },
+        {
+          "id": 196,
+          "bucket": 196
+        },
+        {
+          "id": 197,
+          "bucket": 197
+        },
+        {
+          "id": 198,
+          "bucket": 198
+        },
+        {
+          "id": 199,
+          "bucket": 199
+        },
+        {
+          "id": 200,
+          "bucket": 200
+        },
+        {
+          "id": 201,
+          "bucket": 201
+        }
+      ]
     }
   },
   "cases": [
@@ -4355,6 +5177,163 @@
       "count": 7
     },
     {
+      "name": "cursor walk with a projection that leaves out a sort column",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "limit": 3
+        },
+        "sort": [
+          {
+            "column": "salary",
+            "dir": "desc"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "columns": ["id", "name"]
+      },
+      "pages": [
+        [
+          {
+            "id": 11,
+            "name": "Ivy"
+          },
+          {
+            "id": 1,
+            "name": "Ann"
+          },
+          {
+            "id": 7,
+            "name": "Eve"
+          }
+        ],
+        [
+          {
+            "id": 2,
+            "name": "bob"
+          },
+          {
+            "id": 12,
+            "name": "Jon"
+          },
+          {
+            "id": 4,
+            "name": "Dee"
+          }
+        ],
+        [
+          {
+            "id": 6,
+            "name": ""
+          },
+          {
+            "id": 9,
+            "name": "Gus"
+          },
+          {
+            "id": 5,
+            "name": null
+          }
+        ],
+        [
+          {
+            "id": 8,
+            "name": "fay"
+          },
+          {
+            "id": 3,
+            "name": "Cid"
+          },
+          {
+            "id": 10,
+            "name": "hal"
+          }
+        ]
+      ],
+      "count": 12
+    },
+    {
+      "name": "cursor walk with a projection that leaves out the key",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "limit": 4
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "columns": ["name"]
+      },
+      "pages": [
+        [
+          {
+            "id": 1,
+            "name": "Ann"
+          },
+          {
+            "id": 2,
+            "name": "bob"
+          },
+          {
+            "id": 3,
+            "name": "Cid"
+          },
+          {
+            "id": 4,
+            "name": "Dee"
+          }
+        ],
+        [
+          {
+            "id": 5,
+            "name": null
+          },
+          {
+            "id": 6,
+            "name": ""
+          },
+          {
+            "id": 7,
+            "name": "Eve"
+          },
+          {
+            "id": 8,
+            "name": "fay"
+          }
+        ],
+        [
+          {
+            "id": 9,
+            "name": "Gus"
+          },
+          {
+            "id": 10,
+            "name": "hal"
+          },
+          {
+            "id": 11,
+            "name": "Ivy"
+          },
+          {
+            "id": 12,
+            "name": "Jon"
+          }
+        ]
+      ],
+      "count": 12
+    },
+    {
       "name": "reject unknown column",
       "dataset": "people",
       "request": {
@@ -4783,6 +5762,126 @@
         "aggregate": []
       },
       "error": "bad_cursor"
+    },
+    {
+      "name": "reject a NUL character in a string",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "name",
+          "op": "eq",
+          "value": "a\u0000b"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "bad_string"
+    },
+    {
+      "name": "reject a date with year 0000",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "hired",
+          "op": "gt",
+          "value": "0000-01-01"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a lone surrogate",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "name",
+          "op": "eq",
+          "value": "a\ud800b"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "bad_string"
+    },
+    {
+      "name": "reject a date that does not exist",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "hired",
+          "op": "gt",
+          "value": "2021-02-29"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a pivot with too many distinct values",
+      "dataset": "wide",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "pivot": {
+          "by": ["bucket"],
+          "values": [
+            {
+              "column": "id",
+              "fn": "count"
+            }
+          ]
+        }
+      },
+      "error": "pivot_too_wide"
     }
   ]
 }

@@ -135,6 +135,14 @@ describe('parseRowsRequest: allow-list errors', () => {
     expect(codes({ ...base, filter: { column: 'hired', op: 'lt', value: 'yesterday' } })).toEqual([
       'invalid',
     ])
+    for (const value of ['0000-01-01', '0000-06-01T00:00:00Z', '10000-01-01', '+002020-01-01'])
+      expect(codes({ ...base, filter: { column: 'hired', op: 'lt', value } }), value).toEqual([
+        'invalid',
+      ])
+    for (const value of ['0001-01-01', '9999-12-31', '9999-12-31T23:59:59.999Z'])
+      expect(
+        parseRowsRequest({ ...base, filter: { column: 'hired', op: 'lt', value } }, allow).ok,
+      ).toBe(true)
     expect(codes({ ...base, filter: { column: 'name', op: 'blank', value: 1 } })).toEqual([
       'unknown_key',
     ])
@@ -280,6 +288,85 @@ describe('parseRowsRequest: hostile input', () => {
     expect(
       codes({ ...base, range: { after: 'x'.repeat(LIMITS.maxCursor + 1), limit: 1 } }),
     ).toEqual(['too_long'])
+  })
+
+  it('rejects a NUL character in every string, because Postgres cannot store it', () => {
+    const nul = 'a\u0000b'
+    const cases: unknown[] = [
+      { ...base, filter: { column: 'name', op: 'eq', value: nul } },
+      { ...base, filter: { column: 'name', op: 'in', value: ['ok', nul] } },
+      { ...base, search: nul },
+      { ...base, range: { after: nul, limit: 1 } },
+      { ...base, range: { before: nul, limit: 1 } },
+      { ...base, group: { by: ['dept'], keys: [nul] } },
+      { ...base, aggregate: [{ column: 'salary', fn: 'sum', as: 'a\u0000' }] },
+      { ...base, sort: [{ column: 'name\u0000', dir: 'asc' }] },
+    ]
+    for (const input of cases) expect(codes(input), JSON.stringify(input)).toEqual(['bad_string'])
+  })
+
+  it('rejects a lone UTF-16 surrogate in every string, because Ruby and Python reject it', () => {
+    for (const bad of ['a\uD800b', 'a\uDC00', '\uDE00\uD83D']) {
+      const cases: unknown[] = [
+        { ...base, filter: { column: 'name', op: 'eq', value: bad } },
+        { ...base, filter: { column: 'name', op: 'in', value: ['ok', bad] } },
+        { ...base, search: bad },
+        { ...base, range: { after: bad, limit: 1 } },
+        { ...base, range: { before: bad, limit: 1 } },
+        { ...base, group: { by: ['dept'], keys: [bad] } },
+        { ...base, aggregate: [{ column: 'salary', fn: 'sum', as: `a${bad}` }] },
+        { ...base, sort: [{ column: `name${bad}`, dir: 'asc' }] },
+      ]
+      for (const input of cases) expect(codes(input), JSON.stringify(input)).toEqual(['bad_string'])
+    }
+    expect(
+      parseRowsRequest(
+        { ...base, filter: { column: 'name', op: 'eq', value: 'a\uD83D\uDE00b' } },
+        allow,
+      ).ok,
+    ).toBe(true)
+  })
+
+  it('rejects a date or date-time whose fields do not exist on the calendar', () => {
+    const bad = [
+      '2020-02-30',
+      '2021-02-29',
+      '1900-02-29',
+      '2020-04-31',
+      '2020-06-31',
+      '2020-01-32',
+      '2020-00-10',
+      '2020-13-01',
+      '2020-01-00',
+      '2020-01-01T25:00:00Z',
+      '2020-01-01T24:00:01Z',
+      '2020-01-01T24:01Z',
+      '2020-01-01T24:00:00.5Z',
+      '2020-01-01T12:60:00Z',
+      '2020-01-01T12:00:60Z',
+      '2020-01-01T12:00:00+24:00',
+      '2020-01-01T12:00:00+05:60',
+      '2021-02-29T00:00:00Z',
+    ]
+    for (const value of bad)
+      expect(codes({ ...base, filter: { column: 'hired', op: 'lt', value } }), value).toEqual([
+        'invalid',
+      ])
+    const good = [
+      '2000-02-29',
+      '2024-02-29',
+      '2020-04-30',
+      '2020-12-31',
+      '2020-01-01T23:59:59.999999999Z',
+      '2020-01-01T24:00Z',
+      '2020-01-01T24:00:00.000Z',
+      '2020-01-01T12:00:00-23:59',
+    ]
+    for (const value of good)
+      expect(
+        parseRowsRequest({ ...base, filter: { column: 'hired', op: 'lt', value } }, allow).ok,
+        value,
+      ).toBe(true)
   })
 
   it('rejects empty and/or/in lists', () => {

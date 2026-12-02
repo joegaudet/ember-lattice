@@ -32,6 +32,10 @@ interface LocatedCell {
 
 const PREFIX = '@ember-lattice/test-support:'
 
+/** A grid with server groups is a `treegrid` (contract section 7). */
+export type GridRole = 'grid' | 'treegrid'
+const GRID_ROLES: readonly GridRole[] = ['grid', 'treegrid']
+
 /**
  * The grid element, for the actions that the harnessed `Query` API does not have: scroll,
  * pointer drag, a key with modifiers, double click. These work only with an in-page driver
@@ -41,10 +45,13 @@ function gridElement(scope: readonly Selector[]): HTMLElement {
   if (globalThis.document === undefined) {
     throw new Error(`${PREFIX} this action needs an in-page driver (ember or dom).`)
   }
-  const host = scope.findLast(selector => selector.type === 'role' && selector.role === 'grid')
+  const host = scope.findLast(
+    selector => selector.type === 'role' && GRID_ROLES.includes(selector.role as GridRole),
+  )
   const name = host?.type === 'role' ? host.options?.name : undefined
+  const kind = host?.type === 'role' ? host.role : 'grid'
   // shortcut: finds the grid in the whole document, not in the parent scope; scope it if pages show two grids with one name.
-  const grids = [...document.querySelectorAll<HTMLElement>('[role="grid"]')].filter(grid => {
+  const grids = [...document.querySelectorAll<HTMLElement>(`[role="${kind}"]`)].filter(grid => {
     const label = grid.getAttribute('aria-label') ?? ''
     if (name === undefined) return true
     return name instanceof RegExp ? name.test(label) : label === name
@@ -209,7 +216,7 @@ export class CellHarness extends ComponentHarness {
 }
 
 /**
- * The Lattice grid (`role=grid`). Use `GridHarness.named(env, label)` to find a grid by its
+ * The Lattice grid (`role=grid` or `role=treegrid`). Use `GridHarness.named(env, label)` to find a grid by its
  * accessible name. It reads only the DOM and the ARIA attributes in the M2 grid contract.
  */
 @Harness({ host: role('grid') })
@@ -217,21 +224,26 @@ export class GridHarness extends ComponentHarness {
   @ByRole('columnheader') private accessor headerCells!: Query
   @ChildHarness(HeaderCellHarness) private accessor headerList!: HeaderCellHarness
 
-  /** The grid with this accessible name (`aria-label`). */
+  /**
+   * The grid with this accessible name (`aria-label`). Give `'treegrid'` for a grid with server
+   * groups (contract section 7).
+   */
   static named<T extends GridHarness>(
     this: new (env: EnvConfig, parentScope?: readonly Selector[]) => T,
     env: EnvConfig,
     label: string,
     parentScope: readonly Selector[] = [],
+    kind: GridRole = 'grid',
   ): T {
     const grid = new this(env, parentScope)
-    grid._scope = [...parentScope, role('grid', { name: label })]
+    grid._scope = [...parentScope, role(kind, { name: label })]
     return grid
   }
 
-  /** The number of data rows: `aria-rowcount` minus the header rows. */
+  /** The number of data rows: `aria-rowcount` minus the header rows and the total row. */
   async rowCount(): Promise<number> {
-    return Number(await this.self.attribute('aria-rowcount')) - (await this.#headerRowCount())
+    const count = Number(await this.self.attribute('aria-rowcount'))
+    return count - (await this.#headerRowCount()) - (await this.#footerRowCount())
   }
 
   async columnCount(): Promise<number> {
@@ -291,10 +303,12 @@ export class GridHarness extends ComponentHarness {
       )
     }
     const rowHeight = firstRow.offsetHeight
-    const total = (await this.rowCount()) * rowHeight
-    const viewport = scroller.clientHeight
-    const ratio =
-      sizer.offsetHeight >= total ? 1 : (total - viewport) / (sizer.offsetHeight - viewport)
+    // The sticky header scrolls with the body, so both ranges include it. The real range comes
+    // from the scroller, so it does not depend on how the theme sizes the sizer.
+    const headerHeight = grid.querySelector<HTMLElement>('.lt-header')?.offsetHeight ?? 0
+    const virtualRange = (await this.rowCount()) * rowHeight + headerHeight - scroller.clientHeight
+    const realRange = scroller.scrollHeight - scroller.clientHeight
+    const ratio = realRange >= virtualRange || realRange <= 0 ? 1 : virtualRange / realRange
     scroller.scrollTop = (rowIndex * rowHeight) / ratio
 
     const rowAria = rowIndex + (await this.#headerRowCount()) + 1
@@ -350,6 +364,12 @@ export class GridHarness extends ComponentHarness {
 
   #headerRowCount(): Promise<number> {
     return createQuery(this._env, this.#rowGroup(0), role('row')).count()
+  }
+
+  /** The rows of the third rowgroup (the grand total row), or 0 when it is not there. */
+  async #footerRowCount(): Promise<number> {
+    const groups = await createQuery(this._env, this._scope, role('rowgroup')).count()
+    return groups > 2 ? createQuery(this._env, this.#rowGroup(2), role('row')).count() : 0
   }
 
   async #columnId(column: string): Promise<string | undefined> {

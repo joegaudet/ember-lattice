@@ -1,5 +1,6 @@
 // The row selection column: a Joinery `Checkbox` in each row.
 import Component from '@glimmer/component'
+import { on } from '@ember/modifier'
 import { Checkbox } from '@ember-joinery/primitives'
 import type { CheckedState } from '@ember-joinery/primitives'
 import type { LatticeCellSignature, LatticeColumnMeta } from './types.ts'
@@ -15,15 +16,23 @@ class SelectCell extends Component<LatticeCellSignature> {
 
   onChange = (checked: CheckedState) => this.args.row.toggleSelected?.(checked === true)
 
+  /** The cell is the tab stop: after a click, give it the focus, so the arrow keys work. */
+  focusCell = (event: MouseEvent) => {
+    if (!(event.currentTarget instanceof Element)) return
+    const cell = event.currentTarget.closest('[role="gridcell"]')
+    if (cell instanceof HTMLElement) cell.focus()
+  }
+
   <template>
     {{! The cell is the tab stop: the checkbox is not. }}
     <Checkbox
-      class="lt-select"
+      class='lt-select'
       @checked={{this.checked}}
       @disabled={{this.disabled}}
       @onCheckedChange={{this.onChange}}
-      aria-label="Select row"
-      tabindex="-1"
+      aria-label='Select row'
+      tabindex='-1'
+      {{on 'click' this.focusCell}}
       as |c|
     >
       <c.Indicator>✓</c.Indicator>
@@ -45,7 +54,9 @@ export interface SelectionColumnDef {
  * A column def for row selection. Put it in the `columns` of the table. The table needs the
  * `rowSelectionFeature`.
  */
-export function selectionColumn(options: { header?: string; size?: number } = {}): SelectionColumnDef {
+export function selectionColumn(
+  options: { header?: string; size?: number } = {},
+): SelectionColumnDef {
   return {
     id: '__lattice_select',
     header: options.header ?? 'Selected',

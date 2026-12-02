@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
 import {
   evaluate,
+  LIMITS,
   ProtocolValidationError,
   type AllowList,
   type FilterNode,
@@ -276,6 +277,27 @@ describe('evaluate: pivot', () => {
     ])
   })
 
+  it('rejects more distinct pivot values than LIMITS.maxPivotValues', () => {
+    const wide = (n: number) => Array.from({ length: n }, (_, i) => ({ id: i, dept: `d${i}` }))
+    const pivot = { by: ['dept'], values: [{ column: 'salary', fn: 'sum' as const }] }
+    expect(run({ pivot }, wide(LIMITS.maxPivotValues)).pivotColumns).toHaveLength(
+      LIMITS.maxPivotValues,
+    )
+    let err: unknown
+    try {
+      run({ pivot }, wide(LIMITS.maxPivotValues + 1))
+    } catch (e) {
+      err = e
+    }
+    expect(err).toBeInstanceOf(ProtocolValidationError)
+    expect((err as ProtocolValidationError).errors).toEqual([
+      { path: 'pivot', code: 'pivot_too_wide', message: expect.any(String) },
+    ])
+    // The filter runs first: only the distinct values in the scope count.
+    const filter: FilterNode = { column: 'id', op: 'in', value: [1, 2] }
+    expect(run({ pivot, filter }, wide(LIMITS.maxPivotValues + 1)).pivotColumns).toHaveLength(2)
+  })
+
   it('cannot pollute a prototype through a pivot key', () => {
     const rows = [{ id: 1, dept: '__proto__', salary: 1 }]
     const r = run({ pivot: { by: ['dept'], values: [{ column: 'salary', fn: 'sum' }] } }, rows)
@@ -304,6 +326,24 @@ describe('evaluate: paging', () => {
     expect(p3.count).toBe(5)
     const back = run({ range: { before: p3.cursor!.prev!, limit: 2 } })
     expect(back.rows.map(r => r['id'])).toEqual([3, 4])
+  })
+
+  it('builds the cursor from the row before projection', () => {
+    const sort: RowsRequest['sort'] = [{ column: 'salary', dir: 'desc' }]
+    const walk = (columns?: string[]) => {
+      const out: unknown[] = []
+      const more = columns ? { columns } : {}
+      let res = run({ range: { limit: 2 }, sort, ...more })
+      // A cap of 10 pages, so a cursor that does not move fails and does not hang.
+      for (let i = 0; i < 10; i++) {
+        out.push(...res.rows.map(r => r['id']))
+        if (!res.cursor?.next) break
+        res = run({ range: { after: res.cursor.next, limit: 2 }, sort, ...more })
+      }
+      return out
+    }
+    expect(walk(['name'])).toEqual(walk())
+    expect(run({ columns: ['name'], range: { limit: 1 } }).rows).toEqual([{ id: 1, name: 'Ann' }])
   })
 
   it('keeps its place when the cursor row is gone', () => {

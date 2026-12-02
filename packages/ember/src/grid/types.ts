@@ -102,3 +102,40 @@ export interface LatticeCellSignature {
     state: CellState
   }
 }
+
+/** A group row of a server row model. */
+export interface GridGroupInfo {
+  /** The 1-based level (`aria-level`). */
+  level: number
+  expanded: boolean
+  /** The text of the group cell, for example `red (12)`. */
+  label: string
+}
+
+/**
+ * A row model from `@ember-lattice/data` (or any object of this shape). With `@rowModel`, the
+ * grid shows the rows of the model, not `table.getRowModel()`. A row that is not loaded is a
+ * skeleton row.
+ */
+export interface GridRowModel {
+  /** The number of rows, or null when it is not known (`aria-rowcount="-1"`). */
+  readonly rowCount: number | null
+  /** The number of rows the grid shows: loaded rows and skeleton rows. */
+  readonly displayCount: number
+  /** The row at a display index, or undefined when it is not loaded. */
+  rowAt(index: number): GridRow | undefined
+  /** True when the load of the row failed. */
+  failedAt?(index: number): boolean
+  /** The grid calls this after a render with the rows in view (`end` is exclusive). */
+  setRange(start: number, end: number): void
+  /** A value that changes with the query (sort, filter, group). */
+  readonly queryKey?: string
+  /** True when rows have levels: the grid is a treegrid. */
+  readonly tree?: boolean
+  /** The 1-based level of a row. */
+  levelAt?(index: number): number
+  groupAt?(index: number): GridGroupInfo | undefined
+  toggleGroup?(index: number): void
+  /** The grand total: a row pinned to the bottom of the grid, after the last row. */
+  readonly totalRow?: GridRow
+}

@@ -14,10 +14,10 @@ export default class Rows extends Component {
   state = new VirtualizerState({ count: 10_000, estimateSize: () => 32 })
 
   <template>
-    <div class="rows" {{VirtualScroll this.state}}>
+    <div class='rows' {{VirtualScroll this.state}}>
       {{! Set the sizer height to state.totalSize, and each row top to item.start. }}
       {{#each this.state.virtualItems as |item|}}
-        <div class="row" data-index={{item.index}}>Row {{item.index}}</div>
+        <div class='row' data-index={{item.index}}>Row {{item.index}}</div>
       {{/each}}
     </div>
   </template>

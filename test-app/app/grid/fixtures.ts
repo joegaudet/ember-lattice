@@ -3,6 +3,7 @@
 import {
   columnOrderingFeature,
   columnPinningFeature,
+  columnResizingFeature,
   columnSizingFeature,
   columnVisibilityFeature,
   constructTable,
@@ -20,6 +21,7 @@ export const features = tableFeatures({
   coreReactivityFeature: emberReactivityBindings(),
   columnOrderingFeature,
   columnPinningFeature,
+  columnResizingFeature,
   columnSizingFeature,
   columnVisibilityFeature,
   rowSelectionFeature,

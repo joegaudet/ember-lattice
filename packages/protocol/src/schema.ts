@@ -9,10 +9,12 @@ import { AGGREGATE_FNS } from './types'
 const DRAFT = 'https://json-schema.org/draft/2020-12/schema'
 const ID = 'https://joegaudet.com/ember-lattice/schema/v1/'
 
-const str = (max: number) => ({ type: 'string', maxLength: max })
+/** No U+0000: Postgres cannot store it. */
+const NO_NUL = '^[^\\u0000]*$'
+const str = (max: number) => ({ type: 'string', maxLength: max, pattern: NO_NUL })
 const scalar = { anyOf: [str(LIMITS.maxString), { type: 'number' }, { type: 'boolean' }] }
 const groupKey = { anyOf: [...scalar.anyOf, { type: 'null' }] }
-const columnName = { type: 'string', minLength: 1, maxLength: LIMITS.maxString }
+const columnName = { type: 'string', minLength: 1, maxLength: LIMITS.maxString, pattern: NO_NUL }
 const column = { $ref: '#/$defs/columnName' }
 const obj = (properties: Record<string, unknown>, required: string[]) => ({
   type: 'object',
