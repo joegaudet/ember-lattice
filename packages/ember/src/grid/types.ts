@@ -61,6 +61,9 @@ export interface GridHeaderGroup {
 export interface GridCell {
   id: string
   getValue(): unknown
+  // The cell selection feature of the engine: a mouse press starts or extends a range.
+  getSelectionStartHandler?(contextDocument?: Document): (event: unknown) => void
+  getSelectionExtendHandler?(): (event: unknown) => void
 }
 
 export interface GridRow {
@@ -90,6 +93,85 @@ export interface GridTable {
   setColumnOrder?(updater: Updater<Array<string>>): void
   toggleAllRowsSelected?(value?: boolean): void
   getIsAllRowsSelected?(): boolean
+  // The cell selection feature of the engine (ranges of cells, M6).
+  getCellSelectionBounds?(): ReadonlyArray<GridRange>
+  getFocusedCell?(): unknown
+  setFocusedCell?(rowId: string, columnId: string): void
+  extendCellSelection?(direction: 'up' | 'down' | 'left' | 'right'): void
+  selectAllCells?(): void
+  selectCellRange?(
+    range: {
+      anchorRowId: string
+      anchorColumnId: string
+      focusRowId: string
+      focusColumnId: string
+    },
+    options?: { mode?: 'replace' | 'include' | 'exclude' },
+  ): void
+}
+
+/** A range of cells, as inclusive 0-based display indexes (the engine `CellSelectionBounds`). */
+export interface GridRange {
+  minRowIndex: number
+  maxRowIndex: number
+  minColumnIndex: number
+  maxColumnIndex: number
+}
+
+/** One cell: its row and its column. */
+export interface GridEditCell {
+  row: GridRow
+  column: GridColumn
+}
+
+/** The editor that the grid renders in `.lt-overlay` while a cell is in edit. */
+export interface GridEditorSignature {
+  Args: {
+    cell: GridEditCell
+    /** Put this on the focusable element of the editor. */
+    id: string
+    /** The accessible name of the editor: the column header. */
+    label: string
+    value: unknown
+    onChange: (value: unknown) => void
+    invalid: boolean
+  }
+}
+
+/**
+ * The editing plug-in of the grid (`@editing`). `@ember-lattice/editing` gives one
+ * (`EditController`). The grid owns the keys, the focus, the overlay and the range geometry. The
+ * plug-in owns the values: the edit machine, validation, the save, batch staging and undo.
+ */
+export interface GridEditing {
+  /** The cell in edit, or null. */
+  readonly active: GridEditCell | null
+  /** The value in the editor. */
+  readonly draft: unknown
+  setDraft: (value: unknown) => void
+  /** The state of the edit machine, for `data-lt-edit-state`. */
+  readonly state: string
+  /** The validation errors of the edit. */
+  readonly errors: readonly string[]
+  readonly Editor: ComponentLike<GridEditorSignature>
+  canEdit(cell: GridEditCell): boolean
+  /** Opens the editor. A `text` (a typed key) replaces the value. */
+  begin(cell: GridEditCell, text?: string): void
+  /** Validates and saves (or stages) the draft. False: the value is not valid. */
+  commit(): Promise<boolean>
+  cancel(): void
+  undo(): Promise<void>
+  redo(): Promise<void>
+  /** A value that is staged or in a save, which the grid shows in place of the row value. */
+  pendingValue(rowId: string, columnId: string): { value: unknown } | undefined
+  /** True for a staged value of a batch edit (`data-dirty`). */
+  isDirty(rowId: string, columnId: string): boolean
+  /** Pastes TSV text. `cellAt(row, col)` gives the cell at an offset from the paste origin. */
+  paste(text: string, cellAt: (row: number, col: number) => GridEditCell | undefined): Promise<void>
+  /** Fills each line: the values of `source` extend into `target`, in order. */
+  fill(lines: ReadonlyArray<{ source: GridEditCell[]; target: GridEditCell[] }>): Promise<void>
+  /** Clears the cells (a cut). */
+  clear(cells: GridEditCell[]): Promise<void>
 }
 
 /** The arguments of a full cell component. */

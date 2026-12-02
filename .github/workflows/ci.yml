@@ -62,3 +62,137 @@ jobs:
       - run: pnpm build
       # The suite runs in the Chrome of the runner.
       - run: pnpm test:ember
+
+  # The server tests skip when Postgres does not answer, so each Postgres job checks it first.
+  postgres:
+    name: server on postgres
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      LATTICE_TEST_PG_URL: postgres://postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.11.1
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @ember-lattice/protocol build
+      - run: psql -c 'select 1'
+      - run: pnpm vitest run packages/server
+
+  ruby:
+    name: ruby gem
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      LATTICE_PG: '1'
+    defaults:
+      run:
+        working-directory: ruby/lattice-grid
+    steps:
+      # A full checkout: the specs read packages/protocol/conformance/cases.v1.json.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
+        with:
+          working-directory: ruby/lattice-grid
+          bundler-cache: true
+      - run: psql -c 'select 1'
+      # The spec helper only warns when Postgres fails, so the log check makes it a failure.
+      - run: |
+          bundle exec rspec 2>&1 | tee rspec.log
+          ! grep -q 'Postgres tests skipped' rspec.log
+      - run: bundle exec rubocop
+      - run: gem build lattice-grid.gemspec
+
+  python:
+    name: python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    defaults:
+      run:
+        working-directory: python/lattice-grid
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e . sqlalchemy "psycopg[binary]" pytest hypothesis ruff mypy build
+      - run: ruff check
+      - run: ruff format --check
+      - run: mypy
+      - run: pytest
+      - run: python -m build
+
+  python-postgres:
+    name: python on postgres
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          # The tests make their database with the en_US.UTF-8 collation.
+          POSTGRES_INITDB_ARGS: --locale=en_US.UTF-8
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      LATTICE_TEST_POSTGRES_URL: postgresql+psycopg://postgres@localhost:5432/lattice_test_py
+    defaults:
+      run:
+        working-directory: python/lattice-grid
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: pip install -e . sqlalchemy "psycopg[binary]" pytest hypothesis
+      - run: psql -c 'select 1'
+      # -rs lists the skips; the log check fails the job when the Postgres tests skip.
+      - run: |
+          pytest -rs 2>&1 | tee pytest.log
+          ! grep -qE 'Postgres is not reachable|set LATTICE_TEST_POSTGRES_URL' pytest.log
+
+  # The layout facts of ADR 0003 and ADR 0004 in each browser engine (browser-checks/README.md).
+  browsers:
+    name: browser checks ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.11.1
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @ember-lattice/theme build
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: node --test scripts/browser-checks.mjs
+        env:
+          BROWSERS: ${{ matrix.browser }}

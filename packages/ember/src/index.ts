@@ -4,6 +4,10 @@ export { CellState, CellStateStore } from './grid/cell-state.ts'
 export type {
   GridCell,
   GridColumn,
+  GridEditCell,
+  GridEditing,
+  GridEditorSignature,
+  GridRange,
   GridGroupInfo,
   GridRowModel,
   GridHeader,

@@ -5,6 +5,7 @@ import Component from '@glimmer/component'
 import { cached, tracked } from '@glimmer/tracking'
 import { warn } from '@ember/debug'
 import { fn } from '@ember/helper'
+import { guidFor } from '@ember/object/internals'
 import { on } from '@ember/modifier'
 import { renderSettled } from '@ember/renderer'
 import { waitForPromise } from '@ember/test-waiters'
@@ -21,15 +22,19 @@ import {
 } from '@ember-lattice/virtual'
 import type { ComponentLike } from '@glint/template'
 import { CellStateStore } from './cell-state.ts'
+import { inRange, toHtml, toTsv } from './clipboard.ts'
 import { moveCell } from './keyboard.ts'
 import { GridStateHandle } from './state-host.ts'
 import type { GridHostState, GridStateTarget } from './state-host.ts'
 import type { CellPosition } from './keyboard.ts'
 import type {
   GridCell,
+  GridEditCell,
   GridColumn,
+  GridEditing,
   GridGroupInfo,
   GridHeader,
+  GridRange,
   GridRow,
   GridRowModel,
   GridTable,
@@ -59,6 +64,8 @@ export interface LatticeGridSignature {
      * `LatticeGrid.stateHost()`. Give the same handle to `persistGridState` as `host`.
      */
     stateHost?: GridStateHandle
+    /** The editing plug-in: an `EditController` from `@ember-lattice/editing`. */
+    editing?: GridEditing
   }
 }
 
@@ -181,8 +188,9 @@ const cellOf = (row: GridRow, column: GridColumn): GridCell => {
 /** A one-item list, so `{{#each}}` keys a full cell by its row ID. */
 const keyed = (id: string) => [id]
 
-const cellText = (row: GridRow, column: GridColumn) => {
-  const value = row.getValue(column.id)
+const cellText = (row: GridRow, column: GridColumn) => formatValue(column, row.getValue(column.id))
+
+const formatValue = (column: GridColumn, value: unknown) => {
   const format = column.columnDef.meta?.lattice?.format
   if (format) return format(value)
   // A value that is not a primitive needs a `format` to show as text. NaN shows as no text.
@@ -289,8 +297,10 @@ class LatticeRow extends Component<{
             class='lt-cell'
             role='gridcell'
             aria-colindex={{slot.aria}}
+            aria-selected={{@grid.cellSelected @view.index slot.aria}}
             data-column-id={{slot.column.id}}
             data-pinned={{isPinned slot.pin}}
+            data-dirty={{if (@grid.isDirty @view.row slot.column) ''}}
             tabindex={{@grid.tabIndexFor this.ariaRow slot.aria}}
             style={{slot.style}}
           >
@@ -324,7 +334,14 @@ class LatticeRow extends Component<{
                 />
               {{/if}}
             {{else}}
-              {{cellText @view.row slot.column}}
+              {{@grid.textFor @view.row slot.column}}
+            {{/if}}
+            {{#if (@grid.isFillCorner @view.index slot.aria)}}
+              <div
+                class='lt-fill-handle'
+                aria-hidden='true'
+                {{on 'pointerdown' @grid.onFillStart}}
+              ></div>
             {{/if}}
           </div>
         {{/if}}
@@ -533,7 +550,19 @@ export default class LatticeGrid
 
   rowIdOf = (row: GridRow) => this.args.getRowId?.(row) ?? row.id
 
-  valueFor = (row: GridRow, column: GridColumn) => row.getValue(column.id)
+  valueFor = (row: GridRow, column: GridColumn) => {
+    const pending = this.args.editing?.pendingValue(row.id, column.id)
+    return pending ? pending.value : row.getValue(column.id)
+  }
+
+  /** The text of a cheap cell: a staged or saving value of `@editing` first. */
+  textFor = (row: GridRow, column: GridColumn) => {
+    const pending = this.args.editing?.pendingValue(row.id, column.id)
+    return pending ? formatValue(column, pending.value) : cellText(row, column)
+  }
+
+  isDirty = (row: GridRow, column: GridColumn) =>
+    this.args.editing?.isDirty(row.id, column.id) ?? false
 
   stateFor = (rowId: string, column: GridColumn) => this.cellState.for(rowId, column.id)
 
@@ -703,13 +732,19 @@ export default class LatticeGrid
     const shift = this.scale.shift
     const active = this.activeIndex
     const wanted = new Map<number, number>(items.map(item => [item.index, item.start]))
-    if (active >= 0 && !wanted.has(active)) {
-      wanted.set(active, this.headerHeight + active * this.rowHeight)
+    // The active row and the edited row keep their slots outside the range (ADR 0002).
+    const edited = this.editPosition ? this.editPosition.row - this.headerRowCount - 1 : -1
+    for (const held of [active, edited]) {
+      if (held >= 0 && !wanted.has(held)) {
+        wanted.set(held, this.headerHeight + held * this.rowHeight)
+      }
     }
     return this.pool
       .assign([...wanted.keys()])
       .map(index =>
-        index === null ? null : this.view(index, wanted.get(index) ?? 0, shift, index === active),
+        index === null
+          ? null
+          : this.view(index, wanted.get(index) ?? 0, shift, index === active || index === edited),
       )
   }
 
@@ -898,6 +933,8 @@ export default class LatticeGrid
     const isHeader = position.row <= this.leafHeaderRow
     const ctrl = event.ctrlKey || event.metaKey
 
+    if (onCell && !isHeader && this.editKey(event, position)) return
+    if (onCell && !isHeader && this.rangeKey(event)) return
     if (event.key === 'Enter' && onCell) {
       event.preventDefault()
       if (isHeader) this.toggleSort(position, event)
@@ -931,6 +968,7 @@ export default class LatticeGrid
     if (!next) return
     event.preventDefault()
     this.activate(next)
+    this.focusSelection(next)
   }
 
   private columnAt(ariaCol: number): GridColumn | undefined {
@@ -960,6 +998,325 @@ export default class LatticeGrid
   get multiSelect() {
     return this.selectable && (this.rowAt(0)?.getCanMultiSelect?.() ?? false)
   }
+
+  get multiselectable() {
+    return this.multiSelect || this.cellSelectable
+  }
+
+  // Ranges (the engine cell selection) ------------------------------------------------------
+
+  /** True when the table has the engine cell selection (client rows only). */
+  get cellSelectable() {
+    return this.args.table.getCellSelectionBounds !== undefined && !this.args.rowModel
+  }
+
+  /** The cell ranges, or the active cell as a range when there is no range. */
+  @cached get selection(): GridRange[] {
+    const ranges = this.args.table.getCellSelectionBounds?.() ?? []
+    if (ranges.length > 0) return [...ranges]
+    const index = this.activeIndex
+    const col = this.activeCell.col - 1
+    if (index < 0) return []
+    return [{ minRowIndex: index, maxRowIndex: index, minColumnIndex: col, maxColumnIndex: col }]
+  }
+
+  /** `aria-selected` of a cell: in a range (or the active cell when there is no range). */
+  cellSelected = (index: number, ariaCol: number) => {
+    if (!this.cellSelectable) return undefined
+    return this.selection.some(range => inRange(range, index, ariaCol - 1)) ? 'true' : 'false'
+  }
+
+  /** The fill handle is on the end corner of the last range. */
+  isFillCorner = (index: number, ariaCol: number) => {
+    if (!this.args.editing || !this.cellSelectable) return false
+    const range = this.selection[this.selection.length - 1]
+    return range?.maxRowIndex === index && range.maxColumnIndex === ariaCol - 1
+  }
+
+  /** The cell at 0-based display indexes, or undefined outside the loaded rows. */
+  cellRefAt(index: number, col: number): GridEditCell | undefined {
+    const row = index >= 0 ? this.rowAt(index) : undefined
+    const column = this.columns.all[col]
+    return row && column ? { row, column } : undefined
+  }
+
+  /** The cells of a range, row by row. */
+  private cellsOf(range: GridRange): GridEditCell[][] {
+    const rows: GridEditCell[][] = []
+    // shortcut: a range of all rows makes one array of all its cells; stream it if copies of 1M rows are slow.
+    for (let i = range.minRowIndex; i <= range.maxRowIndex; i++) {
+      const row: GridEditCell[] = []
+      for (let c = range.minColumnIndex; c <= range.maxColumnIndex; c++) {
+        const cell = this.cellRefAt(i, c)
+        if (cell) row.push(cell)
+      }
+      rows.push(row)
+    }
+    return rows
+  }
+
+  /** Makes the cell at a position the one-cell range: a move with no Shift. */
+  private focusSelection(position: CellPosition) {
+    if (!this.cellSelectable) return
+    const cell = this.cellRefAt(position.row - this.headerRowCount - 1, position.col - 1)
+    if (cell) this.args.table.setFocusedCell?.(cell.row.id, cell.column.id)
+  }
+
+  /** Shift+arrows extend the last range; Ctrl+A selects all cells. */
+  private rangeKey(event: KeyboardEvent): boolean {
+    const table = this.args.table
+    if (!this.cellSelectable) return false
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
+      event.preventDefault()
+      table.selectAllCells?.()
+      return true
+    }
+    const forward = this.rtl ? 'left' : 'right'
+    const back = this.rtl ? 'right' : 'left'
+    const directions = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: back, ArrowRight: forward }
+    const direction =
+      event.shiftKey && !event.ctrlKey
+        ? directions[event.key as keyof typeof directions]
+        : undefined
+    if (!direction) return false
+    event.preventDefault()
+    if (!table.getFocusedCell?.()) this.focusSelection(this.activeCell)
+    table.extendCellSelection?.(direction as 'up' | 'down' | 'left' | 'right')
+    return true
+  }
+
+  /** The engine cell under a mouse event, for a press (a range start) or a drag. */
+  private engineCell(target: EventTarget | null) {
+    if (!this.cellSelectable) return undefined
+    const position = this.positionOf(target)
+    if (!position || position.row <= this.leafHeaderRow) return undefined
+    const cell = this.cellRefAt(position.row - this.headerRowCount - 1, position.col - 1)
+    return cell?.row.getAllCellsByColumnId()[cell.column.id]
+  }
+
+  /** A press starts a range; Shift extends the last range, Ctrl adds a range (the engine). */
+  onMouseDown = (event: MouseEvent) => {
+    if (event.button !== 0) return
+    // A press on a cell outside the editor ends the edit with a commit, as in a spreadsheet.
+    const editing = this.args.editing
+    if (editing?.active && this.onBodyCell(event.target)) void waitForPromise(editing.commit())
+    this.engineCell(event.target)?.getSelectionStartHandler?.(this._element?.ownerDocument)(event)
+  }
+
+  onMouseOver = (event: MouseEvent) => {
+    this.engineCell(event.target)?.getSelectionExtendHandler?.()(event)
+  }
+
+  // Clipboard ---------------------------------------------------------------------------------
+
+  private onBodyCell(target: EventTarget | null) {
+    const position = this.positionOf(target)
+    return position !== null && position.row > this.leafHeaderRow
+  }
+
+  /** Puts the ranges on the clipboard as TSV and HTML. False: not a copy from a body cell. */
+  private writeClipboard(event: ClipboardEvent): boolean {
+    const data = event.clipboardData
+    if (!data || !this.onBodyCell(event.target)) return false
+    // shortcut: many ranges copy one after the other; a spreadsheet refuses a copy of many ranges.
+    const blocks = this.selection.map(range =>
+      this.cellsOf(range).map(row => row.map(cell => this.textFor(cell.row, cell.column))),
+    )
+    data.setData('text/plain', blocks.map(toTsv).join('\n'))
+    data.setData('text/html', blocks.map(toHtml).join(''))
+    event.preventDefault()
+    return true
+  }
+
+  onCopy = (event: ClipboardEvent) => {
+    this.writeClipboard(event)
+  }
+
+  /** A copy, then a clear of the cells through `@editing` (one undo step). */
+  onCut = (event: ClipboardEvent) => {
+    const editing = this.args.editing
+    if (!editing || !this.writeClipboard(event)) return
+    const cells = this.selection.flatMap(range => this.cellsOf(range).flat())
+    void waitForPromise(editing.clear(cells))
+  }
+
+  /** Pastes TSV at the start corner of the last range, through `@editing` (one undo step). */
+  onPaste = (event: ClipboardEvent) => {
+    const editing = this.args.editing
+    const text = event.clipboardData?.getData('text/plain')
+    const origin = this.selection[this.selection.length - 1]
+    if (!editing || !text || !origin || !this.onBodyCell(event.target)) return
+    event.preventDefault()
+    const { minRowIndex: row, minColumnIndex: col } = origin
+    void waitForPromise(editing.paste(text, (r, c) => this.cellRefAt(row + r, col + c)))
+  }
+
+  // Fill handle -------------------------------------------------------------------------------
+
+  /** A drag of the fill handle: down or to the inline end, whichever is farther. */
+  onFillStart = (event: PointerEvent) => {
+    const editing = this.args.editing
+    const source = this.selection[this.selection.length - 1]
+    if (event.button !== 0 || !editing || !source) return
+    event.preventDefault()
+    event.stopPropagation()
+    const doc = this._element?.ownerDocument ?? document
+    let down = 0
+    let right = 0
+    const track = (e: PointerEvent) => {
+      const position = this.positionOf(doc.elementFromPoint(e.clientX, e.clientY))
+      if (!position) return
+      const rows = position.row - this.headerRowCount - 1 - source.maxRowIndex
+      const cols = position.col - 1 - source.maxColumnIndex
+      down = rows >= cols ? Math.max(rows, 0) : 0
+      right = rows >= cols ? 0 : Math.max(cols, 0)
+    }
+    const move = (e: PointerEvent) => {
+      if (e.pointerId === event.pointerId) track(e)
+    }
+    const end = (e: PointerEvent) => {
+      if (e.pointerId !== event.pointerId) return
+      doc.removeEventListener('pointermove', move)
+      doc.removeEventListener('pointerup', end)
+      doc.removeEventListener('pointercancel', end)
+      if (e.type === 'pointercancel') return
+      track(e)
+      if (down > 0 || right > 0) void waitForPromise(this.fill(editing, source, down, right))
+    }
+    doc.addEventListener('pointermove', move)
+    doc.addEventListener('pointerup', end)
+    doc.addEventListener('pointercancel', end)
+  }
+
+  private async fill(editing: GridEditing, range: GridRange, down: number, right: number) {
+    const { minRowIndex, maxRowIndex, minColumnIndex, maxColumnIndex } = range
+    const span = (from: number, to: number) =>
+      Array.from({ length: to - from + 1 }, (_, i) => from + i)
+    const at = (r: number, c: number) => this.cellRefAt(r, c)
+    const real = (cells: Array<GridEditCell | undefined>) => cells.filter(c => c !== undefined)
+    const lines =
+      down > 0
+        ? span(minColumnIndex, maxColumnIndex).map(c => ({
+            source: real(span(minRowIndex, maxRowIndex).map(r => at(r, c))),
+            target: real(span(1, down).map(k => at(maxRowIndex + k, c))),
+          }))
+        : span(minRowIndex, maxRowIndex).map(r => ({
+            source: real(span(minColumnIndex, maxColumnIndex).map(c => at(r, c))),
+            target: real(span(1, right).map(k => at(r, maxColumnIndex + k))),
+          }))
+    await editing.fill(lines)
+    // The range grows over the filled cells.
+    const first = at(minRowIndex, minColumnIndex)
+    const last = at(
+      Math.min(maxRowIndex + down, this.rowCount - 1),
+      Math.min(maxColumnIndex + right, this.colCount - 1),
+    )
+    if (first && last) {
+      this.args.table.selectCellRange?.({
+        anchorRowId: first.row.id,
+        anchorColumnId: first.column.id,
+        focusRowId: last.row.id,
+        focusColumnId: last.column.id,
+      })
+    }
+  }
+
+  // Cell edit (`@editing`) --------------------------------------------------------------------
+
+  editorId = `${guidFor(this)}-editor`
+
+  /** The cell in edit, as `aria-rowindex` and `aria-colindex`. It can differ from the active cell. */
+  @tracked private _editPosition: CellPosition | null = null
+
+  get editPosition(): CellPosition | null {
+    return this.args.editing?.active ? this._editPosition : null
+  }
+
+  get editInvalid() {
+    return (this.args.editing?.errors.length ?? 0) > 0
+  }
+
+  /** Enter or F2 opens the editor; a typed key opens it with the key; Ctrl+Z and Ctrl+Y. */
+  private editKey(event: KeyboardEvent, position: CellPosition): boolean {
+    const editing = this.args.editing
+    if (!editing) return false
+    const ctrl = event.ctrlKey || event.metaKey
+    const key = event.key.toLowerCase()
+    if (ctrl && (key === 'z' || key === 'y')) {
+      event.preventDefault()
+      void waitForPromise(key === 'y' || event.shiftKey ? editing.redo() : editing.undo())
+      return true
+    }
+    const cell = this.cellRefAt(position.row - this.headerRowCount - 1, position.col - 1)
+    if (!cell || !editing.canEdit(cell)) return false
+    // Space stays the row selection key.
+    const typed = event.key.length === 1 && event.key !== ' ' && !ctrl && !event.altKey
+    if (event.key !== 'Enter' && event.key !== 'F2' && !typed) return false
+    event.preventDefault()
+    this._editPosition = position
+    editing.begin(cell, typed ? event.key : undefined)
+    void waitForPromise(
+      renderSettled().then(() =>
+        this._element?.ownerDocument.getElementById(this.editorId)?.focus(),
+      ),
+    )
+    return true
+  }
+
+  /** Escape cancels; Enter commits and moves down; Tab commits and moves to the inline end. */
+  onEditorKeyDown = (event: KeyboardEvent) => {
+    const editing = this.args.editing
+    if (!editing?.active) return
+    const edited = this.editPosition ?? this.activeCell
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      editing.cancel()
+      this.activate(edited)
+      return
+    }
+    const back = event.shiftKey ? -1 : 1
+    const step = event.key === 'Enter' ? [back, 0] : event.key === 'Tab' ? [0, back] : null
+    if (!step) return
+    event.preventDefault()
+    void waitForPromise(this.commitAndMove(editing, edited, step[0] ?? 0, step[1] ?? 0))
+  }
+
+  private async commitAndMove(
+    editing: GridEditing,
+    { row, col }: CellPosition,
+    rows: number,
+    cols: number,
+  ) {
+    if (!(await editing.commit())) return
+    const next = {
+      row: clamp(row + rows, this.headerRowCount + 1, this.headerRowCount + this.rowCount),
+      col: clamp(col + cols, 1, this.colCount),
+    }
+    this.activate(next)
+    this.focusSelection(next)
+  }
+
+  /**
+   * Puts the editor on the active cell. It measures where the editor lands and moves it by the
+   * difference, so it works in any containing block and with a scaled page.
+   */
+  placeEditor = modifier((editor: HTMLElement, [position]: [CellPosition | null]) => {
+    const cell = position && this.cellElement(position)
+    if (!cell) return
+    Object.assign(editor.style, {
+      position: 'absolute',
+      top: '0px',
+      left: '0px',
+      width: px(cell.offsetWidth),
+      minHeight: px(cell.offsetHeight),
+    })
+    const box = cell.getBoundingClientRect()
+    const at = editor.getBoundingClientRect()
+    const scale = editor.offsetWidth > 0 ? at.width / editor.offsetWidth : 1
+    // shortcut: the editor stays where it opened when the grid scrolls; follow the cell if users scroll while they edit.
+    editor.style.top = px((box.top - at.top) / (scale || 1))
+    editor.style.left = px((box.left - at.left) / (scale || 1))
+  })
 
   // Saved state (ADR 0011) -------------------------------------------------------------------
 
@@ -1130,7 +1487,7 @@ export default class LatticeGrid
         aria-label={{@label}}
         aria-rowcount={{this.ariaRowCount}}
         aria-colcount={{this.colCount}}
-        aria-multiselectable={{if this.multiSelect 'true'}}
+        aria-multiselectable={{if this.multiselectable 'true'}}
         data-lt-density='normal'
         data-lt-borders='rows'
         style={{this.gridStyle}}
@@ -1138,6 +1495,11 @@ export default class LatticeGrid
         {{on 'focusin' this.onFocusIn}}
         {{on 'keydown' this.onKeyDown}}
         {{on 'dblclick' this.onDoubleClick}}
+        {{on 'mousedown' this.onMouseDown}}
+        {{on 'mouseover' this.onMouseOver}}
+        {{on 'copy' this.onCopy}}
+        {{on 'cut' this.onCut}}
+        {{on 'paste' this.onPaste}}
       >
         <div
           class='lt-scroller'
@@ -1280,7 +1642,30 @@ export default class LatticeGrid
           </div>
         </div>
       </div>
-      <div class='lt-overlay'></div>
+      {{! The keys of the editor do not reach role=grid: the overlay is outside it. }}
+      <div class='lt-overlay' {{on 'keydown' this.onEditorKeyDown}}>
+        {{#if @editing}}
+          {{#if @editing.active}}
+            <div
+              class='lt-editor'
+              data-lt-edit-state={{@editing.state}}
+              {{this.placeEditor this.editPosition}}
+            >
+              <@editing.Editor
+                @cell={{@editing.active}}
+                @id={{this.editorId}}
+                @label={{this.headerLabelFor @editing.active.column}}
+                @value={{@editing.draft}}
+                @onChange={{@editing.setDraft}}
+                @invalid={{this.editInvalid}}
+              />
+              {{#each @editing.errors as |error|}}
+                <div class='lt-editor-error' role='alert'>{{error}}</div>
+              {{/each}}
+            </div>
+          {{/if}}
+        {{/if}}
+      </div>
     </div>
   </template>
 

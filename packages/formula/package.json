@@ -1,0 +1,52 @@
+{
+  "name": "@ember-lattice/formula",
+  "version": "0.0.0",
+  "description": "The Lattice FormulaEngine interface, A1 and R1C1 parsing for the editor, and ID-based reference storage. No framework.",
+  "keywords": [
+    "data-grid",
+    "server-side-row-model",
+    "protocol"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet <joe@joegaudet.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/ember-lattice.git",
+    "directory": "packages/formula"
+  },
+  "homepage": "https://joegaudet.com/ember-lattice/",
+  "bugs": "https://github.com/joegaudet/ember-lattice/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE.md",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "prepack": "node ../../scripts/legal-files.mjs . && tsup"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@sindresorhus/is": "^7.2.0"
+  }
+}

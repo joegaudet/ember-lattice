@@ -15,6 +15,8 @@ Part of [Lattice](https://joegaudet.com/ember-lattice/). Not released yet.
 - JSON Schema (draft 2020-12): `rowsRequestSchema`, `rowsResponseSchema`, `rowOpSchema`,
   `transactionSchema`, `mutateResultSchema`.
 - `evaluate(request, rows, allowList)`: the reference implementation over rows in memory.
+- `matchesFilter(node, row, allowList)`: the row test of `evaluate`. A client filter uses it, so
+  the client and the server keep the same rows.
 - `conformanceCases()`, `checkCase()`, `compareResponse()`: the conformance suite.
 - `fromAgGrid()` and `toAgGrid()`: the AG Grid server-side row model translator.
 

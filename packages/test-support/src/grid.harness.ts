@@ -193,6 +193,16 @@ export class CellHarness extends ComponentHarness {
     return (await this.#row.attribute('aria-selected')) === 'true'
   }
 
+  /** True when the cell is in a cell range (`aria-selected=true` on the cell, M6). */
+  async isInRange(): Promise<boolean> {
+    return (await this.self.attribute('aria-selected')) === 'true'
+  }
+
+  /** True when the cell has a staged value of a batch edit (`data-dirty`, M6). */
+  async isDirty(): Promise<boolean> {
+    return (await this.self.attribute('data-dirty')) !== null
+  }
+
   async click(): Promise<void> {
     await this.self.click()
   }

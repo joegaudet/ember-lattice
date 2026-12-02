@@ -1,7 +1,7 @@
 export * from './types'
 export { LIMITS } from './limits'
 export { parseRowsRequest, aggregateKey } from './parse'
-export { evaluate, ProtocolValidationError } from './evaluate'
+export { evaluate, matchesFilter, ProtocolValidationError } from './evaluate'
 export {
   rowsRequestSchema,
   rowsResponseSchema,

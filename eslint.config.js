@@ -12,6 +12,10 @@ const emberFiles = [
   'packages/data/**',
   'packages/state/**',
   'packages/data-warp-drive/**',
+  'packages/editing/**',
+  'packages/ui/**',
+  'packages/charts/**',
+  'packages/sheet/**',
   'test-app/**',
 ]
 

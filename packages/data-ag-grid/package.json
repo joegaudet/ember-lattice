@@ -1,7 +1,7 @@
 {
   "name": "@ember-lattice/data-ag-grid",
   "version": "0.0.0",
-  "description": "A Lattice DataSource for a server that speaks the AG Grid server-side row model protocol. Not built yet; private until it is.",
+  "description": "A Lattice DataSource for a server that speaks the AG Grid server-side row model protocol.",
   "keywords": [
     "data-grid",
     "server-side-row-model",
@@ -48,7 +48,7 @@
   },
   "dependencies": {
     "@ember-lattice/data": "workspace:*",
-    "@ember-lattice/protocol": "workspace:*"
-  },
-  "private": true
+    "@ember-lattice/protocol": "workspace:*",
+    "@sindresorhus/is": "^7.2.0"
+  }
 }

@@ -15,6 +15,15 @@
     },
     {
       "path": "./packages/data-ag-grid"
+    },
+    {
+      "path": "./packages/export"
+    },
+    {
+      "path": "./packages/formula"
+    },
+    {
+      "path": "./packages/formula-ironcalc"
     }
   ]
 }

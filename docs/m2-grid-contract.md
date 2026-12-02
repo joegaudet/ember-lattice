@@ -220,3 +220,38 @@ internals, so the same harness works under QUnit and Playwright.
 - `LatticeGrid.stateHost()` returns a `GridStateHandle` (`packages/ember/src/grid/state-host.ts`).
   Give it to `@stateHost` and to `persistGridState({ host })` (ADR 0011).
 - The harness finds `role=grid` and `role=treegrid` (see section 5).
+
+## 8. Editing (M6, 2026-12-01)
+
+ADR 0012 has the decisions. `@ember-lattice/editing` has the use.
+
+- `@editing` (optional): a `GridEditing` object, for example an `EditController` from
+  `@ember-lattice/editing`. Without it, the Grid does not edit, paste, cut or fill.
+- The editor renders in `.lt-overlay`, outside `role=grid`:
+
+  ```
+  div.lt-overlay
+    div.lt-editor  data-lt-edit-state=editing|validating|...   on the edited cell
+      the control (the Formwright control; id = the editor ID; aria-label = the header)
+      div.lt-editor-error  role=alert                              one for each error
+  ```
+
+- Cells: with the engine cell selection, each body cell has `aria-selected` (`true` in a range,
+  else `false`), and the grid has `aria-multiselectable="true"`. A cell with a staged value has
+  `data-dirty`. The end corner cell of the last range has `div.lt-fill-handle`
+  (`aria-hidden="true"`) when `@editing` is given.
+- The edited row is held like the active row (`data-held` outside the range).
+- Keys, added to section 3:
+
+  | Key                          | Action                                                              |
+  | ---------------------------- | ------------------------------------------------------------------- |
+  | Enter, F2, a printable key   | With `@editing` and a column `editor`: open the editor.             |
+  | Enter, Tab, Escape (editor)  | Commit and move down, commit and move to the inline end, or cancel. |
+  | Shift+arrows                 | Extend the last range (cell selection).                             |
+  | Ctrl+A                       | Select all cells (cell selection); else all rows.                   |
+  | Ctrl+C, Ctrl+X, Ctrl+V       | The `copy`, `cut` and `paste` events: TSV and HTML.                 |
+  | Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y | Undo and redo (`@editing`).                                         |
+
+- The theme styles `.lt-cell[aria-selected='true']` with `--lt-range-bg` and
+  `--lt-range-border`, and styles `.lt-editor`, `.lt-editor-error` and `.lt-fill-handle`.
+- Harness: `CellHarness.isInRange()` (the cell `aria-selected`) and `CellHarness.isDirty()`.

@@ -102,7 +102,7 @@ function test(node: FilterNode, row: Row, cols: Map<string, ColumnSchema>): Tri 
   if (node.op === 'blank') return blank
   if (node.op === 'notBlank') return !blank
   if (v === null) return null
-  const type = cols.get(node.column)!.type
+  const type = cols.get(node.column)?.type ?? 'string'
   const cmp = (x: Value) => compareValues(v, x, type)
   const lower = String(v).toLowerCase()
   switch (node.op) {
@@ -133,6 +133,22 @@ function test(node: FilterNode, row: Row, cols: Map<string, ColumnSchema>): Tri 
     case 'inRange':
       return cmp(node.value[0]) >= 0 && cmp(node.value[1]) < 0
   }
+}
+
+const columnMaps = new WeakMap<AllowList, Map<string, ColumnSchema>>()
+
+/**
+ * True when the filter tree keeps the row: the row test of `evaluate`, with SQL three-valued
+ * logic. The allow-list gives the column types. Call `parseRowsRequest` first for input you do not
+ * trust. A column that is not in the allow-list compares as a string.
+ */
+export function matchesFilter(node: FilterNode, row: Row, allowList: AllowList): boolean {
+  let cols = columnMaps.get(allowList)
+  if (!cols) {
+    cols = new Map(allowList.map(c => [c.name, c]))
+    columnMaps.set(allowList, cols)
+  }
+  return test(node, row, cols) === true
 }
 
 function aggregate(a: Aggregate, rows: Row[], type: ColumnType): Value {
@@ -191,7 +207,7 @@ export function evaluate(
   const { by, keys } = req.group
   let scope = rows.filter(
     row =>
-      (req.filter === null || test(req.filter, row, cols) === true) &&
+      (req.filter === null || matchesFilter(req.filter, row, allowList)) &&
       (!search ||
         searchCols.some(c => isString(row[c]) && row[c].toLowerCase().includes(search))) &&
       keys.every((k, i) => sameKey(cell(row, by[i]!), k, type(by[i]!))),

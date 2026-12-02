@@ -40,6 +40,8 @@ export default defineConfig({
           'packages/core/**',
           'packages/virtual/**',
           'packages/data/**',
+          'packages/editing/**',
+          'packages/sheet/**',
           'packages/state/**',
         ],
         plugins: [

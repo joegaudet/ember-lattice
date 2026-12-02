@@ -197,3 +197,78 @@ test('ci.yml runs each gate on Node 24.11.1, and the Ember suite on 6.12 too', (
   assert.match(source, /ember: \['7\.3', '6\.12'\]/)
   assert.match(source, /s\/\^overrides:\$\/&\\n {2}ember-source: ~\$\{\{ matrix\.ember \}\}\.0\//)
 })
+
+test('ci.yml pins every action by commit SHA, with the version in a comment', () => {
+  const uses = [...read('ci.yml').matchAll(/uses: (.+)$/gm)].map(match => match[1])
+  assert.ok(uses.length > 0)
+  for (const use of uses) assert.match(use, /^[\w-]+\/[\w-]+@[0-9a-f]{40} # v\d/, use)
+})
+
+// The three Postgres jobs use one service. The tests skip when the server does not answer, so
+// each job first proves that the server answers.
+const POSTGRES = /services:\n {6}postgres:\n {8}image: postgres:17\n/
+
+test('ci.yml runs the Node server tests on a Postgres service', () => {
+  const pg = job(read('ci.yml'), 'postgres')
+  assert.match(pg, POSTGRES)
+  assert.match(pg, /POSTGRES_HOST_AUTH_METHOD: trust/)
+  assert.match(pg, /LATTICE_TEST_PG_URL: postgres:\/\/postgres@localhost:5432\/postgres/)
+  assert.match(pg, /run: psql -c 'select 1'/)
+  assert.match(pg, /run: pnpm vitest run packages\/server$/m)
+})
+
+test('ci.yml runs the Ruby gem checks on Postgres, with the full repository', () => {
+  const ruby = job(read('ci.yml'), 'ruby')
+  assert.match(ruby, POSTGRES)
+  assert.match(ruby, /uses: ruby\/setup-ruby@/)
+  assert.match(ruby, /working-directory: ruby\/lattice-grid/)
+  assert.match(ruby, /LATTICE_PG: '1'/)
+  assert.match(ruby, /PGHOST: localhost/)
+  assert.match(ruby, /PGUSER: postgres/)
+  assert.match(ruby, /bundle exec rspec/)
+  assert.match(ruby, /run: bundle exec rubocop$/m)
+  assert.match(ruby, /run: gem build lattice-grid\.gemspec$/m)
+  // The specs read packages/protocol/conformance/cases.v1.json.
+  assert.doesNotMatch(ruby, /sparse-checkout/)
+})
+
+const PYTHON_CHECKS = [
+  /run: ruff check$/m,
+  /run: ruff format --check$/m,
+  /run: mypy$/m,
+  /pytest/,
+  /run: python -m build$/m,
+]
+
+test('ci.yml runs the Python checks on 3.11 to 3.13 with SQLite', () => {
+  const py = job(read('ci.yml'), 'python')
+  assert.match(py, /python: \['3\.11', '3\.12', '3\.13'\]/)
+  assert.match(py, /uses: actions\/setup-python@/)
+  assert.match(py, /working-directory: python\/lattice-grid/)
+  for (const check of PYTHON_CHECKS) assert.match(py, check)
+  assert.doesNotMatch(py, /services:/)
+})
+
+test('ci.yml runs the Python tests on Postgres with an en_US.UTF-8 locale', () => {
+  const py = job(read('ci.yml'), 'python-postgres')
+  assert.match(py, POSTGRES)
+  assert.match(py, /POSTGRES_INITDB_ARGS: --locale=en_US\.UTF-8/)
+  assert.match(
+    py,
+    /LATTICE_TEST_POSTGRES_URL: postgresql\+psycopg:\/\/postgres@localhost:5432\/lattice_test_py/,
+  )
+  assert.match(py, /run: psql -c 'select 1'/)
+  assert.match(py, /pytest/)
+})
+
+test('ci.yml runs the cross-browser checks in Chromium, Firefox and WebKit', () => {
+  const browsers = job(read('ci.yml'), 'browsers')
+  assert.match(browsers, /browser: \[chromium, firefox, webkit\]/)
+  assert.match(
+    browsers,
+    /run: pnpm exec playwright install --with-deps \$\{\{ matrix\.browser \}\}$/m,
+  )
+  assert.match(browsers, /run: pnpm --filter @ember-lattice\/theme build$/m)
+  assert.match(browsers, /BROWSERS: \$\{\{ matrix\.browser \}\}/)
+  assert.match(browsers, /run: node --test scripts\/browser-checks\.mjs$/m)
+})
