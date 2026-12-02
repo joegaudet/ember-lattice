@@ -3,7 +3,7 @@
 module Lattice
   module Grid
     # A RowsRequest that passed the allow-list. Every part is a frozen value object.
-    Request = Data.define(:v, :range, :sort, :filter, :search, :group, :aggregate, :pivot, :columns, :count) do
+    Request = Data.define(:v, :range, :sort, :filter, :search, :group, :aggregate, :pivot, :columns, :count, :tree) do
       include Wire
 
       # Checks a request (parsed JSON) against the allow-list. This is the trust boundary.

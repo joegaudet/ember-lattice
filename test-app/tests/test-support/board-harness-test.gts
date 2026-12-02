@@ -74,4 +74,34 @@ module('Test support | BoardHarness', function (hooks) {
     assert.true((await board.announcement()).startsWith('Dropped Done 0 in Doing'))
     await a11yAuditChecked()
   })
+
+  test('laneTitle reads the heading of a lane, with its count', async function (assert) {
+    const data = new IssueBoard(makeIssues(2))
+    await render(
+      <template>
+        <ListStyles />
+        <BoardStyles />
+        <LatticeBoard
+          @items={{data.issues}}
+          @label="Issues"
+          @getItemId={{issueId}}
+          @lanes={{STATUSES}}
+          @laneOf={{statusOf}}
+          @laneLabel={{statusLabel}}
+          @onMove={{data.move}}
+          @estimateSize={{40}}
+          as |issue|
+        >
+          <IssueCard @issue={{issue}} />
+        </LatticeBoard>
+      </template>,
+    )
+    const board = BoardHarness.named(ember(), 'Issues')
+    assert.strictEqual(await board.laneTitle('todo'), 'To do 2')
+    await board.keyboardMove('todo-0', [' ', 'ArrowRight', ' '])
+    assert.strictEqual(await board.laneTitle('todo'), 'To do 1')
+    assert.strictEqual(await board.laneTitle('doing'), 'Doing 3')
+    await assert.rejects(board.laneTitle('nope'), /no lane "nope"/)
+    await a11yAuditChecked()
+  })
 })

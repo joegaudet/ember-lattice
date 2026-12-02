@@ -3,7 +3,7 @@
 require "wasmtime"
 t = ->(&b) { s = Process.clock_gettime(Process::CLOCK_MONOTONIC); r = b.call; [r, ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - s) * 1000).round(1)] }
 engine = Wasmtime::Engine.new
-path = File.join(__dir__, "../wasi-shim/target/wasm32-wasip1/release/ironcalc_wasi_shim.wasm")
+path = File.join(__dir__, "../../../wasm/ironcalc-wasi/target/wasm32-wasip1/release/ironcalc_wasi.wasm")
 mod, compile_ms = t.() { Wasmtime::Module.from_file(engine, path) }
 bytes, ser_ms = t.() { mod.serialize }
 _, de_ms = t.() { Wasmtime::Module.deserialize(engine, bytes) }

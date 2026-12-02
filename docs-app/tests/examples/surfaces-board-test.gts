@@ -1,27 +1,28 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { find, focus, render, triggerKeyEvent } from '@ember/test-helpers'
-import { a11yAudit } from 'ember-a11y-testing/test-support'
+import { render } from '@ember/test-helpers'
+import { a11yAuditChecked } from 'docs-app/tests/helpers/a11y-audit-checked'
+import { ember } from '@harnessed-ts/ember'
+import { BoardHarness } from '@ember-lattice/test-support'
 import SurfacesBoard from 'docs-app/examples/surfaces-board'
-
-const press = (key: string) => triggerKeyEvent(document.activeElement!, 'keydown', key)
-const live = () => find('.lt-board-live')!.textContent!.trim()
 
 module('Example | surfaces-board', function (hooks) {
   setupRenderingTest(hooks)
 
   test('lanes by status; the keyboard moves a card to the next lane', async function (assert) {
     await render(<template><SurfacesBoard /></template>)
-    assert.dom('.lt-board').hasAttribute('role', 'region').hasAria('label', 'Orders by status')
-    assert.dom('.lt-board-lane[data-lane="new"] .lt-list').hasAttribute('role', 'listbox')
+    // `named` finds the board by its role (region) and its accessible name.
+    const board = BoardHarness.named(ember(), 'Orders by status')
+    await assert.harness(board).isPresent()
+    // `lane` gives the ListHarness of the lane's listbox.
+    await assert.harness(await board.lane('new')).isPresent()
 
-    await focus('.lt-board-lane[data-lane="new"] .lt-list-item[data-item-id="1"]')
-    await press(' ')
-    assert.true(live().startsWith('Picked up Order 1.'), live())
-    await press('ArrowRight')
-    await press(' ')
-    assert.dom('.lt-board-lane[data-lane="packed"] .lt-list-item[data-item-id="1"]').exists()
-    assert.dom('.lt-board-lane[data-lane="new"] .lt-list-item[data-item-id="1"]').doesNotExist()
-    await a11yAudit()
+    await board.keyboardMove('1', [' '])
+    const live = await board.announcement()
+    assert.true(live.startsWith('Picked up Order 1.'), live)
+    await board.keyboardMove('1', ['ArrowRight', ' '])
+    assert.true((await board.cardsIn('packed')).includes('1'))
+    assert.false((await board.cardsIn('new')).includes('1'))
+    await a11yAuditChecked()
   })
 })

@@ -99,11 +99,60 @@ Django app. Then make a `Table` with the columns of the model:
 table = sa.Table(Person._meta.db_table, sa.MetaData(), autoload_with=engine)
 ```
 
-## Checks
+## The collab server
+
+`lattice_grid.collab` is a port of the Node op log server (`createDocServer`, ADR 0016). It has
+the same wire format, the same limits and error messages, and the same conflict rules. The
+tests compare it with the Node server on a shared fixture.
+
+```python
+from lattice_grid.collab import DocServer, MemoryStore
+from lattice_grid.collab.asgi import CollabWebSocket
+from lattice_grid.collab.ironcalc import IronCalcEngine
+
+server = DocServer(store=MemoryStore(), engine=IronCalcEngine)
+await server.create("d1", {"sheets": [...]})
+app = CollabWebSocket(server, max_bytes=1_000_000)  # a plain ASGI app
+```
+
+- `parse_client_message(data)` is the trust boundary. It never raises.
+- `DocServer.connect(send)` gives a `Connection`. Call `receive(message)` for each message, in
+  order, and `close()` at the end. `send` gets each server message as a dict.
+- `CollabStore` is a protocol with async methods. `MemoryStore` is for tests and one process.
+- `CollabWebSocket` is an ASGI app for the `websocket` scope. Mount it in Starlette with
+  `WebSocketRoute("/collab", app)`. Authenticate the socket before it gets to the app: the
+  server trusts the client ID of the join.
+
+### The formula engine
+
+`IronCalcEngine` runs the IronCalc WASI module of ADR 0007 and ADR 0020 with `wasmtime`.
+Install the `collab` extra. The wheel has the module. The engine finds it in this order:
+
+1. `IronCalcEngine(wasm=path_or_bytes)`.
+2. The `LATTICE_IRONCALC_WASM` environment variable.
+3. The file `lattice_grid/collab/ironcalc.wasm` in the package.
+
+The process compiles the module one time (about 1 s). The engine keeps the workbook between
+submits and applies each submit with one `ic_apply_batch` call: about 5 ms for each submit at
+10,000 cells. The recalc runs in the event loop.
+
+To make the shared fixture again after a change to the Node server, run this command from the
+repo root:
 
 ```bash
+volta run --node 24.11.1 node python/lattice-grid/tests/fixtures/collab_fixture.mjs
+```
+
+## Checks
+
+The collab tests need the IronCalc module. Build it first; the tests find it in `target/`. The
+sdist and wheel builds need the module in the package, so copy it there, as CI does:
+
+```bash
+(cd ../../wasm/ironcalc-wasi && cargo build --release --target wasm32-wasip1)
+cp ../../wasm/ironcalc-wasi/target/wasm32-wasip1/release/ironcalc_wasi.wasm src/lattice_grid/collab/ironcalc.wasm
 python3.11 -m venv .venv
-.venv/bin/pip install -e . sqlalchemy "psycopg[binary]" pytest hypothesis ruff mypy build
+.venv/bin/pip install -e '.[collab]' sqlalchemy "psycopg[binary]" pytest hypothesis ruff mypy build
 .venv/bin/ruff check
 .venv/bin/ruff format --check
 .venv/bin/mypy

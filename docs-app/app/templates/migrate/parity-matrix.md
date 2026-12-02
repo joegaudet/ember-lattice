@@ -12,111 +12,114 @@ This matrix compares the features of AG Grid 36.3.0 with Lattice. **C** is AG Gr
 
 | Status  | Features |
 | ------- | -------- |
-| done    | 45       |
-| partial | 14       |
-| planned | 19       |
-| all     | 78       |
+| done    | 81       |
+| partial | 0        |
+| planned | 0        |
+| all     | 81       |
 
 One AG Grid feature is not in the matrix: the AI toolkit (E). Marquetry covers it, so it is not
 applicable to Lattice.
 
 ## Columns
 
-| AG Grid feature              | Lattice | Test                                              | Note                                                                                                       |
-| ---------------------------- | ------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Column defs (C)              | done    | `packages/core/tests/unit/core/columns`           | —                                                                                                          |
-| Column data types (C)        | partial | `packages/core/tests/unit/fns`                    | Sort, filter and aggregation functions by name. The built-in column types (money, enum, date) are planned. |
-| Auto-generated columns (C)   | planned | —                                                 | —                                                                                                          |
-| Header groups (C)            | done    | `test-app/tests/grid/headers-test.gts`            | —                                                                                                          |
-| Resize (C)                   | done    | `test-app/tests/grid/resize-test.gts`             | Pointer and keyboard.                                                                                      |
-| Auto-size (C)                | planned | —                                                 | The engine has no auto-size.                                                                               |
-| Flex widths (C)              | planned | —                                                 | —                                                                                                          |
-| Move (C)                     | done    | `test-app/tests/grid/reorder-test.gts`            | Drag a header.                                                                                             |
-| Pin (C)                      | done    | `test-app/tests/grid/columns-test.gts`            | Start and end, LTR and RTL.                                                                                |
-| Cell and row spanning (C)    | partial | `packages/core/tests/unit/features/cell-spanning` | The engine has the feature. The grid spans header groups only.                                             |
-| Aligned grids (C)            | planned | —                                                 | —                                                                                                          |
-| Header edit (E)              | planned | —                                                 | —                                                                                                          |
-| Column menu (E)              | done    | `test-app/tests/ui/column-menu-test.gts`          | —                                                                                                          |
-| Side bar and tool panels (E) | partial | `test-app/tests/ui/columns-panel-test.gts`        | Columns and filters panels. No value zone and no pivot zone.                                               |
-| Calculated columns (E)       | planned | —                                                 | —                                                                                                          |
+| AG Grid feature              | Lattice | Test                                                   | Note                                                                                                                                                                                                                                                                                                                                            |
+| ---------------------------- | ------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Column defs (C)              | done    | `packages/core/tests/unit/core/columns`                | —                                                                                                                                                                                                                                                                                                                                               |
+| Column data types (C)        | done    | `test-app/tests/grid/hooks-test.gts`                   | Twelve types and `bigintType` on Millwork codecs and real-enums (`packages/column-types/tests/column-types.test.ts`). The grid shows `type.format(value, @locale)`. The filters panel (`test-app/tests/ui/typed-filters-test.gts`) and the editors (`test-app/tests/editing/typed-editor-test.gts`) take their defaults from `meta.columnType`. |
+| Auto-generated columns (C)   | done    | `test-app/tests/grid/column-sizing-test.gts`           | A table with no columns gets one for each key of the first rows. `autoColumns(rows, { types })`.                                                                                                                                                                                                                                                |
+| Header groups (C)            | done    | `test-app/tests/grid/headers-test.gts`                 | —                                                                                                                                                                                                                                                                                                                                               |
+| Resize (C)                   | done    | `test-app/tests/grid/resize-test.gts`                  | Pointer and keyboard.                                                                                                                                                                                                                                                                                                                           |
+| Auto-size (C)                | done    | `test-app/tests/grid/column-sizing-test.gts`           | Double-click the separator, or `GridStateHandle.autoSizeColumns()`. The rendered rows count.                                                                                                                                                                                                                                                    |
+| Flex widths (C)              | done    | `test-app/tests/grid/column-sizing-test.gts`           | `flex` on a column def. The grid sets the widths again when its width changes.                                                                                                                                                                                                                                                                  |
+| Move (C)                     | done    | `test-app/tests/grid/reorder-test.gts`                 | Drag a header.                                                                                                                                                                                                                                                                                                                                  |
+| Pin (C)                      | done    | `test-app/tests/grid/columns-test.gts`                 | Start and end, LTR and RTL.                                                                                                                                                                                                                                                                                                                     |
+| Cell and row spanning (C)    | done    | `test-app/tests/grid/cell-spanning-test.gts`           | Row and column spans in the body.                                                                                                                                                                                                                                                                                                               |
+| Aligned grids (C)            | done    | `test-app/tests/grid/aligned-filter-notes-test.gts`    | `@aligned` with `LatticeGrid.alignment()`: scroll, sizes, order and visibility.                                                                                                                                                                                                                                                                 |
+| Header edit (E)              | done    | `test-app/tests/ui/header-edit-test.gts`               | `EditableHeader` in the header label slot (`meta.lattice.headerLabel`): the input replaces the label.                                                                                                                                                                                                                                           |
+| Column menu (E)              | done    | `test-app/tests/ui/column-menu-test.gts`               | —                                                                                                                                                                                                                                                                                                                                               |
+| Side bar and tool panels (E) | done    | `test-app/tests/ui/columns-panel-test.gts`             | Columns panel with Row groups, Values and Column labels zones (Alt+ArrowUp and Alt+ArrowDown move a zone chip); filters panel.                                                                                                                                                                                                                  |
+| Calculated columns (E)       | done    | `packages/core/tests/unit/features/calculated-columns` | An `expression` on a column def. No `eval`. Errors are values.                                                                                                                                                                                                                                                                                  |
 
 ## Row models
 
-| AG Grid feature                                         | Lattice | Test                                    | Note                                                  |
-| ------------------------------------------------------- | ------- | --------------------------------------- | ----------------------------------------------------- |
-| Client (C)                                              | done    | `test-app/tests/grid/render-test.gts`   | —                                                     |
-| Infinite (C)                                            | done    | `test-app/tests/data/infinite-test.gts` | Also a cursor model for keyset paging.                |
-| Server-side: lazy groups, transactions, grand total (E) | done    | `test-app/tests/data/server-test.gts`   | —                                                     |
-| Server-side tree data (E)                               | planned | —                                       | —                                                     |
-| Viewport (E)                                            | done    | `test-app/tests/data/viewport-test.gts` | 1,000 updates a second, no dropped frames (ADR 0010). |
+| AG Grid feature                                         | Lattice | Test                                       | Note                                                                               |
+| ------------------------------------------------------- | ------- | ------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Client (C)                                              | done    | `test-app/tests/grid/render-test.gts`      | —                                                                                  |
+| Infinite (C)                                            | done    | `test-app/tests/data/infinite-test.gts`    | Also a cursor model for keyset paging.                                             |
+| Server-side: lazy groups, transactions, grand total (E) | done    | `test-app/tests/data/server-test.gts`      | —                                                                                  |
+| Server-side tree data (E)                               | done    | `test-app/tests/data/server-tree-test.gts` | Parent-id and materialized-path tables (ADR 0022). Node, Rails and Python servers. |
+| Viewport (E)                                            | done    | `test-app/tests/data/viewport-test.gts`    | 1,000 updates a second, no dropped frames (ADR 0010).                              |
 
 ## Data
 
-| AG Grid feature                   | Lattice | Test                                                 | Note                                                                                   |
-| --------------------------------- | ------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Sort and multi-sort (C)           | done    | `test-app/tests/grid/sorting-test.gts`               | —                                                                                      |
-| Text, number and date filters (C) | done    | `test-app/tests/ui/filters-test.gts`                 | —                                                                                      |
-| BigInt filter (C)                 | planned | —                                                    | —                                                                                      |
-| Custom filters (C)                | done    | `packages/core/tests/unit/features/column-filtering` | A filter function by name, as in TanStack.                                             |
-| Floating filters (C)              | done    | `test-app/tests/ui/grid-wiring-test.gts`             | —                                                                                      |
-| External filter (C)               | partial | `packages/core/tests/unit/features/global-filtering` | No hook of its own. Use a filter function or the data source.                          |
-| Quick filter (C)                  | done    | `test-app/tests/ui/quick-filter-test.gts`            | —                                                                                      |
-| Set and multi filters (E)         | done    | `test-app/tests/ui/filters-test.gts`                 | —                                                                                      |
-| Group filter (E)                  | planned | —                                                    | —                                                                                      |
-| Advanced filter builder (E)       | done    | `test-app/tests/ui/advanced-filter-test.gts`         | —                                                                                      |
-| Row grouping (E)                  | partial | `test-app/tests/data/server-test.gts`                | Groups from a row model. The grid does not show client groups yet.                     |
-| Sticky group rows (E)             | planned | —                                                    | —                                                                                      |
-| Aggregation (E)                   | done    | `test-app/tests/data/server-test.gts`                | Group sums and the grand total.                                                        |
-| "Show values as" (E)              | planned | —                                                    | —                                                                                      |
-| Pivot (E)                         | partial | `test-app/tests/data/server-test.gts`                | The protocol, the servers and the grid result columns. No pivot state and no pivot UI. |
-| Tree data (E)                     | partial | `packages/core/tests/unit/features/row-expanding`    | The engine expands sub rows. The grid does not show a client tree yet.                 |
-| Master/detail (E)                 | planned | —                                                    | —                                                                                      |
-| Full-width rows (C)               | planned | —                                                    | —                                                                                      |
-| Row pinning (C)                   | partial | `packages/core/tests/unit/features/row-pinning`      | The engine has the feature. The grid does not show pinned rows yet.                    |
-| Row drag (C)                      | partial | `test-app/tests/board/pointer-test.gts`              | Drag between board lanes. No row drag in the grid yet.                                 |
-| Auto row height (C)               | partial | `test-app/tests/list/render-test.gts`                | The list measures each item. The grid has a fixed row height.                          |
-| Pagination (C)                    | done    | `packages/core/tests/unit/features/row-pagination`   | —                                                                                      |
-| Find (E)                          | done    | `test-app/tests/ui/grid-wiring-test.gts`             | —                                                                                      |
-| Notes (E)                         | planned | —                                                    | The sheet model has notes. The grid has none.                                          |
-| Row numbers (E)                   | planned | —                                                    | —                                                                                      |
+| AG Grid feature                   | Lattice | Test                                                 | Note                                                                                                                                                                                                                          |
+| --------------------------------- | ------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sort and multi-sort (C)           | done    | `test-app/tests/grid/sorting-test.gts`               | —                                                                                                                                                                                                                             |
+| Text, number and date filters (C) | done    | `test-app/tests/ui/filters-test.gts`                 | —                                                                                                                                                                                                                             |
+| BigInt filter (C)                 | done    | `test-app/tests/ui/typed-filters-test.gts`           | The `bigint` filter UI: number ops, integer text only, an exact compare. Engine: `packages/core/tests/unit/fns/bigintFns.test.ts`; type: `bigintType`.                                                                        |
+| Custom filters (C)                | done    | `packages/core/tests/unit/features/column-filtering` | A filter function by name, as in TanStack.                                                                                                                                                                                    |
+| Floating filters (C)              | done    | `test-app/tests/ui/grid-wiring-test.gts`             | —                                                                                                                                                                                                                             |
+| External filter (C)               | done    | `test-app/tests/grid/aligned-filter-notes-test.gts`  | `@externalFilter`: a function of a row. It runs after the engine groups the rows.                                                                                                                                             |
+| Quick filter (C)                  | done    | `test-app/tests/ui/quick-filter-test.gts`            | —                                                                                                                                                                                                                             |
+| Set and multi filters (E)         | done    | `test-app/tests/ui/filters-test.gts`                 | —                                                                                                                                                                                                                             |
+| Group filter (E)                  | done    | `test-app/tests/ui/group-filter-test.gts`            | `GroupFilter` shows the filter of a source column. `groupKeysFilter` writes the group key paths to `filterFn_groupKeys` (`packages/core/tests/unit/fns/groupFilter.test.ts`). The UI is the source column filter, not a tree. |
+| Advanced filter builder (E)       | done    | `test-app/tests/ui/advanced-filter-test.gts`         | —                                                                                                                                                                                                                             |
+| Row grouping (E)                  | done    | `test-app/tests/grid/row-grouping-test.gts`          | Client groups and server groups (`test-app/tests/data/server-test.gts`).                                                                                                                                                      |
+| Sticky group rows (E)             | done    | `test-app/tests/grid/row-grouping-test.gts`          | Client rows.                                                                                                                                                                                                                  |
+| Aggregation (E)                   | done    | `test-app/tests/data/server-test.gts`                | Group sums and the grand total.                                                                                                                                                                                               |
+| "Show values as" (E)              | done    | `test-app/tests/ui/columns-panel-test.gts`           | A "Show as" select on each Values chip writes `showAs`. Engine: `packages/core/tests/implementation/features/column-pivoting`.                                                                                                |
+| Pivot (E)                         | done    | `test-app/tests/ui/pivot-grid-test.gts`              | The columns panel writes the pivot state; `pivotView(table)` shows the client pivot result in the grid. Group rows use the Values zone aggregates.                                                                            |
+| Tree data (E)                     | done    | `test-app/tests/grid/row-grouping-test.gts`          | Sub rows of the engine.                                                                                                                                                                                                       |
+| Master/detail (E)                 | done    | `test-app/tests/grid/row-detail-test.gts`            | Any component, also a nested grid.                                                                                                                                                                                            |
+| Full-width rows (C)               | done    | `test-app/tests/grid/row-detail-test.gts`            | —                                                                                                                                                                                                                             |
+| Row pinning (C)                   | done    | `test-app/tests/grid/row-pinning-test.gts`           | —                                                                                                                                                                                                                             |
+| Row drag (C)                      | done    | `test-app/tests/grid/row-drag-test.gts`              | Pointer, Alt+arrows, and drag between grids.                                                                                                                                                                                  |
+| Auto row height (C)               | done    | `test-app/tests/grid/row-detail-test.gts`            | `@rowHeight="auto"`.                                                                                                                                                                                                          |
+| Pagination (C)                    | done    | `packages/core/tests/unit/features/row-pagination`   | —                                                                                                                                                                                                                             |
+| Find (E)                          | done    | `test-app/tests/ui/grid-wiring-test.gts`             | —                                                                                                                                                                                                                             |
+| Notes (E)                         | done    | `test-app/tests/grid/aligned-filter-notes-test.gts`  | `@notes`: a mark on the cell, and a note outside `role=grid` on hover or focus.                                                                                                                                               |
+| Row numbers (E)                   | done    | `test-app/tests/grid/row-numbers-test.gts`           | —                                                                                                                                                                                                                             |
 
 ## Selection and editing
 
-| AG Grid feature             | Lattice | Test                                             | Note                                          |
-| --------------------------- | ------- | ------------------------------------------------ | --------------------------------------------- |
-| Row selection (C)           | done    | `test-app/tests/grid/selection-test.gts`         | —                                             |
-| Cell range selection (E)    | done    | `test-app/tests/editing/range-test.gts`          | —                                             |
-| Fill handle (E)             | done    | `test-app/tests/editing/clipboard-fill-test.gts` | —                                             |
-| Built-in editors (C)        | done    | `test-app/tests/editing/cell-edit-test.gts`      | Text, number, date, select and checkbox.      |
-| Rich select (E)             | planned | —                                                | —                                             |
-| Full-row and popup edit (C) | done    | `test-app/tests/editing/row-popup-edit-test.gts` | —                                             |
-| Validation (C)              | done    | `test-app/tests/editing/cell-edit-test.gts`      | Standard Schema.                              |
-| Undo and redo (C)           | done    | `test-app/tests/editing/batch-undo-test.gts`     | —                                             |
-| Batch edit (E)              | done    | `test-app/tests/editing/batch-undo-test.gts`     | —                                             |
-| Clipboard (E)               | done    | `test-app/tests/editing/clipboard-fill-test.gts` | —                                             |
-| Formulas (E)                | planned | —                                                | The Sheet (M10). The IronCalc adapter exists. |
+| AG Grid feature             | Lattice | Test                                             | Note                                                                                                                      |
+| --------------------------- | ------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Row selection (C)           | done    | `test-app/tests/grid/selection-test.gts`         | —                                                                                                                         |
+| Cell range selection (E)    | done    | `test-app/tests/editing/range-test.gts`          | —                                                                                                                         |
+| Fill handle (E)             | done    | `test-app/tests/editing/clipboard-fill-test.gts` | —                                                                                                                         |
+| Built-in editors (C)        | done    | `test-app/tests/editing/cell-edit-test.gts`      | Text, number, date, select and checkbox.                                                                                  |
+| Rich select (E)             | done    | `test-app/tests/editing/rich-select-test.gts`    | —                                                                                                                         |
+| Full-row and popup edit (C) | done    | `test-app/tests/editing/row-popup-edit-test.gts` | —                                                                                                                         |
+| Single click edit (C)       | done    | `test-app/tests/editing/edit-trigger-test.gts`   | `@editTrigger`: `singleClick`, `doubleClick` or `none`, and `meta.lattice.editTrigger`. `@stopEditingWhenCellsLoseFocus`. |
+| Custom cell editors (C)     | done    | `test-app/tests/editing/custom-editors-test.gts` | A component as `editor`: Joinery combobox, chips, rating and calendar.                                                    |
+| Custom cell renderers (C)   | done    | `test-app/tests/editing/custom-editors-test.gts` | A component as `cell`: it shows the optimistic value.                                                                     |
+| Validation (C)              | done    | `test-app/tests/editing/cell-edit-test.gts`      | Standard Schema.                                                                                                          |
+| Undo and redo (C)           | done    | `test-app/tests/editing/batch-undo-test.gts`     | —                                                                                                                         |
+| Batch edit (E)              | done    | `test-app/tests/editing/batch-undo-test.gts`     | —                                                                                                                         |
+| Clipboard (E)               | done    | `test-app/tests/editing/clipboard-fill-test.gts` | —                                                                                                                         |
+| Formulas (E)                | done    | `test-app/tests/sheet/lattice-sheet-test.gts`    | The Sheet (M10, ADR 0017) on IronCalc: formula bar with function help, fill, frozen panes, merges, collaboration.         |
 
 ## Output and UI
 
-| AG Grid feature                   | Lattice | Test                                           | Note                                                  |
-| --------------------------------- | ------- | ---------------------------------------------- | ----------------------------------------------------- |
-| CSV (C)                           | done    | `packages/export/tests/csv.test.ts`            | —                                                     |
-| Excel (E)                         | done    | `packages/export/tests/xlsx.test.ts`           | Through IronCalc.                                     |
-| PDF (E)                           | done    | `packages/export/tests/pdf.test.ts`            | —                                                     |
-| Integrated charts (E)             | partial | `test-app/tests/charts/lattice-chart-test.gts` | A chart of the rows. No chart menu from a range.      |
-| Sparklines (E)                    | done    | `test-app/tests/charts/sparkline-test.gts`     | —                                                     |
-| Status bar (E)                    | done    | `test-app/tests/ui/chrome-test.gts`            | —                                                     |
-| Context menu (E)                  | done    | `test-app/tests/ui/context-menu-test.gts`      | —                                                     |
-| Toolbar (E)                       | done    | `test-app/tests/ui/chrome-test.gts`            | —                                                     |
-| Tooltips (C)                      | planned | —                                              | —                                                     |
-| Overlays: loading and no rows (C) | partial | `test-app/tests/list/load-test.gts`            | Loading rows. No "no rows" overlay.                   |
-| Skeleton cells (C)                | done    | `test-app/tests/data/infinite-test.gts`        | —                                                     |
-| Keyboard (C)                      | done    | `test-app/tests/grid/keyboard-test.gts`        | —                                                     |
-| ARIA (C)                          | done    | `test-app/tests/grid/render-test.gts`          | An axe audit ends every test.                         |
-| Touch (C)                         | partial | `test-app/tests/board/pointer-test.gts`        | Touch drag on the board. No touch tests for the grid. |
-| RTL (C)                           | done    | `test-app/tests/grid/columns-test.gts`         | —                                                     |
-| Locale (C)                        | planned | —                                              | —                                                     |
-| Grid state API (C)                | done    | `test-app/tests/state/persist-test.gts`        | —                                                     |
+| AG Grid feature                   | Lattice | Test                                                 | Note                                                                                |
+| --------------------------------- | ------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| CSV (C)                           | done    | `packages/export/tests/csv.test.ts`                  | —                                                                                   |
+| Excel (E)                         | done    | `packages/export/tests/xlsx.test.ts`                 | Through IronCalc.                                                                   |
+| PDF (E)                           | done    | `packages/export/tests/pdf.test.ts`                  | —                                                                                   |
+| Integrated charts (E)             | done    | `test-app/tests/charts/range-chart-test.gts`         | `LatticeChart` of the rows; `RangeChart` of a selected range from the context menu. |
+| Sparklines (E)                    | done    | `test-app/tests/charts/sparkline-test.gts`           | —                                                                                   |
+| Status bar (E)                    | done    | `test-app/tests/ui/chrome-test.gts`                  | —                                                                                   |
+| Context menu (E)                  | done    | `test-app/tests/ui/context-menu-test.gts`            | —                                                                                   |
+| Toolbar (E)                       | done    | `test-app/tests/ui/chrome-test.gts`                  | —                                                                                   |
+| Tooltips (C)                      | done    | `test-app/tests/grid/overlay-tooltip-touch-test.gts` | —                                                                                   |
+| Overlays: loading and no rows (C) | done    | `test-app/tests/grid/overlay-tooltip-touch-test.gts` | —                                                                                   |
+| Skeleton cells (C)                | done    | `test-app/tests/data/infinite-test.gts`              | —                                                                                   |
+| Keyboard (C)                      | done    | `test-app/tests/grid/keyboard-test.gts`              | —                                                                                   |
+| ARIA (C)                          | done    | `test-app/tests/grid/render-test.gts`                | An axe audit ends every test.                                                       |
+| Touch (C)                         | done    | `test-app/tests/grid/overlay-tooltip-touch-test.gts` | Scroll, tap and long press. Touch drag on the board.                                |
+| RTL (C)                           | done    | `test-app/tests/grid/columns-test.gts`               | —                                                                                   |
+| Locale (C)                        | done    | `test-app/tests/grid/locale-test.gts`                | ADR 0024; also `locale-test.gts` in `ui`, `list`, `board` and `sheet`               |
+| Grid state API (C)                | done    | `test-app/tests/state/persist-test.gts`              | —                                                                                   |
 
 ## Theming
 
@@ -126,12 +129,12 @@ applicable to Lattice.
 
 ## Performance
 
-| AG Grid feature                      | Lattice | Test                                     | Note                                  |
-| ------------------------------------ | ------- | ---------------------------------------- | ------------------------------------- |
-| Row and column virtualization (C)    | done    | `test-app/tests/grid/render-test.gts`    | —                                     |
-| Row buffer (C)                       | done    | `test-app/tests/grid/recycling-test.gts` | `@overscan`.                          |
-| Change detection and value cache (C) | partial | `packages/core/tests/reactivity`         | One tag for each row. No value cache. |
-| Async transactions (C)               | done    | `packages/data/tests/batch.test.ts`      | `applyTransactionAsync`.              |
+| AG Grid feature                      | Lattice | Test                                                      | Note                                                                    |
+| ------------------------------------ | ------- | --------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Row and column virtualization (C)    | done    | `test-app/tests/grid/render-test.gts`                     | —                                                                       |
+| Row buffer (C)                       | done    | `test-app/tests/grid/recycling-test.gts`                  | `@overscan`.                                                            |
+| Change detection and value cache (C) | done    | `packages/core/tests/implementation/features/value-cache` | One tag for each row, and a value cache for each row object (ADR 0019). |
+| Async transactions (C)               | done    | `packages/data/tests/batch.test.ts`                       | `applyTransactionAsync`.                                                |
 
 ## How the matrix stays true
 

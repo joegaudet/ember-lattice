@@ -66,4 +66,50 @@ rows of the table: the sort, the filter and the groups.
 | `@category` | The column of the x-axis labels. Default: the first other column. |
 | `@rowIds`   | Only these rows, for a chart of a selected range.                 |
 
-A chart from a range, with a chart menu in the grid, is not done yet.
+The caption names the figure. The SVG description tells the chart type, the series, the category
+and the number of points. A data table that only screen readers get holds each value. The
+locale keys `charts.chart.*` give this text.
+
+### Chart a range
+
+`RangeChart` draws the selected cells of the grid. Its rows are the rows of the range. Its number
+columns are the series, and its first other column gives the x-axis labels. By default it reads
+the last range of the table (`cellSelectionFeature`). `@range` gives another range.
+`rangeChartArgs(table, range)` gives the `LatticeChart` args of a range.
+
+Open it from an item in the `export` block of `GridContextMenu`:
+
+```gts
+<LatticeGrid @table={{table}} @label="Sales">
+  <:contextMenu as |menu|>
+    <GridContextMenu @menu={{menu}}>
+      <:export as |m|><m.Item @onSelect={{this.openChart}}>Chart range</m.Item></:export>
+    </GridContextMenu>
+  </:contextMenu>
+</LatticeGrid>
+{{#if this.chartOpen}}
+  <RangeChart @table={{table}} @type="bar" @label="Sales of the range" />
+{{/if}}
+```
+
+With `@rowModel`, the grid keeps its range in the grid, not in the table. `RangeChart` then
+needs `@range`, and the grid does not give it yet.
+
+## Testing
+
+`@ember-lattice/test-support` has `ChartHarness` and `SparklineHarness`. `ChartHarness` finds a
+chart, or the chart of a `RangeChart`, by its `@label`. It reads the caption, the title, the
+description, the axis labels and the series. `series()`, `categories()` and `values()` read the
+data table of the chart. `SparklineHarness` reads the name and the marks of a sparkline.
+
+```ts
+import { ember } from '@harnessed-ts/ember'
+import { ChartHarness, SparklineHarness } from '@ember-lattice/test-support'
+
+const chart = ChartHarness.named(ember(), 'Sales by month')
+assert.deepEqual(await chart.xTicks(), ['Jan', 'Feb', 'Mar'])
+assert.strictEqual(await chart.seriesCount('line'), 2)
+
+const trend = SparklineHarness.inCell(ember(), 'Sales', 0, 'trend')
+assert.strictEqual(await trend.label(), 'Trend: minimum 1, maximum 9, last 5')
+```

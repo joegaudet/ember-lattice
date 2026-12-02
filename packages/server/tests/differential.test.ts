@@ -139,7 +139,9 @@ function suiteFor(
     handler = createRowsHandler({ db: o.db, table: 'people', columns, key: 'id', dialect })
   })
   afterAll(() => close())
-  it('matches evaluate() on random requests', async () => {
+  // Hundreds of requests, each with up to 20 pages, take 2 to 5 s alone and more under the
+  // full parallel suite. The default 5 s timeout then fails a run with no mismatch.
+  it('matches evaluate() on random requests', { timeout: 60_000 }, async () => {
     const prop = fc.asyncProperty(request, req => check(handler, req))
     await fc.assert(prop, { numRuns: runs })
   })

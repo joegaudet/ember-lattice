@@ -14,6 +14,8 @@ export const LIMITS = {
   maxSort: 16,
   /** `group.by` and `pivot.by`. */
   maxGroupBy: 16,
+  /** Keys in `tree.keys`: the depth of the parent row. */
+  maxTreeDepth: 16,
   /** Rows in one page: `end - start`, or `limit`. */
   maxPage: 10_000,
   maxString: 1024,

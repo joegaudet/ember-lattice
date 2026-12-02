@@ -4,6 +4,7 @@
 import Component from '@glimmer/component'
 import { cached, tracked } from '@glimmer/tracking'
 import { warn } from '@ember/debug'
+import { getOwner } from '@ember/owner'
 import { fn, hash } from '@ember/helper'
 import { guidFor } from '@ember/object/internals'
 import { on } from '@ember/modifier'
@@ -25,23 +26,39 @@ import { CellStateStore } from './cell-state.ts'
 import { inRange, toHtml, toTsv, tsvRowCount } from './clipboard.ts'
 import { moveCell } from './keyboard.ts'
 import { GridStateHandle } from './state-host.ts'
+import { GridAlignment } from './alignment.ts'
+import type { AlignedColumns, AlignedGrid } from './alignment.ts'
+import { autoColumns } from './auto-columns.ts'
+import {
+  applyFlexWidths,
+  autoSizeColumns as autoSizeEngine,
+  latticeLocale,
+} from '@ember-lattice/core'
+import type { LatticeLocale, LatticeLocaleTextOverride } from '@ember-lattice/core'
 import type { GridHostState, GridStateTarget } from './state-host.ts'
 import type { CellPosition } from './keyboard.ts'
 import type {
   GridCell,
+  GridContextMenuApi,
   GridContextTarget,
   GridEditCell,
   GridColumn,
   GridEditing,
+  GridEditTrigger,
   GridFind,
   GridGroupInfo,
   GridHeader,
+  GridNotes,
   GridRange,
   GridRow,
   GridRowEditorField,
+  GridRowComponentSignature,
+  GridRowDrop,
   GridRowModel,
+  GridRowMove,
   GridTable,
   LatticeCellSignature,
+  LatticeHeaderLabelSignature,
   LatticeHeaderSignature,
   PinSide,
 } from './types.ts'
@@ -53,13 +70,30 @@ export interface LatticeGridSignature {
     table: GridTable
     /** The accessible name of the grid. */
     label: string
-    /** The fixed row height in px. Default: 32. */
-    rowHeight?: number
+    /**
+     * The fixed row height in px. Default: the computed `--lt-row-height`. `'auto'`: each row
+     * has the measured height of its content.
+     */
+    rowHeight?: number | 'auto'
+    /** True for a row that renders one cell across all columns, with `@fullWidthRow`. */
+    isFullWidthRow?: (row: GridRow) => boolean
+    /** The component of a full-width row. */
+    fullWidthRow?: ComponentLike<GridRowComponentSignature>
+    /** Master/detail: each row gets a toggle that shows this component in a row under it. */
+    detailRow?: ComponentLike<GridRowComponentSignature>
+    /** The rows that have a detail row. Default: all rows. */
+    hasDetail?: (row: GridRow) => boolean
+    /** True while the rows load: the loading overlay shows and the grid is `aria-busy`. */
+    loading?: boolean
+    /** Row drag: a drag handle (`meta.lattice.rowDrag`) or Alt+arrows move a row in this grid. */
+    onRowMove?: (move: GridRowMove) => void
+    /** A row of another grid is dropped on this grid. */
+    onRowDrop?: (drop: GridRowDrop) => void
     /** The number of rows outside the view on each side. Default: 4. */
     overscan?: number
     /** The ID of a row. Default: the table row ID. */
     getRowId?: (row: GridRow) => string
-    /** Called on Enter or a double click on a data cell. */
+    /** Called on Enter or a double click on a data cell that does not open an editor. */
     onCellActivate?: (target: { row: GridRow; column: GridColumn }) => void
     /** A row model from `@ember-lattice/data`. Default: the rows of the table. */
     rowModel?: GridRowModel
@@ -70,6 +104,13 @@ export interface LatticeGridSignature {
     stateHost?: GridStateHandle
     /** The editing plug-in: an `EditController` from `@ember-lattice/editing`. */
     editing?: GridEditing
+    /**
+     * The pointer action that opens a cell editor: `singleClick`, `doubleClick` or `none` (only the
+     * keys). A column `meta.lattice.editTrigger` wins. Default: `doubleClick`.
+     */
+    editTrigger?: GridEditTrigger
+    /** True: when the focus leaves the editor for a place outside it, the edit saves. Default: false. */
+    stopEditingWhenCellsLoseFocus?: boolean
     /** The density preset on `.lt-grid` (`data-lt-density`). Default: `normal`. */
     density?: 'compact' | 'normal' | 'comfortable'
     /** The find hook: each cell gets `data-find-match` from `matchAt(rowId, columnId)`. */
@@ -78,19 +119,22 @@ export interface LatticeGridSignature {
     floatingFilter?: ComponentLike<LatticeHeaderSignature>
     /** Called on a right click, Shift+F10 or the ContextMenu key on a body cell. */
     onCellContextMenu?: (target: GridContextTarget) => void
+    /** The external filter: client rows (not pinned rows) that give false do not show. */
+    externalFilter?: (row: GridRow) => boolean
+    /** The notes hook: a cell with a note has a mark, and hover or focus shows the note. */
+    notes?: GridNotes
+    /** The alignment of this grid with other grids (`LatticeGrid.alignment()`). */
+    aligned?: GridAlignment
+    /** The locale of the column type formats (`meta.columnType`) and of the numbers in the text. Default: the owner locale. */
+    locale?: string
+    /** Locale text that replaces the owner text and the English defaults for this grid (ADR 0024). */
+    localeText?: LatticeLocaleTextOverride
   }
   Blocks: {
     /** The side bar, at the inline end of `div.lt-grid-root`, outside `role=grid`. */
     sideBar: []
     /** A context menu, in `.lt-overlay`. It gets the request target and the grid actions. */
-    contextMenu: [
-      {
-        target: GridContextTarget | null
-        close: () => void
-        copyText: (withHeaders?: boolean) => string
-        pasteText: (text: string) => Promise<void>
-      },
-    ]
+    contextMenu: [GridContextMenuApi]
   }
 }
 
@@ -125,6 +169,12 @@ interface ColumnSlot {
   full: boolean
   /** The header slot component (`meta.lattice.header`). */
   headerSlot: ComponentLike<LatticeHeaderSignature> | null
+  /** The component in place of the header label text (`meta.lattice.headerLabel`). */
+  headerLabel: ComponentLike<LatticeHeaderLabelSignature> | null
+  /** The row number column: the cell shows the display position. */
+  rowNumber: boolean
+  /** The cell has a row drag handle. */
+  rowDrag: boolean
 }
 
 /** The cells of a row and the spacer after the center range when no column is end-pinned. */
@@ -156,6 +206,26 @@ interface RowView {
   /** The 1-based `aria-level` in a treegrid. */
   level: number | undefined
   group: GridGroupInfo | undefined
+  /** `aria-expanded`: a group row or a tree row with sub rows. */
+  expanded: 'true' | 'false' | undefined
+  /** True for a tree row with sub rows: its first cell has a toggle before the value. */
+  treeToggle: boolean
+  /** True for an open group or tree row: it sticks under the header while its rows scroll. */
+  sticky: boolean
+  /** A pinned row (the engine row pinning): it stays at the top or the bottom of the view. */
+  pinned: 'top' | 'bottom' | undefined
+  /** True for a full-width row (`@isFullWidthRow`): one cell across all columns. */
+  fullWidth: boolean
+}
+
+/** The detail row of a master row (`@detailRow`): one cell across all columns. */
+interface DetailView {
+  row: undefined
+  master: GridRow
+  id: string
+  index: number
+  held: boolean
+  style: SafeString
 }
 
 /** A row that is not loaded: skeleton cells, `aria-busy`, or `data-failed`. */
@@ -169,14 +239,27 @@ interface SkeletonView {
   level: number | undefined
 }
 
-const asRowView = (view: RowView | SkeletonView): RowView | undefined =>
-  view.row ? (view as RowView) : undefined
+type AnyView = RowView | SkeletonView | DetailView
 
-const asSkeleton = (view: RowView | SkeletonView): SkeletonView | undefined =>
-  view.row ? undefined : (view as SkeletonView)
+const asRowView = (view: AnyView): RowView | undefined => (view.row ? view : undefined)
 
-const expandedOf = (group: GridGroupInfo | undefined) =>
-  group ? (group.expanded ? 'true' : 'false') : undefined
+const asDetail = (view: AnyView): DetailView | undefined =>
+  !view.row && 'master' in view ? view : undefined
+
+const asSkeleton = (view: AnyView): SkeletonView | undefined =>
+  view.row || 'master' in view ? undefined : view
+
+/** The mounted grids by their `.lt-grid` element: a row drop finds the grid under the pointer. */
+const GRIDS = new WeakMap<Element, LatticeGrid>()
+
+const NO_DETAILS: ReadonlyMap<number, GridRow> = new Map()
+
+const expandedOf = (expanded: boolean | undefined) =>
+  expanded === undefined ? undefined : expanded ? 'true' : 'false'
+
+const rowNumberOf = (index: number) => index + 1
+
+const isOpen = (expanded: string | undefined) => expanded === 'true'
 
 const px = (n: number) => `${n}px`
 const sizeOf = (column: GridColumn) => column.getSize?.() ?? DEFAULT_COLUMN_SIZE
@@ -215,21 +298,24 @@ const cellOf = (row: GridRow, column: GridColumn): GridCell => {
 /** A one-item list, so `{{#each}}` keys a full cell by its row ID. */
 const keyed = (id: string) => [id]
 
-const cellText = (row: GridRow, column: GridColumn) => formatValue(column, row.getValue(column.id))
+const cellText = (row: GridRow, column: GridColumn, locale?: string) =>
+  formatValue(column, row.getValue(column.id), locale)
 
-const formatValue = (column: GridColumn, value: unknown) => {
-  const format = column.columnDef.meta?.lattice?.format
-  if (format) return format(value)
+const formatValue = (column: GridColumn, value: unknown, locale?: string) => {
+  const meta = column.columnDef.meta
+  if (meta?.lattice?.format) return meta.lattice.format(value)
+  // A column type of `@ember-lattice/column-types` shows its value in the locale.
+  if (meta?.columnType) return meta.columnType.format(value, locale)
   // A value that is not a primitive needs a `format` to show as text. NaN shows as no text.
   if (is.string(value)) return value
   if (is.number(value) || is.boolean(value) || is.bigint(value)) return String(value)
   return ''
 }
 
-/** The first cell of the total row says "Total" when its column has no total. */
-const totalText = (row: GridRow, slot: ColumnSlot) => {
-  const text = cellText(row, slot.column)
-  return text === '' && slot.aria === 1 ? 'Total' : text
+/** The first cell of the total row shows the `grid.totalRow` text when its column has no total. */
+const totalText = (row: GridRow, slot: ColumnSlot, l: LatticeLocale) => {
+  const text = cellText(row, slot.column, l.locale)
+  return text === '' && slot.aria === 1 ? l.t('grid.totalRow') : text
 }
 
 const selectedOf = (row: GridRow) => {
@@ -254,10 +340,21 @@ const HIDDEN = {
   component: null,
   full: false,
   headerSlot: null,
+  headerLabel: null,
+  rowNumber: false,
+  rowDrag: false,
 } as const
 
 /** The elements that a header slot or a floating filter can focus. */
 const FOCUSABLE = 'button, input, select, textarea, [tabindex]'
+
+/** The parts of a header cell that hold controls: the label component and the header slot. */
+const WIDGETS = '.lt-header-label, .lt-header-slot'
+const WIDGET_CONTROL =
+  ':is(.lt-header-label, .lt-header-slot) :is(button, input, select, textarea, [tabindex])'
+
+/** A cell of a row: a data cell, a row header (row numbers) or a column header. */
+const CELL = '[role="gridcell"], [role="rowheader"], [role="columnheader"]'
 
 /** A visually hidden live region: it stays in the accessibility tree. */
 const LIVE_STYLE = htmlSafe(
@@ -311,6 +408,14 @@ class LatticeRow extends Component<{
   /** The first cell of a group row holds the toggle and the group label. */
   groupCell = (aria: number) => this.args.view.group !== undefined && aria === 1
 
+  /** The first cell of a tree row with sub rows holds the toggle, then the value. */
+  treeCell = (aria: number) => this.args.view.treeToggle && aria === 1
+
+  /** With `@detailRow`, the first cell of a master row holds the detail toggle. */
+  detailCell = (aria: number) => aria === 1 && this.args.grid.hasDetail(this.args.view.row)
+
+  toggleDetail = () => this.args.grid.toggleDetail(this.args.view.row)
+
   toggle = () => this.args.grid.toggleGroup(this.args.view.index)
 
   <template>
@@ -320,75 +425,180 @@ class LatticeRow extends Component<{
       aria-rowindex={{this.ariaRow}}
       aria-selected={{selectedOf @view.row}}
       aria-level={{@view.level}}
-      aria-expanded={{expandedOf @view.group}}
+      aria-expanded={{@view.expanded}}
       data-row-id={{@view.id}}
-      data-slot={{@slot}}
+      data-lt-slot={{@slot}}
+      data-held={{if @view.held ''}}
+      data-sticky={{if @view.sticky ''}}
+      data-row-pinned={{@view.pinned}}
+      data-index={{@view.index}}
+      style={{@view.style}}
+      {{@grid.measureRow @view.index @grid.measured}}
+    >
+      {{#if @view.fullWidth}}
+        <div
+          class='lt-cell lt-full-width-cell'
+          role='gridcell'
+          aria-colindex='1'
+          aria-colspan={{@grid.colCount}}
+          tabindex={{@grid.rowTabIndex this.ariaRow}}
+          style={{@grid.fullWidthStyle}}
+        >
+          {{#let @grid.fullWidthComponent as |FullWidth|}}
+            {{#if FullWidth}}<FullWidth @row={{@view.row}} />{{/if}}
+          {{/let}}
+        </div>
+      {{else}}
+        {{#each @grid.layout.slots key='key' as |slot|}}
+          {{#if slot.rendered}}
+            {{#if slot.gap}}
+              <div class='lt-spacer' aria-hidden='true' style={{slot.gap}}></div>
+            {{/if}}
+            {{#let (@grid.spanOf @view.row slot) as |merge|}}
+              {{#if merge.covered}}
+                {{#if merge.spacer}}
+                  <div class='lt-spacer' aria-hidden='true' style={{merge.spacer}}></div>
+                {{/if}}
+              {{else}}
+                <div
+                  class='lt-cell'
+                  role={{if slot.rowNumber 'rowheader' 'gridcell'}}
+                  aria-colindex={{slot.aria}}
+                  aria-rowspan={{merge.rowSpan}}
+                  aria-colspan={{merge.colSpan}}
+                  aria-selected={{@grid.cellSelected @view.index slot.aria}}
+                  data-range-edge={{@grid.rangeEdge @view.index slot.aria}}
+                  data-column-id={{slot.column.id}}
+                  data-pinned={{isPinned slot.pin}}
+                  data-dirty={{if (@grid.isDirty @view.row slot.column) ''}}
+                  data-find-match={{@grid.findMatch @view.row slot.column}}
+                  data-note={{if (@grid.hasNote @view.row slot.column) ''}}
+                  aria-describedby={{@grid.describedBy @view.index slot.aria}}
+                  tabindex={{@grid.tabIndexFor this.ariaRow slot.aria}}
+                  style={{if merge merge.style slot.style}}
+                >
+                  {{#if (this.groupCell slot.aria)}}
+                    <button
+                      type='button'
+                      class='lt-group-toggle'
+                      tabindex='-1'
+                      aria-label={{if
+                        @view.group.expanded
+                        (@grid.l.t 'grid.collapse')
+                        (@grid.l.t 'grid.expand')
+                      }}
+                      {{on 'click' this.toggle}}
+                    ></button>
+                    <span class='lt-group-label'>{{@view.group.label}}</span>
+                  {{else}}
+                    {{#if (this.detailCell slot.aria)}}
+                      <button
+                        type='button'
+                        class='lt-group-toggle lt-detail-toggle'
+                        tabindex='-1'
+                        aria-label={{@grid.l.t 'grid.details'}}
+                        aria-expanded={{if (@grid.isDetailOpen @view.row) 'true' 'false'}}
+                        {{on 'click' this.toggleDetail}}
+                      ></button>
+                    {{/if}}
+                    {{#if slot.rowDrag}}
+                      <span
+                        class='lt-row-drag-handle'
+                        aria-hidden='true'
+                        {{on 'pointerdown' (fn @grid.onRowDragStart @view.row @view.index)}}
+                      ></span>
+                    {{/if}}
+                    {{#if (this.treeCell slot.aria)}}
+                      <button
+                        type='button'
+                        class='lt-group-toggle'
+                        tabindex='-1'
+                        aria-label={{if
+                          (isOpen @view.expanded)
+                          (@grid.l.t 'grid.collapse')
+                          (@grid.l.t 'grid.expand')
+                        }}
+                        {{on 'click' this.toggle}}
+                      ></button>
+                    {{/if}}
+                    {{#if slot.rowNumber}}
+                      {{rowNumberOf @view.index}}
+                    {{else if slot.component}}
+                      {{#if slot.full}}
+                        {{#each (keyed @view.id) key='@identity'}}
+                          <slot.component
+                            @cell={{cellOf @view.row slot.column}}
+                            @row={{@view.row}}
+                            @column={{slot.column}}
+                            @value={{@grid.valueFor @view.row slot.column}}
+                            @state={{@grid.stateFor @view.id slot.column}}
+                          />
+                        {{/each}}
+                      {{else}}
+                        <slot.component
+                          @cell={{cellOf @view.row slot.column}}
+                          @row={{@view.row}}
+                          @column={{slot.column}}
+                          @value={{@grid.valueFor @view.row slot.column}}
+                          @state={{@grid.stateFor @view.id slot.column}}
+                        />
+                      {{/if}}
+                    {{else}}
+                      {{@grid.textFor @view.row slot.column}}
+                    {{/if}}
+                  {{/if}}
+                  {{#if (@grid.isFillCorner @view.index slot.aria)}}
+                    <div
+                      class='lt-fill-handle'
+                      aria-hidden='true'
+                      {{on 'pointerdown' @grid.onFillStart}}
+                    ></div>
+                  {{/if}}
+                </div>
+              {{/if}}
+            {{/let}}
+          {{/if}}
+        {{/each}}
+        {{#if @grid.layout.tail}}
+          <div class='lt-spacer' aria-hidden='true' style={{@grid.layout.tail}}></div>
+        {{/if}}
+      {{/if}}
+    </div>
+  </template>
+}
+
+/** The detail row of a master row: one cell across all columns, with the `@detailRow` component. */
+class DetailRow extends Component<{
+  Args: { grid: LatticeGrid; view: DetailView; slot: number }
+}> {
+  get ariaRow() {
+    return this.args.grid.headerRowCount + this.args.view.index + 1
+  }
+
+  <template>
+    <div
+      class='lt-row lt-detail-row'
+      role='row'
+      aria-rowindex={{this.ariaRow}}
+      data-row-id={{@view.id}}
+      data-lt-slot={{@slot}}
+      data-index={{@view.index}}
       data-held={{if @view.held ''}}
       style={{@view.style}}
+      {{@grid.measureRow @view.index @grid.measured}}
     >
-      {{#each @grid.layout.slots key='key' as |slot|}}
-        {{#if slot.rendered}}
-          {{#if slot.gap}}
-            <div class='lt-spacer' aria-hidden='true' style={{slot.gap}}></div>
-          {{/if}}
-          <div
-            class='lt-cell'
-            role='gridcell'
-            aria-colindex={{slot.aria}}
-            aria-selected={{@grid.cellSelected @view.index slot.aria}}
-            data-range-edge={{@grid.rangeEdge @view.index slot.aria}}
-            data-column-id={{slot.column.id}}
-            data-pinned={{isPinned slot.pin}}
-            data-dirty={{if (@grid.isDirty @view.row slot.column) ''}}
-            data-find-match={{@grid.findMatch @view.row slot.column}}
-            tabindex={{@grid.tabIndexFor this.ariaRow slot.aria}}
-            style={{slot.style}}
-          >
-            {{#if (this.groupCell slot.aria)}}
-              <button
-                type='button'
-                class='lt-group-toggle'
-                tabindex='-1'
-                aria-label={{if @view.group.expanded 'Collapse' 'Expand'}}
-                {{on 'click' this.toggle}}
-              ></button>
-              <span class='lt-group-label'>{{@view.group.label}}</span>
-            {{else if slot.component}}
-              {{#if slot.full}}
-                {{#each (keyed @view.id) key='@identity'}}
-                  <slot.component
-                    @cell={{cellOf @view.row slot.column}}
-                    @row={{@view.row}}
-                    @column={{slot.column}}
-                    @value={{@grid.valueFor @view.row slot.column}}
-                    @state={{@grid.stateFor @view.id slot.column}}
-                  />
-                {{/each}}
-              {{else}}
-                <slot.component
-                  @cell={{cellOf @view.row slot.column}}
-                  @row={{@view.row}}
-                  @column={{slot.column}}
-                  @value={{@grid.valueFor @view.row slot.column}}
-                  @state={{@grid.stateFor @view.id slot.column}}
-                />
-              {{/if}}
-            {{else}}
-              {{@grid.textFor @view.row slot.column}}
-            {{/if}}
-            {{#if (@grid.isFillCorner @view.index slot.aria)}}
-              <div
-                class='lt-fill-handle'
-                aria-hidden='true'
-                {{on 'pointerdown' @grid.onFillStart}}
-              ></div>
-            {{/if}}
-          </div>
-        {{/if}}
-      {{/each}}
-      {{#if @grid.layout.tail}}
-        <div class='lt-spacer' aria-hidden='true' style={{@grid.layout.tail}}></div>
-      {{/if}}
+      <div
+        class='lt-cell lt-full-width-cell'
+        role='gridcell'
+        aria-colindex='1'
+        aria-colspan={{@grid.colCount}}
+        tabindex={{@grid.rowTabIndex this.ariaRow}}
+        style={{@grid.fullWidthStyle}}
+      >
+        {{#let @grid.detailComponent as |Detail|}}
+          {{#if Detail}}<Detail @row={{@view.master}} />{{/if}}
+        {{/let}}
+      </div>
     </div>
   </template>
 }
@@ -409,7 +619,7 @@ class SkeletonRow extends Component<{
       aria-busy={{if @view.failed undefined 'true'}}
       aria-level={{@view.level}}
       data-failed={{if @view.failed ''}}
-      data-slot={{@slot}}
+      data-lt-slot={{@slot}}
       data-held={{if @view.held ''}}
       style={{@view.style}}
     >
@@ -439,10 +649,13 @@ class SkeletonRow extends Component<{
 
 export default class LatticeGrid
   extends Component<LatticeGridSignature>
-  implements GridStateTarget
+  implements GridStateTarget, AlignedGrid
 {
   /** A new `GridStateHost` for `persistGridState` and `@stateHost` (ADR 0011). */
   static stateHost = () => new GridStateHandle()
+
+  /** A new `GridAlignment`: give it to `@aligned` of each grid to align (contract section 11). */
+  static alignment = () => new GridAlignment()
 
   cellState = new CellStateStore()
   scale = new ScaledScroll({ totalSize: 0, viewportSize: 0 })
@@ -451,6 +664,11 @@ export default class LatticeGrid
   @tracked private _activeCell: CellPosition | null = null
   /** The text direction of the grid, read after it renders. Undefined before that. */
   @tracked dir: 'ltr' | 'rtl' | undefined = undefined
+
+  /** The locale text and the locale of this grid (ADR 0024): `@localeText`, then the owner. */
+  @cached get l(): LatticeLocale {
+    return latticeLocale(getOwner(this), this.args.localeText, this.args.locale)
+  }
 
   get rtl() {
     return this.dir === 'rtl'
@@ -490,32 +708,300 @@ export default class LatticeGrid
   @tracked private _cssRowHeight: number | null = null
 
   get rowHeight() {
-    return this.args.rowHeight ?? this._cssRowHeight ?? DEFAULT_ROW_HEIGHT
+    const height = this.args.rowHeight
+    return is.number(height) ? height : (this._cssRowHeight ?? DEFAULT_ROW_HEIGHT)
   }
 
   private readRowHeight(grid: HTMLElement) {
-    if (this.args.rowHeight !== undefined) return
+    if (is.number(this.args.rowHeight)) return
     const value = parseFloat(getComputedStyle(grid).getPropertyValue('--lt-row-height'))
     const next = Number.isFinite(value) && value > 0 ? value : null
     if (next !== this._cssRowHeight) this._cssRowHeight = next
   }
 
   @cached get rows(): ReadonlyArray<GridRow> {
-    return this.args.rowModel ? [] : this.args.table.getRowModel().rows
+    if (this.args.rowModel) return []
+    const { top, center, bottom } = this.pinnedRows
+    // shortcut: the external filter runs on the rows of the row model, after the engine groups
+    // them, so group rows keep their counts; a core filter step would filter before the groups.
+    const pass = this.args.externalFilter
+    const rows = pass ? center().filter(row => pass(row)) : center()
+    return top.length + bottom.length > 0 ? [...top, ...rows, ...bottom] : rows
   }
 
-  /** The number of body rows: the rows of the row model, or of the table. */
+  /** The pinned rows of the engine row pinning, and a function for the other rows. */
+  @cached get pinnedRows() {
+    const table = this.args.table
+    const none: ReadonlyArray<GridRow> = []
+    const top = this.args.rowModel ? none : (table.getTopRows?.() ?? none)
+    const bottom = this.args.rowModel ? none : (table.getBottomRows?.() ?? none)
+    const center = () =>
+      top.length + bottom.length > 0 && table.getCenterRows
+        ? table.getCenterRows()
+        : table.getRowModel().rows
+    return { top, bottom, center }
+  }
+
+  /** The heights of the pinned top rows and bottom rows. */
+  get pinnedTopHeight() {
+    return this.pinnedRows.top.length * this.rowHeight
+  }
+
+  get pinnedBottomHeight() {
+    return this.pinnedRows.bottom.length * this.rowHeight
+  }
+
+  /** True when rows float: sticky group rows or pinned rows read the view offsets from CSS. */
+  get floats() {
+    return this.clientTree || this.pinnedTopHeight + this.pinnedBottomHeight > 0
+  }
+
+  /**
+   * The view top and the view bottom, in body px, as CSS variables on the scroller. The floating
+   * rows read them, so a scroll moves them with no render (ADR 0018).
+   */
+  private writeViewVars(scroller: HTMLElement) {
+    if (!this.floats) return
+    const bottom =
+      scroller.scrollTop + scroller.clientHeight - this.headerHeight - this.footerHeight
+    scroller.style.setProperty('--lt-view-top', px(scroller.scrollTop))
+    scroller.style.setProperty('--lt-view-bottom', px(bottom))
+  }
+
+  /** The number of body rows: the rows of the row model, or of the table, and detail rows. */
   get rowCount(): number {
-    return this.args.rowModel?.displayCount ?? this.rows.length
+    return this.args.rowModel?.displayCount ?? this.display.rows.length
   }
 
-  /** The row at a 0-based index, or undefined when it is not loaded. */
+  /** The row at a 0-based index, or undefined when it is not loaded (or a detail row). */
   rowAt(index: number): GridRow | undefined {
     const model = this.args.rowModel
-    return model ? model.rowAt(index) : this.rows[index]
+    return model ? model.rowAt(index) : this.display.rows[index]
   }
 
-  toggleGroup = (index: number) => this.args.rowModel?.toggleGroup?.(index)
+  // Row drag (ADR 0018) -------------------------------------------------------------------------
+
+  /** Moves a row in this grid: the app moves it in its data. The live region says the move. */
+  private moveRow(row: GridRow, fromIndex: number, toIndex: number) {
+    const onMove = this.args.onRowMove
+    if (!onMove || toIndex === fromIndex || toIndex < 0 || toIndex >= this.rowCount) return false
+    onMove({ row, fromIndex, toIndex })
+    this.liveMessage = this.l.t('grid.rowMoved', { from: fromIndex + 1, to: toIndex + 1 })
+    return true
+  }
+
+  /** Alt+ArrowUp and Alt+ArrowDown move the row of the active cell, and the active cell. */
+  private moveKey(event: KeyboardEvent, position: CellPosition) {
+    if (!event.altKey || !this.args.onRowMove) return false
+    const step = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0
+    const index = position.row - this.headerRowCount - 1
+    const row = this.rowAt(index)
+    if (step === 0 || !row) return false
+    event.preventDefault()
+    if (this.moveRow(row, index, index + step))
+      this.activate({ ...position, row: position.row + step })
+    return true
+  }
+
+  /** A press on a drag handle: the drop row is under the pointer, in this grid or in another. */
+  onRowDragStart = (row: GridRow, fromIndex: number, event: PointerEvent) => {
+    if (event.button !== 0) return
+    // No range selection and no text selection from the handle.
+    event.preventDefault()
+    event.stopPropagation()
+    const doc = this._element?.ownerDocument ?? document
+    this._element?.setAttribute('data-row-dragging', '')
+    const end = (e: PointerEvent) => {
+      if (e.pointerId !== event.pointerId) return
+      doc.removeEventListener('pointerup', end)
+      doc.removeEventListener('pointercancel', end)
+      this._element?.removeAttribute('data-row-dragging')
+      if (e.type === 'pointercancel') return
+      const target = doc.elementFromPoint(e.clientX, e.clientY)?.closest('.lt-body .lt-row')
+      const grid = target?.closest('.lt-grid')
+      const owner = grid ? GRIDS.get(grid) : undefined
+      if (!target || !owner) return
+      const toIndex = Number(target.getAttribute('aria-rowindex')) - owner.headerRowCount - 1
+      if (owner === this) this.moveRow(row, fromIndex, toIndex)
+      else owner.args.onRowDrop?.({ row, source: this.args.label, toIndex })
+    }
+    doc.addEventListener('pointerup', end)
+    doc.addEventListener('pointercancel', end)
+  }
+
+  // Cell spanning (ADR 0018) ------------------------------------------------------------------
+
+  /** True when the table has the engine cell spanning feature (client rows only). */
+  get spanning() {
+    return !this.args.rowModel && this.args.table.getCellSpanIndex !== undefined
+  }
+
+  /**
+   * The span of a cell, or undefined for a cell of one row and one column. A cell that a cell
+   * above covers leaves a spacer of the width of its column span; a cell that a cell before it covers leaves
+   * nothing, because the spanning cell is as wide as all its columns.
+   */
+  spanOf = (row: GridRow, slot: ColumnSlot) => {
+    if (!this.spanning) return undefined
+    const cell = row.getAllCellsByColumnId()[slot.column.id]
+    const rowSpan = cell?.getRowSpan?.() ?? 1
+    const colSpan = cell?.getColSpan?.() ?? 1
+    if (rowSpan === 1 && colSpan === 1) return undefined
+    if (colSpan === 0) return { covered: true, spacer: null }
+    // shortcut: a column span assumes its columns are side by side (not split by pinning or by the column range).
+    const width = this.columns.all
+      .slice(slot.aria - 1, slot.aria - 1 + colSpan)
+      .reduce((n, c) => n + sizeOf(c), 0)
+    // A cell under a merge of many columns leaves a spacer as wide as the merge.
+    if (rowSpan === 0) return { covered: true, spacer: htmlSafe(`inline-size: ${px(width)}`) }
+    const height =
+      rowSpan > 1 ? `; block-size: ${px(rowSpan * this.rowHeight)}; align-self: flex-start` : ''
+    return {
+      covered: false,
+      spacer: null,
+      rowSpan: rowSpan > 1 ? rowSpan : undefined,
+      colSpan: colSpan > 1 ? colSpan : undefined,
+      style: htmlSafe(`${String(slot.style)}; inline-size: ${px(width)}${height}`),
+    }
+  }
+
+  /** The first row of each row span that covers a row: it stays rendered with its merged cell. */
+  private spanAnchors(index: number | undefined): number[] {
+    if (!this.spanning || index === undefined) return []
+    const anchors: number[] = []
+    for (const spans of Object.values(this.args.table.getCellSpanIndex?.().rowSpans ?? {})) {
+      let at: number = index
+      while (at > 0 && spans[at] === 0) at--
+      if (at !== index) anchors.push(at)
+    }
+    return anchors
+  }
+
+  /** A row with a cell that spans rows paints over the rows under it. */
+  private spansDown(row: GridRow) {
+    if (!this.spanning) return false
+    const cells = row.getAllCellsByColumnId()
+    return Object.values(cells).some(cell => (cell.getRowSpan?.() ?? 1) > 1)
+  }
+
+  // Master/detail and full-width rows (ADR 0018) ----------------------------------------------
+
+  /** The IDs of the master rows with an open detail row. */
+  @tracked private _details: ReadonlySet<string> = new Set()
+
+  hasDetail = (row: GridRow) =>
+    this.args.detailRow !== undefined && (this.args.hasDetail?.(row) ?? true)
+
+  isDetailOpen = (row: GridRow) => this._details.has(this.rowIdOf(row))
+
+  toggleDetail = (row: GridRow) => {
+    const next = new Set(this._details)
+    const id = this.rowIdOf(row)
+    if (!next.delete(id)) next.add(id)
+    this._details = next
+  }
+
+  /** The client rows with a detail row after each open master row (a detail row is undefined). */
+  @cached get display(): {
+    rows: ReadonlyArray<GridRow | undefined>
+    details: ReadonlyMap<number, GridRow>
+  } {
+    const rows = this.rows
+    if (!this.args.detailRow || this._details.size === 0) return { rows, details: NO_DETAILS }
+    // shortcut: a copy of the rows while a detail row is open; splice the detail rows in if 1M rows are slow.
+    const out: Array<GridRow | undefined> = []
+    const details = new Map<number, GridRow>()
+    for (const row of rows) {
+      out.push(row)
+      if (this._details.has(this.rowIdOf(row))) {
+        details.set(out.length, row)
+        out.push(undefined)
+      }
+    }
+    return { rows: out, details }
+  }
+
+  get fullWidthComponent() {
+    return this.args.fullWidthRow
+  }
+
+  get detailComponent() {
+    return this.args.detailRow
+  }
+
+  /** A full-width cell spans the rows: it is as wide as all columns. */
+  get fullWidthStyle() {
+    return htmlSafe(`inline-size: ${px(this.totalWidth)}`)
+  }
+
+  /** The tab stop of a full-width cell: it is the active cell for any column of its row. */
+  rowTabIndex = (ariaRow: number) => (this.activeCell.row === ariaRow ? 0 : -1)
+
+  /** True when rows have measured heights: `@rowHeight="auto"`, or an open detail row. */
+  get measured() {
+    return this.args.rowHeight === 'auto' || this.display.details.size > 0
+  }
+
+  /** The key of a row for the measured sizes: its row ID, so a size stays with its row. */
+  private keyAt = (index: number): string => {
+    const master = this.display.details.get(index)
+    if (master) return `detail:${this.rowIdOf(master)}`
+    const row = this.rowAt(index)
+    return row ? this.rowIdOf(row) : `index:${index}`
+  }
+
+  /** The virtual start of a row: measured, or the fixed row height. */
+  private startOf(index: number) {
+    if (!this.measured) return this.headerHeight + index * this.rowHeight
+    return this.rowState.virtualizer.measurementsCache[index]?.start ?? this.headerHeight
+  }
+
+  /** Measures a row element (ResizeObserver, through the virtualizer), as `LatticeList` does. */
+  measureRow = modifier((element: HTMLElement, [index, measured]: [number, boolean]) => {
+    if (!measured) return
+    const virtualizer = this.rowState.virtualizer
+    // Before `syncRows` runs, the virtualizer can still have the old keys.
+    const run = () => {
+      if (element.isConnected && virtualizer.options.getItemKey(index) === this.keyAt(index)) {
+        virtualizer.measureElement(element)
+      }
+    }
+    queueMicrotask(run)
+    return () => virtualizer.measureElement(null)
+  })
+
+  toggleGroup = (index: number) => {
+    const model = this.args.rowModel
+    if (model) model.toggleGroup?.(index)
+    else this.rowAt(index)?.toggleExpanded?.()
+  }
+
+  /** True for a row that Enter opens and closes: a group row, or a tree row with sub rows. */
+  private isToggleRow(index: number) {
+    const model = this.args.rowModel
+    if (model) return model.groupAt?.(index) !== undefined
+    return this.rowAt(index)?.getCanExpand?.() ?? false
+  }
+
+  /** Client rows have levels when the table has the engine expanding feature (ADR 0018). */
+  get clientTree() {
+    return !this.args.rowModel && this.args.table.toggleAllRowsExpanded !== undefined
+  }
+
+  /** The group of a client group row: the label is the group value and the leaf row count. */
+  private clientGroup(row: GridRow, level: number): GridGroupInfo | undefined {
+    if (!row.getIsGrouped?.()) return undefined
+    const column = this.columns.all.find(c => c.id === row.groupingColumnId)
+    const value = column
+      ? formatValue(column, row.groupingValue, this.l.locale)
+      : textOf(row.groupingValue)
+    const count = row.getLeafRows?.().length ?? 0
+    return {
+      level,
+      expanded: row.getIsExpanded?.() ?? false,
+      label: this.l.t('grid.groupLabel', { value: String(value), count }),
+    }
+  }
 
   @cached get headerGroups() {
     return this.args.table.getHeaderGroups()
@@ -537,12 +1023,15 @@ export default class LatticeGrid
 
   @cached get columns() {
     const table = this.args.table
-    const start = table.getStartVisibleLeafColumns?.() ?? []
     const end = table.getEndVisibleLeafColumns?.() ?? []
-    const center =
+    const allCenter =
       table.getCenterVisibleLeafColumns?.() ??
       table.getVisibleLeafColumns?.() ??
       table.getAllLeafColumns()
+    // The row number column is pinned at the start, before the pinned columns (ADR 0018).
+    const isNumber = (c: GridColumn) => c.columnDef.meta?.lattice?.rowNumber === true
+    const start = [...allCenter.filter(isNumber), ...(table.getStartVisibleLeafColumns?.() ?? [])]
+    const center = allCenter.some(isNumber) ? allCenter.filter(c => !isNumber(c)) : allCenter
     const width = (list: ReadonlyArray<GridColumn>) => list.reduce((n, c) => n + sizeOf(c), 0)
     const centerSizes = center.map(sizeOf)
     const centerStarts: number[] = []
@@ -604,7 +1093,8 @@ export default class LatticeGrid
   /** The text of a cheap cell: a staged or saving value of `@editing` first. */
   textFor = (row: GridRow, column: GridColumn) => {
     const pending = this.args.editing?.pendingValue(row.id, column.id)
-    return pending ? formatValue(column, pending.value) : cellText(row, column)
+    const locale = this.l.locale
+    return pending ? formatValue(column, pending.value, locale) : cellText(row, column, locale)
   }
 
   isDirty = (row: GridRow, column: GridColumn) =>
@@ -647,6 +1137,9 @@ export default class LatticeGrid
         component,
         full: isFull(column),
         headerSlot: lattice?.header ?? null,
+        headerLabel: lattice?.headerLabel ?? null,
+        rowNumber: lattice?.rowNumber === true,
+        rowDrag: lattice?.rowDrag === true,
       }
     }
 
@@ -754,12 +1247,7 @@ export default class LatticeGrid
     return htmlSafe(`inline-size: ${px(this.totalWidth)}`)
   }
 
-  private view(
-    index: number,
-    start: number,
-    shift: number,
-    held: boolean,
-  ): RowView | SkeletonView | null {
+  private view(index: number, start: number, shift: number, held: boolean): AnyView | null {
     if (index >= this.rowCount) return null
     // The real position in the body: the virtual start, moved by the scaled shift (ADR 0003).
     const top = clamp(
@@ -767,7 +1255,17 @@ export default class LatticeGrid
       0,
       Math.max(this.bodyHeight - this.rowHeight, 0),
     )
-    const style = htmlSafe(`transform: translateY(${px(top)}); inline-size: ${px(this.totalWidth)}`)
+    const measured = this.measured
+      ? `; block-size: auto; min-block-size: ${px(this.rowHeight)}`
+      : ''
+    let style = htmlSafe(
+      `transform: translateY(${px(top)}); inline-size: ${px(this.totalWidth)}${measured}`,
+    )
+    const master = this.display.details.get(index)
+    if (master && !this.args.rowModel) {
+      const id = `detail:${this.rowIdOf(master)}`
+      return { row: undefined, master, id, index, held, style }
+    }
     const model = this.args.rowModel
     const level = model?.tree ? model.levelAt?.(index) : undefined
     const row = this.rowAt(index)
@@ -775,8 +1273,128 @@ export default class LatticeGrid
       const failed = model?.failedAt?.(index) ?? false
       return { row: undefined, id: `loading-${index}`, index, held, failed, style, level }
     }
-    const group = model?.groupAt?.(index)
-    return { row, id: this.rowIdOf(row), index, held, style, level, group }
+    if (model) {
+      const group = model.groupAt?.(index)
+      const expanded = expandedOf(group?.expanded)
+      return {
+        row,
+        id: this.rowIdOf(row),
+        index,
+        held,
+        style,
+        level,
+        group,
+        expanded,
+        treeToggle: false,
+        sticky: false,
+        pinned: undefined,
+        fullWidth: this.args.isFullWidthRow?.(row) ?? false,
+      }
+    }
+    const clientLevel = this.clientTree ? (row.depth ?? 0) + 1 : undefined
+    const group = clientLevel === undefined ? undefined : this.clientGroup(row, clientLevel)
+    const canExpand = clientLevel !== undefined && (row.getCanExpand?.() ?? false)
+    const expanded = expandedOf(canExpand ? (row.getIsExpanded?.() ?? false) : undefined)
+    const treeToggle = canExpand && !group
+    const sticky = expanded === 'true'
+    if (sticky && clientLevel !== undefined) style = this.stickyStyle(index, top, clientLevel)
+    const pinned = this.pinnedAt(index)
+    if (pinned) style = this.pinnedStyle(index, top, pinned)
+    if (this.spansDown(row)) style = htmlSafe(`${String(style)}; z-index: 1`)
+    return {
+      row,
+      id: this.rowIdOf(row),
+      index,
+      held,
+      style,
+      level: clientLevel,
+      group,
+      expanded,
+      treeToggle,
+      sticky,
+      pinned,
+      fullWidth: this.args.isFullWidthRow?.(row) ?? false,
+    }
+  }
+
+  /**
+   * An open group row sticks under the header, one row height lower for each level, while its
+   * rows scroll. The last row of its group pushes it up. `--lt-view-top` is the scroll offset in
+   * body px: a scroll listener sets it, so a scroll moves the row with no render (ADR 0018).
+   */
+  private stickyStyle(index: number, top: number, level: number) {
+    const last = this.groupEnds.get(index) ?? index
+    const end = top + (last - index) * this.rowHeight
+    const offset = (level - 1) * this.rowHeight + this.pinnedTopHeight
+    const stuck = `calc(var(--lt-view-top, 0px) + ${px(offset)})`
+    return htmlSafe(
+      `transform: translateY(clamp(${px(top)}, ${stuck}, ${px(end)})); z-index: 1; ` +
+        `inline-size: ${px(this.totalWidth)}`,
+    )
+  }
+
+  /**
+   * The last row of the group of each client row: the row before the next row that is not deeper.
+   * One pass over the rows when they change, so a scroll reads it with no scan (ADR 0018).
+   */
+  @cached private get groupEnds(): Map<number, number> {
+    const ends = new Map<number, number>()
+    const open: Array<{ index: number; depth: number }> = []
+    const rows = this.display.rows
+    const close = (index: number, depth: number) => {
+      for (let top = open.at(-1); top && top.depth >= depth; top = open.at(-1)) {
+        ends.set(top.index, index - 1)
+        open.pop()
+      }
+    }
+    rows.forEach((row, index) => {
+      // A detail row ends all groups, as a row of depth -1.
+      const depth = row ? (row.depth ?? 0) : -1
+      close(index, depth)
+      if (row) open.push({ index, depth })
+    })
+    close(rows.length, -Infinity)
+    return ends
+  }
+
+  /** `top` or `bottom` for a pinned row: the first rows and the last rows of the list. */
+  private pinnedAt(index: number): 'top' | 'bottom' | undefined {
+    const { top, bottom } = this.pinnedRows
+    if (index < top.length) return 'top'
+    if (index >= this.rowCount - bottom.length) return 'bottom'
+    return undefined
+  }
+
+  /** A pinned row floats at the top or the bottom of the view, as a sticky row does. */
+  private pinnedStyle(index: number, top: number, pinned: 'top' | 'bottom') {
+    const at =
+      pinned === 'top'
+        ? `max(${px(top)}, calc(var(--lt-view-top, 0px) + ${px(index * this.rowHeight)}))`
+        : `min(${px(top)}, calc(var(--lt-view-bottom, 0px) - ${px((this.rowCount - index) * this.rowHeight)}))`
+    return htmlSafe(`transform: translateY(${at}); z-index: 2; inline-size: ${px(this.totalWidth)}`)
+  }
+
+  /** The index of each client row by its row ID, to find the parent rows of a row. */
+  @cached private get clientIndexes(): Map<string, number> {
+    const map = new Map<string, number>()
+    this.display.rows.forEach((row, i) => row && map.set(row.id, i))
+    return map
+  }
+
+  /** The open parent rows of the rows in range: they stick at the top, so they stay rendered. */
+  private parentsOf(indexes: Iterable<number>): number[] {
+    if (!this.clientTree) return []
+    const parents = new Set<number>()
+    for (const index of indexes) {
+      let parent = this.rowAt(index)?.getParentRow?.()
+      while (parent) {
+        const at = this.clientIndexes.get(parent.id)
+        if (at === undefined || parents.has(at)) break
+        parents.add(at)
+        parent = parent.getParentRow?.()
+      }
+    }
+    return [...parents]
   }
 
   /**
@@ -784,17 +1402,21 @@ export default class LatticeGrid
    * cells stay. A row that comes into range takes a free slot. The active row keeps its slot
    * also when it leaves the range: this is the held row (ADR 0002), with its DOM focus.
    */
-  @cached get slots(): Array<RowView | SkeletonView | null> {
+  @cached get slots(): Array<AnyView | null> {
     const items = this.rowState.virtualItems
     const shift = this.scale.shift
     const active = this.activeIndex
     const wanted = new Map<number, number>(items.map(item => [item.index, item.start]))
     // The active row and the edited row keep their slots outside the range (ADR 0002).
     const edited = this.editPosition ? this.editPosition.row - this.headerRowCount - 1 : -1
-    for (const held of [active, edited]) {
-      if (held >= 0 && !wanted.has(held)) {
-        wanted.set(held, this.headerHeight + held * this.rowHeight)
-      }
+    const { top, bottom } = this.pinnedRows
+    const pinned = [
+      ...top.map((_, i) => i),
+      ...bottom.map((_, i) => this.rowCount - bottom.length + i),
+    ]
+    const anchors = this.spanAnchors(items[0]?.index)
+    for (const held of [active, edited, ...pinned, ...anchors, ...this.parentsOf(wanted.keys())]) {
+      if (held >= 0 && !wanted.has(held)) wanted.set(held, this.startOf(held))
     }
     return this.pool
       .assign([...wanted.keys()])
@@ -810,6 +1432,7 @@ export default class LatticeGrid
   setup = modifier((scroller: HTMLElement) => {
     this._scroller = scroller
     this._element = scroller.parentElement
+    if (this._element) GRIDS.set(this._element, this)
     const unbind = bindScaledInput(scroller, this.scale)
     const grid = scroller.parentElement
     const host = this.args.stateHost
@@ -826,7 +1449,14 @@ export default class LatticeGrid
         detach = host?.attach(this)
       }),
     )
-    const onScroll = () => host?.notify()
+    // Flex columns follow the width of the scroller.
+    const resize = new ResizeObserver(() => this.scheduleFlex())
+    resize.observe(scroller)
+    const onScroll = () => {
+      host?.notify()
+      this.writeViewVars(scroller)
+      if (this.args.aligned) this.scrolledAligned(scroller)
+    }
     scroller.addEventListener('scroll', onScroll, { passive: true })
     let observer: MutationObserver | null = null
     if (grid) {
@@ -836,6 +1466,7 @@ export default class LatticeGrid
     }
     return () => {
       scroller.removeEventListener('scroll', onScroll)
+      resize.disconnect()
       detach?.()
       observer?.disconnect()
       unbind()
@@ -848,26 +1479,35 @@ export default class LatticeGrid
   syncRows = modifier(
     (
       _el: HTMLElement,
-      [count, rowHeight, overscan, headerHeight, footerHeight]: [
+      [count, rowHeight, overscan, headerHeight, footerHeight, pinTop, pinBottom, measured]: [
         number,
         number,
         number,
         number,
         number,
+        number,
+        number,
+        boolean,
+        unknown,
       ],
     ) => {
+      // A detail row is estimated larger than a row: it is measured after it renders.
+      const details = this.display.details
       this.rowState.setOptions({
         count,
-        estimateSize: () => rowHeight,
+        estimateSize: i => (details.has(i) ? rowHeight * 4 : rowHeight),
+        ...(measured && { getItemKey: this.keyAt }),
         overscan,
         paddingStart: headerHeight,
-        scrollPaddingStart: headerHeight,
+        // The pinned top rows and the sticky header cover the start of the view.
+        scrollPaddingStart: headerHeight + pinTop,
         // The sticky total row covers the end of the view: a scroll to a row keeps it above.
-        scrollPaddingEnd: footerHeight,
+        scrollPaddingEnd: footerHeight + pinBottom,
         scrollScale: this.scale,
       })
       this.rowState.virtualizer.measure()
       this.warnFullCells(count)
+      if (this._scroller) this.writeViewVars(this._scroller)
     },
   )
 
@@ -930,6 +1570,8 @@ export default class LatticeGrid
         isRtl: rtl,
       })
       this.colState.virtualizer.measure()
+      // A new size, visibility or order of a column changes the free width of the flex columns.
+      this.scheduleFlex()
     },
   )
 
@@ -937,9 +1579,10 @@ export default class LatticeGrid
 
   private positionOf(target: EventTarget | null): CellPosition | null {
     if (!(target instanceof Element)) return null
-    const cell = target.closest('[role="gridcell"], [role="columnheader"]')
+    const cell = target.closest(CELL)
     const row = cell?.closest('[role="row"]')
-    if (!cell || !row || !this.contains(cell)) return null
+    // A cell of a nested grid (in a detail row) is not a cell of this grid.
+    if (!cell || !row || cell.closest('.lt-grid') !== this._element) return null
     return {
       row: Number(row.getAttribute('aria-rowindex')),
       col: Number(cell.getAttribute('aria-colindex')),
@@ -951,13 +1594,19 @@ export default class LatticeGrid
     if (!position || position.row < this.leafHeaderRow) return
     const active = this.activeCell
     if (active.row !== position.row || active.col !== position.col) this._active = position
+    if (position.row > this.headerRowCount) {
+      this.showTooltip(position)
+      this.showNote(position)
+    }
   }
 
   private cellElement(position: CellPosition): HTMLElement | null {
+    // Only the rows of this grid: a detail row can hold a nested grid.
+    const row = `:scope > .lt-scroller > .lt-sizer > * > .lt-row[aria-rowindex="${position.row}"]`
     return (
-      this._element?.querySelector<HTMLElement>(
-        `.lt-row[aria-rowindex="${position.row}"] > [aria-colindex="${position.col}"]`,
-      ) ?? null
+      this._element?.querySelector<HTMLElement>(`${row} > [aria-colindex="${position.col}"]`) ??
+      this._element?.querySelector<HTMLElement>(`${row} > .lt-full-width-cell`) ??
+      null
     )
   }
 
@@ -987,10 +1636,11 @@ export default class LatticeGrid
     const position = this.positionOf(event.target)
     if (!position) return
     const target = event.target instanceof Element ? event.target : null
-    const onCell = target?.matches('[role="gridcell"], [role="columnheader"]') ?? false
+    const onCell = target?.matches(CELL) ?? false
     const isHeader = position.row <= this.headerRowCount
     const ctrl = event.ctrlKey || event.metaKey
 
+    if (event.key === 'Escape' && this.tooltip) this.tooltip = null
     if (!onCell && event.key === 'Escape') {
       this.leaveWidget(event)
       return
@@ -1008,6 +1658,7 @@ export default class LatticeGrid
         return
       }
     }
+    if (onCell && !isHeader && this.moveKey(event, position)) return
     if (onCell && !isHeader && this.editKey(event, position)) return
     if (onCell && !isHeader && this.rangeKey(event)) return
     if (event.key === 'Enter' && onCell) {
@@ -1054,17 +1705,17 @@ export default class LatticeGrid
   /** F2 or Enter: focus the first control in a header slot or a floating filter cell. */
   private enterWidget(position: CellPosition) {
     const cell = this.cellElement(position)
-    const scope = position.row === this.floatingRow ? cell : cell?.querySelector('.lt-header-slot')
-    scope?.querySelector<HTMLElement>(FOCUSABLE)?.focus()
+    const inCell = position.row === this.floatingRow ? FOCUSABLE : WIDGET_CONTROL
+    cell?.querySelector<HTMLElement>(inCell)?.focus()
   }
 
   /** Escape in a header slot or a floating filter: the focus goes back to its cell. */
   private leaveWidget(event: KeyboardEvent) {
     const target = event.target instanceof Element ? event.target : null
-    if (event.defaultPrevented || !target?.closest('.lt-header-slot, .lt-floating-cell')) return
+    if (event.defaultPrevented || !target?.closest(`${WIDGETS}, .lt-floating-cell`)) return
     // A menu or a dialog in the slot handles its own Escape.
     if (target.closest('[role="menu"], [role="dialog"]')) return
-    const cell = target.closest<HTMLElement>('[role="gridcell"], [role="columnheader"]')
+    const cell = target.closest<HTMLElement>(CELL)
     if (!cell) return
     event.preventDefault()
     cell.focus()
@@ -1097,7 +1748,21 @@ export default class LatticeGrid
   }
 
   /** A right click on a body cell. With no hook and no block, the browser menu opens. */
+  /** True when the grid has a context menu: the `contextMenu` block or `@onCellContextMenu`. */
+  private get _hasMenu() {
+    return this._menuBlock || this.args.onCellContextMenu !== undefined
+  }
+
+  private _menuBlock = false
+
+  /** The template tells the grid when it has a `contextMenu` block. */
+  noteMenuBlock = modifier((_el: HTMLElement, [hasBlock]: [boolean]) => {
+    this._menuBlock = hasBlock
+  })
+
   onContextMenu = (hasMenu: boolean, event: MouseEvent) => {
+    // Android sends `contextmenu` during a long press: the press timer must not open a second menu.
+    this._stopPress?.()
     if (this._keyMenu) {
       this._keyMenu = false
       event.preventDefault()
@@ -1136,7 +1801,7 @@ export default class LatticeGrid
     const last = Math.min(row + tsvRowCount(text), this.rowCount)
     for (let i = row; i < last; i++) {
       if (!this.rowAt(i)) {
-        this.liveMessage = 'Paste refused: some rows are not loaded.'
+        this.liveMessage = this.l.t('grid.pasteRefused')
         return
       }
     }
@@ -1150,15 +1815,14 @@ export default class LatticeGrid
 
   get countMessage() {
     const count = this.args.rowModel ? this.args.rowModel.rowCount : this.rowCount
-    return count === null ? '' : `${count} ${count === 1 ? 'row' : 'rows'}`
+    return count === null ? '' : this.l.plural('grid.rowCount', count)
   }
 
   private announceSort(column: GridColumn) {
     const label = this.headerLabelFor(column)
     const sorted = column.getIsSorted?.()
-    this.liveMessage = sorted
-      ? `Sorted by ${label}, ${sorted === 'asc' ? 'ascending' : 'descending'}`
-      : `Sort removed from ${label}`
+    const key = sorted === 'asc' ? 'grid.sortedAscending' : 'grid.sortedDescending'
+    this.liveMessage = this.l.t(sorted ? key : 'grid.sortRemoved', { column: label })
   }
 
   // Scroll to a cell --------------------------------------------------------------------------
@@ -1187,7 +1851,7 @@ export default class LatticeGrid
 
   private activateCell(position: CellPosition) {
     const index = position.row - this.headerRowCount - 1
-    if (this.args.rowModel?.groupAt?.(index)) {
+    if (this.isToggleRow(index)) {
       this.toggleGroup(index)
       return
     }
@@ -1198,7 +1862,46 @@ export default class LatticeGrid
 
   onDoubleClick = (event: MouseEvent) => {
     const position = this.positionOf(event.target)
-    if (position && position.row > this.headerRowCount) this.activateCell(position)
+    if (!position || position.row <= this.headerRowCount) return
+    if (this.pointerEdit(event, position, 'doubleClick')) return
+    // With the `singleClick` trigger, the first click of the double click opened the editor.
+    if (!this.args.editing?.active) this.activateCell(position)
+  }
+
+  /** A click opens the editor of a column with the `singleClick` trigger. */
+  onClick = (event: MouseEvent) => {
+    const position = this.positionOf(event.target)
+    if (position && position.row > this.headerRowCount)
+      this.pointerEdit(event, position, 'singleClick')
+  }
+
+  /**
+   * Opens the editor for a pointer action, when it is the trigger of the column. A click with a
+   * modifier key (a range) or on a button or a link in the cell does not open it. A click on a
+   * display input (the stars of a rating) opens it. True: the editor opens.
+   */
+  private pointerEdit(event: MouseEvent, position: CellPosition, trigger: GridEditTrigger) {
+    const editing = this.args.editing
+    if (!editing || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return false
+    const target = event.target
+    if (target instanceof Element && target.closest('button, a[href]')) {
+      return false
+    }
+    // A group row toggles; it has no editor.
+    const index = position.row - this.headerRowCount - 1
+    if (this.isToggleRow(index)) return false
+    const cell = this.cellRefAt(index, position.col - 1)
+    if (!cell || !editing.canEdit(cell)) return false
+    const own = cell.column.columnDef.meta?.lattice?.editTrigger
+    if ((own ?? this.args.editTrigger ?? 'doubleClick') !== trigger) return false
+    // The press on the cell saved the open edit first. A value that is not valid keeps it open.
+    const saved = this._pressCommit ?? Promise.resolve(true)
+    void waitForPromise(
+      saved.then(ok => {
+        if (ok && !editing.active && !editing.activeRow) this.startEdit(position, cell)
+      }),
+    )
+    return true
   }
 
   get selectable() {
@@ -1369,13 +2072,198 @@ export default class LatticeGrid
     if (this.onBodyCell(event.target)) this._range = null
     // A press on a cell outside the editor ends the edit with a commit, as in a spreadsheet.
     const editing = this.args.editing
-    if (editing?.active && this.onBodyCell(event.target)) void waitForPromise(editing.commit())
+    this._pressCommit = null
+    if (editing?.active && this.onBodyCell(event.target)) {
+      this._pressCommit = this.commitOnce(editing)
+      // A value that is not valid keeps the edit open: the focus goes back into the editor after
+      // the press moves it to the cell.
+      const refocus = this._pressCommit.then(async ok => {
+        if (ok || !editing.active) return
+        await new Promise(resolve => setTimeout(resolve))
+        this.focusEditor(this.editorId)
+      })
+      void waitForPromise(refocus)
+    }
     this.engineCell(event.target)?.getSelectionStartHandler?.(this._element?.ownerDocument)(event)
   }
 
   onMouseOver = (event: MouseEvent) => {
     this.engineCell(event.target)?.getSelectionExtendHandler?.()(event)
+    const position = this.positionOf(event.target)
+    if (position && position.row > this.headerRowCount) {
+      this.showTooltip(position)
+      this.showNote(position)
+    }
   }
+
+  onMouseOut = (event: MouseEvent) => {
+    const from = this.positionOf(event.target)
+    const to = this.positionOf(event.relatedTarget)
+    if (from && (from.row !== to?.row || from.col !== to.col)) {
+      this.hideTooltip(from)
+      this.hideNote(from)
+    }
+  }
+
+  onFocusOut = (event: FocusEvent) => {
+    const position = this.positionOf(event.target)
+    if (position) {
+      this.hideTooltip(position)
+      this.hideNote(position)
+    }
+  }
+
+  // Overlays (ADR 0018) -------------------------------------------------------------------------
+
+  /** The loading message, or "No rows" for an empty grid. Outside `role=grid`, as a status. */
+  get overlayMessage() {
+    if (this.args.loading) return this.l.t('grid.loading')
+    // A row model with no known count is still in its first load: no "No rows" yet.
+    const count = this.args.rowModel ? this.args.rowModel.rowCount : this.rowCount
+    return count === 0 ? this.l.t('grid.noRows') : ''
+  }
+
+  // Tooltips (ADR 0018) -------------------------------------------------------------------------
+
+  tooltipId = `${guidFor(this)}-tooltip`
+
+  /** The cell of the tooltip, its text and its place in the viewport. */
+  @tracked tooltip: { row: number; col: number; text: string; style: SafeString } | null = null
+
+  /** The cell of the open tooltip or note has `aria-describedby`. */
+  describedBy = (index: number, ariaCol: number) => {
+    const tip = this.tooltip
+    const note = this.note
+    // Each cell calls this on each render: no work when nothing is open.
+    if (!tip && !note) return undefined
+    const row = this.headerRowCount + index + 1
+    const on = (open: CellPosition | null) => open?.row === row && open.col === ariaCol
+    const ids = [on(tip) && this.tooltipId, on(note) && this.noteId].filter(Boolean)
+    return ids.length > 0 ? ids.join(' ') : undefined
+  }
+
+  // Notes (contract section 11) -----------------------------------------------------------------
+
+  noteId = `${guidFor(this)}-note`
+
+  /** The cell of the open note and its text. */
+  @tracked note: { row: number; col: number; text: string } | null = null
+
+  hasNote = (row: GridRow, column: GridColumn) => {
+    const notes = this.args.notes
+    return notes !== undefined && notes.noteAt(row.id, column.id) !== undefined
+  }
+
+  private showNote(position: CellPosition) {
+    const notes = this.args.notes
+    if (!notes) return
+    const row = this.rowAt(position.row - this.headerRowCount - 1)
+    const column = this.columnAt(position.col)
+    const text = row && column ? notes.noteAt(row.id, column.id) : undefined
+    const old = this.note
+    if (old && old.row === position.row && old.col === position.col && old.text === text) return
+    // A tracked write renders all cells again: write only a change.
+    if (text) this.note = { row: position.row, col: position.col, text }
+    else if (old) this.note = null
+  }
+
+  private hideNote(position: CellPosition) {
+    const note = this.note
+    if (note && note.row === position.row && note.col === position.col) this.note = null
+  }
+
+  /**
+   * Puts the note under its cell, by measurement as in `placeEditor`, and again on each scroll.
+   * When the tooltip of the same cell is open, the note goes under the tooltip, so they do not
+   * overlap. When the cell is not rendered, the note hides.
+   */
+  placeNote = modifier(
+    (box: HTMLElement, [note, tip]: [CellPosition | null, CellPosition | null]) => {
+      const scroller = this._scroller
+      const place = () => {
+        const cell = note && this.cellElement(note)
+        box.hidden = !cell
+        if (!cell) return
+        const sameCell =
+          tip !== null && note !== null && tip.row === note.row && tip.col === note.col
+        const anchor =
+          (sameCell && box.parentElement?.querySelector<HTMLElement>(':scope > .lt-tooltip')) ||
+          cell
+        Object.assign(box.style, { position: 'absolute', top: '0px', left: '0px', zIndex: '10' })
+        const at = box.getBoundingClientRect()
+        const scale = box.offsetWidth > 0 ? at.width / box.offsetWidth : 1
+        const to = anchor.getBoundingClientRect()
+        box.style.top = px((to.bottom - at.top) / (scale || 1))
+        box.style.left = px((to.left - at.left) / (scale || 1))
+      }
+      place()
+      scroller?.addEventListener('scroll', place, { passive: true })
+      return () => scroller?.removeEventListener('scroll', place)
+    },
+  )
+
+  private showTooltip(position: CellPosition) {
+    const row = this.rowAt(position.row - this.headerRowCount - 1)
+    const column = this.columnAt(position.col)
+    const tip = column?.columnDef.meta?.lattice?.tooltip
+    const text = row && tip ? tip(this.valueFor(row, column), row) : undefined
+    if (!text) {
+      // A tracked write renders all cells again: write only a change.
+      if (this.tooltip) this.tooltip = null
+      return
+    }
+    const old = this.tooltip
+    if (old && old.row === position.row && old.col === position.col && old.text === text) return
+    const box = this.cellElement(position)?.getBoundingClientRect()
+    const style = htmlSafe(
+      `position: fixed; top: ${px(box?.bottom ?? 0)}; left: ${px(box?.left ?? 0)}; z-index: 10`,
+    )
+    this.tooltip = { row: position.row, col: position.col, text, style }
+  }
+
+  private hideTooltip(position: CellPosition) {
+    const tip = this.tooltip
+    if (tip && tip.row === position.row && tip.col === position.col) this.tooltip = null
+  }
+
+  // Touch (ADR 0018) ----------------------------------------------------------------------------
+
+  /** A touch press that stays this long, in ms, opens the context menu. */
+  static LONG_PRESS = 500
+
+  /** A long press on a body cell opens the context menu, as a right click does. */
+  onPointerDown = (event: PointerEvent) => {
+    if (event.pointerType !== 'touch' || !this._hasMenu) return
+    const position = this.positionOf(event.target)
+    if (!position || position.row <= this.headerRowCount) return
+    const doc = this._element?.ownerDocument ?? document
+    const { clientX: x, clientY: y, pointerId } = event
+    this._stopPress?.()
+    const stop = () => {
+      this._stopPress = null
+      clearTimeout(timer)
+      doc.removeEventListener('pointermove', move, true)
+      doc.removeEventListener('pointerup', stop, true)
+      doc.removeEventListener('pointercancel', stop, true)
+    }
+    // A press that moves is a scroll: it does not open the menu.
+    const move = (e: PointerEvent) => {
+      if (e.pointerId === pointerId && Math.hypot(e.clientX - x, e.clientY - y) > 10) stop()
+    }
+    const timer = setTimeout(() => {
+      stop()
+      this.cellElement(position)?.focus()
+      // The browser can send its own `contextmenu` after a long press: it is ignored.
+      if (this.openContextMenu(position, false, x, y)) this._keyMenu = true
+    }, LatticeGrid.LONG_PRESS)
+    this._stopPress = stop
+    doc.addEventListener('pointermove', move, true)
+    doc.addEventListener('pointerup', stop, true)
+    doc.addEventListener('pointercancel', stop, true)
+  }
+
+  /** Ends the long press that runs: a `contextmenu` event (Android) opens the menu in its place. */
+  private _stopPress: (() => void) | null = null
 
   // Clipboard ---------------------------------------------------------------------------------
 
@@ -1539,38 +2427,91 @@ export default class LatticeGrid
       void waitForPromise(key === 'y' || event.shiftKey ? editing.redo() : editing.undo())
       return true
     }
-    const cell = this.cellRefAt(position.row - this.headerRowCount - 1, position.col - 1)
+    const index = position.row - this.headerRowCount - 1
+    // Enter on a group row toggles it; a group row has no editor.
+    if (this.isToggleRow(index)) return false
+    const cell = this.cellRefAt(index, position.col - 1)
     if (!cell || !editing.canEdit(cell)) return false
     // Space stays the row selection key.
     const typed = event.key.length === 1 && event.key !== ' ' && !ctrl && !event.altKey
     if (event.key !== 'Enter' && event.key !== 'F2' && !typed) return false
     event.preventDefault()
+    this.startEdit(position, cell, typed ? event.key : undefined)
+    return true
+  }
+
+  /** Opens the editor on the cell (or the row editor), then moves the focus into it. */
+  private startEdit(position: CellPosition, cell: GridEditCell, text?: string) {
+    const editing = this.args.editing
+    if (!editing) return
     this._editPosition = position
+    // A pointer edit can start on a cell that is not the active cell yet.
+    this.activate(position, false)
     let focusId = this.editorId
     if (editing.mode === 'row' && editing.beginRow) {
       // Full-row edit: one editor for each column; the focus goes to the field of the cell.
       editing.beginRow(cell.row, this.columns.all)
       focusId = `${this.editorId}-${cell.column.id}`
     } else {
-      editing.begin(cell, typed ? event.key : undefined)
+      editing.begin(cell, text)
     }
-    void waitForPromise(
-      renderSettled().then(() => this._element?.ownerDocument.getElementById(focusId)?.focus()),
-    )
-    return true
+    void waitForPromise(renderSettled().then(() => this.focusEditor(focusId)))
   }
+
+  /**
+   * Focuses the element with the editor ID. When that element cannot take the focus (a
+   * fieldset, the root of a calendar), the focus goes to its checked or current item, else to
+   * its first control.
+   */
+  private focusEditor(id: string) {
+    const doc = this._element?.ownerDocument
+    const element = doc?.getElementById(id)
+    if (!element || element.contains(doc?.activeElement ?? null)) return
+    element.focus()
+    if (element.contains(doc?.activeElement ?? null)) return
+    const inner =
+      element.querySelector<HTMLElement>(':checked, [tabindex="0"]') ??
+      element.querySelector<HTMLElement>(FOCUSABLE)
+    inner?.focus()
+  }
+
+  /** The commit of a press or a focus change: only one at a time, and only while in edit. */
+  private _pressCommit: Promise<boolean> | null = null
+  private commitOnce(editing: GridEditing): Promise<boolean> {
+    // The edit machine is strict: a second commit while the first validates would throw.
+    if (editing.state !== 'editing') return Promise.resolve(false)
+    return editing.commit()
+  }
+
+  /** With `@stopEditingWhenCellsLoseFocus`: the focus goes outside the overlay, so the edit saves. */
+  onEditorFocusOut = (event: FocusEvent) => {
+    const editing = this.args.editing
+    if (!this.args.stopEditingWhenCellsLoseFocus || !editing?.active) return
+    const to = event.relatedTarget
+    const overlay = event.currentTarget as HTMLElement
+    if (!(to instanceof Node) || overlay.contains(to)) return
+    void waitForPromise(this.commitOnce(editing))
+  }
+
+  /** With `@stopEditingWhenCellsLoseFocus`: a press outside the grid saves the edit. */
+  saveOnOutsidePress = modifier((root: HTMLElement, [enabled]: [boolean | undefined]) => {
+    if (!enabled) return
+    const doc = root.ownerDocument
+    const press = (event: PointerEvent) => {
+      const editing = this.args.editing
+      if (!editing?.active || (event.target instanceof Node && root.contains(event.target))) return
+      void waitForPromise(this.commitOnce(editing))
+    }
+    doc.addEventListener('pointerdown', press, true)
+    return () => doc.removeEventListener('pointerdown', press, true)
+  })
 
   /** Escape cancels; Enter commits and moves down; Tab commits and moves to the inline end. */
   onEditorKeyDown = (event: KeyboardEvent) => {
     const editing = this.args.editing
-    if (!editing?.active && !editing?.activeRow) return
+    // A key that the control used (a list in the editor closes on Escape) is not the grid key.
+    if ((!editing?.active && !editing?.activeRow) || event.defaultPrevented) return
     const edited = this.editPosition ?? this.activeCell
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      editing.cancel()
-      this.activate(edited)
-      return
-    }
     if (editing.activeRow) {
       // Full-row edit: Tab moves between the fields; Enter saves the row and moves down.
       if (event.key !== 'Enter') return
@@ -1581,8 +2522,29 @@ export default class LatticeGrid
     const back = event.shiftKey ? -1 : 1
     const step = event.key === 'Enter' ? [back, 0] : event.key === 'Tab' ? [0, back] : null
     if (!step) return
+    const move = () => this.commitAndMove(editing, edited, step[0] ?? 0, step[1] ?? 0)
+    if (event.key === 'Enter' && event.target instanceof HTMLButtonElement) {
+      // Enter clicks the button (a calendar day) after this event: save after that click.
+      void waitForPromise(new Promise(resolve => setTimeout(resolve)).then(move))
+      return
+    }
     event.preventDefault()
-    void waitForPromise(this.commitAndMove(editing, edited, step[0] ?? 0, step[1] ?? 0))
+    void waitForPromise(move())
+  }
+
+  /**
+   * Escape cancels the edit. It runs in the capture phase: a control can stop the key in the
+   * bubble phase (a closed combobox clears its text). A layer in the editor that Escape closes
+   * (a list, a popover) cancels the key first, and then the edit stays open.
+   */
+  onEditorEscape = (event: KeyboardEvent) => {
+    const editing = this.args.editing
+    if (event.key !== 'Escape' || event.defaultPrevented) return
+    if (!editing?.active && !editing?.activeRow) return
+    event.preventDefault()
+    const edited = this.editPosition ?? this.activeCell
+    editing.cancel()
+    this.activate(edited)
   }
 
   private async commitRowAndMove(editing: GridEditing, { row, col }: CellPosition, rows: number) {
@@ -1622,24 +2584,37 @@ export default class LatticeGrid
       const cell = position && this.cellElement(position)
       const view = scroller?.getBoundingClientRect()
       if (!cell || !view) return
+      // A popup editor can be larger than the cell (a calendar): the cell size is its minimum.
+      const popup = editor.dataset['ltEditMode'] === 'popup'
       Object.assign(editor.style, {
         position: 'absolute',
         top: '0px',
         left: '0px',
-        width: px(cell.offsetWidth),
+        width: popup ? 'max-content' : px(cell.offsetWidth),
+        minWidth: popup ? px(cell.offsetWidth) : '',
         minHeight: px(cell.offsetHeight),
       })
+      editor.style.setProperty('--lt-editor-block-size', px(cell.offsetHeight))
       const box = cell.getBoundingClientRect()
       const at = editor.getBoundingClientRect()
       const scale = editor.offsetWidth > 0 ? at.width / editor.offsetWidth : 1
-      // A popup editor opens under the cell, so the cell stays in view.
-      const below = editor.dataset['ltEditMode'] === 'popup' ? box.height : 0
-      editor.style.top = px((box.top + below - at.top) / (scale || 1))
-      editor.style.left = px((box.left - at.left) / (scale || 1))
       // The sticky header and the total row cover the ends of the view.
       const ratio = scroller && scroller.offsetHeight > 0 ? view.height / scroller.offsetHeight : 1
       const top = view.top + this.headerHeight * ratio
       const bottom = view.bottom - this.footerHeight * ratio
+      // A popup editor opens under the cell, so the cell stays in view. When it does not fit
+      // under the cell, it opens over the cell; when it fits neither, it moves up into the view.
+      const under = box.bottom + at.height <= bottom
+      const over = box.top - at.height >= top
+      const y = !popup
+        ? box.top
+        : under
+          ? box.bottom
+          : over
+            ? box.top - at.height
+            : Math.max(top, bottom - at.height)
+      editor.style.top = px((y - at.top) / (scale || 1))
+      editor.style.left = px((box.left - at.left) / (scale || 1))
       const out =
         box.bottom <= top || box.top >= bottom || box.right <= view.left || box.left >= view.right
       editor.toggleAttribute('data-lt-offscreen', out)
@@ -1657,10 +2632,11 @@ export default class LatticeGrid
   placeRowEditor = modifier((box: HTMLElement, [position]: [CellPosition | null]) => {
     const scroller = this._scroller
     const place = () => {
+      // Only a row of this grid: a detail row can hold a nested grid with the same indexes.
       const row =
         position &&
         this._element?.querySelector<HTMLElement>(
-          `.lt-body .lt-row[aria-rowindex="${position.row}"]`,
+          `:scope > .lt-scroller > .lt-sizer > .lt-body > .lt-row[aria-rowindex="${position.row}"]`,
         )
       const view = scroller?.getBoundingClientRect()
       if (!row || !view || !scroller) return
@@ -1678,7 +2654,7 @@ export default class LatticeGrid
       box.style.left = px((view.left - at.left) / (scale || 1))
       for (const field of box.querySelectorAll<HTMLElement>('[data-column-id]')) {
         const id = field.dataset['columnId'] ?? ''
-        const cell = row.querySelector<HTMLElement>(`[data-column-id="${CSS.escape(id)}"]`)
+        const cell = row.querySelector<HTMLElement>(`:scope > [data-column-id="${CSS.escape(id)}"]`)
         if (!cell) continue
         const cellBox = cell.getBoundingClientRect()
         Object.assign(field.style, {
@@ -1736,9 +2712,11 @@ export default class LatticeGrid
     this.announceSort(column)
   }
 
-  /** True for an event from a header slot: it does not sort or drag the column. */
+  /** True for an event from a header slot or a control in the label: no sort and no drag. */
   private inSlot = (event: Event) =>
-    event.target instanceof Element && event.target.closest('.lt-header-slot') !== null
+    event.target instanceof Element &&
+    (event.target.closest('.lt-header-slot') !== null ||
+      event.target.closest(WIDGET_CONTROL) !== null)
 
   onHeaderClick = (column: GridColumn, event: MouseEvent) => {
     if (this._suppressClick) {
@@ -1757,6 +2735,8 @@ export default class LatticeGrid
     column.getCanResize?.() === true
 
   private resize(column: GridColumn, size: number) {
+    // A resize takes a flex column out of flex, so the next flex pass keeps its size.
+    this._fixedFlex.add(column.id)
     const next = Math.round(clamp(size, MIN_COLUMN_SIZE, MAX_COLUMN_SIZE))
     this.args.table.setColumnSizing?.(old => ({ ...old, [column.id]: next }))
   }
@@ -1810,6 +2790,236 @@ export default class LatticeGrid
 
   stopClick = (event: MouseEvent) => event.stopPropagation()
 
+  /** A double click on the separator sizes the column to its content. */
+  onResizeDoubleClick = (column: GridColumn, event: MouseEvent) => {
+    event.stopPropagation()
+    this.autoSizeColumns([column.id])
+  }
+
+  // Flex widths and auto-size (contract section 11, ADR 0019) ---------------------------------
+
+  /** The flex columns that a resize or an auto-size took out of flex. */
+  private _fixedFlex = new Set<string>()
+  /** The width and the fixed sizes of the last flex pass: the same input needs no pass. */
+  private _flexKey = ''
+  private _flexFrame = 0
+
+  private isFlex = (column: GridColumn) =>
+    (column.columnDef.flex ?? 0) > 0 && !this._fixedFlex.has(column.id)
+
+  /** The table as core `applyFlexWidths` and `autoSizeColumns` read it. */
+  private get sizingTable() {
+    const table = this.args.table
+    const sized = (c: GridColumn) => ({
+      id: c.id,
+      columnDef: {
+        flex: this.isFlex(c) ? c.columnDef.flex : 0,
+        minSize: c.columnDef.minSize ?? MIN_COLUMN_SIZE,
+        maxSize: c.columnDef.maxSize ?? MAX_COLUMN_SIZE,
+      },
+      getSize: () => sizeOf(c),
+    })
+    return {
+      getAllLeafColumns: () => table.getAllLeafColumns().map(sized),
+      getVisibleLeafColumns: () => this.columns.all.map(sized),
+      setColumnSizing: (updater: (old: Record<string, number>) => Record<string, number>) =>
+        table.setColumnSizing?.(updater),
+    }
+  }
+
+  /** Runs a flex pass in the next frame: a size write in a ResizeObserver callback can loop. */
+  private scheduleFlex() {
+    if (this._flexFrame !== 0 || !this.columns.all.some(this.isFlex)) return
+    void waitForPromise(
+      new Promise<void>(done => {
+        this._flexFrame = requestAnimationFrame(() => {
+          this._flexFrame = 0
+          this.applyFlex()
+          done()
+        })
+      }),
+    )
+  }
+
+  private applyFlex() {
+    const scroller = this._scroller
+    const all = this.columns.all
+    if (!scroller || !this.args.table.setColumnSizing || !all.some(this.isFlex)) return
+    const width = scroller.clientWidth
+    const key = `${width}:${all.map(c => (this.isFlex(c) ? c.id : sizeOf(c))).join()}`
+    if (width <= 0 || key === this._flexKey) return
+    this._flexKey = key
+    applyFlexWidths(this.sizingTable, width)
+  }
+
+  /** Sizes columns to their widest rendered content (`GridStateHandle.autoSizeColumns`). */
+  autoSizeColumns(columnIds?: ReadonlyArray<string>) {
+    if (!this.args.table.setColumnSizing) return
+    const sizes = autoSizeEngine(this.sizingTable, c => this.measureColumn(c.id), columnIds)
+    for (const id of Object.keys(sizes)) this._fixedFlex.add(id)
+  }
+
+  /**
+   * The width of the widest rendered content of a column, in CSS px: the header label and slot,
+   * and the body and total cells. Undefined when no cell of the column is rendered.
+   */
+  private measureColumn(id: string): number | undefined {
+    // shortcut: only the rendered rows and columns; a column outside the column range keeps its size.
+    const cells = this._element?.querySelectorAll<HTMLElement>(
+      `:scope > .lt-scroller > .lt-sizer > * > .lt-row:not(.lt-floating-row) > [data-column-id="${CSS.escape(id)}"]`,
+    )
+    if (!cells || cells.length === 0) return undefined
+    const range = document.createRange()
+    const widthOf = (node: Node, scale: number) => {
+      range.selectNodeContents(node)
+      return range.getBoundingClientRect().width / scale
+    }
+    let widest = 0
+    for (const cell of cells) {
+      const scale = cell.offsetWidth > 0 ? cell.getBoundingClientRect().width / cell.offsetWidth : 1
+      const style = getComputedStyle(cell)
+      const frame =
+        parseFloat(style.paddingInlineStart) +
+        parseFloat(style.paddingInlineEnd) +
+        parseFloat(style.borderInlineEndWidth)
+      const parts = cell.classList.contains('lt-header-cell')
+        ? [...cell.querySelectorAll(':scope > .lt-header-label, :scope > .lt-header-slot')]
+        : [cell]
+      const content = parts.reduce((n, part) => n + widthOf(part, scale || 1), 0)
+      // One px more: a text width with a fraction must not round down to an ellipsis.
+      widest = Math.max(widest, content + frame + 1)
+    }
+    return widest
+  }
+
+  // Auto-generated columns (contract section 11) ------------------------------------------------
+
+  /** True when the table has no columns and has rows: the grid makes columns from the rows. */
+  get wantsAutoColumns() {
+    const table = this.args.table
+    return (
+      !this.args.rowModel &&
+      table.getAllLeafColumns().length === 0 &&
+      table.getRowModel().rows.length > 0
+    )
+  }
+
+  /** Sets the auto columns after the render in which the first rows show. */
+  syncAutoColumns = modifier((_el: HTMLElement, [wanted]: [boolean]) => {
+    if (wanted) void waitForPromise(Promise.resolve().then(() => this.setAutoColumns()))
+  })
+
+  /** A table with no columns gets a column for each key of its first rows. */
+  private setAutoColumns() {
+    const table = this.args.table
+    if (this.args.rowModel || table.getAllLeafColumns().length > 0) return
+    // `setOptions` is not in `GridTable`: its updater type is the table options of the app.
+    const setOptions: unknown = Reflect.get(table, 'setOptions')
+    if (!is.function(setOptions)) return
+    const columns = autoColumns(table.getRowModel().rows.map(row => row.original))
+    if (columns.length === 0) return
+    Reflect.apply(setOptions, table, [(old: object) => ({ ...old, columns })])
+  }
+
+  // Aligned grids (contract section 11) ---------------------------------------------------------
+
+  private _alignment: GridAlignment | null = null
+  private _leaveAlignment: (() => void) | null = null
+
+  /** The column state that aligned grids share: a change of it runs `syncAligned`. */
+  get alignedKey() {
+    return JSON.stringify(this.alignedColumns())
+  }
+
+  alignedColumns(): AlignedColumns {
+    const table = this.args.table
+    const leaves = table.getAllLeafColumns()
+    return {
+      sizes: Object.fromEntries(leaves.map(c => [c.id, sizeOf(c)])),
+      order: this.columns.all.map(c => c.id),
+      visible: Object.fromEntries(leaves.map(c => [c.id, c.getIsVisible?.() ?? true])),
+    }
+  }
+
+  alignColumns(state: AlignedColumns) {
+    const table = this.args.table
+    const leaves = table.getAllLeafColumns()
+    const sizes: Record<string, number> = {}
+    const visible: Record<string, boolean> = {}
+    for (const c of leaves) {
+      const size = state.sizes[c.id]
+      if (size !== undefined && size !== sizeOf(c)) sizes[c.id] = size
+      const shown = state.visible[c.id]
+      if (shown !== undefined && shown !== (c.getIsVisible?.() ?? true)) visible[c.id] = shown
+    }
+    // The order is the visible order: the column order state is an engine atom, and a read of
+    // it in a render can dirty it. Hidden columns keep their place at the end.
+    const ids = new Set(leaves.map(c => c.id))
+    const own = this.columns.all.map(c => c.id)
+    const shared = state.order.filter(id => ids.has(id))
+    const ownShared = own.filter(id => shared.includes(id))
+    const sameOrder = ownShared.every((id, i) => shared[i] === id)
+    const order = [...shared, ...leaves.map(c => c.id).filter(id => !shared.includes(id))]
+    // `syncAligned` calls this after the render, so it can write.
+    if (Object.keys(sizes).length > 0) table.setColumnSizing?.(old => ({ ...old, ...sizes }))
+    if (Object.keys(visible).length > 0) {
+      table.setColumnVisibility?.(old => ({ ...old, ...visible }))
+    }
+    if (!sameOrder) table.setColumnOrder?.(order)
+  }
+
+  /** The offset that an aligned grid set: the scroll event of it is not sent back. */
+  private _alignedLeft: number | null = null
+
+  alignScroll(left: number) {
+    const scroller = this._scroller
+    // Less than 1 px: a scaled page rounds `scrollLeft`, so an exact compare sends it back and forth.
+    if (!scroller || Math.abs(scroller.scrollLeft - left) < 1) return
+    scroller.scrollLeft = left
+    // Keep the offset that the browser applied: a narrower grid clamps it, and that scroll event
+    // must not go back.
+    this._alignedLeft = scroller.scrollLeft
+  }
+
+  /** Sends a horizontal scroll to the aligned grids, but not one that came from them. */
+  private scrolledAligned(scroller: HTMLElement) {
+    const left = scroller.scrollLeft
+    // The offset stays until the user moves this grid: a vertical scroll or a second event of
+    // the same offset is not sent back.
+    const echo = this._alignedLeft !== null && Math.abs(left - this._alignedLeft) < 1
+    if (echo) return
+    this._alignedLeft = null
+    this.args.aligned?.scrolled(this, left)
+  }
+
+  /**
+   * Joins `@aligned` on the first run; later runs send a column change to the other grids. The
+   * work waits until the render ends: it reads and writes the other tables, and a modifier
+   * tracks what it reads.
+   */
+  syncAligned = modifier(
+    (_el: HTMLElement, [alignment, key]: [GridAlignment | undefined, string | undefined]) => {
+      void key
+      void waitForPromise(
+        Promise.resolve().then(() => {
+          if (alignment === this._alignment) {
+            alignment?.columnsChanged(this)
+            return
+          }
+          this._leaveAlignment?.()
+          this._alignment = alignment ?? null
+          this._leaveAlignment = alignment ? alignment.join(this) : null
+        }),
+      )
+    },
+  )
+
+  override willDestroy() {
+    super.willDestroy()
+    // A flex frame that is still to run finds no scroller and does nothing.
+    this._leaveAlignment?.()
+  }
+
   // Reorder -------------------------------------------------------------------------------------
 
   onHeaderPointerDown = (column: GridColumn, event: PointerEvent) => {
@@ -1859,7 +3069,12 @@ export default class LatticeGrid
   }
 
   <template>
-    <div class='lt-grid-root' dir={{this.dir}} style={{if (has-block 'sideBar') SPLIT_STYLE}}>
+    <div
+      class='lt-grid-root'
+      dir={{this.dir}}
+      style={{if (has-block 'sideBar') SPLIT_STYLE}}
+      {{this.saveOnOutsidePress @stopEditingWhenCellsLoseFocus}}
+    >
       <div
         class='lt-grid'
         role={{this.role}}
@@ -1867,6 +3082,7 @@ export default class LatticeGrid
         aria-rowcount={{this.ariaRowCount}}
         aria-colcount={{this.colCount}}
         aria-multiselectable={{if this.multiselectable 'true'}}
+        aria-busy={{if @loading 'true'}}
         data-lt-density={{this.density}}
         data-lt-borders='rows'
         style={{this.gridStyle (has-block 'sideBar')}}
@@ -1874,12 +3090,17 @@ export default class LatticeGrid
         {{on 'focusin' this.onFocusIn}}
         {{on 'keydown' this.onKeyDown}}
         {{on 'dblclick' this.onDoubleClick}}
+        {{on 'click' this.onClick}}
         {{on 'mousedown' this.onMouseDown}}
         {{on 'mouseover' this.onMouseOver}}
+        {{on 'mouseout' this.onMouseOut}}
+        {{on 'focusout' this.onFocusOut}}
+        {{on 'pointerdown' this.onPointerDown}}
         {{on 'copy' this.onCopy}}
         {{on 'cut' this.onCut}}
         {{on 'paste' this.onPaste}}
         {{on 'contextmenu' (fn this.onContextMenu (has-block 'contextMenu'))}}
+        {{this.noteMenuBlock (has-block 'contextMenu')}}
       >
         <div
           class='lt-scroller'
@@ -1892,8 +3113,14 @@ export default class LatticeGrid
             this.overscan
             this.headerHeight
             this.footerHeight
+            this.pinnedTopHeight
+            this.pinnedBottomHeight
+            this.measured
+            this.display
           }}
           {{this.syncModel @rowModel this.rangeStart this.rangeEnd @rowModel.queryKey}}
+          {{this.syncAligned @aligned (if @aligned this.alignedKey)}}
+          {{this.syncAutoColumns this.wantsAutoColumns}}
           {{this.syncCols
             this.columns.centerSizes
             this.columns.startWidth
@@ -1953,7 +3180,16 @@ export default class LatticeGrid
                       {{on 'click' (fn this.onHeaderClick slot.column)}}
                       {{on 'pointerdown' (fn this.onHeaderPointerDown slot.column)}}
                     >
-                      <span class='lt-header-label'>{{this.headerLabelFor slot.column}}</span>
+                      <span class='lt-header-label'>
+                        {{~#if slot.headerLabel~}}
+                          <slot.headerLabel
+                            @column={{slot.column}}
+                            @label={{this.headerLabelFor slot.column}}
+                          />
+                        {{~else~}}
+                          {{this.headerLabelFor slot.column}}
+                        {{~/if~}}
+                      </span>
                       {{#if slot.headerSlot}}
                         <span class='lt-header-slot'><slot.headerSlot
                             @column={{slot.column}}
@@ -1967,11 +3203,15 @@ export default class LatticeGrid
                           aria-valuenow={{slot.size}}
                           aria-valuemin={{MIN_COLUMN_SIZE}}
                           aria-valuemax={{MAX_COLUMN_SIZE}}
-                          aria-label='Resize {{this.headerLabelFor slot.column}}'
+                          aria-label={{this.l.t
+                            'grid.resizeColumn'
+                            column=(this.headerLabelFor slot.column)
+                          }}
                           tabindex='-1'
                           {{on 'pointerdown' (fn this.onResizeStart slot.column)}}
                           {{on 'keydown' (fn this.onResizeKey slot.column)}}
                           {{on 'click' this.stopClick}}
+                          {{on 'dblclick' (fn this.onResizeDoubleClick slot.column)}}
                         ></div>
                       {{/if}}
                     </div>
@@ -2015,9 +3255,14 @@ export default class LatticeGrid
             <div class='lt-body' role='rowgroup' style={{this.bodyStyle}}>
               {{#each this.slots key='@index' as |view index|}}
                 {{#if view}}
-                  {{#let (asRowView view) (asSkeleton view) as |rowView skeleton|}}
+                  {{#let
+                    (asRowView view) (asSkeleton view) (asDetail view)
+                    as |rowView skeleton detail|
+                  }}
                     {{#if rowView}}
                       <LatticeRow @grid={{this}} @view={{rowView}} @slot={{index}} />
+                    {{else if detail}}
+                      <DetailRow @grid={{this}} @view={{detail}} @slot={{index}} />
                     {{else if skeleton}}
                       <SkeletonRow @grid={{this}} @view={{skeleton}} @slot={{index}} />
                     {{/if}}
@@ -2045,7 +3290,7 @@ export default class LatticeGrid
                         data-column-id={{slot.column.id}}
                         data-pinned={{isPinned slot.pin}}
                         style={{slot.style}}
-                      >{{totalText @rowModel.totalRow slot}}</div>
+                      >{{totalText @rowModel.totalRow slot this.l}}</div>
                     {{/if}}
                   {{/each}}
                   {{#if this.layout.tail}}
@@ -2060,16 +3305,41 @@ export default class LatticeGrid
       {{#if (has-block 'sideBar')}}
         <div class='lt-side-bar-region'>{{yield to='sideBar'}}</div>
       {{/if}}
+      {{#if this.overlayMessage}}
+        <div class='lt-overlay-message' role='status'>{{this.overlayMessage}}</div>
+      {{/if}}
+      {{#if this.tooltip}}
+        <div
+          class='lt-tooltip'
+          role='tooltip'
+          id={{this.tooltipId}}
+          style={{this.tooltip.style}}
+        >{{this.tooltip.text}}</div>
+      {{/if}}
+      {{#if this.note}}
+        <div
+          class='lt-note'
+          role='note'
+          id={{this.noteId}}
+          {{this.placeNote this.note this.tooltip}}
+        >{{this.note.text}}</div>
+      {{/if}}
       <div class='lt-live' role='status' style={{LIVE_STYLE}}>
         <span data-live='message'>{{this.liveMessage}}</span>
         <span data-live='edit'>{{@editing.message}}</span>
         <span data-live='count'>{{this.countMessage}}</span>
       </div>
       {{! The keys of the editor do not reach role=grid: the overlay is outside it. }}
-      <div class='lt-overlay' {{on 'keydown' this.onEditorKeyDown}}>
+      <div
+        class='lt-overlay'
+        {{on 'keydown' this.onEditorEscape capture=true}}
+        {{on 'keydown' this.onEditorKeyDown}}
+        {{on 'focusout' this.onEditorFocusOut}}
+      >
         {{yield
           (hash
             target=this.contextTarget
+            selection=this.selection
             close=this.closeMenu
             copyText=this.copyText
             pasteText=this.pasteText
@@ -2103,7 +3373,7 @@ export default class LatticeGrid
                 <div
                   class='lt-row-editor'
                   role='group'
-                  aria-label='Edit row {{this.editRowNumber}}'
+                  aria-label={{this.l.t 'grid.editRow' row=this.editRowNumber}}
                   data-lt-edit-state={{@editing.state}}
                   {{this.placeRowEditor this.editPosition}}
                 >
@@ -2164,7 +3434,7 @@ export default class LatticeGrid
   }
 
   get role() {
-    return this.args.rowModel?.tree ? 'treegrid' : 'grid'
+    return this.args.rowModel?.tree || this.clientTree ? 'treegrid' : 'grid'
   }
 
   get overscan() {
@@ -2175,7 +3445,7 @@ export default class LatticeGrid
   gridStyle = (split: boolean) => {
     const height = this.args.rowHeight
     const style =
-      (height === undefined ? '' : `--lt-row-height: ${px(height)}; `) +
+      (is.number(height) ? `--lt-row-height: ${px(height)}; ` : '') +
       (split ? 'flex: 1 1 auto; min-inline-size: 0' : '')
     return style === '' ? undefined : htmlSafe(style)
   }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { FormulaEngine, SheetOp } from '@ember-lattice/formula'
-import type { CollabDoc } from '../../server/src/index.ts'
+import type { CollabDoc, CollabOp } from '../../server/src/index.ts'
 import { createNet, nullEngine, stateOf } from './harness.ts'
 
 const doc = (): CollabDoc => ({
@@ -91,7 +91,7 @@ describe('CollabSession', () => {
 
   it('drops an edit to a row that another user deleted, and tells the user', async () => {
     const { net, a, b } = await setup()
-    const dropped: SheetOp[][] = []
+    const dropped: CollabOp[][] = []
     b.session.onDrop = ops => dropped.push(ops)
     void a.session.apply([{ type: 'deleteRows', sheet: 's1', ids: ['r2'] }])
     void b.session.apply([set('r2', 'c2', 7)])
@@ -159,5 +159,66 @@ describe('CollabSession', () => {
       expect(cell(link, 'r2', 'c1')?.value).toBe(300)
     }
     expect(a.session.canUndo).toBe(false)
+  })
+
+  it('redoes an undone change, and a later write of another user wins over the redo', async () => {
+    const { net, a, b } = await setup()
+    void a.session.apply([set('r1', 'c1', 100), set('r2', 'c1', 200)])
+    await net.flush()
+    expect(a.session.canRedo).toBe(false)
+    const undone = await a.session.undo()
+    expect(undone).toEqual([set('r2', 'c1', 3), set('r1', 'c1', 2)])
+    await net.flush()
+    expect(a.session.canRedo).toBe(true)
+    void b.session.apply([set('r2', 'c1', 300)])
+    await net.flush()
+    const redone = await a.session.redo()
+    expect(redone).toEqual([set('r1', 'c1', 100)])
+    await net.flush()
+    for (const link of [a, b]) {
+      expect(cell(link, 'r1', 'c1')?.value).toBe(100)
+      expect(cell(link, 'r2', 'c1')?.value).toBe(300)
+    }
+    expect(a.session.canRedo).toBe(false)
+    expect(a.session.canUndo).toBe(true)
+    // A new local change clears the redo list.
+    await a.session.undo()
+    void a.session.apply([set('r3', 'c2', 1)])
+    expect(a.session.canRedo).toBe(false)
+  })
+
+  it('sends notes and frozen panes as ops; undo gives the old note and panes back', async () => {
+    const { net, a, b } = await setup()
+    const note: CollabOp = { type: 'setNote', sheet: 's1', row: 'r1', col: 'c1', note: 'Check' }
+    void a.session.apply([note, { type: 'freeze', sheet: 's1', rows: 1, cols: 1 }])
+    await net.flush()
+    for (const link of [a, b]) {
+      expect(link.book.sheet('s1').cell('r1', 'c1')?.note).toBe('Check')
+      expect(link.book.sheet('s1').frozen).toEqual({ rows: 1, cols: 1 })
+    }
+    expect(stateOf(a.book)).toEqual(stateOf((await net.server.snapshot('d1')).doc))
+    void a.session.undo()
+    await net.flush()
+    for (const link of [a, b]) {
+      expect(link.book.sheet('s1').cell('r1', 'c1')?.note).toBeUndefined()
+      expect(link.book.sheet('s1').frozen).toEqual({ rows: 0, cols: 0 })
+    }
+    // A rebuild of the view from the shadow keeps the panes and the notes.
+    void b.session.apply([note, { type: 'freeze', sheet: 's1', rows: 2, cols: 0 }])
+    void a.session.apply([set('r1', 'c2', 1)])
+    void b.session.apply([{ type: 'deleteRows', sheet: 's1', ids: ['r3'] }])
+    await net.flush()
+    expect(stateOf(a.book)).toEqual(stateOf(b.book))
+    expect(a.book.sheet('s1').frozen).toEqual({ rows: 2, cols: 0 })
+  })
+
+  it('tells the view about the ops of other users', async () => {
+    const { net, a, b } = await setup()
+    const seen: CollabOp[][] = []
+    a.session.onRemote = ops => seen.push(ops)
+    void a.session.apply([set('r1', 'c2', 1)])
+    void b.session.apply([set('r2', 'c2', 2)])
+    await net.flush()
+    expect(seen).toEqual([[set('r2', 'c2', 2)]])
   })
 })

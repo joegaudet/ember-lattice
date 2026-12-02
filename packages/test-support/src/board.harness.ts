@@ -47,6 +47,12 @@ export class BoardHarness extends ComponentHarness {
     return this.#options(this.#lane(key)).map(card => card.dataset['itemId'] ?? '')
   }
 
+  /** The text of the lane heading (`role=heading`): the lane label and its card count. */
+  async laneTitle(key: string): Promise<string> {
+    const title = this.#lane(key).querySelector('[role="heading"]')
+    return title?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+  }
+
   /** The text of the live region (`.lt-board-live`). */
   async announcement(): Promise<string> {
     return this.#board().querySelector('.lt-board-live')?.textContent?.trim() ?? ''

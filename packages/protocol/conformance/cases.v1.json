@@ -988,6 +988,202 @@
           "bucket": 201
         }
       ]
+    },
+    "tree_parent": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "number",
+          "key": true,
+          "filter": ["eq", "in"],
+          "sort": true
+        },
+        {
+          "name": "parent_id",
+          "type": "number",
+          "parent": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "filter": ["eq", "contains"],
+          "sort": true,
+          "search": true
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "filter": ["gt", "blank"],
+          "sort": true,
+          "aggregate": ["sum"]
+        }
+      ],
+      "rows": [
+        {
+          "id": 1,
+          "parent_id": null,
+          "name": "docs",
+          "size": 10
+        },
+        {
+          "id": 2,
+          "parent_id": null,
+          "name": "src",
+          "size": 20
+        },
+        {
+          "id": 3,
+          "parent_id": null,
+          "name": "empty",
+          "size": 5
+        },
+        {
+          "id": 4,
+          "parent_id": 2,
+          "name": "api",
+          "size": 7
+        },
+        {
+          "id": 5,
+          "parent_id": 2,
+          "name": "ui",
+          "size": 3
+        },
+        {
+          "id": 6,
+          "parent_id": 1,
+          "name": "readme",
+          "size": 1
+        },
+        {
+          "id": 7,
+          "parent_id": 1,
+          "name": "guide",
+          "size": 4
+        },
+        {
+          "id": 8,
+          "parent_id": 4,
+          "name": "v1",
+          "size": 2
+        },
+        {
+          "id": 9,
+          "parent_id": 4,
+          "name": "v2",
+          "size": 6
+        },
+        {
+          "id": 10,
+          "parent_id": 7,
+          "name": "Notes",
+          "size": null
+        },
+        {
+          "id": 11,
+          "parent_id": 4,
+          "name": "old",
+          "size": null
+        }
+      ]
+    },
+    "tree_path": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "number",
+          "key": true,
+          "filter": ["eq", "in"],
+          "sort": true
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "path": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "filter": ["eq", "contains"],
+          "sort": true,
+          "search": true
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "filter": ["gt", "blank"],
+          "sort": true,
+          "aggregate": ["sum"]
+        }
+      ],
+      "rows": [
+        {
+          "id": 1,
+          "path": "",
+          "name": "docs",
+          "size": 10
+        },
+        {
+          "id": 2,
+          "path": "",
+          "name": "src",
+          "size": 20
+        },
+        {
+          "id": 3,
+          "path": "",
+          "name": "empty",
+          "size": 5
+        },
+        {
+          "id": 4,
+          "path": "2",
+          "name": "api",
+          "size": 7
+        },
+        {
+          "id": 5,
+          "path": "2",
+          "name": "ui",
+          "size": 3
+        },
+        {
+          "id": 6,
+          "path": "1",
+          "name": "readme",
+          "size": 1
+        },
+        {
+          "id": 7,
+          "path": "1",
+          "name": "guide",
+          "size": 4
+        },
+        {
+          "id": 8,
+          "path": "2/4",
+          "name": "v1",
+          "size": 2
+        },
+        {
+          "id": 9,
+          "path": "2/4",
+          "name": "v2",
+          "size": 6
+        },
+        {
+          "id": 10,
+          "path": "1/7",
+          "name": "Notes",
+          "size": null
+        },
+        {
+          "id": 11,
+          "path": "2/4",
+          "name": "old",
+          "size": null
+        }
+      ]
     }
   },
   "cases": [
@@ -5882,6 +6078,1356 @@
         }
       },
       "error": "pivot_too_wide"
+    },
+    {
+      "name": "reject tree data on a table with no tree column",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": []
+        }
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "tree roots with child counts (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": []
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 1,
+            "parent_id": null,
+            "name": "docs",
+            "size": 10,
+            "$count": 2
+          },
+          {
+            "id": 2,
+            "parent_id": null,
+            "name": "src",
+            "size": 20,
+            "$count": 2
+          },
+          {
+            "id": 3,
+            "parent_id": null,
+            "name": "empty",
+            "size": 5,
+            "$count": 0
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "tree children of a root (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "parent_id": 2,
+            "name": "api",
+            "size": 7,
+            "$count": 3
+          },
+          {
+            "id": 5,
+            "parent_id": 2,
+            "name": "ui",
+            "size": 3,
+            "$count": 0
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "tree children two levels down (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 4]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 8,
+            "parent_id": 4,
+            "name": "v1",
+            "size": 2,
+            "$count": 0
+          },
+          {
+            "id": 9,
+            "parent_id": 4,
+            "name": "v2",
+            "size": 6,
+            "$count": 0
+          },
+          {
+            "id": 11,
+            "parent_id": 4,
+            "name": "old",
+            "size": null,
+            "$count": 0
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "tree children of a row with no children (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 5]
+        }
+      },
+      "expected": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "tree path that is not a real chain is empty (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [1, 4]
+        }
+      },
+      "expected": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "tree path to a row that does not exist is empty (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [99]
+        }
+      },
+      "expected": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "tree filter applies to the level and to the child counts (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "size",
+          "op": "gt",
+          "value": 2
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "parent_id": 2,
+            "name": "api",
+            "size": 7,
+            "$count": 1
+          },
+          {
+            "id": 5,
+            "parent_id": 2,
+            "name": "ui",
+            "size": 3,
+            "$count": 0
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "tree quick search ignores case (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [1, 7]
+        },
+        "search": "n"
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 10,
+            "parent_id": 7,
+            "name": "Notes",
+            "size": null,
+            "$count": 0
+          }
+        ],
+        "count": 1
+      }
+    },
+    {
+      "name": "tree sort desc puts nulls last (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [
+          {
+            "column": "size",
+            "dir": "desc"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 4]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 9,
+            "parent_id": 4,
+            "name": "v2",
+            "size": 6,
+            "$count": 0
+          },
+          {
+            "id": 8,
+            "parent_id": 4,
+            "name": "v1",
+            "size": 2,
+            "$count": 0
+          },
+          {
+            "id": 11,
+            "parent_id": 4,
+            "name": "old",
+            "size": null,
+            "$count": 0
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "tree projection keeps the key and the child count (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2]
+        },
+        "columns": ["name"]
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "name": "api",
+            "$count": 3
+          },
+          {
+            "id": 5,
+            "name": "ui",
+            "$count": 0
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "tree offset page with count (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 1,
+          "end": 2
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": []
+        },
+        "count": true
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 2,
+            "parent_id": null,
+            "name": "src",
+            "size": 20,
+            "$count": 2
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "tree cursor first page (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "limit": 2
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 4]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 8,
+            "parent_id": 4,
+            "name": "v1",
+            "size": 2,
+            "$count": 0
+          },
+          {
+            "id": 9,
+            "parent_id": 4,
+            "name": "v2",
+            "size": 6,
+            "$count": 0
+          }
+        ],
+        "cursor": {
+          "next": "[9]"
+        }
+      }
+    },
+    {
+      "name": "tree cursor walk by name (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "limit": 2
+        },
+        "sort": [
+          {
+            "column": "name",
+            "dir": "asc"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 4]
+        }
+      },
+      "pages": [
+        [
+          {
+            "id": 11,
+            "parent_id": 4,
+            "name": "old",
+            "size": null,
+            "$count": 0
+          },
+          {
+            "id": 8,
+            "parent_id": 4,
+            "name": "v1",
+            "size": 2,
+            "$count": 0
+          }
+        ],
+        [
+          {
+            "id": 9,
+            "parent_id": 4,
+            "name": "v2",
+            "size": 6,
+            "$count": 0
+          }
+        ]
+      ],
+      "count": 3
+    },
+    {
+      "name": "reject tree with group by (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": ["size"],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": []
+        }
+      },
+      "error": "not_groupable"
+    },
+    {
+      "name": "reject tree with an aggregate (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [
+          {
+            "column": "size",
+            "fn": "sum"
+          }
+        ],
+        "tree": {
+          "keys": []
+        }
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a tree key of the wrong type (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": ["2"]
+        }
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a null tree key (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [null]
+        }
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a tree key that is not an integer (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [1.5]
+        }
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a tree too deep (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+        }
+      },
+      "error": "too_deep"
+    },
+    {
+      "name": "reject an unknown key in tree (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [],
+          "depth": 2
+        }
+      },
+      "error": "unknown_key"
+    },
+    {
+      "name": "tree roots with child counts (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": []
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 1,
+            "path": "",
+            "name": "docs",
+            "size": 10,
+            "$count": 2
+          },
+          {
+            "id": 2,
+            "path": "",
+            "name": "src",
+            "size": 20,
+            "$count": 2
+          },
+          {
+            "id": 3,
+            "path": "",
+            "name": "empty",
+            "size": 5,
+            "$count": 0
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "tree children of a root (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "path": "2",
+            "name": "api",
+            "size": 7,
+            "$count": 3
+          },
+          {
+            "id": 5,
+            "path": "2",
+            "name": "ui",
+            "size": 3,
+            "$count": 0
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "tree children two levels down (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 4]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 8,
+            "path": "2/4",
+            "name": "v1",
+            "size": 2,
+            "$count": 0
+          },
+          {
+            "id": 9,
+            "path": "2/4",
+            "name": "v2",
+            "size": 6,
+            "$count": 0
+          },
+          {
+            "id": 11,
+            "path": "2/4",
+            "name": "old",
+            "size": null,
+            "$count": 0
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "tree children of a row with no children (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 5]
+        }
+      },
+      "expected": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "tree path that is not a real chain is empty (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [1, 4]
+        }
+      },
+      "expected": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "tree path to a row that does not exist is empty (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [99]
+        }
+      },
+      "expected": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "tree filter applies to the level and to the child counts (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "size",
+          "op": "gt",
+          "value": 2
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "path": "2",
+            "name": "api",
+            "size": 7,
+            "$count": 1
+          },
+          {
+            "id": 5,
+            "path": "2",
+            "name": "ui",
+            "size": 3,
+            "$count": 0
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "tree quick search ignores case (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [1, 7]
+        },
+        "search": "n"
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 10,
+            "path": "1/7",
+            "name": "Notes",
+            "size": null,
+            "$count": 0
+          }
+        ],
+        "count": 1
+      }
+    },
+    {
+      "name": "tree sort desc puts nulls last (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [
+          {
+            "column": "size",
+            "dir": "desc"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 4]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 9,
+            "path": "2/4",
+            "name": "v2",
+            "size": 6,
+            "$count": 0
+          },
+          {
+            "id": 8,
+            "path": "2/4",
+            "name": "v1",
+            "size": 2,
+            "$count": 0
+          },
+          {
+            "id": 11,
+            "path": "2/4",
+            "name": "old",
+            "size": null,
+            "$count": 0
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "tree projection keeps the key and the child count (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2]
+        },
+        "columns": ["name"]
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "name": "api",
+            "$count": 3
+          },
+          {
+            "id": 5,
+            "name": "ui",
+            "$count": 0
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "tree offset page with count (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 1,
+          "end": 2
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": []
+        },
+        "count": true
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 2,
+            "path": "",
+            "name": "src",
+            "size": 20,
+            "$count": 2
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "tree cursor first page (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "limit": 2
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 4]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 8,
+            "path": "2/4",
+            "name": "v1",
+            "size": 2,
+            "$count": 0
+          },
+          {
+            "id": 9,
+            "path": "2/4",
+            "name": "v2",
+            "size": 6,
+            "$count": 0
+          }
+        ],
+        "cursor": {
+          "next": "[9]"
+        }
+      }
+    },
+    {
+      "name": "tree cursor walk by name (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "limit": 2
+        },
+        "sort": [
+          {
+            "column": "name",
+            "dir": "asc"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 4]
+        }
+      },
+      "pages": [
+        [
+          {
+            "id": 11,
+            "path": "2/4",
+            "name": "old",
+            "size": null,
+            "$count": 0
+          },
+          {
+            "id": 8,
+            "path": "2/4",
+            "name": "v1",
+            "size": 2,
+            "$count": 0
+          }
+        ],
+        [
+          {
+            "id": 9,
+            "path": "2/4",
+            "name": "v2",
+            "size": 6,
+            "$count": 0
+          }
+        ]
+      ],
+      "count": 3
+    },
+    {
+      "name": "reject tree with group by (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": ["size"],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": []
+        }
+      },
+      "error": "not_groupable"
+    },
+    {
+      "name": "reject tree with an aggregate (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [
+          {
+            "column": "size",
+            "fn": "sum"
+          }
+        ],
+        "tree": {
+          "keys": []
+        }
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a tree key of the wrong type (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": ["2"]
+        }
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a null tree key (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [null]
+        }
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a tree key that is not an integer (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [1.5]
+        }
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a tree too deep (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+        }
+      },
+      "error": "too_deep"
+    },
+    {
+      "name": "reject an unknown key in tree (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [],
+          "depth": 2
+        }
+      },
+      "error": "unknown_key"
     }
   ]
 }

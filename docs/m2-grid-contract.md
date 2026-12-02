@@ -23,7 +23,7 @@ Sources: plan sections 4.6 to 4.10, ADR 0002 (row recycling), ADR 0003 (scaled s
   @getRowId={{this.rowId}}
   {{! optional; defaults to the table row id }}
   @onCellActivate={{this.open}}
-  {{! optional: Enter or double click on a cell }}
+  {{! optional: Enter or double click on a cell that does not open an editor }}
 />
 ```
 
@@ -60,7 +60,7 @@ div.lt-grid  role=grid  aria-label  aria-rowcount  aria-colcount  aria-multisele
             div.lt-resize-handle  role=separator  aria-orientation=vertical
                                   aria-valuenow  aria-valuemin  aria-valuemax  aria-label
       div.lt-body  role=rowgroup
-        div.lt-row  role=row  aria-rowindex  aria-selected?  data-row-id  data-slot
+        div.lt-row  role=row  aria-rowindex  aria-selected?  data-row-id  data-lt-slot
                     data-held?  style="transform: translateY(<px>)"
           div.lt-spacer  aria-hidden=true     before the column range (inline-size)
           div.lt-cell  role=gridcell  aria-colindex  data-column-id  data-pinned?  tabindex=-1|0
@@ -246,7 +246,30 @@ ADR 0012 has the decisions. `@ember-lattice/editing` has the use.
   its cell when the grid scrolls. When the cell is out of the view, the editor gets
   `data-lt-offscreen` and a clip. The control keeps the focus, and the edit stays open.
 - Popup edit: a column with `meta.lattice.editMode: 'popup'` opens its editor under the cell, with
-  `data-lt-edit-mode="popup"`. Other editors have `data-lt-edit-mode="cell"`.
+  `data-lt-edit-mode="popup"`. Other editors have `data-lt-edit-mode="cell"`. A popup editor has
+  the cell width as its minimum width, so it can be larger than the cell. When it does not fit
+  under the cell in the view, it opens over the cell. When it fits neither, it moves up into the
+  view, over the cell.
+- Edit triggers (2026-12-02): `@editTrigger` is the pointer action that opens an editor:
+  `doubleClick` (the default), `singleClick` or `none`. A column `meta.lattice.editTrigger` wins.
+  A group row never opens an editor: a double click and Enter toggle it.
+  Enter, F2 and a printable key open the editor with each trigger. A click with Shift, Ctrl, Meta
+  or Alt, and a click on a button or a link in the cell, do not open an editor. A double
+  click on a cell that opens no editor calls `@onCellActivate`. A press on a cell saves the open
+  edit first; when that value is not valid, the edit stays open and no new editor opens.
+- The editor focus: the grid focuses the element with the editor ID. When that element cannot take
+  the focus, the focus goes to its first `:checked` or `[tabindex="0"]` element, else to its first
+  control.
+- The editor keys: a key that a control in the editor cancels (`preventDefault`) is not a grid key.
+  Escape runs in the capture phase of `.lt-overlay`, so a control that stops the key in the bubble
+  phase cannot keep the edit open; a layer that Escape closes (a list, a popover) cancels the key,
+  and the edit stays open. Enter on a `button` in the editor (a calendar day) saves after the click
+  of the button.
+- Save on focus out (2026-12-02): with `@stopEditingWhenCellsLoseFocus`, a cell edit (not a
+  full-row edit) saves when the focus moves to an element outside `.lt-overlay`, or on a press
+  outside `.lt-grid-root`. The focus stays where it went. Without it, the edit stays open; a press
+  on a body cell still saves. Popups of the editor must stay in the DOM of the editor (the
+  `popover` top layer does), or a press in them saves the edit.
 - Full-row edit: with an `@editing` that has `mode: 'row'` (`new EditController({ rowEdit: true })`),
   Enter or F2 opens `div.lt-row-editor` (`role="group"`, `aria-label="Edit row <n>"`) in the
   overlay. It has one field (`.lt-row-editor-field`) over each editable cell. Tab moves between the
@@ -261,6 +284,7 @@ ADR 0012 has the decisions. `@ember-lattice/editing` has the use.
   | Key                          | Action                                                              |
   | ---------------------------- | ------------------------------------------------------------------- |
   | Enter, F2, a printable key   | With `@editing` and a column `editor`: open the editor.             |
+  | Click, double click          | Open the editor, by `@editTrigger` (default: double click).         |
   | Enter, Tab, Escape (editor)  | Commit and move down, commit and move to the inline end, or cancel. |
   | Shift+arrows                 | Extend the last range (cell selection).                             |
   | Ctrl+A                       | Select all cells (cell selection); else all rows. See the rule.     |
@@ -324,7 +348,7 @@ import `@ember-lattice/ui`, so each hook takes a component, a block or a plain o
 - **Context menu.** A right click on a body cell, Shift+F10 or the ContextMenu key (APG) makes the
   cell the active cell and opens a request. One key press opens one request: the `contextmenu`
   event that the browser sends after the key is ignored. The Grid calls `@onCellContextMenu` and
-  renders the `contextMenu` block in `.lt-overlay` with `{ target, close, copyText, pasteText }`
+  renders the `contextMenu` block in `.lt-overlay` with `{ target, selection, close, copyText, pasteText }`
   (`GridContextMenuApi`). `copyText(withHeaders)` gives the selection as TSV. `pasteText(text)`
   pastes through `@editing`. With no hook and no block, the browser menu opens.
 - **Side bar.** The `sideBar` block renders in `div.lt-side-bar-region`, after `.lt-grid` in
@@ -332,3 +356,127 @@ import `@ember-lattice/ui`, so each hook takes a component, a block or a plain o
   the free space, so the side bar is at the inline end.
 - Harness: `CellHarness.findMatch()` gives `current`, `match` or null. `GridHarness.rowCount()`
   does not count the floating filter row.
+
+## 10. Row features (2026-12-02)
+
+ADR 0018 has the decisions.
+
+```hbs
+<LatticeGrid
+  @table={{this.table}}
+  @label='Orders'
+  @rowHeight='auto'
+  {{! a number, or 'auto': each row has the measured height of its content }}
+  @isFullWidthRow={{this.isBanner}}
+  @fullWidthRow={{Banner}}
+  {{! a component with Args { row } }}
+  @detailRow={{OrderLines}}
+  {{! master/detail: a component with Args { row } }}
+  @hasDetail={{this.hasLines}}
+  @loading={{this.loading}}
+  @onRowMove={{this.move}}
+  {{! called with { row, fromIndex, toIndex } }}
+  @onRowDrop={{this.receive}}
+  {{! called with { row, source, toIndex } for a row from another grid }}
+/>
+```
+
+- **One row list.** All body rows are in `.lt-body`, in one index: the pinned top rows, the other
+  rows (with an open detail row after its master row), then the pinned bottom rows.
+  `aria-rowcount` counts all of them.
+- **Client groups and tree data.** A table with the engine expanding feature makes the grid
+  `role="treegrid"`. Each row has `aria-level` (`depth + 1`). A group row has `aria-expanded`,
+  `button.lt-group-toggle` and `span.lt-group-label` (`East (3)`) in the first cell, as a server
+  group (section 7), and the aggregates in the other cells. A tree row with sub rows has
+  `aria-expanded` and the toggle before its value. Enter toggles a group or tree row.
+- **Sticky rows.** An open group or tree row that is a parent of a row in view has `data-sticky`.
+  It stays under the header, one row height lower for each level, until the end of its group.
+- **Pinned rows.** A row of the engine row pinning has `data-row-pinned="top|bottom"`. Top rows
+  stay under the header and bottom rows stay at the end of the view. The scroller has the CSS
+  variables `--lt-view-top` and `--lt-view-bottom` for these rows.
+- **Row numbers.** `rowNumberColumn()` is a column def. Its column is pinned at the start, and
+  its cells show the 1-based display position.
+- **Full-width and detail rows.** `div.lt-row` (with `.lt-detail-row` for a detail row) has one
+  `div.lt-cell.lt-full-width-cell role="gridcell" aria-colindex="1" aria-colspan="<all>"`. The
+  first cell of a master row has `button.lt-group-toggle.lt-detail-toggle` with
+  `aria-label="Details"` and `aria-expanded`. A nested grid in a detail row has its own keys.
+- **Measured rows.** With `@rowHeight="auto"` or an open detail row, rows have `data-index` and
+  an inline `block-size: auto`, and the grid measures them.
+- **Row drag.** A column with `meta.lattice.rowDrag` has `span.lt-row-drag-handle`
+  (`aria-hidden="true"`) in its cells. Alt+ArrowUp and Alt+ArrowDown move the row of the active
+  cell. The live region says "Moved row 3 to row 4". While a drag runs, `.lt-grid` has
+  `data-row-dragging`.
+- **Cell spanning.** With the engine cell spanning feature, a spanning cell has `aria-rowspan` or
+  `aria-colspan`. A covered cell is not rendered. A row span leaves an `aria-hidden` spacer.
+- **Overlays.** `div.lt-overlay-message role="status"` is in `.lt-grid-root`, outside
+  `role=grid`: "Loading…" while `@loading` (the grid then has `aria-busy="true"`), else
+  "No rows" when the grid has no rows.
+- **Tooltips.** A column `meta.lattice.tooltip(value, row)` gives `div.lt-tooltip role="tooltip"`
+  in `.lt-grid-root` on hover or focus of a cell. The cell then has `aria-describedby`.
+- **Touch.** A touch press of 500 ms on a body cell opens the context menu (section 9).
+- Keys, added to section 3:
+
+  | Key                        | Action                                              |
+  | -------------------------- | --------------------------------------------------- |
+  | Enter (group or tree row)  | Open or close the row.                              |
+  | Alt+ArrowUp, Alt+ArrowDown | With `@onRowMove`: move the row of the active cell. |
+  | Escape                     | Close the tooltip.                                  |
+
+## 11. Column sizing, alignment, external filter, notes and hooks (2026-12-02)
+
+ADR 0023 has the decisions.
+
+```hbs
+<LatticeGrid
+  @table={{this.table}}
+  @label='Orders'
+  @externalFilter={{this.passes}}
+  {{! (row) => boolean: client rows that return false do not show }}
+  @notes={{this.notes}}
+  {{! an object with noteAt(rowId, columnId): the note text or undefined }}
+  @aligned={{this.alignment}}
+  {{! a GridAlignment from LatticeGrid.alignment(), given to two or more grids }}
+  @locale='de-DE'
+  {{! the locale of column type formats; default: the runtime locale }}
+/>
+```
+
+- **Flex widths.** A column def with `flex` gets a share of the free width of the scroller
+  (core `applyFlexWidths`). The grid applies the shares after the first render, when the
+  scroller width changes (`ResizeObserver`), and after a column resize. A resize of a flex
+  column takes it out of flex: it keeps its new size, and the other flex columns share the rest.
+- **Auto-size.** A double click on `.lt-resize-handle` sizes its column to its widest rendered
+  content: the header label and the rendered body cells (core `autoSizeColumns`).
+  `GridStateHandle.autoSizeColumns(columnIds?)` sizes all columns, or the given columns. A
+  column that is not rendered keeps its size.
+- **Auto-generated columns.** When the table has no leaf columns and has rows, the
+  grid sets `autoColumns(rows)` on the table (`table.setOptions`), after the render. Rows that
+  come later (the first data that is not empty) also get columns.
+  `autoColumns(rows, { types })` is also exported: it makes one column for each key of the
+  first 10 rows. A key whose first value fits a type (`type.isValue(value)`) gets
+  `meta.columnType`.
+- **Column types.** A column with `meta.columnType` (from `@ember-lattice/column-types`
+  `columnType()`) shows `type.format(value, @locale)` in a cheap cell. `meta.lattice.format`
+  wins.
+- **Aligned grids.** All grids with the same `@aligned` handle have the same horizontal scroll,
+  and the same column sizes, order and visibility for the column IDs that they share. A change
+  in one grid goes to the others.
+- **External filter.** With `@externalFilter`, the grid shows only the client rows (not the
+  pinned rows) that pass. Tracked state that the function reads makes the grid filter again.
+  `aria-rowcount` and the count in the live region count the rows that pass.
+- **Notes.** With `@notes`, a body cell that has a note has `data-note`. When a cell with a
+  note is hovered or has the focus, `div.lt-note role="note"` shows its text in
+  `.lt-grid-root`, outside `role=grid`, under the cell. When the tooltip of the cell is open too,
+  the note is under the tooltip, so they do not overlap. The cell then has `aria-describedby`
+  with the ID of the note (and of the tooltip, when it has one).
+- **Header label slot.** A column with `meta.lattice.headerLabel` (a component with
+  `Args: { column, label }`) renders it in `span.lt-header-label` in place of the text. A click
+  or a press on a control in it does not sort and does not start a column drag. F2 and Escape
+  work as in the header slot (section 9).
+- **Row header.** The cells of the row number column (`rowNumberColumn()`) have
+  `role="rowheader"`, not `gridcell`.
+- **Context menu.** `GridContextMenuApi.selection` is the list of the current ranges, as
+  `GridRange` (0-based display indexes). It has the grid range of `@rowModel` too, and the
+  active cell when there is no range.
+- **Row slot attribute.** The recycle slot of a body row is `data-lt-slot`, not `data-slot`.
+  Joinery and shadcn use `data-slot` as a component marker (research S13).

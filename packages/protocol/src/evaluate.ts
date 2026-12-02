@@ -3,6 +3,7 @@ import { LIMITS } from './limits'
 import { aggregateKey, parseRowsRequest } from './parse'
 import {
   GROUP_COUNT_KEY,
+  TREE_PATH_SEPARATOR,
   type Aggregate,
   type AllowList,
   type ColumnSchema,
@@ -14,6 +15,7 @@ import {
   type Row,
   type RowsRequest,
   type RowsResponse,
+  type Scalar,
   type SortItem,
 } from './types'
 
@@ -205,12 +207,15 @@ export function evaluate(
     .filter(c => c.search === true && c.type === 'string')
     .map(c => c.name)
   const { by, keys } = req.group
+  const matches = (row: Row) =>
+    (req.filter === null || matchesFilter(req.filter, row, allowList)) &&
+    (!search || searchCols.some(c => isString(row[c]) && row[c].toLowerCase().includes(search)))
+  const tree = req.tree && treeLevel(req.tree.keys, rows, allowList)
   let scope = rows.filter(
     row =>
-      (req.filter === null || matchesFilter(req.filter, row, allowList)) &&
-      (!search ||
-        searchCols.some(c => isString(row[c]) && row[c].toLowerCase().includes(search))) &&
-      keys.every((k, i) => sameKey(cell(row, by[i]!), k, type(by[i]!))),
+      matches(row) &&
+      keys.every((k, i) => sameKey(cell(row, by[i]!), k, type(by[i]!))) &&
+      (!tree || tree.inLevel(row)),
   )
 
   // 2. Sort the leaf rows: the request sort, then the key. `first` and `last` use this order.
@@ -306,7 +311,12 @@ export function evaluate(
     tuple = leafTuple
     // Project only the page: the cursor needs the sort values of the full row.
     out = scope
-    project = r => Object.fromEntries(names.map(n => [n, cell(r, n)]))
+    const children = tree && tree.childCounts(rows.filter(matches))
+    project = r =>
+      Object.fromEntries([
+        ...names.map(n => [n, cell(r, n)]),
+        ...(children ? [[GROUP_COUNT_KEY, children(r)]] : []),
+      ])
   }
 
   // 5. Page.
@@ -343,6 +353,39 @@ export function evaluate(
   if (pivotColumns) res.pivotColumns = pivotColumns
   if (req.aggregate.length > 0) res.total = Object.fromEntries(aggs(scope, req.aggregate))
   return res
+}
+
+/**
+ * Tree data. A parent column: the level is the rows whose parent is the last key, when each key is
+ * a child of the key before it (the first key is a root). A path column: the level is the rows
+ * whose path is the keys joined with `TREE_PATH_SEPARATOR`. `childCounts` counts the children of
+ * each row of the level in the given rows.
+ */
+function treeLevel(keys: Scalar[], rows: readonly Row[], allowList: AllowList) {
+  const key = allowList.find(c => c.key === true)!
+  const parent = allowList.find(c => c.parent === true)
+  const same = (a: Value, b: Value) => sameKey(a, b, key.type)
+  if (parent) {
+    const last = keys.length ? keys[keys.length - 1]! : null
+    // The chain reads every row of the table: the filter does not apply to the ancestors.
+    const chain = keys.every((k, i) =>
+      rows.some(
+        r => same(cell(r, key.name), k) && same(cell(r, parent.name), i ? keys[i - 1]! : null),
+      ),
+    )
+    return {
+      inLevel: (row: Row) => chain && same(cell(row, parent.name), last),
+      childCounts: (matched: Row[]) => (row: Row) =>
+        matched.filter(c => same(cell(c, parent.name), cell(row, key.name))).length,
+    }
+  }
+  const path = allowList.find(c => c.path === true)!.name
+  const prefix = keys.map(k => `${String(k)}${TREE_PATH_SEPARATOR}`).join('')
+  return {
+    inLevel: (row: Row) => cell(row, path) === prefix.slice(0, -1),
+    childCounts: (matched: Row[]) => (row: Row) =>
+      matched.filter(c => cell(c, path) === `${prefix}${String(cell(row, key.name))}`).length,
+  }
 }
 
 /** The reference cursor is the JSON tuple of the sort values of a row. Other servers may use any format. */

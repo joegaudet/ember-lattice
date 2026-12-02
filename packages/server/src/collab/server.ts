@@ -1,9 +1,9 @@
 import is from '@sindresorhus/is'
-import type { CellChange, FormulaEngine, SheetOp } from '@ember-lattice/formula'
+import type { CellValue, FormulaEngine, SheetOp } from '@ember-lattice/formula'
 import { DocModel } from './model'
 import type { CollabStore, LogEntry } from './store'
 import { parseClientMessage } from './wire'
-import type { ClientMessage, CollabDoc, Presence, ServerMessage } from './wire'
+import type { ClientMessage, CollabDoc, CollabOp, Presence, ServerMessage } from './wire'
 
 export interface DocServerOptions {
   store: CollabStore
@@ -69,7 +69,8 @@ export function createDocServer(options: DocServerOptions): DocServer {
     const model = new DocModel(snap.doc, snap.axes)
     const entries = await store.entries(docId, snap.seq, upTo)
     for (const entry of entries) {
-      for (const op of entry.ops) model.apply(op)
+      const read = new Map<string, CellValue | undefined>()
+      for (const op of entry.ops) model.apply(op, read)
       model.take(entry.changes)
     }
     return { model, seq: entries.at(-1)?.seq ?? snap.seq, entries }
@@ -142,18 +143,12 @@ export function createDocServer(options: DocServerOptions): DocServer {
       conn.send({ v, type: 'ack', docId: doc.id, opId: m.opId, seq: seen })
       return
     }
-    const ops: SheetOp[] = []
-    // The computed value of each written cell before the batch: the last value the engine read.
-    const before = new Map<string, CellChange>()
+    const ops: CollabOp[] = []
+    const read = new Map<string, CellValue | undefined>()
     for (const op of m.ops) {
       const fit = doc.model.normalize(op)
       if (!fit) continue
-      if (fit.type === 'setCell') {
-        const at = `${fit.sheet} ${fit.row} ${fit.col}`
-        const value = doc.model.cell(fit.sheet, fit.row, fit.col)?.computed ?? null
-        if (!before.has(at)) before.set(at, { sheet: fit.sheet, row: fit.row, col: fit.col, value })
-      }
-      doc.model.apply(fit)
+      doc.model.apply(fit, read)
       ops.push(fit)
     }
     if (ops.length === 0) {
@@ -162,7 +157,9 @@ export function createDocServer(options: DocServerOptions): DocServer {
     }
     let changes
     try {
-      changes = await doc.engine.apply(ops)
+      // Notes and panes are model ops only: the engine does not know them.
+      const engineOps = ops.filter((o): o is SheetOp => o.type !== 'setNote' && o.type !== 'freeze')
+      changes = engineOps.length ? await doc.engine.apply(engineOps) : []
     } catch {
       // The engine refused an op. Go back to the state of the log, and reject the submit.
       doc.model = (await rebuild(doc.id))!.model
@@ -170,13 +167,6 @@ export function createDocServer(options: DocServerOptions): DocServer {
       if (doc.engine.watch) doc.model.take(await doc.engine.watch(null))
       conn.send({ v, type: 'reject', docId: doc.id, opId: m.opId, reason: 'invalid' })
       return
-    }
-    // A plain value earlier in the batch set `computed`, but the engine diff compares with its
-    // own last read and can report no change. Send the engine value of those formula cells.
-    const reported = new Set(changes.map(c => `${c.sheet} ${c.row} ${c.col}`))
-    for (const [at, change] of before) {
-      const cell = doc.model.cell(change.sheet, change.row, change.col)
-      if (!reported.has(at) && cell?.formula && cell.computed !== change.value) changes.push(change)
     }
     doc.model.take(changes)
     const entry: LogEntry = { seq: ++doc.seq, clientId: m.clientId, opId: m.opId, ops, changes }

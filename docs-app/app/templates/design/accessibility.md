@@ -65,5 +65,5 @@ An assertive live region announces each step.
 ## Not done yet
 
 - Screen reader runs with NVDA and VoiceOver on a fixed script (plan, section 4.9).
-- Announcements of sort changes.
-- A check of the pinned layout in Firefox and Safari (ADR 0004 checked Chrome only).
+- A check of the pinned layout in Safari on a real device. CI checks it in Chromium, Firefox and
+  WebKit (`scripts/browser-checks.mjs`).

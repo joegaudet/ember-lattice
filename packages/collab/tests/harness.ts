@@ -100,7 +100,7 @@ export async function createNet(doc: CollabDoc, engine = newEngine) {
   }
 }
 
-/** The state to compare, by IDs: order, merges, raw values, formulas and computed values. */
+/** The state to compare, by IDs: order, merges, panes, raw values, formulas, notes and computed values. */
 export function stateOf(book: Workbook | CollabDoc) {
   const sheets = book instanceof Workbook ? book.sheets : book.sheets
   return sheets.map(s => {
@@ -114,17 +114,27 @@ export function stateOf(book: Workbook | CollabDoc) {
           }))
         : (s as CollabDoc['sheets'][number]).cells
     for (const c of list) {
-      const empty = c.value === undefined && c.formula === undefined
+      const empty = c.value === undefined && c.formula === undefined && c.note === undefined
       if (empty) continue
       cells[`${c.row}/${c.col}`] = {
         value: c.value ?? null,
         formula: c.formula ?? null,
         computed: c.computed ?? null,
+        note: c.note ?? null,
       }
     }
     const merges = (s.merges ?? []).map(
       m => `${m.start.row},${m.start.col}:${m.end.row},${m.end.col}`,
     )
-    return { id: s.id, name: s.name, rows: s.rows, cols: s.cols, merges: merges.sort(), cells }
+    const frozen = s.frozen ?? { rows: 0, cols: 0 }
+    return {
+      id: s.id,
+      name: s.name,
+      rows: s.rows,
+      cols: s.cols,
+      merges: merges.sort(),
+      frozen: `${frozen.rows},${frozen.cols}`,
+      cells,
+    }
   })
 }

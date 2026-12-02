@@ -33,6 +33,7 @@ export default class SurfacesBoard extends Component {
         @cardLabel={{cardLabel}}
         @onMove={{this.move}}
         @estimateSize={{56}}
+        @headingLevel={{2}}
         as |order|
       >
         <div class='demo-card'>

@@ -66,6 +66,10 @@ await session.apply([{ type: 'setCell', sheet: 's1', row: 'r1', col: 'c1', value
   waiting ops again. The server applies a resent op one time only.
 - Without the `seq` option, the session loads a snapshot from the server into the `Workbook`.
   If the app loaded the `Workbook` itself, give the `seq` of that doc.
+- The ops are `CollabOp`: the `SheetOp` of the engine, `setNote` and `freeze`. The engine does
+  not see `setNote` and `freeze`. Conditional formats and data validation are local only.
+- `onRemote(ops)` tells the view about the ops of another user, after they are in the
+  `Workbook`. The Sheet surface uses it to refresh an open cell editor.
 
 ## Presence and soft locks
 
@@ -78,12 +82,14 @@ await session.apply([{ type: 'setCell', sheet: 's1', row: 'r1', col: 'c1', value
 
 ## Undo
 
-`undo()` undoes the last local change. A later write of another user to the same cell stays.
-In this part, undo has no inverse for a row, column or sheet delete.
+`undo()` undoes the last local change, and `redo()` applies the last undone change again. A
+later write of another user to the same cell stays: the undo and the redo skip that cell. A new
+local change clears the redo list. Each gives the applied ops. In this part, undo has no inverse
+for a row, column or sheet delete.
 
 ## Tests
 
 - `pnpm vitest run packages/collab` runs the session tests and the convergence test.
 - The convergence test (fast-check) runs 10 clients with random ops, random delivery order and
   lost links. After all messages arrive, each client and the server must hold the same rows,
-  columns, merges, values, formulas and computed values.
+  columns, merges, frozen panes, values, formulas, notes and computed values.

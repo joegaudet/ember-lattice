@@ -20,8 +20,19 @@ const table = constructTable({ features, columns, data, globalFilterFn })
 ```
 
 Give each column `filterFn: 'node'`, and the filter UI in `meta.latticeUi.filter`: `text`,
-`number`, `date` or `set`. The client filter and the server use the same filter grammar, so the
-rows agree.
+`number`, `bigint`, `date` or `set`. The client filter and the server use the same filter grammar,
+so the rows agree.
+
+- A `bigint` filter has the number ops. It takes integer text only, and compares exactly past
+  `Number.MAX_SAFE_INTEGER`. The filter value is the decimal text, because the protocol values
+  have no `bigint`. Text such as `1.5` sets no filter and marks the input invalid.
+- A column with `meta.columnType` (from `columnType()` in `@ember-lattice/column-types`) and no
+  `meta.latticeUi.filter` gets the filter of its type: number types get the number filter,
+  `bigint` the BigInt filter, `date` and `datetime` the date filter, `enum` the set filter, and
+  other types the text filter. The ops list is the `filterOps` of the type (with no list ops). The
+  input reads through the type `parse`, so `1,500` is 1500. The set filter shows the type labels.
+  The floating filter also reads through the type `parse`: `>= 1,500`. The typed filter function
+  of `columnType()` reads a tree of leaves, so a set filter with "(Blanks)" filters too.
 
 ## Filters, the quick filter and the status bar
 
@@ -31,8 +42,37 @@ rows agree.
   headers. A number or a date filter takes an op prefix: `>= 10`, `< 2026-11-15`.
 - `QuickFilter` searches the text of every column.
 - `GridColumnMenu` in `meta.lattice.header` puts a menu button in the header cell. The button is
-  not a tab stop. Press F2 on a header to reach it. The menu sorts, pins, hides and groups.
+  not a tab stop. Press F2 on a header to reach it. The menu sorts, pins, hides and groups. On a
+  column that can resize, "Autosize this column" and "Autosize all columns" size the columns to
+  their rendered content.
 - `StatusBar` counts the total, the filtered and the selected rows.
+
+### Test the filters
+
+`@ember-lattice/test-support` has a harness for each UI part. A part in a grid takes the grid
+harness as its parent. The Test tab of the example above has the full test:
+
+```ts
+import { ember } from '@harnessed-ts/ember'
+import {
+  ColumnMenuHarness,
+  FloatingFilterHarness,
+  GridHarness,
+  StatusBarHarness,
+} from '@ember-lattice/test-support'
+
+const grid = GridHarness.named(ember(), 'Orders')
+const statusBar = new StatusBarHarness(ember())
+const expected = makeOrders().filter(order => order.total >= 400).length
+assert.strictEqual(await statusBar.total(), 'Total: 48')
+
+await FloatingFilterHarness.named(ember(), 'Total', grid).enter('>= 400')
+assert.strictEqual(await statusBar.filtered(), `Filtered: ${expected}`)
+
+const columnMenu = ColumnMenuHarness.named(ember(), 'Region', grid)
+const menu = await columnMenu.open()
+assert.true(await menu.isOpen())
+```
 
 ## The side bar and find
 
@@ -40,9 +80,59 @@ rows agree.
 
 - Put `SideBar` in the `sideBar` block of the grid. It has a columns panel (an APG tree) and a
   filters panel.
+- The columns panel has three zones: Row groups, Values and Column labels (the pivot columns),
+  and a "Pivot mode" checkbox. Drag a column to a zone, or press Alt+G, Alt+V or Alt+P on it. A
+  value has an aggregate select and a "Show as" select: no calculation, % of grand total, % of
+  row total or % of column total. The ✕ button removes a column from a zone. Press Alt+ArrowUp or
+  Alt+ArrowDown on a zone chip to move it in its zone. The row group order is the group order.
+- The zone state is a `PivotState`: the `rowGroupCols`, `valueCols`, `pivotCols` and `pivotMode`
+  of the wire request. Give `@pivot` and `@onPivotChange` to keep the state for a server row
+  model, and send it in the request (`fromAgGrid` reads it). With no `@pivot`, the panel writes
+  the `grouping` and `columnPivoting` state of the client table (`applyPivotState`). The Values
+  and Column labels zones show when there is `@pivot` or the table has `columnPivotingFeature`.
+- A group row and the root total aggregate a column in the Values zone with the zone aggregate.
+  A `sum` of a typed column with an exact sum (money, decimal) uses the type sum. Other columns
+  aggregate with their `aggregationFn`.
+- `pivotView(table)` gives the table for the grid: in pivot mode, a table of the pivot result
+  (a column for each row group, then the pivot header groups and value columns); out of pivot
+  mode, the table itself:
+
+  ```hbs
+  <LatticeGrid @table={{pivotView table}} @label='Orders' />
+  ```
+
 - `FindModel` searches the text of each visible cell. Give it to the grid as `@find`: each match
   gets `data-find-match`. Give the grid handle to `FindBar` as `@grid`, and the grid scrolls to
   the current match.
+
+### Test the side bar and find
+
+`SideBarHarness` opens the panels. `columns()` gives the `ColumnsPanelHarness`, and
+`filters()` gives the filters panel. `FindBarHarness` types in the find bar, and the grid
+harness reads the mark of each cell. The Test tab of the example above has the full test:
+
+```ts
+const sideBar = new SideBarHarness(ember())
+await sideBar.toggle('Columns')
+assert.strictEqual(await sideBar.columns().count(), 1, 'the columns tree')
+
+const findBar = new FindBarHarness(ember())
+await findBar.find('Grace')
+assert.strictEqual(await findBar.matchCount(), '1 of 25')
+assert.strictEqual(await grid.cell(1, 'customer').findMatch(), 'current')
+await findBar.pressEnter()
+assert.strictEqual(await findBar.matchCount(), '2 of 25')
+```
+
+In the columns panel, `item(label)` gives a tree item, and `zone(name)` gives the "Row groups",
+"Values" or "Column labels" zone. A chip in a zone has the aggregate, "Show as", remove and
+move actions:
+
+```ts
+const panel = sideBar.columns()
+await panel.item('Region').press('G', { altKey: true })
+assert.deepEqual(await panel.zone('Row groups').columns(), ['Region'])
+```
 
 ## More components
 
@@ -55,11 +145,47 @@ rows agree.
 | `MultiFilter`           | `@column`, `@join`   | Group of form controls     |
 | `AdvancedFilterBuilder` | `@table`, `@onApply` | Form with nested groups    |
 | `GridContextMenu`       | `@menu`              | APG menu                   |
+| `GroupFilter`           | `@table`             | Group of form controls     |
+| `EditableHeader`        | header label slot    | Button and text input      |
 | `Toolbar`               | `@table`, `@grid`    | Toolbar with a radio group |
 
 The set filter shows its values in a `LatticeList`, so a long list is virtual.
 
-## Not done yet
+`GroupFilter` is the filter of a group column. It shows the filter of a source column: by default
+a grouped column, with a select when there is more than one. `@sourceColumns`, `@setFilter` and
+`@getFilter` give the source columns and the filter value to another owner.
 
-- The column menu has no auto-size item, because the engine has no auto-size.
-- The columns panel has a row group zone only. It has no value zone and no pivot zone.
+For the group keys option, give a column the engine `filterFn_groupKeys`, and give
+`groupKeysFilter(table, columnId)` to the group filter:
+
+```hbs
+{{#let (groupKeysFilter table 'group') as |keys|}}
+  <GroupFilter @table={{table}} @setFilter={{keys.setFilter}} @getFilter={{keys.getFilter}} />
+{{/let}}
+```
+
+The source filters stay in the group keys filter. The table gets one filter: the group key paths
+of the rows that pass, to the deepest filtered group level. The paths follow a change of the filters and
+of the table data. Call `destroy()` on it when the group filter goes away. The UI is the filter of the source
+column (for example its set filter), not a tree of the groups.
+
+`EditableHeader` goes in `meta.lattice.headerLabel`. It shows the label and a rename button (not
+a tab stop: press F2 on the header to reach it). A click, Enter or F2 opens a text input in place
+of the label. Enter calls
+`meta.latticeUi.onRename(columnId, name)`, and Escape closes the input with no change. The app
+writes the new `header` in its column defs.
+
+### Test the other components
+
+| Component                    | Harness                                                |
+| ---------------------------- | ------------------------------------------------------ |
+| `TextFilter`, `NumberFilter` | `ConditionFilterHarness`, also for date, BigInt, typed |
+| `SetFilter`                  | `SetFilterHarness`                                     |
+| `MultiFilter`                | `MultiFilterHarness`                                   |
+| `AdvancedFilterBuilder`      | `AdvancedFilterHarness`                                |
+| `GridContextMenu`            | `ContextMenuHarness`                                   |
+| `GroupFilter`                | `GroupFilterHarness`                                   |
+| `EditableHeader`             | `EditableHeaderHarness`                                |
+| `Toolbar`, `QuickFilter`     | `ToolbarHarness`, `QuickFilterHarness`                 |
+
+[The test-support reference](/reference/test-support.md) lists the members of each harness.

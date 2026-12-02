@@ -2,8 +2,11 @@
 // that can reuse row slots. Put one in `meta.lattice.cell` of a column whose value is an array
 // of numbers.
 import Component from '@glimmer/component'
+import { getOwner } from '@ember/owner'
 import is from '@sindresorhus/is'
 import type { TOC } from '@ember/component/template-only'
+import { latticeLocale } from '@ember-lattice/core'
+import type { LatticeLocale, LatticeLocaleTextOverride } from '@ember-lattice/core'
 
 export type SparklineType = 'line' | 'area' | 'bar' | 'column'
 
@@ -12,6 +15,10 @@ export interface SparklineSignature {
     /** An array of numbers. Other items are ignored. */
     value: unknown
     type?: SparklineType
+    /** Locale text that replaces the owner text for this sparkline. */
+    localeText?: LatticeLocaleTextOverride
+    /** The locale of the numbers. Default: the owner locale. */
+    locale?: string
   }
   Element: SVGSVGElement
 }
@@ -19,19 +26,25 @@ export interface SparklineSignature {
 const W = 100
 const H = 24
 const PAD = 2
-const NUMBER = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 })
 
 const numbersOf = (value: unknown): number[] =>
   is.array(value) ? value.filter((v): v is number => is.number(v) && Number.isFinite(v)) : []
 
-/** The accessible name of a sparkline: the minimum, the maximum and the last value. */
-export function sparklineLabel(value: unknown): string {
+/**
+ * The accessible name of a sparkline: the minimum, the maximum and the last value, in the locale
+ * (default: the English text and the runtime locale).
+ */
+export function sparklineLabel(
+  value: unknown,
+  l: LatticeLocale = latticeLocale(undefined),
+): string {
   const nums = numbersOf(value)
-  if (nums.length === 0) return 'Trend: no data'
+  if (nums.length === 0) return l.t('charts.sparkline.noData')
+  const number = new Intl.NumberFormat(l.locale, { maximumFractionDigits: 2 })
   const [min, max, last] = [Math.min(...nums), Math.max(...nums), nums.at(-1)!].map(n =>
-    NUMBER.format(n),
+    number.format(n),
   )
-  return `Trend: minimum ${min}, maximum ${max}, last ${last}`
+  return l.t('charts.sparkline.label', { min: min!, max: max!, last: last! })
 }
 
 interface Rect {
@@ -55,7 +68,10 @@ export class Sparkline extends Component<SparklineSignature> {
   }
 
   get label() {
-    return sparklineLabel(this.args.value)
+    return sparklineLabel(
+      this.args.value,
+      latticeLocale(getOwner(this), this.args.localeText, this.args.locale),
+    )
   }
 
   get isLinear() {

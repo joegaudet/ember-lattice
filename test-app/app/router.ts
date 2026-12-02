@@ -11,4 +11,5 @@ Router.map(function () {
   this.route('editing')
   this.route('ui')
   this.route('bench')
+  this.route('sheet')
 })

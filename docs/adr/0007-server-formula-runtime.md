@@ -4,6 +4,8 @@
 - Date: 2026-12-01
 - Spike: S6 (plan section 11). Code and output: `spikes/ironcalc/` (not in the pnpm workspace).
 - Engine version: `ironcalc_base` 0.9.1 (tag `v0.9.1`, commit `eb9ca75`).
+- Changed by: [ADR 0020](./0020-ironcalc-wasi-module.md). The shim is now the crate
+  `wasm/ironcalc-wasi`, with a batch call; CI builds the `.wasm`.
 
 ## Context
 

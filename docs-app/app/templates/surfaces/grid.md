@@ -59,10 +59,12 @@ has a full cell component.
 The grid fills its parent. Give the parent a height with CSS. Above 10M px of rows, the grid
 scales the scroll range (ADR 0003). The wheel and the keys still move by the same number of rows.
 
-## Test a grid
+## Testing
 
 `@ember-lattice/test-support` has `GridHarness`. It reads only the grid DOM and the ARIA
-attributes, so a test works the grid as a user does:
+attributes, so a test works the grid as a user does. Read [Installation](/start/installation.md)
+to set up the harnesses. This is a part of the guide's test of the example above
+(`docs-app/tests/examples/surfaces-grid-test.gts`):
 
 ```ts
 import { ember } from '@harnessed-ts/ember'
@@ -70,5 +72,6 @@ import { GridHarness } from '@ember-lattice/test-support'
 
 const grid = GridHarness.named(ember(), 'Orders')
 await grid.header('Total').toggleSort()
-assert.strictEqual(await grid.header('Total').sort(), 'ascending')
+assert.strictEqual(await grid.header('Total').sort(), 'descending')
+await assert.harness(grid.cell(0, 'total')).readsAs('$519')
 ```

@@ -3,17 +3,14 @@
 // refused, and the live region says so.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { find, findAll, focus, render, settled, triggerKeyEvent } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
+import { GridEditHarness } from '@ember-lattice/test-support'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridRow, GridRowModel } from '@ember-lattice/ember'
 import { EditController } from '@ember-lattice/editing'
 import { makeEditTable } from 'test-app/editing/fixtures'
-
-const cell = (row: number, column: string) =>
-  find(`.lt-body .lt-row[aria-rowindex="${row + 2}"] > [data-column-id="${column}"]`)!
-const key = (target: Element, k: string, shiftKey = false) =>
-  triggerKeyEvent(target, 'keydown', k, { shiftKey })
 
 /** Ten rows, and only the first five are loaded. */
 function halfLoaded(rows: () => ReadonlyArray<GridRow>): GridRowModel {
@@ -23,15 +20,6 @@ function halfLoaded(rows: () => ReadonlyArray<GridRow>): GridRowModel {
     rowAt: (index: number) => (index < 5 ? rows()[index] : undefined),
     setRange: () => {},
   }
-}
-
-async function clipboard(type: 'copy' | 'paste', text?: string) {
-  const data = new DataTransfer()
-  if (text !== undefined) data.setData('text/plain', text)
-  const event = new ClipboardEvent(type, { clipboardData: data, bubbles: true, cancelable: true })
-  document.activeElement!.dispatchEvent(event)
-  await settled()
-  return data
 }
 
 module('Editing | ranges with server rows', function (hooks) {
@@ -52,31 +40,28 @@ module('Editing | ranges with server rows', function (hooks) {
         />
       </template>,
     )
-    await focus(cell(0, 'name'))
-    await key(cell(0, 'name'), 'ArrowDown', true)
-    await key(cell(0, 'name'), 'ArrowDown', true)
-    await key(cell(0, 'name'), 'ArrowRight', true)
-    assert.dom('.lt-grid').hasAria('multiselectable', 'true')
-    assert.strictEqual(findAll('.lt-body [aria-selected="true"]').length, 6, 'a 3 by 2 range')
-    const copied = await clipboard('copy')
-    assert.strictEqual(copied.getData('text/plain'), 'Item 0\t10\nItem 1\t20\nItem 2\t30')
+    const grid = GridEditHarness.named(ember(), 'Items')
+    await grid.cell(0, 'name').focus()
+    await grid.extend('ArrowDown')
+    await grid.extend('ArrowDown')
+    await grid.extend('ArrowRight')
+    assert.strictEqual(await grid.self.attribute('aria-multiselectable'), 'true')
+    assert.strictEqual((await grid.rangeCells()).length, 6, 'a 3 by 2 range')
+    const copied = await grid.copy()
+    assert.strictEqual(copied.text, 'Item 0\t10\nItem 1\t20\nItem 2\t30')
 
-    await key(cell(0, 'name'), 'ArrowDown')
-    await key(cell(1, 'name'), 'ArrowDown')
-    await key(cell(2, 'name'), 'ArrowDown')
-    assert.strictEqual(
-      findAll('.lt-body [aria-selected="true"]').length,
-      1,
-      'a move ends the range',
-    )
-    await clipboard('paste', 'A\nB\nC')
-    assert.dom('.lt-live [data-live="message"]').hasText('Paste refused: some rows are not loaded.')
+    await grid.press('ArrowDown')
+    await grid.press('ArrowDown')
+    await grid.press('ArrowDown')
+    assert.strictEqual((await grid.rangeCells()).length, 1, 'a move ends the range')
+    await grid.paste('A\nB\nC')
+    assert.strictEqual(await grid.liveMessage(), 'Paste refused: some rows are not loaded.')
     assert.deepEqual(
       data().map(item => item.name),
       ['Item 0', 'Item 1', 'Item 2', 'Item 3', 'Item 4'],
       'no value is written',
     )
-    await clipboard('paste', 'A\nB')
+    await grid.paste('A\nB')
     assert.deepEqual(
       data().map(item => item.name),
       ['Item 0', 'Item 1', 'Item 2', 'A', 'B'],

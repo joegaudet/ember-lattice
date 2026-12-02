@@ -68,6 +68,27 @@ describe('IronCalcEngine', () => {
     )
   })
 
+  it('gives the fresh-load error when a delete removes all the rows of a range', async () => {
+    const engine = await newEngine()
+    await engine.load(doc())
+    const changes = await engine.apply([{ type: 'deleteRows', sheet: 's1', ids: ['r1', 'r2'] }])
+    const fresh = await newEngine()
+    await fresh.load({
+      sheets: [
+        {
+          id: 's1',
+          name: 'Sheet1',
+          rows: ['r3', 'r4', 'r5'],
+          cols: ids('c', 3),
+          cells: [{ row: 'r3', col: 'c1', formula: '=SUM({{c1,r1:c1,r2}})' }],
+        },
+      ],
+    })
+    const [expected] = await fresh.watch!(null)
+    expect(expected?.value).toEqual({ error: '#REF!' })
+    expect(changes).toEqual(expect.arrayContaining([expected]))
+  })
+
   it('stores a text value as text, also when it looks like a number or a formula', async () => {
     const engine = await newEngine()
     await engine.load(doc())
@@ -138,5 +159,15 @@ describe('IronCalcEngine', () => {
     expect(engine.functions().map(f => f.name)).toEqual(
       expect.arrayContaining(['SUM', 'XLOOKUP', 'LET']),
     )
+  })
+
+  it('gives a signature for each function, for the formula bar help', async () => {
+    const engine = await newEngine()
+    const list = engine.functions()
+    for (const f of list) {
+      expect(f.signature, f.name).toMatch(new RegExp(`^${f.name.replace('.', '\\.')}\\(.*\\)$`))
+    }
+    expect(list.find(f => f.name === 'SUM')?.signature).toBe('SUM(number1, [number2], ...)')
+    expect(list.find(f => f.name === 'PI')?.signature).toBe('PI()')
   })
 })

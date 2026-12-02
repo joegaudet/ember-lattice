@@ -61,7 +61,8 @@ export function toAgGridRequest(
     valueCols: values,
     pivotCols: (request.pivot?.by ?? []).map(col),
     pivotMode: request.pivot !== undefined,
-    groupKeys: request.group.keys.map(k =>
+    // Tree data (ADR 0022): the tree path is the AG Grid `groupKeys`, with no row group columns.
+    groupKeys: (request.tree?.keys ?? request.group.keys).map(k =>
       is.null(k) ? fail('AG Grid group keys are strings: a null key has no mapping') : String(k),
     ),
     filterModel: request.filter ? filterModel(request.filter, types) : null,
@@ -264,6 +265,11 @@ interface Common<Row> extends ToAgGridOptions {
   getRowId(row: Row): string
   /** What the backend does. Default: an AG Grid SSRM backend, with no tree data. */
   capabilities?: Partial<DataSourceCapabilities>
+  /**
+   * Tree data (ADR 0022): the AG Grid `getChildCount` of the backend rows. It gives each row its
+   * `$count`, and a row with `$count > 0` can expand (the AG Grid `isServerSideGroup`).
+   */
+  tree?: { getChildCount(row: Row): number }
 }
 
 export type AgGridDataSourceOptions<Row> = Common<Row> &
@@ -323,7 +329,7 @@ export function agGridDataSource<Row>(options: AgGridDataSourceOptions<Row>): Da
       group: true,
       aggregate: true,
       pivot: true,
-      tree: false,
+      tree: options.tree !== undefined,
       count: true,
       transactions: false,
       push: false,
@@ -333,7 +339,11 @@ export function agGridDataSource<Row>(options: AgGridDataSourceOptions<Row>): Da
     async getRows(request: RowsRequest, signal: AbortSignal) {
       if (signal.aborted) throw abortError()
       const agRequest = toAgGridRequest(request, options)
-      return fromLoadSuccess(await load(agRequest, signal), agRequest)
+      const response = fromLoadSuccess(await load(agRequest, signal), agRequest)
+      const tree = options.tree
+      if (!request.tree || !tree) return response
+      const rows = response.rows.map(row => ({ ...row, $count: tree.getChildCount(row) }))
+      return { ...response, rows }
     },
   }
 }

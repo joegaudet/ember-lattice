@@ -1,4 +1,4 @@
-// The server copy of the sheet model. It applies the same `SheetOp` rules as `Workbook` in
+// The server copy of the sheet model. It applies the same op rules as `Workbook` in
 // `@ember-lattice/sheet` (the convergence test compares the two), and it keeps tombstones: the
 // full row and column order with the deleted IDs, so a late op can find where a deleted row was.
 import { createRefContext, shrinkDeleted } from '@ember-lattice/formula'
@@ -11,7 +11,7 @@ import type {
   SheetDoc,
   SheetOp,
 } from '@ember-lattice/formula'
-import type { CollabArea, CollabCell, CollabDoc } from './wire'
+import type { CollabArea, CollabCell, CollabDoc, CollabOp } from './wire'
 
 interface CellState {
   value?: CellValue
@@ -19,6 +19,7 @@ interface CellState {
   computed?: CellValue
   format?: string
   style?: CellStyle
+  note?: string
 }
 
 /** One axis: the live order, and the full order with the deleted IDs in their old places. */
@@ -65,6 +66,7 @@ interface ModelSheet {
   cols: Axis
   cells: Map<string, Map<string, CellState>>
   merges: CollabArea[]
+  frozen: { rows: number; cols: number }
 }
 
 /** The full row and column order of each sheet, with the deleted IDs. */
@@ -92,6 +94,7 @@ export class DocModel {
         cols: new Axis(s.cols, axes[s.id]?.cols),
         cells: new Map(),
         merges: (s.merges ?? []).map(m => structuredClone(m)),
+        frozen: { rows: s.frozen?.rows ?? 0, cols: s.frozen?.cols ?? 0 },
       }
       for (const { row, col, style, ...rest } of s.cells) {
         // As `Workbook.load`: a plain value is its own computed value.
@@ -185,8 +188,14 @@ export class DocModel {
    * The op as the server applies it now, or null when it must drop. This is the only
    * transform: every op names IDs, so the server checks it against the current state.
    */
-  normalize(op: SheetOp): SheetOp | null {
+  normalize(op: CollabOp): CollabOp | null {
     switch (op.type) {
+      case 'setNote': {
+        const sheet = this.sheet(op.sheet)
+        return sheet?.rows.has(op.row) && sheet.cols.has(op.col) ? op : null
+      }
+      case 'freeze':
+        return this.sheet(op.sheet) ? op : null
       case 'setCell': {
         const sheet = this.sheet(op.sheet)
         if (!sheet?.rows.has(op.row) || !sheet.cols.has(op.col)) return null
@@ -234,16 +243,27 @@ export class DocModel {
     }
   }
 
-  /** Applies a normalized op, with the same rules as `Workbook.apply`. */
-  apply(op: SheetOp): void {
+  /**
+   * Applies a normalized op, with the same rules as `Workbook.apply`. Give one `read` map to all
+   * ops of a batch: it keeps the computed value of each cell before the batch, the last value the
+   * engine read, and a formula keeps that value until the engine reports a change.
+   */
+  apply(op: CollabOp, read = new Map<string, CellValue | undefined>()): void {
     switch (op.type) {
+      case 'setNote':
+        this.#update(this.sheet(op.sheet)!, op.row, op.col, { note: op.note ?? undefined })
+        return
+      case 'freeze':
+        this.sheet(op.sheet)!.frozen = { rows: op.rows, cols: op.cols }
+        return
       case 'setCell': {
         const sheet = this.sheet(op.sheet)!
-        const cell = this.#cell(sheet, op.row, op.col)
+        const at = `${op.sheet} ${op.row} ${op.col}`
+        if (!read.has(at)) read.set(at, this.#cell(sheet, op.row, op.col)?.computed)
         this.#update(sheet, op.row, op.col, {
           value: op.formula ? undefined : op.value,
           formula: op.formula,
-          computed: op.formula ? cell?.computed : op.value,
+          computed: op.formula ? read.get(at) : op.value,
         })
         return
       }
@@ -290,6 +310,7 @@ export class DocModel {
           cols: new Axis(op.cols),
           cells: new Map(),
           merges: [],
+          frozen: { rows: 0, cols: 0 },
         })
         return
       case 'removeSheet':
@@ -401,7 +422,7 @@ export class DocModel {
           cells.push(cell)
         }
       }
-      return {
+      const sheet: CollabDoc['sheets'][number] = {
         id: s.id,
         name: s.name,
         rows: [...s.rows.live],
@@ -409,6 +430,9 @@ export class DocModel {
         cells,
         merges: s.merges.map(m => structuredClone(m)),
       }
+      // Only when set, so a doc without panes keeps the form of wire version 1.
+      if (s.frozen.rows || s.frozen.cols) sheet.frozen = { ...s.frozen }
+      return sheet
     })
     const names = [...this.names].map(([name, ref]) => ({ name, ref }))
     return { sheets, names, styles }

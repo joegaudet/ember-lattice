@@ -38,11 +38,18 @@ module Lattice
 
       def selects(order)
         names.each_with_index.map { |n, i| @sql.table[n].as("c#{i}") } +
-          order.each_with_index.map { |(n), i| @sql.table[n].as("s#{i}") }
+          order.each_with_index.map { |(n), i| @sql.table[n].as("s#{i}") } + tree_count
       end
 
+      def tree_count
+        @context.tree ? [@context.tree.count.as("n")] : []
+      end
+
+      # Tree data adds the child count after the projection.
       def cells(row)
-        names.each_with_index.to_h { |n, i| [n, @context.cells.cell(n, row["c#{i}"])] }
+        out = names.each_with_index.to_h { |n, i| [n, @context.cells.cell(n, row["c#{i}"])] }
+        out[GROUP_COUNT_KEY] = Integer(row["n"]) if @context.tree
+        out
       end
 
       def tuple(row, order)

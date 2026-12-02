@@ -17,9 +17,9 @@
     --g-fg: #1c1a17;
     --g-muted: #5f5a52;
     --g-border: #e6e2da;
-    /* The Lattice accent: a deep teal. */
-    --g-accent: #0f766e;
-    --g-accent-soft: rgb(15 118 110 / 0.1);
+    /* The Lattice accent: the fuchsia of the gem and the site. AA on white and on the surface. */
+    --g-accent: #a21caf;
+    --g-accent-soft: rgb(162 28 175 / 0.1);
     --g-coral: #c81e3a;
     --g-code-bg: #f8f7f4;
     --g-gutter: 16px;
@@ -34,8 +34,8 @@
       --g-fg: #ece9e3;
       --g-muted: #a8a196;
       --g-border: #2c2a26;
-      --g-accent: #2dd4bf;
-      --g-accent-soft: rgb(45 212 191 / 0.12);
+      --g-accent: #f0abfc;
+      --g-accent-soft: rgb(240 171 252 / 0.12);
       --g-coral: #fb7185;
       --g-code-bg: #161512;
     }
@@ -51,8 +51,8 @@
     --g-fg: #ece9e3;
     --g-muted: #a8a196;
     --g-border: #2c2a26;
-    --g-accent: #2dd4bf;
-    --g-accent-soft: rgb(45 212 191 / 0.12);
+    --g-accent: #f0abfc;
+    --g-accent-soft: rgb(240 171 252 / 0.12);
     --g-coral: #fb7185;
     --g-code-bg: #161512;
     color-scheme: dark;
@@ -315,6 +315,12 @@
       font-size: 0.93rem;
     }
 
+    /* A long path in a cell breaks, so the table does not scroll (axe: a scroll region needs a
+       focus stop). */
+    td code {
+      overflow-wrap: anywhere;
+    }
+
     th,
     td {
       padding: 0.55rem 0.8rem;
@@ -434,7 +440,7 @@
     border-radius: 16px;
     overflow: hidden;
     background: var(--g-surface);
-    box-shadow: 0 18px 50px -30px rgb(15 118 110 / 0.4);
+    box-shadow: 0 18px 50px -30px rgb(162 28 175 / 0.4);
   }
 
   /*

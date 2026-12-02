@@ -19,7 +19,7 @@ import type {
   SheetOp,
   WatchRange,
 } from '@ember-lattice/formula'
-import { FUNCTION_NAMES } from './functions'
+import { FUNCTION_NAMES, signatureOf } from './functions'
 
 export interface IronCalcOptions {
   /** The `.wasm` bytes or a compiled module. Without it, the browser fetches the file by URL. */
@@ -175,7 +175,7 @@ export class IronCalcEngine implements FormulaEngine {
   }
 
   functions(): FunctionInfo[] {
-    return FUNCTION_NAMES.map(name => ({ name }))
+    return FUNCTION_NAMES.map(name => ({ name, signature: signatureOf(name) }))
   }
 
   async watch(ranges: WatchRange[] | null): Promise<CellChange[]> {
@@ -345,7 +345,9 @@ export class IronCalcEngine implements FormulaEngine {
 
   /**
    * IronCalc 0.9.1 turns a range end that a delete removes into `#REF!`. Excel moves the end
-   * inward. Gives the range formulas to set again after the delete, with the ends moved.
+   * inward. Gives the range formulas to set again after the delete, with the ends moved. A range
+   * that loses all its rows or columns is set again as it is: it prints as `#REF!`, as on a fresh
+   * load (IronCalc gives `#VALUE!` for it after its own delete).
    */
   #shrink(deletion: Deletion) {
     const out: { sheet: string; row: string; col: string; formula: string }[] = []
@@ -356,7 +358,12 @@ export class IronCalcEngine implements FormulaEngine {
         for (const [col, formula] of cols) {
           if (sheet === deletion.sheet && gone.has(col)) continue
           const next = shrinkDeleted(formula, sheet, this.#refs(), deletion)
-          if (next !== formula) out.push({ sheet, row, col, formula: next })
+          const lost = storedRefs(next).some(
+            ref =>
+              (ref.sheet ?? sheet) === deletion.sheet &&
+              [ref.start, ref.end].some(p => gone.has(p?.row ?? '') || gone.has(p?.col ?? '')),
+          )
+          if (next !== formula || lost) out.push({ sheet, row, col, formula: next })
         }
       }
     }

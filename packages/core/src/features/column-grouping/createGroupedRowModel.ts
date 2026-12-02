@@ -45,6 +45,8 @@ export function createGroupedRowModel<
         table.atoms.grouping?.get(),
         table.getPreGroupedRowModel(),
         table.options.columns,
+        // Lattice: the Values zone aggregates (`valuesAggregation.ts`).
+        table.atoms.columnPivoting?.get()?.values,
       ],
       fn: () => _createGroupedRowModel(table),
       onAfterUpdate: () => {

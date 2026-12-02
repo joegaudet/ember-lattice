@@ -19,7 +19,7 @@ linker = wasmtime.Linker(engine)
 linker.define_wasi()
 store = wasmtime.Store(engine)
 store.set_wasi(wasmtime.WasiConfig())
-module = wasmtime.Module.from_file(engine, str(HERE.parent / "wasi-shim/target/wasm32-wasip1/release/ironcalc_wasi_shim.wasm"))
+module = wasmtime.Module.from_file(engine, str(HERE.parents[2] / "wasm/ironcalc-wasi/target/wasm32-wasip1/release/ironcalc_wasi.wasm"))
 inst = linker.instantiate(store, module)
 load_ms = (time.perf_counter() - t0) * 1000
 x = inst.exports(store)

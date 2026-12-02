@@ -1,7 +1,8 @@
 // The column filter UIs: text, number, date, set, multi and the floating filter.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { click, fillIn, findAll, render, select, settled } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
 import {
   DateFilter,
   FloatingFilter,
@@ -10,6 +11,13 @@ import {
   SetFilter,
   TextFilter,
 } from '@ember-lattice/ui'
+import {
+  BLANKS_ID,
+  ConditionFilterHarness,
+  FloatingFilterHarness,
+  MultiFilterHarness,
+  SetFilterHarness,
+} from '@ember-lattice/test-support'
 import ListStyles from 'test-app/list/list-styles'
 import { makeOrders } from 'test-app/ui/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
@@ -25,17 +33,18 @@ module('UI | filters', function (hooks) {
     const table = makeOrders(10)
     const column = table.getColumn('customer')!
     await render(<template><TextFilter @column={{column}} /></template>)
-    assert.dom('[role="group"]').hasAria('label', 'Filter Customer')
-    await fillIn('input[aria-label="Filter value"]', 'b')
+    const filter = ConditionFilterHarness.named(ember(), 'Customer')
+    assert.strictEqual(await filter.count(), 1, 'the group "Filter Customer"')
+    await filter.enter('b')
     assert.deepEqual(column.getFilterValue(), { column: 'customer', op: 'contains', value: 'b' })
     assert.deepEqual(ids(table), ['o1', 'o6'])
-    await select('select[aria-label="Condition"]', 'notContains')
+    await filter.chooseOp('notContains')
     assert.deepEqual(column.getFilterValue(), {
       op: 'not',
       node: { column: 'customer', op: 'contains', value: 'b' },
     })
     assert.strictEqual(table.getRowModel().rows.length, 8)
-    await fillIn('input[aria-label="Filter value"]', '')
+    await filter.enter('')
     assert.strictEqual(column.getFilterValue(), undefined, 'an empty value removes the filter')
     await a11yAuditChecked()
   })
@@ -44,13 +53,15 @@ module('UI | filters', function (hooks) {
     const table = makeOrders(10)
     const column = table.getColumn('amount')!
     await render(<template><NumberFilter @column={{column}} /></template>)
-    await select('select[aria-label="Condition"]', 'between')
-    await fillIn('input[aria-label="Filter value"]', '20')
-    await fillIn('input[aria-label="Filter value to"]', '40')
+    const filter = ConditionFilterHarness.named(ember(), 'Amount')
+    await filter.chooseOp('between')
+    assert.true(await filter.hasRange())
+    await filter.enter('20')
+    await filter.enterTo('40')
     assert.deepEqual(column.getFilterValue(), { column: 'amount', op: 'between', value: [20, 40] })
     assert.deepEqual(ids(table), ['o2', 'o3', 'o4'])
-    await select('select[aria-label="Condition"]', 'blank')
-    assert.dom('input[aria-label="Filter value"]').doesNotExist('blank has no value')
+    await filter.chooseOp('blank')
+    assert.false(await filter.hasValueInput(), 'blank has no value')
     assert.deepEqual(ids(table), ['o6'])
     await a11yAuditChecked()
   })
@@ -59,9 +70,10 @@ module('UI | filters', function (hooks) {
     const table = makeOrders(28)
     const column = table.getColumn('placed')!
     await render(<template><DateFilter @column={{column}} /></template>)
-    assert.dom('input[aria-label="Filter value"]').hasAttribute('type', 'date')
-    await select('select[aria-label="Condition"]', 'gte')
-    await fillIn('input[aria-label="Filter value"]', '2024-01-26')
+    const filter = ConditionFilterHarness.named(ember(), 'Placed')
+    assert.strictEqual(await filter.inputType(), 'date')
+    await filter.chooseOp('gte')
+    await filter.enter('2024-01-26')
     assert.deepEqual(column.getFilterValue(), { column: 'placed', op: 'gte', value: '2024-01-26' })
     assert.deepEqual(ids(table), ['o25', 'o26', 'o27'])
     await a11yAuditChecked()
@@ -76,11 +88,14 @@ module('UI | filters', function (hooks) {
         <SetFilter @column={{column}} />
       </template>,
     )
-    const options = () =>
-      findAll('[role="option"]').map(o => o.textContent!.replace(/\s+/g, ' ').trim())
-    assert.deepEqual(options(), ['(Blanks) (3)', 'Lima (3)', 'Oslo (3)', 'Paris (3)'])
-    assert.dom('[role="option"][aria-selected="true"]').exists({ count: 4 }, 'all are selected')
-    await click('[role="option"][data-item-id="Paris"]')
+    const filter = SetFilterHarness.named(ember(), 'City')
+    assert.deepEqual(await filter.values(), ['(Blanks) (3)', 'Lima (3)', 'Oslo (3)', 'Paris (3)'])
+    assert.deepEqual(
+      await filter.selectedIds(),
+      [BLANKS_ID, 'Lima', 'Oslo', 'Paris'],
+      'all are selected',
+    )
+    await filter.toggle('Paris')
     assert.deepEqual(column.getFilterValue(), {
       op: 'or',
       nodes: [
@@ -89,13 +104,14 @@ module('UI | filters', function (hooks) {
       ],
     })
     assert.strictEqual(table.getRowModel().rows.length, 9)
-    await click('[role="checkbox"][aria-label="Select all"]')
+    assert.strictEqual(await filter.allState(), 'mixed')
+    await filter.toggleAll()
     assert.strictEqual(column.getFilterValue(), undefined, 'all selected removes the filter')
-    await click('[role="checkbox"][aria-label="Select all"]')
+    await filter.toggleAll()
     assert.deepEqual(column.getFilterValue(), { column: 'city', op: 'in', value: [] })
     assert.strictEqual(table.getRowModel().rows.length, 0)
-    await fillIn('input[aria-label="Search values"]', 'li')
-    assert.deepEqual(options(), ['Lima (3)'])
+    await filter.search('li')
+    assert.deepEqual(await filter.values(), ['Lima (3)'])
     await a11yAuditChecked()
   })
 
@@ -108,7 +124,7 @@ module('UI | filters', function (hooks) {
         <SetFilter @column={{column}} />
       </template>,
     )
-    const rendered = findAll('[role="option"]').length
+    const rendered = (await SetFilterHarness.named(ember(), 'SKU').renderedIds()).length
     assert.true(rendered > 0 && rendered < 100, `only the rows in view render (${rendered})`)
     await a11yAuditChecked()
   })
@@ -122,9 +138,10 @@ module('UI | filters', function (hooks) {
         <MultiFilter @column={{column}} />
       </template>,
     )
-    await fillIn('input[aria-label="Filter value"]', 'o')
+    const filter = MultiFilterHarness.named(ember(), 'City')
+    await filter.condition().enter('o')
     assert.deepEqual(column.getFilterValue(), { column: 'city', op: 'contains', value: 'o' })
-    await click('[role="option"][data-item-id="Oslo"]')
+    await filter.set().toggle('Oslo')
     assert.deepEqual(column.getFilterValue(), {
       op: 'and',
       nodes: [
@@ -146,12 +163,13 @@ module('UI | filters', function (hooks) {
     const table = makeOrders(10)
     const column = table.getColumn('amount')!
     await render(<template><FloatingFilter @column={{column}} /></template>)
-    await fillIn('input', '>= 70')
+    const filter = FloatingFilterHarness.named(ember(), 'Amount')
+    await filter.enter('>= 70')
     assert.deepEqual(column.getFilterValue(), { column: 'amount', op: 'gte', value: 70 })
     assert.deepEqual(ids(table), ['o7', 'o8', 'o9'])
     column.setFilterValue({ column: 'amount', op: 'eq', value: 30 })
     await settled()
-    assert.dom('input').hasValue('= 30')
+    assert.strictEqual(await filter.value(), '= 30')
     await a11yAuditChecked()
   })
 })

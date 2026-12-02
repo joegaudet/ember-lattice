@@ -4,6 +4,15 @@ Date: 2026-12-01. Status: M0 in progress.
 
 **Changes**
 
+- 2026-12-02: ADR 0025: the five live demos run fully in the browser on GitHub Pages, with no
+  hosted server. The demo server is the real protocol code (`parseRowsRequest` and `evaluate`)
+  in a Web Worker, with latency. The collaborative sheet uses the real `createDocServer` in a
+  SharedWorker, with a leader on a BroadcastChannel as the fallback. The demos are in the guide
+  under `demos/`. A hosted Rails demo server stays a later option (open question 6).
+- 2026-12-02: ADR 0020: the IronCalc WASI shim moves out of `spikes/` to `wasm/ironcalc-wasi`.
+  The `.wasm` is not in git: a CI job builds it, and the Ruby and Python jobs test and pack that
+  file. The module gets insert, delete, rename, close and one `ic_apply_batch` call, so the Ruby
+  and Python collab servers keep the workbook and make one call for each submit.
 - 2026-12-01: Section 11 has a "Fix" column, and S12 (changes in TanStack after the port) is
   new. S10 is closed: Joinery 1.0.1 is on npm.
 - 2026-12-01: M3 (List, Board), M4 (row models, data-fetch, the Node, Rails and Python
@@ -688,14 +697,16 @@ marked "not applicable" with a reason (for example the AG Grid AI toolkit, which
   and formulas; Collaboration; Styles; Accessibility; Performance; Migrate from AG Grid;
   Migrate from Joinery data-table; Parity matrix; API.
 - Jig: one story for each surface, feature and preset, with play functions.
-- Live demos (with a hosted server):
+- Live demos, in the guide under `demos/` (ADR 0025):
   1. "Every collection": one data set as a list, a table, a board and a sheet. One switch.
   2. 1M-row grid with server group, pivot and live ticking.
   3. Infinite feed with two-way load.
   4. Collaborative sheet: open it in two windows, see cursors and formulas.
   5. Kanban board with drag to change status.
-- The demo server is the Rails gem on a free or low-cost host. The data resets every hour.
-  Rate limits and a read-only fallback protect it.
+- The demos run fully in the browser, with no hosted server (ADR 0025). The demo server is the
+  real protocol code (`parseRowsRequest` and `evaluate`) in a Web Worker, with latency. The
+  collaborative sheet uses the real `createDocServer` in a SharedWorker, so two windows of one
+  browser share it. A hosted Rails demo server stays a later option (open question 6).
 
 ---
 
@@ -763,7 +774,9 @@ these changes on top of it. The angle is "One grid for every collection" (decisi
 4. **IronCalc maturity.** If spike S5 finds gaps in function coverage, do we contribute to
    IronCalc upstream, or start a Lattice engine?
 5. **Rails formula engine.** If spike S6 fails, is a Node sidecar for the Rails gem acceptable?
-6. **Demo hosting.** Which host and budget for the live demo server and its socket?
+6. **Demo hosting.** Deferred 2026-12-02 (ADR 0025): the demos run in the browser and need no
+   host. A hosted Rails demo server, so users on two computers can share a sheet, needs a host
+   and a budget from the maintainer.
 7. **Floor for the engine.** If spike S1 shows that `tracked()` (7.4) is much faster, is a 7.4
    floor acceptable for 1.0, with 6.12 on a slower path?
 8. **Sheet recalc gate.** Decided 2026-12-01: the gate is "the UI never blocks" and recalc

@@ -27,5 +27,9 @@ Run the gate; do not assume it. Use Node 24: prefix each command with
 - `protocol` imports nothing from Ember.
 - Scroll, virtualization and cell render never go through a Switchyard machine.
 - Every render test ends in an axe audit.
+- Guide tests (`docs-app/tests/examples/`) use the harnesses of `@ember-lattice/test-support`
+  (`GridHarness`, `ListHarness`, `BoardHarness` and the others), not CSS selectors. When a test
+  needs an action or a read that a harness does not have, add it to the harness, with a harness
+  test in `test-app/tests/test-support/`.
 - Type checks use `@sindresorhus/is`, not `typeof`, where a check is needed at runtime.
 - Write all prose in ASD-STE100 Simplified Technical English.

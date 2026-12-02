@@ -3,6 +3,8 @@
   "compilerOptions": {
     "noEmit": true,
     "types": ["node"],
+    // column-types needs the ES2023 `Intl.NumberFormat` types, as in its own tsconfig.
+    "lib": ["ES2022", "ES2023.Intl", "DOM", "DOM.Iterable"],
     "allowJs": true,
     "allowImportingTsExtensions": true
   },

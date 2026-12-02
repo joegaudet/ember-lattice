@@ -3,10 +3,8 @@
 `LatticeBoard` shows items in lanes, for example orders by status. Each lane is a virtual
 `LatticeList` with the `listbox` role. Use it for kanban boards.
 
-## Orders by status
-
-The lane titles of the board are `h3` headings. Put the board under an `h2`, so the heading
-levels go up by one.
+The lane titles are headings at level 3. Set `@headingLevel` to one more than the heading above
+the board. This example is under the page `h1`, so it sets `@headingLevel` to 2.
 
 <Example @name="surfaces-board" @title="Orders by status" @fullWidth={{true}} />
 
@@ -38,6 +36,8 @@ With a data source from `@ember-lattice/data`, a move is a `mutate` call with an
 | `@onMove`       | `(item, toLane, toIndex, fromLane)`. Called when a card drops. |
 | `@estimateSize` | The card height in px before the lane measures a card.         |
 | `@cardLabel`    | `item => string`. The card name in the announcements.          |
+| `@headingLevel` | The heading level of the lane titles. The default is 3.        |
+| `@localeText`   | Locale text for the announcements (`board.*`). See Locale.     |
 
 ## Keyboard
 
@@ -63,3 +63,20 @@ tokens set the size of a lane:
 
 Each lane has a fixed list height, so a lane virtualizes also in a parent with no height. Your
 app styles the content of each card.
+
+## Testing
+
+`@ember-lattice/test-support` has `BoardHarness`. It moves a card with the keyboard or with the
+pointer, and it reads the lanes. Read [Installation](/start/installation.md) to set up the harnesses.
+This is a part of the guide's test of the example above
+(`docs-app/tests/examples/surfaces-board-test.gts`):
+
+```ts
+import { ember } from '@harnessed-ts/ember'
+import { BoardHarness } from '@ember-lattice/test-support'
+
+const board = BoardHarness.named(ember(), 'Orders by status')
+await board.keyboardMove('1', [' '])
+await board.keyboardMove('1', ['ArrowRight', ' '])
+assert.true((await board.cardsIn('packed')).includes('1'))
+```

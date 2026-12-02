@@ -96,6 +96,12 @@ export interface RowsRequest {
   columns?: string[]
   /** Ask for `count`. The server also sends `count` when the page is the last page. */
   count?: boolean
+  /**
+   * Tree data (ADR 0022): the rows of one tree level. `keys` is the path of row keys from a root
+   * to the parent row. Empty `keys` gives the roots. Each row then has `$count`: the number of its
+   * child rows that match the filter and the search.
+   */
+  tree?: { keys: Scalar[] }
 }
 
 /** One pivot result column. `field` is its key in each row. */
@@ -167,7 +173,17 @@ export interface ColumnSchema {
   aggregate?: readonly AggregateFn[]
   /** Quick search looks in this column. String columns only. */
   search?: boolean
+  /** Tree data: this column holds the key of the parent row, or null for a root. Same type as the key. */
+  parent?: boolean
+  /**
+   * Tree data: this string column holds the keys of the ancestors from the root, joined with
+   * `TREE_PATH_SEPARATOR`. A root has the empty string.
+   */
+  path?: boolean
 }
+
+/** The separator of the keys in a `path` column. A string key cannot contain it. */
+export const TREE_PATH_SEPARATOR = '/'
 
 export type AllowList = readonly ColumnSchema[]
 

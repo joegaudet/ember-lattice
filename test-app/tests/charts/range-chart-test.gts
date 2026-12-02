@@ -1,0 +1,104 @@
+// Chart a range: a "Chart range" item in the cell context menu opens a chart of the selected cells.
+import { module, test } from 'qunit'
+import { setupRenderingTest } from 'ember-qunit'
+import { render, triggerEvent } from '@ember/test-helpers'
+import { createQuery, role } from '@harnessed-ts/core'
+import { ember } from '@harnessed-ts/ember'
+import { tracked } from '@glimmer/tracking'
+import {
+  cellSelectionFeature,
+  constructTable,
+  emberReactivityBindings,
+  tableFeatures,
+} from '@ember-lattice/core'
+import type { ColumnDef } from '@ember-lattice/core'
+import { LatticeGrid } from '@ember-lattice/ember'
+import { GridContextMenu } from '@ember-lattice/ui'
+import { RangeChart, rangeChartArgs } from '@ember-lattice/charts'
+import type { ChartRangeTable } from '@ember-lattice/charts'
+import { ChartHarness } from '@ember-lattice/test-support'
+import { SALES } from 'test-app/charts/fixtures'
+import type { Sales } from 'test-app/charts/fixtures'
+import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+import './solid.css'
+
+const features = tableFeatures({
+  coreReactivityFeature: emberReactivityBindings(),
+  cellSelectionFeature,
+})
+
+function makeTable() {
+  const columns: Array<ColumnDef<typeof features, Sales>> = [
+    { id: 'month', header: 'Month', accessorKey: 'month' },
+    { id: 'sales', header: 'Sales', accessorKey: 'sales' },
+    { id: 'cost', header: 'Cost', accessorKey: 'cost' },
+  ]
+  return constructTable({
+    features,
+    columns,
+    data: SALES,
+    getRowId: row => row.month.toLowerCase(),
+    autoResetCellSelection: false,
+  })
+}
+
+module('Charts | chart a range', function (hooks) {
+  setupRenderingTest(hooks)
+
+  test('rangeChartArgs: the rows and number columns of a range, a text column on x', function (assert) {
+    const table = makeTable()
+    const range = { minRowIndex: 1, maxRowIndex: 2, minColumnIndex: 0, maxColumnIndex: 2 }
+    assert.deepEqual(rangeChartArgs(table as ChartRangeTable, range), {
+      rowIds: ['feb', 'mar'],
+      columns: ['sales', 'cost'],
+      category: 'month',
+    })
+    const numbersOnly = { ...range, minColumnIndex: 2 }
+    assert.deepEqual(rangeChartArgs(table as ChartRangeTable, numbersOnly), {
+      rowIds: ['feb', 'mar'],
+      columns: ['cost'],
+      category: undefined,
+    })
+  })
+
+  test('the context menu item opens a chart of the selected range', async function (assert) {
+    const table = makeTable()
+    class Open {
+      @tracked value = false
+    }
+    const open = new Open()
+    const show = () => (open.value = true)
+    await render(
+      <template>
+        <div class="solid">
+          <LatticeGrid @table={{table}} @label="Sales" @rowHeight={{32}}>
+            <:contextMenu as |menu|>
+              <GridContextMenu @menu={{menu}}>
+                <:export as |m|><m.Item @onSelect={{show}}>Chart range</m.Item></:export>
+              </GridContextMenu>
+            </:contextMenu>
+          </LatticeGrid>
+          {{#if open.value}}
+            <RangeChart @table={{table}} @type="bar" @label="Chart of the range" />
+          {{/if}}
+        </div>
+      </template>,
+    )
+    table.selectCellRange({
+      anchorRowId: 'jan',
+      anchorColumnId: 'month',
+      focusRowId: 'mar',
+      focusColumnId: 'sales',
+    })
+    await triggerEvent('.lt-body [data-row-id="feb"] > [data-column-id="sales"]', 'contextmenu', {
+      clientX: 40,
+      clientY: 60,
+    })
+    await createQuery(ember(), [], role('menuitem', { name: 'Chart range' })).click()
+    const chart = ChartHarness.named(ember(), 'Chart of the range')
+    assert.strictEqual(await chart.caption(), 'Chart of the range')
+    assert.deepEqual(await chart.xTicks(), ['Jan', 'Feb', 'Mar'])
+    assert.strictEqual(await chart.barCount(), 3, 'one bar for each row, Sales only')
+    await a11yAuditChecked()
+  })
+})

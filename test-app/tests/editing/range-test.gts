@@ -1,27 +1,16 @@
 // Editing: range selection on the engine cell selection, and the status bar data (plan section 7).
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { find, findAll, focus, render, triggerEvent, triggerKeyEvent } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
-import { GridHarness } from '@ember-lattice/test-support'
+import { GridEditHarness } from '@ember-lattice/test-support'
 import { rangeSummary } from '@ember-lattice/editing'
 import { ember } from '@harnessed-ts/ember'
 import { makeEditTable } from 'test-app/editing/fixtures'
 
 const ROW_H = 32
-const cell = (row: number, column: string) =>
-  find(`.lt-body .lt-row[aria-rowindex="${row + 2}"] > [data-column-id="${column}"]`)!
-const selected = () =>
-  findAll('.lt-body [role="gridcell"][aria-selected="true"]').map(
-    c =>
-      `${Number(c.closest('[role="row"]')!.getAttribute('aria-rowindex')) - 2}:${c.getAttribute('data-column-id')}`,
-  )
-type Mods = { ctrlKey?: boolean; shiftKey?: boolean }
-const key = (target: Element, k: string, mods: Mods = {}) =>
-  triggerKeyEvent(target, 'keydown', k, mods)
-const press = (target: Element, mods: Mods = {}) =>
-  triggerEvent(target, 'mousedown', { button: 0, ...mods })
+const grid = () => GridEditHarness.named(ember(), 'Items')
 
 module('Editing | range selection', function (hooks) {
   setupRenderingTest(hooks)
@@ -39,17 +28,18 @@ module('Editing | range selection', function (hooks) {
         <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} />
       </template>,
     )
-    assert.dom('[role="grid"]').hasAttribute('aria-multiselectable', 'true')
-    await focus(cell(1, 'name'))
-    await key(cell(1, 'name'), 'ArrowRight')
-    assert.deepEqual(selected(), ['1:qty'], 'a move makes the new cell the range')
-    await key(cell(1, 'qty'), 'ArrowDown', { shiftKey: true })
-    await key(cell(1, 'qty'), 'ArrowRight', { shiftKey: true })
-    assert.deepEqual(selected(), ['1:qty', '1:due', '2:qty', '2:due'])
-    assert.dom(cell(1, 'qty')).isFocused('the active cell stays')
-    assert.dom(cell(0, 'qty')).hasAttribute('aria-selected', 'false')
-    const bg = getComputedStyle(cell(2, 'due')).backgroundColor
-    assert.notStrictEqual(bg, getComputedStyle(cell(3, 'due')).backgroundColor, '--lt-range-bg')
+    const g = grid()
+    assert.strictEqual(await g.self.attribute('aria-multiselectable'), 'true')
+    await g.cell(1, 'name').focus()
+    await g.press('ArrowRight')
+    assert.deepEqual(await g.rangeCells(), ['1:qty'], 'a move makes the new cell the range')
+    await g.extend('ArrowDown')
+    await g.extend('ArrowRight')
+    assert.deepEqual(await g.rangeCells(), ['1:qty', '1:due', '2:qty', '2:due'])
+    assert.true(await g.isFocused(1, 'qty'), 'the active cell stays')
+    assert.strictEqual(await g.cell(0, 'qty').self.attribute('aria-selected'), 'false')
+    const bg = (await g.cellStyle(2, 'due')).backgroundColor
+    assert.notStrictEqual(bg, (await g.cellStyle(3, 'due')).backgroundColor, '--lt-range-bg')
     await a11yAuditChecked()
   })
 
@@ -58,20 +48,21 @@ module('Editing | range selection', function (hooks) {
     await render(
       <template><LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} /></template>,
     )
-    await press(cell(0, 'name'))
-    await press(cell(1, 'qty'), { shiftKey: true })
-    assert.deepEqual(selected(), ['0:name', '0:qty', '1:name', '1:qty'])
-    await press(cell(2, 'done'), { ctrlKey: true })
-    assert.deepEqual(selected(), ['0:name', '0:qty', '1:name', '1:qty', '2:done'])
-    await focus(cell(0, 'name'))
-    await key(cell(0, 'name'), 'A', { ctrlKey: true })
+    const g = grid()
+    await g.mouseDown(0, 'name')
+    await g.mouseDown(1, 'qty', { shiftKey: true })
+    assert.deepEqual(await g.rangeCells(), ['0:name', '0:qty', '1:name', '1:qty'])
+    await g.mouseDown(2, 'done', { ctrlKey: true })
+    assert.deepEqual(await g.rangeCells(), ['0:name', '0:qty', '1:name', '1:qty', '2:done'])
+    await g.cell(0, 'name').focus()
+    await g.press('A', { ctrlKey: true })
     assert.strictEqual(table.getSelectedCellCount(), 3 * 6, 'all cells, also the ones not rendered')
     await a11yAuditChecked()
   })
 
   test('the harness reads a range; rangeSummary gives the count, sum and average', async function (assert) {
     const { table } = makeEditTable()
-    const grid = GridHarness.named(ember(), 'Items')
+    const g = grid()
     await render(
       <template>
         <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} />
@@ -80,13 +71,13 @@ module('Editing | range selection', function (hooks) {
         {{/let}}
       </template>,
     )
-    await focus(cell(0, 'qty'))
-    await key(cell(0, 'qty'), 'ArrowDown', { shiftKey: true })
-    await key(cell(0, 'qty'), 'ArrowDown', { shiftKey: true })
+    await g.cell(0, 'qty').focus()
+    await g.extend('ArrowDown')
+    await g.extend('ArrowDown')
     assert.dom('output').hasText('3 cells, sum 60, average 20')
-    assert.true(await grid.cell(2, 'qty').isInRange())
-    assert.false(await grid.cell(3, 'qty').isInRange())
-    await key(cell(0, 'qty'), 'ArrowLeft', { shiftKey: true })
+    assert.true(await g.cell(2, 'qty').isInRange())
+    assert.false(await g.cell(3, 'qty').isInRange())
+    await g.extend('ArrowLeft')
     assert.dom('output').hasText('6 cells, sum 60, average 20', 'text cells count, not sum')
     await a11yAuditChecked()
   })
@@ -96,19 +87,24 @@ module('Editing | range selection', function (hooks) {
     await render(
       <template><LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} /></template>,
     )
-    await focus(cell(1, 'qty'))
-    await key(cell(1, 'qty'), 'ArrowDown', { shiftKey: true })
-    await key(cell(1, 'qty'), 'ArrowDown', { shiftKey: true })
-    await key(cell(1, 'qty'), 'ArrowRight', { shiftKey: true })
-    assert.dom(cell(1, 'qty')).hasAttribute('data-range-edge', 'block-start inline-start')
-    assert.dom(cell(1, 'due')).hasAttribute('data-range-edge', 'block-start inline-end')
-    assert.dom(cell(2, 'qty')).hasAttribute('data-range-edge', 'inline-start')
-    assert.dom(cell(3, 'due')).hasAttribute('data-range-edge', 'block-end inline-end')
-    assert.dom(cell(0, 'qty')).doesNotHaveAttribute('data-range-edge')
-    await key(cell(1, 'qty'), 'ArrowLeft')
-    assert
-      .dom(cell(1, 'name'))
-      .hasAttribute('data-range-edge', 'block-start block-end inline-start inline-end', 'one cell')
+    const g = grid()
+    const edge = (row: number, column: string) =>
+      g.cell(row, column).self.attribute('data-range-edge')
+    await g.cell(1, 'qty').focus()
+    await g.extend('ArrowDown')
+    await g.extend('ArrowDown')
+    await g.extend('ArrowRight')
+    assert.strictEqual(await edge(1, 'qty'), 'block-start inline-start')
+    assert.strictEqual(await edge(1, 'due'), 'block-start inline-end')
+    assert.strictEqual(await edge(2, 'qty'), 'inline-start')
+    assert.strictEqual(await edge(3, 'due'), 'block-end inline-end')
+    assert.strictEqual(await edge(0, 'qty'), null)
+    await g.press('ArrowLeft')
+    assert.strictEqual(
+      await edge(1, 'name'),
+      'block-start block-end inline-start inline-end',
+      'one cell',
+    )
     await a11yAuditChecked()
   })
 })

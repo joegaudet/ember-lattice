@@ -4,12 +4,15 @@
 import { tracked } from '@glimmer/tracking'
 import is from '@sindresorhus/is'
 import { runValidator } from '@ember-formwright/ember'
+import { latticeLocale } from '@ember-lattice/core'
+import type { LatticeLocale, LatticeLocaleTextOverride } from '@ember-lattice/core'
 import type { GridColumn, GridRow } from '@ember-lattice/ember'
 import CellEditor from './cell-editor.gts'
 import RowEditor from './row-editor.gts'
 import { EditMachine, EditState } from './machine.ts'
 import { fillSeries } from './series.ts'
 import { parseTsv } from './tsv.ts'
+import { editorOf, parserOf } from './typed-editor.ts'
 import { UndoStack } from './undo.ts'
 
 /** One cell: its row and its column (the grid `GridEditCell`). */
@@ -42,6 +45,15 @@ export interface EditControllerOptions {
   batch?: boolean
   /** Full-row edit: Enter opens an editor for each editable column of the row. Default: false. */
   rowEdit?: boolean
+  /**
+   * The owner of the app (for example `getOwner(this)`): the messages take the locale text and
+   * the locale of `setLatticeLocale`. Without it, the messages are in English.
+   */
+  owner?: object
+  /** Locale text that replaces the owner text for the messages of this controller. */
+  localeText?: LatticeLocaleTextOverride
+  /** The locale of the messages and of the type parse. Default: the owner locale. */
+  locale?: string
 }
 
 /** One cell write: the value before and after, so the inverse is the same change backwards. */
@@ -95,6 +107,11 @@ export class EditController {
     this.options = options
   }
 
+  /** The locale of the messages and of the type parse. */
+  get locale(): LatticeLocale {
+    return latticeLocale(this.options.owner, this.options.localeText, this.options.locale)
+  }
+
   get batch() {
     return this.options.batch ?? false
   }
@@ -108,7 +125,7 @@ export class EditController {
     return [...this.pending.values()].filter(p => p.staged).length
   }
 
-  canEdit = ({ column }: EditCell) => metaOf(column)?.editor !== undefined
+  canEdit = ({ column }: EditCell) => editorOf(column) !== undefined
 
   pendingValue = (rowId: string, columnId: string) => this.pending.get(keyOf(rowId, columnId))
 
@@ -123,7 +140,7 @@ export class EditController {
 
   /** A text (from a key, a paste) as a value of the column: its `parse`, else the text. */
   parse(cell: EditCell, text: string): unknown {
-    const parse = metaOf(cell.column)?.parse
+    const parse = parserOf(cell.column, this.locale.locale)
     return parse ? parse(text) : text
   }
 
@@ -205,7 +222,10 @@ export class EditController {
       if (saved) machine.resolve()
       else machine.reject()
       if (this.batch) return
-      this.message = saved ? 'Saved the row' : `The save of the row failed: ${this.lastError}`
+      const l = this.locale
+      this.message = saved
+        ? l.t('editing.savedRow')
+        : l.t('editing.saveRowFailed', { error: this.lastError ?? '' })
     })
     return true
   }
@@ -238,7 +258,10 @@ export class EditController {
       if (saved) machine.resolve()
       else machine.reject()
       if (this.batch) return
-      this.message = saved ? `Saved ${name}` : `The save of ${name} failed: ${this.lastError}`
+      const l = this.locale
+      this.message = saved
+        ? l.t('editing.savedCell', { column: name })
+        : l.t('editing.saveCellFailed', { column: name, error: this.lastError ?? '' })
     })
     return true
   }
@@ -272,9 +295,10 @@ export class EditController {
     )
     const written = await this.write(changes)
     const refused = changes.length - written
-    this.message =
-      `Pasted ${written} ${written === 1 ? 'cell' : 'cells'}.` +
-      (refused > 0 ? ` ${refused} ${refused === 1 ? 'value was' : 'values were'} refused.` : '')
+    const l = this.locale
+    // Two whole sentences, each with its own plural; a space joins them.
+    const pasted = l.plural('editing.pastedCells', written)
+    this.message = refused > 0 ? `${pasted} ${l.plural('editing.refusedValues', refused)}` : pasted
   }
 
   async fill(lines: ReadonlyArray<{ source: EditCell[]; target: EditCell[] }>) {
@@ -356,7 +380,7 @@ export class EditController {
         { type: 'update', id: cell.row.id, changes: { [cell.column.id]: value } },
       ])
       const error = result.results.find(r => r.status === 'error')
-      if (error) throw new Error(error.message ?? 'The save failed')
+      if (error) throw new Error(error.message ?? this.locale.t('editing.saveFailed'))
     } else {
       await onCellEdit?.(cell.row, cell.column.id, value)
     }

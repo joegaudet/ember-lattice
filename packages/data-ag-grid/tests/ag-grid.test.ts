@@ -275,6 +275,43 @@ describe('round trip with fromAgGrid and toAgGrid', () => {
   })
 })
 
+describe('tree data (ADR 0022)', () => {
+  it('toAgGridRequest maps the tree path to string groupKeys with no row group columns', () => {
+    const ag = toAgGridRequest(req({ tree: { keys: [2, 4] } }))
+    expect(ag.groupKeys).toEqual(['2', '4'])
+    expect(ag.rowGroupCols).toEqual([])
+  })
+
+  it('round trips through fromAgGrid with treeData', () => {
+    const tree = conformanceCases().datasets['tree_parent']!
+    const back = fromAgGrid(toAgGridRequest(req({ tree: { keys: [2, 4] } })), {
+      columns: tree.columns,
+      treeData: true,
+    })
+    expect(back.tree).toEqual({ keys: [2, 4] })
+  })
+
+  it('agGridDataSource gives each tree row $count from the AG Grid callbacks', async () => {
+    const source = agGridDataSource<{ id: number; kids: number }>({
+      getRowId: row => String(row.id),
+      tree: { getChildCount: row => row.kids },
+      getRows: ({ success }) =>
+        success({
+          rowData: [
+            { id: 1, kids: 2 },
+            { id: 2, kids: 0 },
+          ],
+        }),
+    })
+    expect(source.capabilities.tree).toBe(true)
+    const res = await source.getRows(req({ tree: { keys: [] } }), signal())
+    expect(res.rows).toEqual([
+      { id: 1, kids: 2, $count: 2 },
+      { id: 2, kids: 0, $count: 0 },
+    ])
+  })
+})
+
 describe('agGridDataSource', () => {
   it('calls an AG Grid server function and gives a RowsResponse', async () => {
     const seen: IServerSideGetRowsRequest[] = []

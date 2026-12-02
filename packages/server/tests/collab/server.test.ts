@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { SheetOp } from '@ember-lattice/formula'
 import { createDocServer, createMemoryStore } from '../../src/index'
-import type { CollabDoc, ServerMessage } from '../../src/index'
+import type { CollabDoc, CollabOp, ServerMessage } from '../../src/index'
 import { newEngine } from '../../../formula-ironcalc/tests/load.ts'
 
 const doc = (): CollabDoc => ({
@@ -29,14 +28,14 @@ async function setup(snapshotEvery = 100) {
     const conn = server.connect(m => inbox.push(m))
     await conn.receive({ v: 1, type: 'join', docId: 'd1', clientId, sinceSeq })
     let n = 0
-    const submit = (ops: SheetOp[], baseSeq = 0, opId = `${clientId}-${++n}`) =>
+    const submit = (ops: CollabOp[], baseSeq = 0, opId = `${clientId}-${++n}`) =>
       conn.receive({ v: 1, type: 'submit', docId: 'd1', clientId, opId, baseSeq, ops })
     return { inbox, conn, submit }
   }
   return { store, server, client }
 }
 
-const set = (row: string, col: string, value: number): SheetOp => ({
+const set = (row: string, col: string, value: number): CollabOp => ({
   type: 'setCell',
   sheet: 's1',
   row,
@@ -77,10 +76,10 @@ describe('createDocServer', () => {
     }
   })
 
-  it('sends the engine value of a formula cell that a batch first set to a plain value', async () => {
+  it('keeps the engine value of a formula cell that a batch first set to a plain value', async () => {
     const { client, server } = await setup()
     const a = await client('a')
-    const formula: SheetOp = {
+    const formula: CollabOp = {
       type: 'setCell',
       sheet: 's1',
       row: 'r3',
@@ -89,11 +88,8 @@ describe('createDocServer', () => {
     }
     await a.submit([formula])
     await a.submit([set('r3', 'c2', 9), formula], 1)
-    expect(a.inbox.at(-1)).toMatchObject({
-      type: 'ops',
-      changes: [{ sheet: 's1', row: 'r3', col: 'c2', value: 4 }],
-    })
     expect(cellOf((await server.snapshot('d1')).doc, 'r3', 'c2')?.computed).toBe(4)
+    expect(cellOf(await server.docAt('d1', 2), 'r3', 'c2')?.computed).toBe(4)
   })
 
   it('keeps the last write to one cell in server order', async () => {
@@ -148,6 +144,39 @@ describe('createDocServer', () => {
     const snap = await server.snapshot('d1')
     expect(snap.doc.sheets[0]!.rows).toEqual(['r1', 'n1', 'r4'])
     expect(snap.doc.sheets[0]!.merges).toHaveLength(1)
+  })
+
+  it('sequences notes and frozen panes as ops, and keeps them in the snapshot and the log', async () => {
+    const { client, server } = await setup()
+    const a = await client('a')
+    const b = await client('b')
+    const note: CollabOp = { type: 'setNote', sheet: 's1', row: 'r1', col: 'c1', note: 'Check' }
+    const freeze: CollabOp = { type: 'freeze', sheet: 's1', rows: 1, cols: 1 }
+    await a.submit([note, freeze])
+    expect(b.inbox.at(-1)).toMatchObject({ type: 'ops', seq: 1, ops: [note, freeze], changes: [] })
+    // A note on an empty cell makes a cell with the note only.
+    await a.submit([{ ...note, row: 'r3', col: 'c2', note: 'Empty' }], 1)
+    const snap = await server.snapshot('d1')
+    expect(snap.doc.sheets[0]!.frozen).toEqual({ rows: 1, cols: 1 })
+    expect(cellOf(snap.doc, 'r1', 'c1')).toMatchObject({ value: 2, note: 'Check' })
+    expect(cellOf(snap.doc, 'r3', 'c2')).toEqual({ row: 'r3', col: 'c2', note: 'Empty' })
+    const rebuilt = await server.docAt('d1', 2)
+    expect(rebuilt.sheets[0]!.frozen).toEqual({ rows: 1, cols: 1 })
+    expect(cellOf(rebuilt, 'r3', 'c2')).toEqual({ row: 'r3', col: 'c2', note: 'Empty' })
+    await a.submit(
+      [
+        { ...note, note: null },
+        { ...freeze, rows: 0, cols: 0 },
+      ],
+      2,
+    )
+    const after = (await server.snapshot('d1')).doc
+    expect(cellOf(after, 'r1', 'c1')?.note).toBeUndefined()
+    expect(after.sheets[0]!.frozen).toBeUndefined()
+    // A note on a deleted row drops.
+    await a.submit([{ type: 'deleteRows', sheet: 's1', ids: ['r2'] }], 3)
+    await b.submit([{ ...note, row: 'r2' }], 3)
+    expect(b.inbox.at(-1)).toMatchObject({ type: 'reject', reason: 'conflict' })
   })
 
   it('runs the messages of one link in order, also when the transport does not wait', async () => {

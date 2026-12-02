@@ -25,6 +25,7 @@ from lattice_grid.protocol import (
     GROUP_COUNT_KEY,
     LIMITS,
     RESERVED_NAMES,
+    TREE_PATH_SEPARATOR,
     Aggregate,
     And,
     CursorRange,
@@ -89,6 +90,17 @@ class RowsQuery:
             raise ValueError(f"key column {key!r} is not in the allow-list")
         self.columns: tuple[Mapping[str, Any], ...] = tuple(cols)
         self.key: str | None = keys[0] if keys else None
+        tree = [c for c in cols if c.get("parent") is True or c.get("path") is True]
+        key_type = next((c["type"] for c in cols if c["name"] == self.key), None)
+        if len(tree) > 1 or any(
+            (c.get("parent") is True and c["type"] != key_type)
+            or (c.get("path") is True and c["type"] != "string")
+            for c in tree
+        ):
+            raise ValueError(
+                "tree data needs one parent column of the key type, or one string path column"
+            )
+        self.tree_column: Mapping[str, Any] | None = tree[0] if tree else None
 
     def __call__(self, request: object, connection: sa.Connection) -> dict[str, Any]:
         """Parse and run a request. Raises `ProtocolValidationError` when it is not valid."""
@@ -313,7 +325,43 @@ class _Run:
                 )
                 .label(label)
             )
-        return sa.select(*cols).select_from(src).where(*self.where(src)).subquery("scope")
+        level = self.tree_level(src) if self.req.tree is not None else []
+        return sa.select(*cols).select_from(src).where(*self.where(src), *level).subquery("scope")
+
+    # Tree data (ADR 0022). Each inner query reads an alias of the source, so it keeps the
+    # conditions of a SELECT source and does not correlate to the outer row by mistake.
+
+    def tree_level(self, src: sa.FromClause) -> list[Expr]:
+        """The rows of the tree level. With a parent column, each key must also be a row of the
+        source whose parent is the key before it: one flat EXISTS for each key. The filter does
+        not apply to the ancestors."""
+        tree, col, key = self.req.tree, self.q.tree_column, self.q.key
+        assert tree is not None and col is not None and key is not None  # The parser checked it.
+        keys, name = tree.keys, str(col["name"])
+        if col.get("path") is True:
+            return [self.equal(name, TREE_PATH_SEPARATOR.join(map(str, keys)), src)]
+        chain: list[Expr] = []
+        for i, k in enumerate(keys):
+            inner = self.q.source.alias("lattice_chain")
+            parent = keys[i - 1] if i else None
+            cond = sa.and_(self.equal(key, k, inner), self.equal(name, parent, inner))
+            chain.append(sa.exists(sa.select(1).select_from(inner).where(cond)))
+        return [*chain, self.equal(name, keys[-1] if keys else None, src)]
+
+    def tree_count(self, sq: sa.Subquery) -> Expr:
+        """The number of direct children of the outer row that match the filter and the search."""
+        tree, col, key = self.req.tree, self.q.tree_column, self.q.key
+        assert tree is not None and col is not None and key is not None
+        child = self.q.source.alias("lattice_child")
+        name = str(col["name"])
+        if col.get("path") is True:
+            prefix = "".join(f"{k}{TREE_PATH_SEPARATOR}" for k in tree.keys)
+            # `+` on strings is `||`, or `concat()` on MySQL.
+            link = child.c[name] == sa.literal(prefix, sa.String) + sa.cast(sq.c[key], sa.String)
+        else:
+            link = child.c[name] == sq.c[key]
+        sel = sa.select(sa.func.count()).select_from(child).where(link, *self.where(child))
+        return sel.scalar_subquery()
 
     def aggregate(
         self, a: Aggregate, sq: sa.Subquery, part: tuple[str, ...], cond: Expr | None = None
@@ -486,13 +534,18 @@ class _Run:
             names = list(dict.fromkeys([*([q.key] if q.key else []), *req.columns]))
         else:
             names = [str(c["name"]) for c in q.columns]
+        tree = [self.tree_count(sq).label("n")] if req.tree is not None else []
         sel = sa.select(
             *(sq.c[n].label(f"c{i}") for i, n in enumerate(names)),
             *(sq.c[k.column].label(f"s{i}") for i, k in enumerate(self.leaf_keys)),
+            *tree,
         ).select_from(sq)
 
         def row(r: sa.Row[Any]) -> dict[str, Any]:
-            return {n: self.out(self.types[n], r[i]) for i, n in enumerate(names)}
+            out = {n: self.out(self.types[n], r[i]) for i, n in enumerate(names)}
+            if req.tree is not None:
+                out[GROUP_COUNT_KEY] = int(r._mapping["n"])
+            return out
 
         def tuple_(r: sa.Row[Any]) -> list[Any]:
             return [r[len(names) + i] for i in range(len(self.leaf_keys))]

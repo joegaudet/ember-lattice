@@ -17,3 +17,20 @@ export function setupPageSurface(hooks: Hooks) {
     container()?.style.removeProperty('color')
   })
 }
+
+/**
+ * Runs `audit` with the Joinery dark tokens on (`.dark` on `<html>`), then puts the light tokens
+ * back. A UI test audits in light, then in dark, with `a11yAuditChecked`.
+ */
+export async function inDarkTheme(audit: () => Promise<void>): Promise<void> {
+  const root = document.documentElement
+  const wasDark = root.classList.contains('dark')
+  root.classList.add('dark')
+  // Joinery parts have color transitions: axe must see the end colors.
+  await Promise.all(document.getAnimations().map(a => a.finished.catch(() => undefined)))
+  try {
+    await audit()
+  } finally {
+    root.classList.toggle('dark', wasDark)
+  }
+}

@@ -1,4 +1,4 @@
-import { describeScope, Query } from '@harnessed-ts/core'
+import { describeScope, Query, timeoutFor } from '@harnessed-ts/core'
 import type { BoundingBox, Selector, WaitOptions, WaitState } from '@harnessed-ts/core'
 
 /**
@@ -42,8 +42,14 @@ export class LazyQuery extends Query {
     return found === undefined ? false : found.isVisible(options)
   }
 
+  /** For `visible`, it finds the target again until it is there or the timeout runs out. */
   override async waitFor(state: WaitState, options?: WaitOptions): Promise<void> {
-    const found = await this.#locate()
+    const deadline = Date.now() + timeoutFor(options?.timeout)
+    let found = await this.#locate()
+    while (found === undefined && state === 'visible' && Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 16))
+      found = await this.#locate()
+    }
     if (found !== undefined) return found.waitFor(state, options)
     if (state === 'visible') await this.#target()
   }

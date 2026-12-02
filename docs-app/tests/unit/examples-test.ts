@@ -31,13 +31,13 @@ module('Unit | examples', function () {
     for (const name of exampleTestNames()) {
       const example = await loadExample(name)
       if (!example?.test) continue
-      // Each test( … ) in the file, up to the next one, calls a11yAudit().
+      // Each test( … ) in the file, up to the next one, calls a11yAuditChecked().
       const tests = example.test.split(/^\s*test\(/m).slice(1)
       tests.forEach((body, index) => {
-        if (!body.includes('a11yAudit(')) unaudited.push(`${name}, test ${index + 1}`)
+        if (!body.includes('a11yAuditChecked(')) unaudited.push(`${name}, test ${index + 1}`)
       })
     }
-    assert.deepEqual(unaudited, [], 'call a11yAudit() at the end of these tests')
+    assert.deepEqual(unaudited, [], 'call a11yAuditChecked() at the end of these tests')
   })
 
   test('every file in a folder here shows with an example that imports it', async function (assert) {

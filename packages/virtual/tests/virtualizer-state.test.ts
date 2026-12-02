@@ -86,4 +86,44 @@ describe('VirtualizerState', () => {
     state.setOptions({ count: 10, estimateSize: () => 50 })
     expect(getValue(total)).toBe(500)
   })
+  it('applies ResizeObserver sizes in the next animation frame, not in the callback', () => {
+    // A change in the callback renders (Glimmer flushes in its microtask) and mounts and
+    // observes new items in the same ResizeObserver loop: "loop completed with undelivered
+    // notifications".
+    let deliver: ResizeObserverCallback = () => {}
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(cb: ResizeObserverCallback) {
+          deliver = cb
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb))
+    try {
+      const { el, state, onChange } = setup()
+      document.body.append(el)
+      state.attach(el)
+      const item = document.createElement('div')
+      item.setAttribute('data-index', '0')
+      el.append(item)
+      state.virtualizer.measureElement(item)
+      onChange.mockClear()
+
+      const entry = { target: item, borderBoxSize: [{ blockSize: 80, inlineSize: 400 }] }
+      deliver([entry as unknown as ResizeObserverEntry], {} as ResizeObserver)
+      expect(onChange).not.toHaveBeenCalled()
+
+      frames.splice(0).forEach(frame => frame(0))
+      expect(onChange).toHaveBeenCalled()
+      expect(state.virtualizer.itemSizeCache.get(0)).toBe(80)
+      el.remove()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })

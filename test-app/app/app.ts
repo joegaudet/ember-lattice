@@ -8,6 +8,8 @@ import '@ember-joinery/ember/tokens.css'
 import '@ember-joinery/ember/themes/zinc.css'
 import '@ember-joinery/ember/joinery.css'
 import '@ember-lattice/theme/lattice.css'
+// The frame of the demo pages.
+import './styles/demo.css'
 
 export default class App extends Application {
   modulePrefix = config.modulePrefix

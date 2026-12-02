@@ -1,6 +1,7 @@
 // Ported from TanStack Table (MIT, Copyright (c) 2016 Tanner Linsley), packages/table-core/src/features/row-aggregation/rowAggregationFeature.utils.ts @ 9.3.1.
 import { isDevelopingApp } from '@embroider/macros'
 import { hasOwn, makeObjectMap } from '../../utils.ts'
+import { valuesAggregationFn } from '../column-pivoting/valuesAggregation.ts'
 import type { Cell } from '../../types/Cell.ts'
 import type { Column, Column_Internal } from '../../types/Column.ts'
 import type { Row } from '../../types/Row.ts'
@@ -180,6 +181,15 @@ export function column_getAutoAggregationFn<
   return aggregationFn
 }
 
+/** Lattice: the Values zone aggregate (`columnPivoting.values`) wins over the column def. */
+function aggregationOption<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+  TValue extends CellData,
+>(column: Column_Internal<TFeatures, TData, TValue>) {
+  return valuesAggregationFn(column) ?? column.columnDef.aggregationFn
+}
+
 function resolveAggregationFn<
   TFeatures extends TableFeatures,
   TData extends RowData,
@@ -206,7 +216,7 @@ export function column_getAggregationFns<
 >(
   column: Column_Internal<TFeatures, TData, TValue>,
 ): ReadonlyArray<ResolvedAggregationFn<TFeatures, TData>> {
-  const option = column.columnDef.aggregationFn
+  const option = aggregationOption(column)
   const registry = column.table._rowModelFns.aggregationFns
   const coreRowModel = column.table.getCoreRowModel()
   const previous = (column as typeof column & AggregationColumnCaches)
@@ -315,7 +325,7 @@ export function aggregateColumnValue<TFeatures extends TableFeatures, TData exte
     ? normalizeUniqueAggregationRows(rows, maxDepth)
     : normalizeAggregationRows(rows, maxDepth)
   const entries = column_getAggregationFns(internalColumn)
-  const isMultiple = Array.isArray(internalColumn.columnDef.aggregationFn)
+  const isMultiple = Array.isArray(aggregationOption(internalColumn))
   const canMerge =
     !!subRows?.length &&
     subRows.every(row => !!groupingColumnIdOf(row) && groupingColumnIdOf(row) !== column.id)
@@ -398,7 +408,7 @@ export function column_getAggregationValue<
   const model = column.table.getPreGroupedRowModel()
   const previous = (column as typeof column & AggregationColumnCaches)._aggregationValueCache
   const registry = column.table._rowModelFns.aggregationFns
-  const aggregationFnOption = column.columnDef.aggregationFn
+  const aggregationFnOption = aggregationOption(column)
 
   if (
     previous &&

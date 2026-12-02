@@ -1,43 +1,45 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, fillIn, find, focus, render, triggerKeyEvent } from '@ember/test-helpers'
-import { a11yAudit } from 'ember-a11y-testing/test-support'
+import { render } from '@ember/test-helpers'
+import { a11yAuditChecked } from 'docs-app/tests/helpers/a11y-audit-checked'
+import { createQuery, role, text } from '@harnessed-ts/core'
+import { ember } from '@harnessed-ts/ember'
+import { GridEditHarness } from '@ember-lattice/test-support'
 import EditingBatch from 'docs-app/examples/editing-batch'
 
-const cell = (row: number, column: string) =>
-  find(`.lt-body .lt-row[aria-rowindex="${row + 2}"] > [data-column-id="${column}"]`)!
-const control = () => find('.lt-overlay .lt-editor .fw-control') as HTMLInputElement
-
-async function edit(row: number, column: string, value: string) {
-  await focus(cell(row, column))
-  await triggerKeyEvent(cell(row, column), 'keydown', 'Enter')
-  await fillIn(control(), value)
-  await triggerKeyEvent(control(), 'keydown', 'Enter')
-}
+const button = (name: string) => createQuery(ember(), [], role('button', { name }))
+// The count of staged values, in the status beside the buttons.
+const staged = (count: number) => createQuery(ember(), [], text(`${count} staged`))
 
 module('Example | editing-batch', function (hooks) {
   setupRenderingTest(hooks)
 
   test('edits are staged as dirty cells; Discard drops them', async function (assert) {
     await render(<template><EditingBatch /></template>)
-    await edit(0, 'customer', 'Ada King')
-    assert.dom(cell(0, 'customer')).hasText('Ada King').hasAttribute('data-dirty')
-    assert.dom('[data-test-dirty]').hasText('1 staged')
+    const grid = GridEditHarness.named(ember(), 'Orders')
+    // `edit` opens the editor of the cell, types the value and presses Enter.
+    await grid.edit(0, 'customer', 'Ada King')
+    await assert.harness(grid.cell(0, 'customer')).readsAs('Ada King')
+    assert.true(await grid.cell(0, 'customer').isDirty())
+    await assert.harness(staged(1)).isPresent()
 
-    await click('[data-test-discard]')
-    assert.dom(cell(0, 'customer')).hasText('Ada Lovelace').doesNotHaveAttribute('data-dirty')
-    assert.dom('[data-test-dirty]').hasText('0 staged')
-    await a11yAudit()
+    await button('Discard').click()
+    await assert.harness(grid.cell(0, 'customer')).readsAs('Ada Lovelace')
+    assert.false(await grid.cell(0, 'customer').isDirty())
+    await assert.harness(staged(0)).isPresent()
+    await a11yAuditChecked()
   })
 
   test('Save all saves every staged value', async function (assert) {
     await render(<template><EditingBatch /></template>)
-    await edit(0, 'customer', 'Ada King')
-    await edit(1, 'customer', 'Grace Brewster')
-    assert.dom('[data-test-dirty]').hasText('2 staged')
-    await click('[data-test-commit]')
-    assert.dom('[data-test-dirty]').hasText('0 staged')
-    assert.dom(cell(1, 'customer')).hasText('Grace Brewster').doesNotHaveAttribute('data-dirty')
-    await a11yAudit()
+    const grid = GridEditHarness.named(ember(), 'Orders')
+    await grid.edit(0, 'customer', 'Ada King')
+    await grid.edit(1, 'customer', 'Grace Brewster')
+    await assert.harness(staged(2)).isPresent()
+    await button('Save all').click()
+    await assert.harness(staged(0)).isPresent()
+    await assert.harness(grid.cell(1, 'customer')).readsAs('Grace Brewster')
+    assert.false(await grid.cell(1, 'customer').isDirty())
+    await a11yAuditChecked()
   })
 })

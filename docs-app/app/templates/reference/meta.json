@@ -11,6 +11,7 @@
     "ui",
     "export",
     "charts",
+    "marquetry",
     "test-support"
   ]
 }

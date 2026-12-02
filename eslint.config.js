@@ -17,6 +17,7 @@ const emberFiles = [
   'packages/charts/**',
   'packages/sheet/**',
   'packages/collab/**',
+  'packages/marquetry/**',
   'docs-app/**',
   'test-app/**',
 ]
@@ -25,10 +26,12 @@ export default tseslint.config(
   {
     ignores: [
       '**/dist/**',
+      '**/dist-jig/**',
       '**/declarations/**',
       '**/*.d.ts',
       'docs/**',
       'spikes/**',
+      'wasm/*/target/**',
       'python/**',
       'ruby/**',
       '.upstream/**',

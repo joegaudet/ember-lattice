@@ -85,6 +85,8 @@ export interface CellChange extends CellRef {
 
 export interface FunctionInfo {
   name: string
+  /** The help form, for example `ROUND(number, num_digits)`. `[x]` is optional. */
+  signature?: string
 }
 
 /** The cells an engine reads again after each recalc, when it cannot list the changes itself. */

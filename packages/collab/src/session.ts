@@ -2,7 +2,7 @@ import is from '@sindresorhus/is'
 import { Workbook } from '@ember-lattice/sheet'
 import type { WorkbookDoc } from '@ember-lattice/sheet'
 import type { CellChange, CellRef, FormulaEngine, RangeRef, SheetOp } from '@ember-lattice/formula'
-import type { ClientMessage, CollabDoc, Presence, ServerMessage } from './wire.ts'
+import type { ClientMessage, CollabDoc, CollabOp, Presence, ServerMessage } from './wire.ts'
 
 /** Sends client messages. The app gives server messages to `session.receive`. */
 export interface Transport {
@@ -31,7 +31,9 @@ export interface CollabSessionOptions {
   presenceTimeout?: number
   now?: () => number
   /** The server or a rebase dropped these local ops (for example, an edit to a deleted row). */
-  onDrop?: (ops: SheetOp[], reason: string) => void
+  onDrop?: (ops: CollabOp[], reason: string) => void
+  /** The ops of another user are in the view now. */
+  onRemote?: (ops: CollabOp[]) => void
   /** The peers changed. Put them in tracked state to render cursors and lock hints. */
   onPresence?: (peers: Peer[]) => void
   onError?: (error: unknown) => void
@@ -39,7 +41,7 @@ export interface CollabSessionOptions {
 
 interface Pending {
   opId: string
-  ops: SheetOp[]
+  ops: CollabOp[]
 }
 
 const COLORS = [
@@ -87,8 +89,12 @@ const STRUCTURAL = new Set([
   'renameSheet',
 ])
 
+/** The cell that a `setCell` op writes, as a key, or nothing for another op. */
+const cellKey = (op: CollabOp): string[] =>
+  op.type === 'setCell' ? [`${op.sheet} ${op.row} ${op.col}`] : []
+
 /** The model as a doc, with the computed values. */
-function toDoc(book: Workbook): CollabDoc {
+export function toDoc(book: Workbook): CollabDoc {
   return {
     sheets: book.sheets.map(s => ({
       id: s.id,
@@ -97,6 +103,7 @@ function toDoc(book: Workbook): CollabDoc {
       cols: [...s.cols],
       cells: [...s.entries()].map(([row, col, c]) => ({ row, col, ...c })),
       merges: s.merges.map(m => structuredClone(m)),
+      frozen: { ...s.frozen },
     })),
     names: Object.entries(book.names).map(([name, ref]) => ({ name, ref })),
     styles: Object.fromEntries(book.styles),
@@ -124,15 +131,18 @@ function take(book: Workbook, changes: CellChange[]) {
 }
 
 /** The op if it fits the model now, else null. The server uses the same rules. */
-function fits(book: Workbook, op: SheetOp): SheetOp | null {
+function fits(book: Workbook, op: CollabOp): CollabOp | null {
   const sheet = (id: string) => book.sheets.find(s => s.id === id)
   const nameUsed = (name: string, except?: string) =>
     book.sheets.some(s => s.id !== except && s.name.toLowerCase() === name.toLowerCase())
   switch (op.type) {
-    case 'setCell': {
+    case 'setCell':
+    case 'setNote': {
       const s = sheet(op.sheet)
       return s?.rows.includes(op.row) && s.cols.includes(op.col) ? op : null
     }
+    case 'freeze':
+      return sheet(op.sheet) ? op : null
     case 'insertRows':
     case 'insertCols': {
       const ids = op.type === 'insertRows' ? sheet(op.sheet)?.rows : sheet(op.sheet)?.cols
@@ -169,8 +179,14 @@ const sameRange = (a: RangeRef, b: { start: CellRef | RangeRef['start']; end: Ra
   a.end.col === b.end.col
 
 /** The ops that undo `op` on the model as it is now. A delete has no inverse in this part. */
-function inverseOf(book: Workbook, op: SheetOp): SheetOp[] {
+function inverseOf(book: Workbook, op: CollabOp): CollabOp[] {
   switch (op.type) {
+    case 'setNote': {
+      const note = book.sheet(op.sheet).cell(op.row, op.col)?.note ?? null
+      return [{ ...op, note }]
+    }
+    case 'freeze':
+      return [{ type: 'freeze', sheet: op.sheet, ...book.sheet(op.sheet).frozen }]
     case 'setCell': {
       const c = book.sheet(op.sheet).cell(op.row, op.col)
       const back: SheetOp = { type: 'setCell', sheet: op.sheet, row: op.row, col: op.col }
@@ -231,12 +247,14 @@ export class CollabSession {
   readonly #name: string | undefined
   readonly #timeout: number
   readonly #now: () => number
-  onDrop: ((ops: SheetOp[], reason: string) => void) | undefined
+  onDrop: ((ops: CollabOp[], reason: string) => void) | undefined
+  onRemote: ((ops: CollabOp[]) => void) | undefined
   onPresence: ((peers: Peer[]) => void) | undefined
   onError: (error: unknown) => void
   #seq: number | null = null
   #pending: Pending[] = []
-  #undo: SheetOp[][] = []
+  #undo: CollabOp[][] = []
+  #redo: CollabOp[][] = []
   /** The view can have computed values that differ from the shadow. */
   #dirty = false
   #online = false
@@ -259,6 +277,7 @@ export class CollabSession {
     this.#timeout = options.presenceTimeout ?? 30_000
     this.#now = options.now ?? Date.now
     this.onDrop = options.onDrop
+    this.onRemote = options.onRemote
     this.onPresence = options.onPresence
     this.onError = options.onError ?? (e => console.error(e))
     if (options.seq !== undefined) {
@@ -280,6 +299,10 @@ export class CollabSession {
 
   get canUndo(): boolean {
     return this.#undo.some(ops => ops.length > 0)
+  }
+
+  get canRedo(): boolean {
+    return this.#redo.some(ops => ops.length > 0)
   }
 
   /** The other users with a presence that did not expire. */
@@ -359,24 +382,42 @@ export class CollabSession {
   }
 
   /** Applies local ops at once and sends them. Ops that do not fit the view now are skipped. */
-  apply(ops: SheetOp[]): Promise<void> {
-    return this.#local(ops, true)
+  async apply(ops: CollabOp[]): Promise<void> {
+    const { work, applied } = this.#local(ops, this.#undo)
+    if (applied.length) this.#redo = []
+    await work
   }
 
-  /** Undoes the last local change that still has an effect. Later writes of others stay. */
-  undo(): Promise<void> {
-    while (this.#undo.length) {
-      const ops = this.#undo.pop()!
-      if (ops.length) return this.#local(ops, false)
+  /**
+   * Undoes the last local change that still has an effect. Later writes of others stay. Gives
+   * the applied ops, so the view can show the cells again.
+   */
+  undo(): Promise<CollabOp[]> {
+    return this.#step(this.#undo, this.#redo)
+  }
+
+  /** Applies the last undone change again. A later write of another user wins over it. */
+  redo(): Promise<CollabOp[]> {
+    return this.#step(this.#redo, this.#undo)
+  }
+
+  async #step(from: CollabOp[][], to: CollabOp[][]): Promise<CollabOp[]> {
+    while (from.length) {
+      const ops = from.pop()!
+      if (ops.length === 0) continue
+      const { work, applied } = this.#local(ops, to)
+      await work
+      return applied
     }
-    return Promise.resolve()
+    return []
   }
 
-  #local(ops: SheetOp[], record: boolean): Promise<void> {
+  /** Applies and sends local ops, and pushes their inverse on `history`. */
+  #local(ops: CollabOp[], history: CollabOp[][]) {
     if (this.#seq === null)
       throw new Error('Lattice: wait for `session.ready` before you apply ops')
-    const applied: SheetOp[] = []
-    const inverse: SheetOp[] = []
+    const applied: CollabOp[] = []
+    const inverse: CollabOp[] = []
     const work: Promise<unknown>[] = []
     // shortcut: one engine call for each op, so each inverse sees the state before its op.
     // Batch the engine calls when large local batches are common.
@@ -387,12 +428,12 @@ export class CollabSession {
       work.push(this.#track(this.doc.apply([fit])))
       applied.push(fit)
     }
-    if (applied.length === 0) return Promise.resolve()
-    if (record) this.#undo.push(inverse)
+    if (applied.length === 0) return { work: Promise.resolve(), applied }
+    history.push(inverse)
     const p = { opId: `${this.#clientId}.${this.#opPrefix}.${++this.#opCount}`, ops: applied }
     this.#pending.push(p)
     this.#submit(p)
-    return Promise.all(work).then(() => undefined)
+    return { work: Promise.all(work), applied }
   }
 
   setPresence(state: { cursor: CellRef | null; selection: RangeRef | null }): void {
@@ -483,16 +524,15 @@ export class CollabSession {
       this.#track(this.doc.apply(m.ops))
       this.#dirty = true
     } else this.#rebuild()
+    this.onRemote?.(m.ops)
   }
 
   /** True when the server ops touch nothing that the pending ops touch. */
-  #commutes(ops: SheetOp[]): boolean {
+  #commutes(ops: CollabOp[]): boolean {
     const pending = this.#pending.flatMap(p => p.ops)
     if (pending.some(op => STRUCTURAL.has(op.type))) return false
-    const mine = new Set(
-      pending.flatMap(op => (op.type === 'setCell' ? [`${op.sheet} ${op.row} ${op.col}`] : [])),
-    )
-    return ops.every(op => op.type === 'setCell' && !mine.has(`${op.sheet} ${op.row} ${op.col}`))
+    const mine = new Set(pending.flatMap(cellKey))
+    return ops.every(op => op.type === 'setCell' && !mine.has(cellKey(op)[0]!))
   }
 
   /** The view now has no pending op: it must show the server values. */
@@ -537,14 +577,13 @@ export class CollabSession {
     if (!this.#dirty) this.#settle([])
   }
 
-  /** A later write of another user wins over the undo of an earlier local write. */
-  #transformUndo(ops: SheetOp[]) {
-    const written = new Set(
-      ops.flatMap(op => (op.type === 'setCell' ? [`${op.sheet} ${op.row} ${op.col}`] : [])),
-    )
+  /** A later write of another user wins over the undo or redo of an earlier local write. */
+  #transformUndo(ops: CollabOp[]) {
+    const written = new Set(ops.flatMap(cellKey))
     if (written.size === 0) return
-    this.#undo = this.#undo.map(entry =>
-      entry.filter(op => op.type !== 'setCell' || !written.has(`${op.sheet} ${op.row} ${op.col}`)),
-    )
+    const keep = (entry: CollabOp[]) =>
+      entry.filter(op => op.type !== 'setCell' || !written.has(cellKey(op)[0]!))
+    this.#undo = this.#undo.map(keep)
+    this.#redo = this.#redo.map(keep)
   }
 }

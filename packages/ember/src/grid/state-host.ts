@@ -22,6 +22,7 @@ export interface GridStateTarget {
   readState(): Required<GridHostState>
   applyState(state: GridHostState): void
   scrollToCell(rowId: string, columnId: string): boolean
+  autoSizeColumns(columnIds?: ReadonlyArray<string>): void
 }
 
 /** The state of a grid that has not rendered, or that the user did not change. */
@@ -49,6 +50,14 @@ export class GridStateHandle {
    */
   scrollToCell(rowId: string, columnId: string): boolean {
     return this.grid?.scrollToCell(rowId, columnId) ?? false
+  }
+
+  /**
+   * Sizes the columns to their widest rendered content: all columns, or the given columns. A
+   * column that is not rendered keeps its size. Before the grid renders, it does nothing.
+   */
+  autoSizeColumns(columnIds?: ReadonlyArray<string>): void {
+    this.grid?.autoSizeColumns(columnIds)
   }
 
   subscribe(listener: () => void): () => void {

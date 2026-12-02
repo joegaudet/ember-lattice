@@ -3,8 +3,9 @@
   A static copy of the DOM of the @ember-lattice/ui components and of @ember-lattice/charts, for
   the theme tests: the toolbar, the status bar, the side bar with the columns panel, a set filter
   and a condition filter in a filter popover, the advanced filter builder with a nested group,
-  the find bar, and a chart caption with sparklines. The Joinery parts (tabs, radio group,
-  checkbox) have only their root markup here: Joinery styles them itself.
+  the find bar, and a chart caption with sparklines. The Joinery parts (tabs, checkbox, input,
+  native select, button, badge) have the classes and data-slot that Joinery renders, without
+  their icons: Joinery styles them itself.
   Query parameters: dark, dir=rtl.
 -->
 <html lang="en">
@@ -28,13 +29,6 @@
         gap: 16px;
         align-items: start;
       }
-      /* Stands in for the Joinery utility classes on these buttons: no UA ButtonFace. */
-      .jn-tabs-trigger,
-      .lt-density > button {
-        border: 1px solid transparent;
-        color: inherit;
-        background: transparent;
-      }
       #side {
         block-size: 320px;
       }
@@ -45,16 +39,31 @@
       <div>
         <div class="lt-toolbar" role="toolbar" aria-label="Grid tools">
           <input
-            class="lt-quick-filter"
+            class="lt-quick-filter jn-input"
+            data-slot="input"
             type="search"
             aria-label="Search all columns"
             placeholder="Search"
           />
           <div class="lt-density jn-radio-group" role="radiogroup" aria-label="Density">
-            <button type="button" role="radio" aria-checked="false" data-density="compact">
+            <button
+              type="button"
+              role="radio"
+              aria-checked="false"
+              data-density="compact"
+              class="jn-button group/button jn-button-variant-ghost jn-button-size-sm"
+              data-slot="button"
+            >
               Compact
             </button>
-            <button type="button" role="radio" aria-checked="true" data-density="normal">
+            <button
+              type="button"
+              role="radio"
+              aria-checked="true"
+              data-density="normal"
+              class="jn-button group/button jn-button-variant-secondary jn-button-size-sm"
+              data-slot="button"
+            >
               Normal
             </button>
           </div>
@@ -65,10 +74,24 @@
           <span class="lt-status" data-stat="selected">Selected: 3</span>
         </div>
         <div class="lt-find" role="search" aria-label="Find in grid">
-          <input type="search" aria-label="Find" value="row" />
+          <input class="jn-input" data-slot="input" type="search" aria-label="Find" value="row" />
           <span class="lt-find-count" role="status">2 of 14</span>
-          <button type="button" aria-label="Previous match">↑</button>
-          <button type="button" aria-label="Next match">↓</button>
+          <button
+            class="jn-button group/button jn-button-variant-ghost jn-button-size-icon-sm"
+            data-slot="button"
+            type="button"
+            aria-label="Previous match"
+          >
+            <svg class="lucide" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          </button>
+          <button
+            class="jn-button group/button jn-button-variant-ghost jn-button-size-icon-sm"
+            data-slot="button"
+            type="button"
+            aria-label="Next match"
+          >
+            <svg class="lucide" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          </button>
         </div>
         <figure class="lt-chart">
           <figcaption class="lt-chart-caption">Sales by region</figcaption>
@@ -77,34 +100,74 @@
       </div>
 
       <div id="side">
-        <div class="lt-side-bar jn-tabs group/tabs" data-orientation="vertical">
+        <div
+          class="lt-side-bar jn-tabs group/tabs"
+          data-slot="tabs"
+          data-orientation="vertical"
+          role="region"
+          aria-label="Tool panels"
+        >
           <div
-            class="lt-side-bar-tabs jn-tabs-list"
+            class="lt-side-bar-tabs jn-tabs-list group/tabs-list jn-tabs-list-variant-default"
+            data-slot="tabs-list"
+            data-variant="default"
             role="tablist"
             aria-label="Tool panels"
             aria-orientation="vertical"
           >
-            <button class="jn-tabs-trigger" role="tab" aria-selected="true" data-panel="columns">
+            <button
+              class="jn-tabs-trigger"
+              data-slot="tabs-trigger"
+              role="tab"
+              aria-selected="true"
+              data-state="active"
+              data-panel="columns"
+            >
               Columns
             </button>
             <button
               class="jn-tabs-trigger"
+              data-slot="tabs-trigger"
               role="tab"
               aria-selected="false"
+              data-state="inactive"
               data-panel="filters"
               tabindex="-1"
             >
               Filters
             </button>
           </div>
-          <div class="lt-side-bar-panel jn-tabs-content" role="tabpanel" aria-label="Columns">
-            <div class="lt-columns-panel">
+          <div
+            class="lt-side-bar-panel jn-tabs-content"
+            data-slot="tabs-content"
+            role="tabpanel"
+            aria-label="Columns"
+          >
+            <div class="lt-columns-panel" role="group" aria-label="Column tools">
               <div class="lt-columns-tree" role="tree" aria-label="Columns"></div>
               <div class="lt-drop-zone" role="group" aria-label="Row groups" data-zone="group">
                 <span class="lt-drop-zone-title" aria-hidden="true">Row groups</span>
-                <span class="lt-drop-chip"
-                  >Region <button type="button" aria-label="Remove Region">✕</button></span
-                >
+                <span
+                  class="lt-drop-chip jn-badge group/badge jn-badge-variant-secondary"
+                  data-slot="badge"
+                  role="group"
+                  aria-label="Region"
+                  tabindex="0"
+                  >Region
+                  <button
+                    class="jn-button group/button jn-button-variant-ghost jn-button-size-icon-xs"
+                    data-slot="button"
+                    type="button"
+                    aria-label="Remove Region"
+                  >
+                    <svg
+                      class="lucide"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    ></svg></button
+                ></span>
               </div>
             </div>
           </div>
@@ -115,21 +178,45 @@
         <h2 class="lt-filter-title" id="filter-title">Filter Region</h2>
         <div class="lt-filter lt-multi-filter" role="group" aria-label="Region filter">
           <div class="lt-filter lt-condition-filter" role="group" aria-label="Region condition">
-            <select class="lt-filter-op" aria-label="Condition">
-              <option>Contains</option>
-              <option>Equals</option>
-            </select>
-            <input class="lt-filter-value" type="text" aria-label="Filter value" value="Eu" />
+            <div
+              class="jn-native-select-wrapper group/native-select"
+              data-slot="native-select-wrapper"
+            >
+              <select
+                class="lt-filter-op jn-native-select"
+                aria-label="Condition"
+                data-slot="native-select"
+              >
+                <option>Contains</option>
+                <option>Equals</option>
+              </select>
+            </div>
+            <input
+              class="lt-filter-value jn-input"
+              data-slot="input"
+              type="text"
+              aria-label="Filter value"
+              value="Eu"
+            />
           </div>
           <div class="lt-filter lt-set-filter" role="group" aria-label="Region values">
             <input
-              class="lt-filter-search"
+              class="lt-filter-search jn-input"
+              data-slot="input"
               type="search"
               aria-label="Search values"
               placeholder="Search"
             />
             <label class="lt-set-filter-all">
-              <input type="checkbox" aria-label="Select all" />
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked="true"
+                data-state="checked"
+                class="jn-checkbox peer"
+                data-slot="checkbox"
+                aria-label="Select all"
+              ></button>
               <span aria-hidden="true">Select all</span>
             </label>
             <div class="lt-list-root">
@@ -149,50 +236,174 @@
 
       <form class="lt-advanced-filter" aria-label="Advanced filter">
         <div class="lt-af-group" role="group" aria-label="All of" data-path="root">
-          <select aria-label="Join">
-            <option value="and" selected>All (AND)</option>
-            <option value="or">Any (OR)</option>
-          </select>
+          <div
+            class="jn-native-select-wrapper group/native-select"
+            data-slot="native-select-wrapper"
+          >
+            <select aria-label="Join" class="jn-native-select" data-slot="native-select">
+              <option value="and" selected>All (AND)</option>
+              <option value="or">Any (OR)</option>
+            </select>
+          </div>
           <div class="lt-af-condition" role="group" aria-label="Condition" data-path="root.0">
-            <select aria-label="Column">
-              <option>Region</option>
-            </select>
-            <select aria-label="Condition">
-              <option>Equals</option>
-            </select>
-            <input type="text" aria-label="Value" value="Europe" />
-            <button type="button" aria-label="Remove condition">✕</button>
+            <div
+              class="jn-native-select-wrapper group/native-select"
+              data-slot="native-select-wrapper"
+            >
+              <select aria-label="Column" class="jn-native-select" data-slot="native-select">
+                <option>Region</option>
+              </select>
+            </div>
+            <div
+              class="jn-native-select-wrapper group/native-select"
+              data-slot="native-select-wrapper"
+            >
+              <select aria-label="Condition" class="jn-native-select" data-slot="native-select">
+                <option>Equals</option>
+              </select>
+            </div>
+            <input
+              class="jn-input"
+              data-slot="input"
+              type="text"
+              aria-label="Value"
+              value="Europe"
+            />
+            <button
+              class="jn-button group/button jn-button-variant-ghost jn-button-size-icon-sm"
+              data-slot="button"
+              type="button"
+              aria-label="Remove condition"
+            >
+              <svg
+                class="lucide"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              ></svg>
+            </button>
           </div>
           <div class="lt-af-group" role="group" aria-label="Any of" data-path="root.1">
-            <select aria-label="Join">
-              <option value="and">All (AND)</option>
-              <option value="or" selected>Any (OR)</option>
-            </select>
+            <div
+              class="jn-native-select-wrapper group/native-select"
+              data-slot="native-select-wrapper"
+            >
+              <select aria-label="Join" class="jn-native-select" data-slot="native-select">
+                <option value="and">All (AND)</option>
+                <option value="or" selected>Any (OR)</option>
+              </select>
+            </div>
             <div class="lt-af-condition" role="group" aria-label="Condition" data-path="root.1.0">
-              <select aria-label="Column">
-                <option>Total</option>
-              </select>
-              <select aria-label="Condition">
-                <option>Between</option>
-              </select>
-              <input type="number" aria-label="Value" value="10" />
-              <input type="number" aria-label="Value to" value="99" />
-              <button type="button" aria-label="Remove condition">✕</button>
+              <div
+                class="jn-native-select-wrapper group/native-select"
+                data-slot="native-select-wrapper"
+              >
+                <select aria-label="Column" class="jn-native-select" data-slot="native-select">
+                  <option>Total</option>
+                </select>
+              </div>
+              <div
+                class="jn-native-select-wrapper group/native-select"
+                data-slot="native-select-wrapper"
+              >
+                <select aria-label="Condition" class="jn-native-select" data-slot="native-select">
+                  <option>Between</option>
+                </select>
+              </div>
+              <input
+                class="jn-input"
+                data-slot="input"
+                type="number"
+                aria-label="Value"
+                value="10"
+              />
+              <input
+                class="jn-input"
+                data-slot="input"
+                type="number"
+                aria-label="Value to"
+                value="99"
+              />
+              <button
+                class="jn-button group/button jn-button-variant-ghost jn-button-size-icon-sm"
+                data-slot="button"
+                type="button"
+                aria-label="Remove condition"
+              >
+                <svg
+                  class="lucide"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                ></svg>
+              </button>
             </div>
             <div class="lt-af-actions">
-              <button type="button" data-action="add-condition">Add condition</button>
-              <button type="button" data-action="add-group" disabled>Add group</button>
-              <button type="button" data-action="remove">Remove group</button>
+              <button
+                class="jn-button group/button jn-button-variant-outline jn-button-size-sm"
+                data-slot="button"
+                type="button"
+                data-action="add-condition"
+              >
+                Add condition
+              </button>
+              <button
+                class="jn-button group/button jn-button-variant-outline jn-button-size-sm"
+                data-slot="button"
+                type="button"
+                data-action="add-group"
+                disabled
+              >
+                Add group
+              </button>
+              <button
+                class="jn-button group/button jn-button-variant-ghost jn-button-size-sm"
+                data-slot="button"
+                type="button"
+                data-action="remove"
+              >
+                Remove group
+              </button>
             </div>
           </div>
           <div class="lt-af-actions">
-            <button type="button" data-action="add-condition">Add condition</button>
-            <button type="button" data-action="add-group">Add group</button>
+            <button
+              class="jn-button group/button jn-button-variant-outline jn-button-size-sm"
+              data-slot="button"
+              type="button"
+              data-action="add-condition"
+            >
+              Add condition
+            </button>
+            <button
+              class="jn-button group/button jn-button-variant-outline jn-button-size-sm"
+              data-slot="button"
+              type="button"
+              data-action="add-group"
+            >
+              Add group
+            </button>
           </div>
         </div>
         <div class="lt-af-footer">
-          <button type="submit" data-action="apply">Apply</button>
-          <button type="button" data-action="clear">Clear</button>
+          <button
+            class="jn-button group/button jn-button-variant-default jn-button-size-default"
+            data-slot="button"
+            type="submit"
+            data-action="apply"
+          >
+            Apply
+          </button>
+          <button
+            class="jn-button group/button jn-button-variant-outline jn-button-size-default"
+            data-slot="button"
+            type="button"
+            data-action="clear"
+          >
+            Clear
+          </button>
         </div>
       </form>
     </main>
@@ -217,7 +428,7 @@
         { id: 'city', label: 'City', level: 2, checked: 'false' },
         { id: 'total', label: 'Total', level: 1, checked: 'true' },
       ]
-      const marks = { true: '☑', false: '☐', mixed: '◩' }
+      const states = { true: 'checked', false: 'unchecked', mixed: 'indeterminate' }
       nodes.forEach((n, i) => {
         const item = el('div', 'lt-columns-item', {
           role: 'treeitem',
@@ -229,8 +440,12 @@
           'data-column-id': n.id,
         })
         item.append(
-          Object.assign(el('span', 'lt-columns-check', { 'aria-hidden': 'true' }), {
-            textContent: marks[n.checked],
+          el('span', 'lt-columns-check jn-checkbox peer', {
+            'aria-hidden': 'true',
+            role: 'checkbox',
+            'aria-checked': n.checked,
+            'data-state': states[n.checked],
+            'data-slot': 'checkbox',
           }),
           Object.assign(el('span', 'lt-columns-label'), { textContent: n.label }),
         )

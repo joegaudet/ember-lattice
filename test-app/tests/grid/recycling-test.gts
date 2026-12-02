@@ -71,7 +71,12 @@ module('Grid | row recycling', function (hooks) {
     const reused = bodyRows().filter(r => elements.has(r))
     assert.strictEqual(reused.length, elements.size, 'the slots reuse all their row elements')
     const row = find(`.lt-row[aria-rowindex="${50_000 + 2}"]`)!
-    assert.dom(row).hasAttribute('data-row-id', 'r50000').hasAttribute('data-slot')
+    // `data-lt-slot`, not `data-slot`: Joinery's preflight matches `[data-slot]` (research S13).
+    assert
+      .dom(row)
+      .hasAttribute('data-row-id', 'r50000')
+      .hasAttribute('data-lt-slot')
+      .doesNotHaveAttribute('data-slot')
     const rect = row.getBoundingClientRect()
     const body = find('.lt-scroller')!.getBoundingClientRect()
     assert.true(rect.top >= body.top - 1 && rect.bottom <= body.bottom + 1, 'the row is in view')

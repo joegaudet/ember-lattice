@@ -95,20 +95,28 @@ const columns: Array<ColumnDef<typeof editFeatures, Item>> = [
   { id: 'code', header: 'Code', accessorFn: (item: Item) => item.id.toUpperCase() },
 ]
 
-/** The columns, with popup edit for the given column IDs. */
-const withPopup = (popup: readonly string[]) =>
-  columns.map(def =>
-    def.id && popup.includes(def.id)
-      ? { ...def, meta: { lattice: { ...def.meta?.lattice, editMode: 'popup' as const } } }
-      : def,
-  )
+type Trigger = 'singleClick' | 'doubleClick' | 'none'
+
+/** The columns, with popup edit and an edit trigger for the given column IDs. */
+const withOptions = (popup: readonly string[], trigger: Partial<Record<string, Trigger>>) =>
+  columns.map(def => {
+    const id = def.id ?? ''
+    if (!popup.includes(id) && !trigger[id]) return def
+    const lattice = { ...def.meta?.lattice }
+    if (popup.includes(id)) lattice.editMode = 'popup'
+    if (trigger[id]) lattice.editTrigger = trigger[id]
+    return { ...def, meta: { lattice } }
+  })
 
 /** A table and its data. `onCellEdit` writes the value into the data. */
-export function makeEditTable(count = 5, options: { popup?: readonly string[] } = {}) {
+export function makeEditTable(
+  count = 5,
+  options: { popup?: readonly string[]; trigger?: Partial<Record<string, Trigger>> } = {},
+) {
   let data = items(count)
   const table = constructTable({
     features: editFeatures,
-    columns: withPopup(options.popup ?? []),
+    columns: withOptions(options.popup ?? [], options.trigger ?? {}),
     data,
     getRowId: (item: Item) => item.id,
     autoResetCellSelection: false,

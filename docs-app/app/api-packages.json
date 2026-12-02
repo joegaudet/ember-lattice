@@ -10,5 +10,6 @@
   "@ember-lattice/ui",
   "@ember-lattice/export",
   "@ember-lattice/charts",
+  "@ember-lattice/marquetry",
   "@ember-lattice/test-support"
 ]

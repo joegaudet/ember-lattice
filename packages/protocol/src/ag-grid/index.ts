@@ -9,6 +9,7 @@ import {
   isUndefined,
 } from '@sindresorhus/is'
 import { LIMITS } from '../limits'
+import { GROUP_COUNT_KEY } from '../types'
 import type {
   Aggregate,
   AggregateFn,
@@ -34,6 +35,11 @@ export interface FromAgGridOptions {
   columns?: AllowList
   /** Match the AG Grid `inRangeInclusive` filter param. Default false: `inRange` excludes both ends. */
   inRangeInclusive?: boolean
+  /**
+   * The AG Grid `treeData` option (ADR 0022). `groupKeys` become `tree.keys`, typed by the key
+   * column of `columns`. `rowGroupCols` must be empty.
+   */
+  treeData?: boolean
 }
 
 type Rec = Record<string, unknown>
@@ -85,8 +91,11 @@ export function fromAgGrid(
   const ids = (k: string) =>
     arr(get(r, k) ?? [], k).map((c, i) => str(rec(c, `${k}[${i}]`)['id'], `${k}[${i}].id`))
   const by = ids('rowGroupCols')
+  const tree = options.treeData === true
+  if (tree && by.length > 0) fail('tree data has no row group columns')
+  const keyColumn = (options.columns ?? []).find(c => c.key === true)?.name ?? ''
   const keys = arr(get(r, 'groupKeys') ?? [], 'groupKeys').map((k, i) =>
-    t.coerce(by[i] ?? '', str(k, `groupKeys[${i}]`)),
+    t.coerce(tree ? keyColumn : (by[i] ?? ''), str(k, `groupKeys[${i}]`)),
   )
   const values: Aggregate[] = arr(get(r, 'valueCols') ?? [], 'valueCols').map((c, i) => {
     const o = rec(c, `valueCols[${i}]`)
@@ -112,10 +121,11 @@ export function fromAgGrid(
     range: { start: startRow as number, end: endRow as number },
     sort,
     filter: t.filterModel(get(r, 'filterModel')),
-    group: { by, keys },
+    group: { by, keys: tree ? [] : keys },
     aggregate: pivot ? [] : values,
   }
   if (pivot) out.pivot = { by: pivotBy, values }
+  if (tree) out.tree = { keys }
   return out
 }
 
@@ -309,6 +319,23 @@ function all(op: 'and' | 'or', nodes: (FilterNode | null)[]): FilterNode | null 
   const list = nodes.filter((n): n is FilterNode => n !== null)
   if (list.length === 0) return null
   return list.length === 1 ? list[0]! : { op, nodes: list }
+}
+
+/**
+ * The AG Grid grid options for server-side tree data over a Lattice server (ADR 0022). A row
+ * with `$count > 0` has children. Its group key is the row key, as a string.
+ */
+export function agGridTree(key: string) {
+  const count = (row: Record<string, unknown>) => {
+    const n = row[GROUP_COUNT_KEY]
+    return isNumber(n) ? n : 0
+  }
+  return {
+    treeData: true as const,
+    isServerSideGroup: (row: Record<string, unknown>) => count(row) > 0,
+    getServerSideGroupKey: (row: Record<string, unknown>) => String(row[key]),
+    getChildCount: count,
+  }
 }
 
 /**

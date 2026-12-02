@@ -26,6 +26,15 @@ export const COLLAB_LIMITS = {
   maxId: 64,
 }
 
+/**
+ * An op on the wire: a `SheetOp` (the engine ops), or a model op that the engine does not see.
+ * `freeze` keeps the counts of frozen rows and columns; 0 and 0 removes the panes.
+ */
+export type CollabOp =
+  | SheetOp
+  | { type: 'setNote'; sheet: string; row: string; col: string; note: string | null }
+  | { type: 'freeze'; sheet: string; rows: number; cols: number }
+
 /** A cell, a selection or a cell in edit mode, as presence. */
 export interface Presence {
   cursor: CellRef | null
@@ -51,7 +60,7 @@ export type ClientMessage =
       clientId: string
       opId: string
       baseSeq: number
-      ops: SheetOp[]
+      ops: CollabOp[]
     }
   | ({ v: 1; type: 'presence'; docId: string } & Presence)
 
@@ -64,6 +73,7 @@ export interface CollabCell {
   computed?: CellValue
   format?: string
   style?: string
+  note?: string
 }
 
 export interface CollabArea {
@@ -79,6 +89,8 @@ export interface CollabDoc {
     cols: string[]
     cells: CollabCell[]
     merges?: CollabArea[]
+    /** Not there when no row and no column is frozen. */
+    frozen?: { rows: number; cols: number }
   }[]
   names?: { name: string; ref: string }[]
   styles?: Record<string, CellStyle>
@@ -94,7 +106,7 @@ export type ServerMessage =
       seq: number
       clientId: string
       opId: string
-      ops: SheetOp[]
+      ops: CollabOp[]
       changes: CellChange[]
     }
   /** A submit that the server sequenced before (a resend after a reconnect). */
@@ -234,7 +246,14 @@ function sheetName(input: unknown, path: string): string {
   return s
 }
 
-function op(input: unknown, path: string): SheetOp {
+function count(input: unknown, path: string): number {
+  if (!is.safeInteger(input) || input < 0 || input > COLLAB_LIMITS.maxIds) {
+    fail(`${path} must be an integer from 0 to ${COLLAB_LIMITS.maxIds}`)
+  }
+  return input
+}
+
+function op(input: unknown, path: string): CollabOp {
   if (!is.plainObject(input)) fail(`${path} must be an object`)
   const p = (key: string) => `${path}.${key}`
   switch (input['type']) {
@@ -313,6 +332,24 @@ function op(input: unknown, path: string): SheetOp {
         type: 'renameSheet',
         id: id(o['id'], p('id')),
         name: sheetName(o['name'], p('name')),
+      }
+    }
+    case 'setNote': {
+      const o = obj(input, path, ['type', 'sheet', 'row', 'col', 'note'])
+      const note = o['note'] === null ? null : text(o['note'], p('note'), COLLAB_LIMITS.maxText)
+      return {
+        type: 'setNote',
+        ...cell({ sheet: o['sheet'], row: o['row'], col: o['col'] }, path),
+        note,
+      }
+    }
+    case 'freeze': {
+      const o = obj(input, path, ['type', 'sheet', 'rows', 'cols'])
+      return {
+        type: 'freeze',
+        sheet: id(o['sheet'], p('sheet')),
+        rows: count(o['rows'], p('rows')),
+        cols: count(o['cols'], p('cols')),
       }
     }
     default:

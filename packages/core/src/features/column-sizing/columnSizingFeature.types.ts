@@ -94,6 +94,11 @@ export interface Table_ColumnSizing {
 
 export interface ColumnDef_ColumnSizing {
   /**
+   * Lattice: the share of the free width that `applyFlexWidths` gives this column. A column
+   * with no `flex` keeps its size.
+   */
+  flex?: number
+  /**
    * Upper bound used when resolving this column's size.
    */
   maxSize?: number

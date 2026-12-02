@@ -39,6 +39,8 @@
     /* Editing (contract section 8). The dirty mark and the fill handle are 3:1 graphics. */
     --lt-dirty-mark: var(--lt-range-border);
     --lt-fill-handle: var(--lt-range-border);
+    /* The note mark (contract section 11): a red corner, as in a spreadsheet. A 3:1 graphic. */
+    --lt-note-mark: color-mix(in oklch, var(--destructive), var(--foreground) 15%);
     --lt-find-match-bg: color-mix(in oklch, var(--primary) 18%, transparent);
     /*
      * Chart series. The Joinery chart colors can be near the background (zinc --chart-1 on white

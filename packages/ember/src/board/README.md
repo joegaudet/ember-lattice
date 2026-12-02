@@ -22,17 +22,18 @@ section 2.
 
 ## Arguments
 
-| Argument        | Meaning                                                                             |
-| --------------- | ----------------------------------------------------------------------------------- |
-| `@items`        | All the items of the board.                                                         |
-| `@label`        | Required. The accessible name of the board.                                         |
-| `@getItemId`    | Required. The ID of an item.                                                        |
-| `@lanes`        | The lane keys, in order. An item with a lane key that is not here is not shown.     |
-| `@laneOf`       | The lane key of an item.                                                            |
-| `@laneLabel`    | The label of a lane. The lane title and the lane listbox use it.                    |
-| `@onMove`       | `(item, toLane, toIndex, fromLane)`. The board calls it when a card drops.          |
-| `@estimateSize` | The card height in px before the lane measures a card.                              |
-| `@cardLabel`    | `item => string`. The card name in the announcements. The default is the card text. |
+| Argument        | Meaning                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------ |
+| `@items`        | All the items of the board.                                                                            |
+| `@label`        | Required. The accessible name of the board.                                                            |
+| `@getItemId`    | Required. The ID of an item.                                                                           |
+| `@lanes`        | The lane keys, in order. An item with a lane key that is not here is not shown.                        |
+| `@laneOf`       | The lane key of an item.                                                                               |
+| `@laneLabel`    | The label of a lane. The lane title and the lane listbox use it.                                       |
+| `@onMove`       | `(item, toLane, toIndex, fromLane)`. The board calls it when a card drops.                             |
+| `@estimateSize` | The card height in px before the lane measures a card.                                                 |
+| `@cardLabel`    | `item => string`. The card name in the announcements. The default is the card text.                    |
+| `@headingLevel` | The heading level of the lane titles. Use one more than the heading above the board. The default is 3. |
 
 ## A move is an edit
 

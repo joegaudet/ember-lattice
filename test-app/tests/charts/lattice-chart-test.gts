@@ -1,15 +1,13 @@
 // LatticeChart: a chart of the rows of a table, through @ember-joinery/chart.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { findAll, render, rerender } from '@ember/test-helpers'
+import { render, rerender } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import './solid.css'
 import { LatticeChart } from '@ember-lattice/charts'
+import { ChartHarness } from '@ember-lattice/test-support'
 import { makeSalesTable } from 'test-app/charts/fixtures'
-
-// The x-axis labels, as the Joinery chart harness reads them.
-const xTicks = () =>
-  findAll('[data-test-jn-part="xAxis-labels"] text').map(t => t.textContent?.trim())
 
 module('Charts | LatticeChart', function (hooks) {
   setupRenderingTest(hooks)
@@ -29,10 +27,11 @@ module('Charts | LatticeChart', function (hooks) {
         </div>
       </template>,
     )
-    assert.dom('figure.lt-chart figcaption').hasText('Sales by month')
-    assert.deepEqual(xTicks(), ['Jan', 'Feb', 'Mar', 'Apr'])
-    assert.dom('.recharts-line').exists({ count: 2 }, 'one line for each column')
-    assert.dom('.recharts-surface title').hasText('Sales by month')
+    const chart = ChartHarness.named(ember(), 'Sales by month')
+    assert.strictEqual(await chart.caption(), 'Sales by month')
+    assert.deepEqual(await chart.xTicks(), ['Jan', 'Feb', 'Mar', 'Apr'])
+    assert.strictEqual(await chart.seriesCount('line'), 2, 'one line for each column')
+    assert.strictEqual(await chart.title(), 'Sales by month')
     await a11yAuditChecked()
   })
 
@@ -46,10 +45,11 @@ module('Charts | LatticeChart', function (hooks) {
         </div>
       </template>,
     )
-    assert.dom('.recharts-bar-rectangle').exists({ count: 4 })
+    const chart = ChartHarness.named(ember(), 'Sales')
+    assert.strictEqual(await chart.barCount(), 4)
     table.setSorting([{ id: 'sales', desc: true }])
     await rerender()
-    assert.deepEqual(xTicks(), ['Feb', 'Mar', 'Jan', 'Apr'])
+    assert.deepEqual(await chart.xTicks(), ['Feb', 'Mar', 'Jan', 'Apr'])
     await a11yAuditChecked()
   })
 
@@ -71,8 +71,9 @@ module('Charts | LatticeChart', function (hooks) {
         </div>
       </template>,
     )
-    assert.deepEqual(xTicks(), ['Jan', 'Mar'], 'in table order')
-    assert.dom('.recharts-area').exists({ count: 1 })
+    const chart = ChartHarness.named(ember(), 'Cost')
+    assert.deepEqual(await chart.xTicks(), ['Jan', 'Mar'], 'in table order')
+    assert.strictEqual(await chart.seriesCount('area'), 1)
     await a11yAuditChecked()
   })
 })

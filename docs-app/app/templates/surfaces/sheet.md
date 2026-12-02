@@ -1,17 +1,81 @@
 # Sheet
 
-The `Sheet` surface is a spreadsheet: A1 headers, a formula bar, sheet tabs, frozen panes and a
-fill handle. **It is not released yet.** It is part of milestone M10.
+`LatticeSheet` is a spreadsheet: A1 headers, a formula bar with function help, sheet tabs,
+frozen panes, merges and notes. It is a `LatticeGrid` in the `sheet` preset, so it has the grid
+keyboard and range selection.
 
-These parts exist now:
+The example runs IronCalc in a worker. Edit a price or a count: the totals and the sum change.
 
-- `@ember-lattice/sheet`: the model. It has sparse cells, references by ID, number formats,
-  merges, conditional formats, data validation, notes and named ranges.
-- `@ember-lattice/formula`: the formula seam. It parses A1 and R1C1 references, and it stores
-  each reference by row, column and sheet ID. A reference stays correct when rows and columns
-  move.
-- `@ember-lattice/formula-ironcalc`: the IronCalc engine, in WebAssembly. ADR 0006 has the
-  results: 176 of 178 common functions, and 99.81% of 71,661 formula cells match Excel.
-- `@ember-lattice/collab`: the op log client, presence and cursors, for a shared sheet.
+<Example @name="surfaces-sheet" @title="A sheet with formulas" @fullWidth={{true}} />
 
-The surface itself, its examples and its guide page come with the release.
+## The parts
+
+| Package                           | Use                                                                                                                       |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `@ember-lattice/sheet`            | The `Workbook` model: sparse cells, number formats, merges, conditional formats, data validation, notes and named ranges. |
+| `@ember-lattice/sheet/surface`    | `LatticeSheet`, and `sheetCellEdit` for the `EditController`.                                                             |
+| `@ember-lattice/formula`          | The `FormulaEngine` seam. It parses A1 and R1C1 references for the editor, and stores them by row, column and sheet ID.   |
+| `@ember-lattice/formula-ironcalc` | The IronCalc engine (WebAssembly), in the page or in a worker (`createWorkerEngine`).                                     |
+| `@ember-lattice/collab`           | `CollabSession`: a shared sheet with presence, cursors and selections.                                                    |
+
+Install them:
+
+```bash
+pnpm add @ember-lattice/sheet @ember-lattice/formula @ember-lattice/formula-ironcalc @ember-lattice/editing
+```
+
+## References by ID
+
+A formula in a `WorkbookDoc` names its cells as `{{column,row}}`, by ID. A range is
+`{{c4,r2:c4,r6}}`. The formula bar shows A1 references. Because the stored reference is an ID, it
+stays correct when rows and columns move.
+
+## IronCalc
+
+IronCalc is an MIT formula engine in WebAssembly. ADR 0006 has the results: 176 of 178 common
+functions, and 99.81% of 71,661 formula cells match Excel. Load it in a worker, so a recalc
+never blocks the page. ADR 0017 measured 100,000 formula cells: a median of 83 ms from an edit
+to the paint, with no long task.
+
+IronCalc recalculates the full workbook on each edit. Load a large sheet from a snapshot, not
+cell by cell.
+
+## Keyboard and screen readers
+
+The sheet is a group with the name of its grid. Ctrl+D (Cmd+D on a Mac) copies the top row of the
+selection into the rows below it. Ctrl+R copies the first column into the columns to its right.
+With one row or one column selected, the source is the row above or the column to the left. A
+formula moves as it does with the fill handle. A fill is one undo step.
+
+The cell editor has the cell address as its name. A cell with a value that breaks a validation
+has `aria-invalid`, and its description is the validation note. The marks of other users are in
+the cell description too, for example "Locked: Ann is editing this cell."
+
+## Collaboration
+
+Give the sheet a `CollabSession` as `@collab`. The server keeps an op log for each document, and
+it sends each op to every client. A client shows its own edit at once, then rebases it on the
+server ops. Each user has a colour, a cursor and a selection. A paste or a fill is one
+undo step for the session. The Node, Rails and Python servers
+each have a doc server. See [the collaborative sheet demo](/demos/collab-sheet.md).
+
+## Testing
+
+`@ember-lattice/test-support` has `SheetHarness`. Find the sheet by the name of its grid
+(`@label`). A cell is an A1 ref, as the user sees it. The harness reads the formula bar, the
+function list, the tabs, the merges, the notes, the validation marks and the marks of other
+users. It types into the editor, fills from the keyboard and pastes, as a user does.
+
+```ts
+import { ember } from '@harnessed-ts/ember'
+import { SheetHarness } from '@ember-lattice/test-support'
+
+const sheet = SheetHarness.named(ember(), 'Budget')
+await sheet.edit('C2', '5')
+assert.strictEqual(await sheet.text('D2'), '200.00')
+await sheet.select('B1')
+assert.strictEqual(await sheet.formula(), '=A1*2')
+await sheet.switchTo('Data')
+```
+
+The engine calculates async. Wait for the engine before you read a cell that it changes.

@@ -2,16 +2,16 @@
 // editable column over the row, one undo step).
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { fillIn, find, findAll, focus, render, triggerKeyEvent } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
+import { GridEditHarness, RowEditorHarness } from '@ember-lattice/test-support'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { EditController } from '@ember-lattice/editing'
 import { makeEditTable } from 'test-app/editing/fixtures'
 
-const cell = (row: number, column: string) =>
-  find(`.lt-body .lt-row[aria-rowindex="${row + 2}"] > [data-column-id="${column}"]`)!
-const field = (column: string) =>
-  `.lt-overlay .lt-row-editor [data-column-id="${column}"] .fw-control`
+const grid = () => GridEditHarness.named(ember(), 'Items')
+const rowEditor = () => RowEditorHarness.any(ember())
 
 module('Editing | popup and row edit', function (hooks) {
   setupRenderingTest(hooks)
@@ -24,17 +24,16 @@ module('Editing | popup and row edit', function (hooks) {
         <LatticeGrid @table={{table}} @label="Items" @rowHeight={{32}} @editing={{editing}} />
       </template>,
     )
-    await focus(cell(1, 'name'))
-    await triggerKeyEvent(cell(1, 'name'), 'keydown', 'Enter')
-    const editor = find('.lt-overlay .lt-editor')!
-    assert.dom(editor).hasAttribute('data-lt-edit-mode', 'popup')
-    const a = editor.getBoundingClientRect()
-    const b = cell(1, 'name').getBoundingClientRect()
-    assert.true(Math.abs(a.top - b.bottom) < 1, 'it is under the cell')
-    assert.true(Math.abs(a.left - b.left) < 1, 'it starts at the cell')
-    await fillIn('.lt-overlay .lt-editor .fw-control', 'Bolt')
-    await triggerKeyEvent('.lt-overlay .lt-editor .fw-control', 'keydown', 'Enter')
-    assert.dom(cell(1, 'name')).hasText('Bolt')
+    const g = grid()
+    await g.openEditor(1, 'name')
+    assert.strictEqual(await g.editorMode(), 'popup')
+    const a = await g.editorBounds()
+    const b = await g.cell(1, 'name').self.boundingBox()
+    assert.true(Math.abs(a.y - (b.y + b.height)) < 1, 'it is under the cell')
+    assert.true(Math.abs(a.x - b.x) < 1, 'it starts at the cell')
+    await g.editor('name').fill('Bolt')
+    await g.editor('name').press('Enter')
+    assert.strictEqual(await g.cell(1, 'name').text(), 'Bolt')
     await a11yAuditChecked()
   })
 
@@ -46,28 +45,25 @@ module('Editing | popup and row edit', function (hooks) {
         <LatticeGrid @table={{table}} @label="Items" @rowHeight={{32}} @editing={{editing}} />
       </template>,
     )
-    await focus(cell(0, 'qty'))
-    await triggerKeyEvent(cell(0, 'qty'), 'keydown', 'Enter')
-    assert.dom('.lt-overlay .lt-row-editor').hasAttribute('role', 'group')
-    assert.dom('.lt-overlay .lt-row-editor').hasAria('label', 'Edit row 1')
-    assert.strictEqual(
-      findAll('.lt-row-editor .lt-row-editor-field').length,
-      5,
-      'the editable columns',
-    )
-    assert.dom(field('qty')).isFocused('the field of the cell has the focus')
-    assert.dom(field('name')).hasValue('Item 0').hasAria('label', 'Name')
-    const a = find('.lt-row-editor')!.getBoundingClientRect()
-    const b = cell(0, 'name').getBoundingClientRect()
-    assert.true(Math.abs(a.top - b.top) < 1 && Math.abs(a.left - b.left) < 1, 'over the row')
-    await fillIn(field('name'), 'Bolt')
-    await fillIn(field('qty'), '7')
-    await triggerKeyEvent(field('qty'), 'keydown', 'Enter')
-    assert.dom('.lt-row-editor').doesNotExist('it closes')
+    const g = grid()
+    const row = rowEditor()
+    await g.openEditor(0, 'qty')
+    assert.strictEqual(await row.count(), 1, 'a group named Edit row 1')
+    assert.strictEqual(await RowEditorHarness.named(ember(), 'Edit row 1').count(), 1)
+    assert.strictEqual((await row.fieldNames()).length, 5, 'the editable columns')
+    assert.strictEqual(await row.focusedField(), 'Qty', 'the field of the cell has the focus')
+    assert.strictEqual(await row.field('Name').inputValue(), 'Item 0')
+    const a = await row.self.boundingBox()
+    const b = await g.cell(0, 'name').self.boundingBox()
+    assert.true(Math.abs(a.y - b.y) < 1 && Math.abs(a.x - b.x) < 1, 'over the row')
+    await row.fill('Name', 'Bolt')
+    await row.fill('Qty', '7')
+    await row.save('Qty')
+    assert.strictEqual(await row.count(), 0, 'it closes')
     assert.strictEqual(data()[0]!.name, 'Bolt')
     assert.strictEqual(data()[0]!.qty, 7)
-    assert.dom(cell(1, 'qty')).isFocused('the focus moves down')
-    await triggerKeyEvent(cell(1, 'qty'), 'keydown', 'Z', { ctrlKey: true })
+    assert.true(await g.isFocused(1, 'qty'), 'the focus moves down')
+    await g.undo()
     assert.strictEqual(data()[0]!.name, 'Item 0', 'one undo restores the row')
     assert.strictEqual(data()[0]!.qty, 10)
     await a11yAuditChecked()
@@ -81,18 +77,19 @@ module('Editing | popup and row edit', function (hooks) {
         <LatticeGrid @table={{table}} @label="Items" @rowHeight={{32}} @editing={{editing}} />
       </template>,
     )
-    await focus(cell(0, 'name'))
-    await triggerKeyEvent(cell(0, 'name'), 'keydown', 'Enter')
-    await fillIn(field('name'), 'Bolt')
-    await triggerKeyEvent(field('name'), 'keydown', 'Escape')
-    assert.dom('.lt-row-editor').doesNotExist()
+    const g = grid()
+    const row = rowEditor()
+    await g.openEditor(0, 'name')
+    await row.fill('Name', 'Bolt')
+    await row.cancel('Name')
+    assert.strictEqual(await row.count(), 0)
     assert.strictEqual(data()[0]!.name, 'Item 0', 'nothing is written')
-    assert.dom(cell(0, 'name')).isFocused()
-    await triggerKeyEvent(cell(0, 'name'), 'keydown', 'Enter')
-    await fillIn(field('name'), '')
-    await triggerKeyEvent(field('name'), 'keydown', 'Enter')
-    assert.dom('.lt-row-editor').exists('a bad value keeps it open')
-    assert.dom('.lt-row-editor [role="alert"]').hasText('Name: A name is required')
+    assert.true(await g.isFocused(0, 'name'))
+    await g.press('Enter')
+    await row.fill('Name', '')
+    await row.save('Name')
+    assert.strictEqual(await row.count(), 1, 'a bad value keeps it open')
+    assert.deepEqual(await row.errors(), ['Name: A name is required'])
     await a11yAuditChecked()
   })
 })

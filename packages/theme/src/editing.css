@@ -5,9 +5,9 @@
 @layer lattice {
   /*
    * The position context of the fill handle and the dirty mark. Pinned cells are sticky, and
-   * sticky is a position context too, so they keep it.
+   * sticky is a position context too, so they keep it. A full-width cell is sticky too.
    */
-  :where(.lt-cell:not([data-pinned])) {
+  :where(.lt-cell:not([data-pinned], .lt-full-width-cell)) {
     position: relative;
   }
 
@@ -70,15 +70,27 @@
     outline: 2px solid var(--lt-focus-ring);
   }
   /*
-   * The control fills the cell: its min-block-size is the inline min-height of the editor.
-   * shortcut: this reaches the control and one wrapper level; a deeper wrapper needs its own rule.
+   * The control fills the cell: its min-block-size is the cell height, which the Grid sets as
+   * `--lt-editor-block-size` on the editor. A custom property reaches a control in any wrapper.
+   * Without it, the control inherits the min-height of its parent.
    */
   :where(.lt-editor > :not(.lt-editor-error), .lt-editor :is(input, select, textarea)) {
     box-sizing: border-box;
     inline-size: 100%;
     block-size: 0;
-    min-block-size: inherit;
+    min-block-size: var(--lt-editor-block-size, inherit);
     margin: 0;
+  }
+  /*
+   * A popup editor can be larger than the cell (a calendar, a tag input): its control keeps its
+   * own size, border and padding.
+   */
+  :where(.lt-editor[data-lt-edit-mode='popup'] > :not(.lt-editor-error)) {
+    block-size: auto;
+  }
+  :where(.lt-editor[data-lt-edit-mode='popup']) {
+    padding: 0.25rem;
+    border-radius: 6px;
   }
   /* The editor ring shows the focus, so the control has no border and no ring of its own. */
   :where(.lt-editor :is(input, select, textarea)) {

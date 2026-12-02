@@ -12,6 +12,7 @@ import type { TableOptions_ColumnGrouping } from '../features/column-grouping/co
 import type { TableOptions_ColumnOrdering } from '../features/column-ordering/columnOrderingFeature.types.ts'
 import type { TableOptions_ColumnPinning } from '../features/column-pinning/columnPinningFeature.types.ts'
 import type { TableOptions_ColumnResizing } from '../features/column-resizing/columnResizingFeature.types.ts'
+import type { TableOptions_ColumnPivoting } from '../features/column-pivoting/columnPivotingFeature.types.ts'
 import type { TableOptions_ColumnSizing } from '../features/column-sizing/columnSizingFeature.types.ts'
 import type { TableOptions_ColumnVisibility } from '../features/column-visibility/columnVisibilityFeature.types.ts'
 import type { TableOptions_GlobalFiltering } from '../features/global-filtering/globalFilteringFeature.types.ts'
@@ -66,6 +67,7 @@ export interface TableOptions_FeatureMap<
   columnGroupingFeature: TableOptions_ColumnGrouping
   columnOrderingFeature: TableOptions_ColumnOrdering
   columnPinningFeature: TableOptions_ColumnPinning
+  columnPivotingFeature: TableOptions_ColumnPivoting
   columnResizingFeature: TableOptions_ColumnResizing
   columnSizingFeature: TableOptions_ColumnSizing
   columnVisibilityFeature: TableOptions_ColumnVisibility
@@ -85,6 +87,7 @@ type TableOptions_StockFeatureKeys =
   | 'columnGroupingFeature'
   | 'columnOrderingFeature'
   | 'columnPinningFeature'
+  | 'columnPivotingFeature'
   | 'columnResizingFeature'
   | 'columnSizingFeature'
   | 'columnVisibilityFeature'
@@ -142,6 +145,7 @@ export type TableOptions_All<
       TableOptions_ColumnGrouping &
       TableOptions_ColumnOrdering &
       TableOptions_ColumnPinning &
+      TableOptions_ColumnPivoting &
       TableOptions_ColumnResizing &
       TableOptions_ColumnSizing &
       TableOptions_ColumnVisibility &

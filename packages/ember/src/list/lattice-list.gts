@@ -6,11 +6,14 @@ import { cached, tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { registerDestructor } from '@ember/destroyable'
 import type Owner from '@ember/owner'
+import { getOwner } from '@ember/owner'
 import { guidFor } from '@ember/object/internals'
 import { htmlSafe } from '@ember/template'
 import type { SafeString } from '@ember/template'
 import { modifier } from 'ember-modifier'
 import is from '@sindresorhus/is'
+import { latticeLocale } from '@ember-lattice/core'
+import type { LatticeLocale, LatticeLocaleTextOverride } from '@ember-lattice/core'
 import { VirtualScroll, VirtualizerState, defaultRangeExtractor } from '@ember-lattice/virtual'
 import type { Range, VirtualizerStateOptions } from '@ember-lattice/virtual'
 import { Typeahead, getNextMatch, isTypeaheadKey } from '@ember-joinery/primitives/typeahead'
@@ -57,6 +60,8 @@ export interface LatticeListSignature<T> {
     onLoadMore?: () => unknown
     /** Called when the start of the list comes into range. One call at a time. */
     onLoadPrevious?: () => unknown
+    /** Locale text that replaces the owner text and the English defaults for this list (ADR 0024). */
+    localeText?: LatticeLocaleTextOverride
   }
   Blocks: { default: [item: T, index: number] }
 }
@@ -102,6 +107,11 @@ export default class LatticeList<T> extends Component<LatticeListSignature<T>> {
   constructor(owner: Owner, args: LatticeListSignature<T>['Args']) {
     super(owner, args)
     registerDestructor(this, () => this.typeahead.dispose())
+  }
+
+  /** The locale text of this component (ADR 0024): `@localeText`, then the owner text. */
+  @cached get l(): LatticeLocale {
+    return latticeLocale(getOwner(this), this.args.localeText)
   }
 
   get role(): ListRole {
@@ -577,10 +587,12 @@ export default class LatticeList<T> extends Component<LatticeListSignature<T>> {
       </div>
       {{! The loading row is outside the role element: role=status is not an allowed child of a list. }}
       {{#if this.loadingStart}}
-        <div class='lt-list-loading' role='status' data-edge='start'>Loading…</div>
+        <div class='lt-list-loading' role='status' data-edge='start'>{{this.l.t
+            'list.loading'
+          }}</div>
       {{/if}}
       {{#if this.loadingEnd}}
-        <div class='lt-list-loading' role='status' data-edge='end'>Loading…</div>
+        <div class='lt-list-loading' role='status' data-edge='end'>{{this.l.t 'list.loading'}}</div>
       {{/if}}
     </div>
   </template>

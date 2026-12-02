@@ -14,6 +14,22 @@ row model. Give each column a `sortFn` and a `filterFn` by name.
 - `column.setFilterValue(value)` sets the filter of a column. The filter UIs of
   `@ember-lattice/ui` write it for you. Read [Grid UI](/features/grid-ui.md).
 
+## External filter and notes
+
+`@externalFilter` is a function of a row. The grid shows only the rows that give `true`. When
+the function reads tracked state, the grid filters again when the state changes:
+
+```hbs
+<LatticeGrid @table={{this.table}} @label='Orders' @externalFilter={{this.isOpen}} />
+```
+
+The filter runs after the engine groups the rows, so a group row keeps its count. Pinned rows
+always show.
+
+`@notes` is an object with `noteAt(rowId, columnId)`. A cell with a note has a mark in its
+corner. Hover or focus shows the note under the cell, outside the grid, with
+`role="note"`.
+
 ## Selection
 
 Add `rowSelectionFeature` and put `selectionColumn()` first in the columns. The selection is

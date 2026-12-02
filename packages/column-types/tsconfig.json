@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": [],
+    // Node 22 has the ES2023 `Intl.NumberFormat`: it formats decimal text with no loss.
+    "lib": ["ES2022", "ES2023.Intl", "DOM", "DOM.Iterable"],
+    "emitDeclarationOnly": true
+  },
+  "include": ["src"]
+}

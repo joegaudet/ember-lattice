@@ -12,8 +12,9 @@ of that order changed too, because the board move is an edit of the data.
 
 ## What Lattice gives you
 
-- **Surfaces.** `LatticeGrid`, `LatticeList` and `LatticeBoard`. A `Sheet` surface comes later.
-  Read [Surfaces](/surfaces/grid.md).
+- **Surfaces.** `LatticeGrid`, `LatticeList`, `LatticeBoard` and `LatticeSheet`, a spreadsheet
+  with IronCalc formulas and live collaboration. Read [Surfaces](/surfaces/grid.md) and
+  [Sheet](/surfaces/sheet.md).
 - **An engine with the TanStack words.** Column defs, features, row models and state atoms, as
   in TanStack Table v9. Read [Columns](/features/columns.md) and [Rows](/features/rows.md).
 - **Data from anywhere.** Rows in memory, or rows from a server in blocks, by group or by
@@ -27,7 +28,7 @@ of that order changed too, because the board move is an edit of the data.
 
 ## Status
 
-Lattice is not released yet. Each milestone is a 0.x release. The
+Lattice is a preview. The
 [parity matrix](/migrate/parity-matrix.md) shows each AG Grid feature and its status in
 Lattice: done, partial or planned.
 

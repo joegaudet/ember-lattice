@@ -1,7 +1,8 @@
 // Sparkline cells: SVG full cells for LatticeGrid, one for each chart type.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { findAll, render } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import './solid.css'
 import { LatticeGrid } from '@ember-lattice/ember'
@@ -12,10 +13,10 @@ import {
   LineSparkline,
   sparklineLabel,
 } from '@ember-lattice/charts'
+import { SparklineHarness } from '@ember-lattice/test-support'
 import { makeSalesTable } from 'test-app/charts/fixtures'
 
-const svgs = () => findAll('.lt-body svg.lt-sparkline') as SVGSVGElement[]
-const svg = (index: number) => svgs()[index]!
+const trend = (rowIndex: number) => SparklineHarness.inCell(ember(), 'Sales', rowIndex, 'trend')
 
 module('Charts | sparkline cells', function (hooks) {
   setupRenderingTest(hooks)
@@ -27,15 +28,13 @@ module('Charts | sparkline cells', function (hooks) {
     await render(
       <template><LatticeGrid @table={{table}} @label="Sales" @rowHeight={{32}} /></template>,
     )
-    assert.strictEqual(svgs().length, 4, 'one sparkline in each row')
-    assert
-      .dom(svg(0))
-      .hasAttribute('role', 'img')
-      .hasAria('label', 'Trend: minimum 1, maximum 9, last 5')
-    assert.dom('path.lt-sparkline-line', svg(0)).exists()
-    assert.dom(svg(2)).hasAria('label', 'Trend: no data')
-    assert.dom('path', svg(2)).doesNotExist('no path without data')
-    assert.dom('circle', svg(3)).exists({ count: 1 }, 'one value shows as a dot')
+    assert.strictEqual(await SparklineHarness.all(ember()).count(), 4, 'one sparkline in each row')
+    assert.strictEqual(await trend(0).role(), 'img')
+    assert.strictEqual(await trend(0).label(), 'Trend: minimum 1, maximum 9, last 5')
+    assert.strictEqual((await trend(0).shape()).lines, 1)
+    assert.strictEqual(await trend(2).label(), 'Trend: no data')
+    assert.strictEqual((await trend(2).shape()).paths, 0, 'no path without data')
+    assert.strictEqual((await trend(3).shape()).dots, 1, 'one value shows as a dot')
     await a11yAuditChecked()
   })
 
@@ -44,8 +43,9 @@ module('Charts | sparkline cells', function (hooks) {
     await render(
       <template><LatticeGrid @table={{table}} @label="Sales" @rowHeight={{32}} /></template>,
     )
-    assert.dom('path.lt-sparkline-area', svg(0)).exists()
-    assert.dom('path.lt-sparkline-line', svg(0)).exists()
+    const shape = await trend(0).shape()
+    assert.strictEqual(shape.areas, 1)
+    assert.strictEqual(shape.lines, 1)
     await a11yAuditChecked()
   })
 
@@ -54,21 +54,18 @@ module('Charts | sparkline cells', function (hooks) {
     await render(
       <template><LatticeGrid @table={{columns}} @label="Sales" @rowHeight={{32}} /></template>,
     )
-    assert.dom('rect', svg(0)).exists({ count: 5 })
-    const negative = [...svg(1).querySelectorAll('rect')]
+    assert.strictEqual((await trend(0).shape()).rects.length, 5)
+    const negative = (await trend(1).shape()).rects
     assert.strictEqual(negative.length, 3)
-    assert.true(
-      Number(negative[0]!.getAttribute('y')) >= Number(negative[1]!.getAttribute('y')),
-      'a negative column hangs below the zero line',
-    )
-    assert.dom(svg(0)).hasAria('label', 'Trend: minimum 1, maximum 9, last 5')
+    assert.true(negative[0]! >= negative[1]!, 'a negative column hangs below the zero line')
+    assert.strictEqual(await trend(0).label(), 'Trend: minimum 1, maximum 9, last 5')
     await a11yAuditChecked()
 
     const bars = makeSalesTable(BarSparkline)
     await render(
       <template><LatticeGrid @table={{bars}} @label="Sales" @rowHeight={{32}} /></template>,
     )
-    assert.dom('rect', svg(0)).exists({ count: 5 })
+    assert.strictEqual((await trend(0).shape()).rects.length, 5)
     await a11yAuditChecked()
   })
 
@@ -90,7 +87,7 @@ module('Charts | sparkline cells', function (hooks) {
     void document.body.offsetHeight
     const ms = Math.round(performance.now() - start)
     console.log(`Charts sparkline perf ${JSON.stringify({ cells: 1000, points: 20, ms })}`)
-    assert.strictEqual(findAll('svg.lt-sparkline').length, 1000)
+    assert.strictEqual(await SparklineHarness.all(ember()).count(), 1000)
     assert.true(ms < 2000, `1,000 cells in ${ms} ms`)
     await a11yAuditChecked()
   })

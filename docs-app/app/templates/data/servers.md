@@ -10,8 +10,6 @@ suite and follow the same rules:
 5. Use keyset paging when the request has a cursor.
 6. Count only when the request asks for it, or for the last page.
 
-All three are not released yet.
-
 ## Node
 
 `@ember-lattice/server` uses Kysely, for Postgres, SQLite and MySQL.
@@ -91,5 +89,6 @@ The source can be a `Table` or a `Select`. Use a `Select` to limit the rows that
 
 ## A live demo server
 
-The plan puts a live demo server on the Rails gem, with data that resets every hour. That
-server does not exist yet. The examples in this guide answer each request in the page, with the reference evaluator.
+The guide has no hosted server (ADR 0025). The examples and [the demos](/demos/every-collection.md)
+answer each request in the page: the real protocol code (`parseRowsRequest` and the reference
+`evaluate`) runs in a Web Worker.

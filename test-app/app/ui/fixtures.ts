@@ -6,6 +6,7 @@ import {
   columnGroupingFeature,
   columnOrderingFeature,
   columnPinningFeature,
+  columnPivotingFeature,
   columnSizingFeature,
   columnVisibilityFeature,
   constructTable,
@@ -144,3 +145,15 @@ export function makeOrders(
 }
 
 export type OrderTable = ReturnType<typeof makeOrders>
+
+export const pivotFeatures = tableFeatures({ ...features, columnPivotingFeature })
+
+/** The orders with the client pivot feature (`columnPivoting` state). */
+export function makePivotOrders(rowCount: number) {
+  return constructTable({
+    features: pivotFeatures,
+    columns: orderColumns() as Array<ColumnDef<typeof pivotFeatures, Order>>,
+    data: Array.from({ length: rowCount }, (_, i) => order(i)),
+    getRowId: (row: Order) => `o${row.id}`,
+  })
+}

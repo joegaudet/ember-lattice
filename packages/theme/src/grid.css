@@ -310,6 +310,90 @@
     }
   }
 
+  /* Row features (ADR 0018). Floating rows (sticky groups, pinned rows) cover the rows under them. */
+  :where(.lt-body .lt-row[data-sticky], .lt-body .lt-row[data-row-pinned]) {
+    box-shadow: 0 1px 0 var(--lt-border-color);
+  }
+  :where(.lt-body .lt-row[data-row-pinned]) {
+    --_lt-row-bg: color-mix(in oklch, var(--lt-header-bg) 50%, var(--lt-bg));
+  }
+  /* The detail toggle has its own aria-expanded (a disclosure button). */
+  :where(.lt-detail-toggle[aria-expanded='true'])::before {
+    transform: rotate(calc(45deg * var(--_lt-turn)));
+  }
+  :where(.lt-full-width-cell) {
+    position: sticky;
+    inset-inline-start: 0;
+  }
+  :where(.lt-detail-row > .lt-full-width-cell) {
+    display: block;
+    padding-block: 0.5rem;
+    white-space: normal;
+  }
+  /* Measured rows (@rowHeight="auto"): the text wraps, so the row grows. */
+  :where(.lt-body .lt-row[style*='block-size: auto'] > .lt-cell) {
+    white-space: normal;
+  }
+  /* The row drag handle: six dots, made of currentColor, so forced colors keeps it. */
+  :where(.lt-row-drag-handle) {
+    flex: none;
+    inline-size: 0.75rem;
+    block-size: 1rem;
+    margin-inline-end: 0.25rem;
+    cursor: grab;
+    background: radial-gradient(currentColor 1px, transparent 1.5px) 0 0 / 6px 5px;
+    opacity: 0.6;
+  }
+  :where(.lt-grid[data-row-dragging]) {
+    cursor: grabbing;
+  }
+  /* The "no rows" and loading message: centered over the grid, it does not take a press. */
+  :where(.lt-overlay-message) {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    translate: -50% -50%;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    background: var(--lt-bg);
+    color: var(--lt-fg);
+    font-size: var(--lt-font-size);
+    pointer-events: none;
+  }
+  :where(.lt-overlay-message:dir(rtl)) {
+    translate: 50% -50%;
+  }
+  /* A cell note (contract section 11): a triangle in the end corner, and the note box. */
+  :where(.lt-cell[data-note])::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    border-block-start: 0.4rem solid transparent;
+    border-inline-end: 0.4rem solid var(--lt-note-mark);
+    pointer-events: none;
+  }
+  :where(.lt-note) {
+    max-inline-size: 20rem;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--lt-border-color);
+    border-radius: 4px;
+    background: var(--lt-bg);
+    color: var(--lt-fg);
+    font-size: var(--lt-font-size);
+    white-space: pre-wrap;
+    box-shadow: 0 2px 8px color-mix(in oklch, var(--lt-fg) 20%, transparent);
+  }
+  :where(.lt-tooltip) {
+    max-inline-size: 20rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    background: var(--lt-fg);
+    color: var(--lt-bg);
+    font-size: var(--lt-font-size);
+    pointer-events: none;
+  }
+
   /* Forced colors: the system colors keep focus, selection and borders visible. */
   @media (forced-colors: active) {
     :where(.lt-cell, .lt-header-cell, .lt-resize-handle):focus-visible {
@@ -339,6 +423,14 @@
     :where(.lt-resize-handle) {
       forced-color-adjust: none;
       background: linear-gradient(CanvasText, CanvasText) center / 2px 100% no-repeat;
+    }
+    /* Forced colors removes the dot gradient: keep it, in the system text color. */
+    :where(.lt-row-drag-handle) {
+      forced-color-adjust: none;
+      color: CanvasText;
+    }
+    :where(.lt-cell[data-note])::after {
+      border-inline-end-color: Highlight;
     }
   }
 }

@@ -226,7 +226,12 @@ These changes apply to version 1. The three server ports must follow them.
    is 00 to 23 and the offset minute is 00 to 59. Before this change, the parser accepted some
    of these values, because JavaScript `Date` moves `2020-02-30` to `2020-03-01`.
 
-The conformance suite now has two datasets: `people`, and `wide` for the pivot width case. Each
+7. **Tree data** (2026-12-02, ADR 0022). `RowsRequest.tree` and the column flags `parent` and
+   `path` are new, optional fields. A request without `tree` gives the same response as before.
+   A server that does not know `tree` rejects it with `unknown_key`. ADR 0022 has the rules.
+
+The conformance suite now has the datasets `people`, `wide` for the pivot width case, and
+`tree_parent` and `tree_path` for tree data (item 7). Each
 case names its dataset, so a port must load every dataset in the file.
 
 ## Consequences

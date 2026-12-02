@@ -23,6 +23,10 @@
       "types": "./declarations/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./surface": {
+      "types": "./declarations/surface/index.d.ts",
+      "default": "./dist/surface/index.js"
+    },
     "./addon-main.js": "./addon-main.cjs"
   },
   "typesVersions": {
@@ -53,7 +57,8 @@
     "@ember-lattice/formula": "workspace:*",
     "@embroider/addon-shim": "^1.10.3",
     "@sindresorhus/is": "^7.2.0",
-    "decorator-transforms": "^2.4.0"
+    "decorator-transforms": "^2.4.0",
+    "ember-modifier": "^4.3.0"
   },
   "peerDependencies": {
     "@glimmer/component": ">= 2.0.0",

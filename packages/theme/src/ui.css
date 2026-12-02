@@ -1,8 +1,9 @@
 /*
  * The @ember-lattice/ui components (toolbar, status bar, side bar, columns panel, filters,
- * advanced filter, find bar, column menu) and the @ember-lattice/charts caption. Joinery styles
- * its own components (tabs, radio group, checkbox, menu, popover). These rules give the Lattice
- * layout, and a Joinery look to the native fields and buttons. Only logical properties.
+ * advanced filter, find bar, column menu) and the @ember-lattice/charts caption. The UI renders
+ * Joinery components (tabs, checkbox, button, input, native select, badge, menu, popover,
+ * tooltip), and joinery.css styles them. These rules give only the Lattice layout, and a focus
+ * ring with 3:1 contrast. Only logical properties.
  */
 @layer lattice {
   /* The UI roots: text on Joinery tokens. --_lt-ui-muted has 4.5:1 also on a selected row. */
@@ -41,82 +42,25 @@
     color-scheme: dark;
   }
 
-  /* Native fields: a Joinery input look. */
-  :where(
-    .lt-quick-filter,
-    .lt-floating-filter,
-    .lt-filter :is(input:not([type='checkbox'], [type='radio']), select),
-    .lt-advanced-filter :is(input, select),
-    .lt-find input
-  ) {
-    box-sizing: border-box;
-    block-size: 2rem;
-    min-inline-size: 0;
-    margin: 0;
-    padding-inline: 0.5rem;
-    border: 1px solid var(--input);
-    border-radius: var(--_lt-ui-radius);
-    font: inherit;
-    color: inherit;
-    background: transparent;
-  }
   /* The floating filter is in a header cell, outside the UI roots. */
   :where(.lt-floating-filter) {
     --_lt-ui-ring: color-mix(in oklch, var(--ring), var(--foreground) 35%);
     inline-size: 100%;
     block-size: 1.75rem;
-    border-radius: calc(var(--radius, 0.5rem) * 0.8);
   }
 
-  /* Native buttons: a Joinery outline button look. Apply is the primary button. */
-  :where(.lt-advanced-filter button, .lt-find button, .lt-drop-chip button) {
-    box-sizing: border-box;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.25rem;
-    block-size: 2rem;
-    margin: 0;
-    padding-inline: 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: var(--_lt-ui-radius);
-    font: inherit;
-    font-weight: 500;
-    color: var(--foreground);
-    background: var(--background);
-    cursor: pointer;
-  }
-  :where(.lt-advanced-filter button, .lt-find button, .lt-drop-chip button):hover {
-    color: var(--accent-foreground);
-    background: var(--accent);
-  }
-  :where(.lt-advanced-filter button:disabled) {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  :where(.lt-advanced-filter [data-action='apply']) {
-    border-color: var(--primary);
-    color: var(--primary-foreground);
-    background: var(--primary);
-  }
-  :where(.lt-advanced-filter [data-action='apply']):hover {
-    color: var(--primary-foreground);
-    background: color-mix(in oklch, var(--primary) 90%, var(--background));
-  }
-  /* Icon buttons: square. */
-  :where(.lt-find button, .lt-af-condition > button) {
-    inline-size: 2rem;
-    padding-inline: 0;
-  }
-
-  /* One focus ring for the fields, the buttons and the tree items: 3:1 on the background. */
+  /*
+   * One focus ring for the fields, the buttons and the tree items: 3:1 on the background. The
+   * Joinery ring is 50% of --ring, which is less than 3:1 on some themes.
+   */
   :where(
     .lt-quick-filter,
     .lt-floating-filter,
     .lt-filter :is(input, select),
     .lt-advanced-filter :is(input, select, button),
     .lt-find :is(input, button),
-    .lt-drop-chip button,
+    .lt-drop-chip,
+    .lt-drop-chip :is(select, button),
     .lt-columns-item,
     .lt-column-menu-trigger
   ):focus-visible {
@@ -213,11 +157,6 @@
   :where(.lt-columns-item[aria-level='4']) {
     --_lt-depth: 3;
   }
-  :where(.lt-columns-check) {
-    flex: none;
-    inline-size: 1em;
-    text-align: center;
-  }
   :where(.lt-columns-label) {
     min-inline-size: 0;
     overflow: hidden;
@@ -245,25 +184,27 @@
   :where(.lt-drop-zone-hint) {
     color: var(--_lt-ui-muted);
   }
+  /*
+   * A chip is a Joinery badge. A Values chip holds two selects: it takes their height, wraps in
+   * a narrow panel, and its selects keep the width of their text.
+   */
   :where(.lt-drop-chip) {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    block-size: auto;
+    min-block-size: 1.5rem;
+    max-inline-size: 100%;
+    padding-inline-end: 0.125rem;
+    overflow: visible;
+  }
+  :where(.lt-drop-chip [data-slot='native-select-wrapper']) {
+    flex: none;
+  }
+  /* Pivot mode: the Joinery checkbox and its text on one row. */
+  :where(.lt-pivot-mode) {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
-    padding-block: 0.125rem;
-    padding-inline: 0.5rem 0.125rem;
-    border-radius: 999px;
-    font-size: 0.8125rem;
-    color: var(--secondary-foreground);
-    background: var(--secondary);
-  }
-  :where(.lt-drop-chip button) {
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    color: inherit;
-    background: transparent;
+    gap: 0.5rem;
   }
 
   /*
@@ -292,29 +233,12 @@
     padding-inline: 0.25rem;
   }
 
-  /* Column menu: the trigger on the inline end of the header cell. */
+  /* Column menu: the trigger (a Joinery ghost button) on the inline end of the header cell. */
   :where(.lt-column-menu) {
     flex: none;
     display: inline-flex;
     margin-inline-start: auto;
   }
-  :where(.lt-column-menu-trigger) {
-    display: inline-grid;
-    place-items: center;
-    inline-size: 1.5rem;
-    block-size: 1.5rem;
-    padding: 0;
-    border: 0;
-    border-radius: 4px;
-    font: inherit;
-    color: inherit;
-    background: transparent;
-    cursor: pointer;
-  }
-  :where(.lt-column-menu-trigger):hover {
-    background: color-mix(in oklch, currentColor 10%, transparent);
-  }
-
   /* Filters. The popover is Joinery content: only its width here. */
   :where(.lt-filter-popover) {
     min-inline-size: 16rem;
@@ -446,7 +370,8 @@
       .lt-filter :is(input, select),
       .lt-advanced-filter :is(input, select, button),
       .lt-find :is(input, button),
-      .lt-drop-chip button,
+      .lt-drop-chip,
+      .lt-drop-chip :is(select, button),
       .lt-columns-item,
       .lt-column-menu-trigger
     ):focus-visible {
@@ -455,5 +380,17 @@
     :where(.lt-drop-chip) {
       border: 1px solid CanvasText;
     }
+  }
+  /* EditableHeader in the header label slot: the label text, then the rename button. */
+  :where(.lt-header-edit) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-inline-size: 0;
+  }
+  :where(.lt-header-edit-text) {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

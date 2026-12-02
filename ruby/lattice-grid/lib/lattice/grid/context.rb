@@ -16,10 +16,23 @@ module Lattice
         @request = request
       end
 
-      # The scope of the request: the filter, the quick search and the group keys. The caller's
-      # conditions stay; the order, the select, the limit and the offset go.
+      # The scope of the request: the filter, the quick search, the group keys and the tree level.
       def base
-        @base ||= with_keys(with_search(with_filter(@scope.unscope(:order, :select, :limit, :offset))))
+        @base ||= with_tree(with_keys(matched))
+      end
+
+      # The caller scope with the filter and the quick search.
+      def matched
+        @matched ||= with_search(with_filter(caller_scope))
+      end
+
+      # The caller's conditions stay; the order, the select, the limit and the offset go.
+      def caller_scope
+        @scope.unscope(:order, :select, :limit, :offset)
+      end
+
+      def tree
+        @tree ||= request.tree && TreeSql.new(self)
       end
 
       # The leaf order: the request sort, then the key.
@@ -54,6 +67,10 @@ module Lattice
 
         names = columns.select { |c| c.search && c.type == "string" }.map(&:name)
         rel.where(FilterSql.new(sql).search(term, names))
+      end
+
+      def with_tree(rel)
+        tree ? rel.where(tree.level) : rel
       end
 
       def with_keys(rel)

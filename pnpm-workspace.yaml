@@ -13,6 +13,13 @@ minimumReleaseAgeExclude:
   - '@ember-joinery/primitives@1.0.1'
   - '@ember-joinery/chart@1.0.1'
   - '@ember-joinery/code-block@1.0.1'
+  - '@millwork-ts/core@1.0.0'
+  - '@jig-ts/core@0.2.0'
+  - '@jig-ts/ember@0.2.0'
+  - '@jig-ts/test@0.2.0'
+  - '@jig-ts/vite@0.2.0'
+  - '@ember-marquetry/core@1.0.0'
+  - '@ember-marquetry/ember@1.0.0'
 
 # The Ember 6.12 run inserts `ember-source: ~6.12.0` directly under `overrides:`, so the
 # packages and the test app agree on one ember-source. Keep `overrides:` a top-level key with
@@ -20,6 +27,11 @@ minimumReleaseAgeExclude:
 overrides:
   '@glint/template': ^1.9.0
   ember-repl: 8.2.3
+  # Joinery 1.0.1 asks for Switchyard ^0.3.0; Lattice, Jig and Marquetry use 0.5.0. 0.4.0 and
+  # 0.5.0 only add API (see the Switchyard changelogs), so one copy serves all of them.
+  '@switchyard-ts/core': 0.5.0
+  '@switchyard-ts/ember': 0.5.0
+  '@switchyard-ts/graph': 0.5.0
 
 # ember-repl (a Kolay dependency, used by docs-app) is a v2 addon with no addon-main file,
 # which the classic-compat build requires. The patch adds the standard shim.

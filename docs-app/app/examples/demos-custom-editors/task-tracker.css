@@ -1,0 +1,39 @@
+/* The task tracker demo: the layout of the cell renderers. */
+.task-tracker .lt-cell {
+  display: flex;
+  align-items: center;
+}
+
+.task-owner,
+.task-tags,
+.task-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.task-progress {
+  inline-size: 100%;
+}
+
+.task-progress > [role='progressbar'] {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.task-progress > span {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The editor ring shows the focus: the input group of a combobox in a cell has no frame. */
+.task-tracker .lt-editor[data-lt-edit-mode='cell'] [data-slot='input-group'] {
+  block-size: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}

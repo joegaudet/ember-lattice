@@ -123,3 +123,4 @@ end
 require_relative "parser/request_rules"
 require_relative "parser/filter_rules"
 require_relative "parser/group_rules"
+require_relative "parser/tree_rules"

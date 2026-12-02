@@ -7,12 +7,22 @@ SQLite always runs. Postgres runs when `LATTICE_TEST_POSTGRES_URL` is set, for e
 
 import os
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 import sqlalchemy as sa
 from sqlalchemy.engine import make_url
 
 DB_PREFIX = "lattice_test_py"
+
+# The collab tests run the module that `cargo build` makes in wasm/ironcalc-wasi (ADR 0020).
+os.environ.setdefault(
+    "LATTICE_IRONCALC_WASM",
+    str(
+        Path(__file__).resolve().parents[3]
+        / "wasm/ironcalc-wasi/target/wasm32-wasip1/release/ironcalc_wasi.wasm"
+    ),
+)
 
 
 def _postgres() -> Iterator[sa.Engine]:

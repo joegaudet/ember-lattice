@@ -1,29 +1,14 @@
 // The cell context menu: a Joinery ContextMenu in the `contextMenu` block of the Grid.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import {
-  click,
-  find,
-  findAll,
-  focus,
-  render,
-  triggerEvent,
-  triggerKeyEvent,
-} from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { GridContextMenu } from '@ember-lattice/ui'
+import { ContextMenuHarness, GridHarness } from '@ember-lattice/test-support'
 import { makeOrders } from 'test-app/ui/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { setupPageSurface } from './page-surface.ts'
-
-const cell = (row: number, column: string) =>
-  `.lt-body .lt-row[data-row-id="o${row}"] > [data-column-id="${column}"]`
-
-const item = (label: string) => {
-  const found = findAll('[role^="menuitem"]').find(el => el.textContent?.trim() === label)
-  if (!found) throw new Error(`no menu item "${label}"`)
-  return found
-}
 
 /** A stand-in for `navigator.clipboard`: the tests have no clipboard permission. */
 function fakeClipboard(text = '') {
@@ -59,27 +44,27 @@ module('UI | context menu', function (hooks) {
           </LatticeGrid>
         </template>,
       )
-      await triggerEvent(cell(1, 'customer'), 'contextmenu', { clientX: 20, clientY: 60 })
-      assert.dom('[role="menu"]').exists('the menu is open')
-      assert.notOk(find('[role="menu"]')!.closest('[role="grid"]'), 'outside the grid')
-      assert.deepEqual(
-        findAll('[role^="menuitem"]').map(el => el.textContent?.trim()),
-        [
-          'Copy',
-          'Copy with headers',
-          'Paste',
-          'Pin to start',
-          'Pin to end',
-          'No pin',
-          'Group by Customer',
-        ],
-      )
+      const grid = GridHarness.named(ember(), 'Orders')
+      const menu = new ContextMenuHarness(ember())
+      await menu.openOn(grid.cell(1, 'customer'))
+      assert.true(await menu.isOpen(), 'the menu is open')
+      assert.false(await menu.isInGrid(), 'outside the grid')
+      assert.deepEqual(await menu.items(), [
+        'Copy',
+        'Copy with headers',
+        'Paste',
+        'Pin to start',
+        'Pin to end',
+        'No pin',
+        'Group by Customer',
+      ])
       await a11yAuditChecked()
-      await click(item('Copy'))
-      assert.dom('[role="menu"]').doesNotExist('it closes')
-      await triggerEvent(cell(1, 'customer'), 'contextmenu', { clientX: 20, clientY: 60 })
-      await click(item('Copy with headers'))
+      await menu.choose('Copy')
+      assert.false(await menu.isOpen(), 'it closes')
+      await menu.openOn(grid.cell(1, 'customer'))
+      await menu.choose('Copy with headers')
       assert.deepEqual(fake.written, ['Ben', 'Customer\nBen'])
+      await a11yAuditChecked()
     } finally {
       restore()
     }
@@ -98,14 +83,16 @@ module('UI | context menu', function (hooks) {
         </LatticeGrid>
       </template>,
     )
-    await focus(cell(0, 'amount'))
-    await triggerKeyEvent(cell(0, 'amount'), 'keydown', 'F10', { shiftKey: true })
-    assert.dom('[role="menu"]').exists()
-    assert.ok(item('Export CSV'), 'the export slot')
-    await click(item('Pin to end'))
+    const grid = GridHarness.named(ember(), 'Orders')
+    const menu = new ContextMenuHarness(ember())
+    await grid.cell(0, 'amount').focus()
+    await menu.openWithKeys(grid)
+    assert.true(await menu.isOpen())
+    assert.true((await menu.items()).includes('Export CSV'), 'the export slot')
+    await menu.choose('Pin to end')
     assert.strictEqual(table.getColumn('amount')!.getIsPinned(), 'end')
-    await triggerKeyEvent(cell(0, 'amount'), 'keydown', 'ContextMenu')
-    await click(item('Group by Amount'))
+    await grid.press('ContextMenu')
+    await menu.choose('Group by Amount')
     assert.deepEqual(table.atoms.grouping.get(), ['amount'])
     await a11yAuditChecked()
   })

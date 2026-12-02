@@ -6,8 +6,11 @@ export type {
   GridColumn,
   GridContextMenuApi,
   GridContextTarget,
+  GridColumnType,
   GridFind,
+  GridNotes,
   GridEditCell,
+  GridEditTrigger,
   GridEditing,
   GridEditorSignature,
   GridRowEditorField,
@@ -18,9 +21,13 @@ export type {
   GridHeader,
   GridHeaderGroup,
   GridRow,
+  GridRowComponentSignature,
+  GridRowDrop,
+  GridRowMove,
   GridTable,
   LatticeCellSignature,
   LatticeColumnMeta,
+  LatticeHeaderLabelSignature,
   LatticeHeaderSignature,
   PinSide,
 } from './grid/types.ts'
@@ -28,7 +35,13 @@ export { GridStateHandle } from './grid/state-host.ts'
 export type { GridCellRef, GridHostState, GridScrollOffset } from './grid/state-host.ts'
 export { selectionColumn } from './grid/selection.gts'
 export type { SelectionColumnDef } from './grid/selection.gts'
+export { rowNumberColumn } from './grid/row-number.ts'
+export type { RowNumberColumnDef } from './grid/row-number.ts'
 export { default as LatticeList } from './list/lattice-list.gts'
 export type { LatticeListSignature, ListRole, ListTable } from './list/lattice-list.gts'
 export { default as LatticeBoard } from './board/lattice-board.gts'
 export type { LatticeBoardSignature } from './board/lattice-board.gts'
+export { autoColumns } from './grid/auto-columns.ts'
+export type { AutoColumnDef, AutoColumnsOptions } from './grid/auto-columns.ts'
+export { GridAlignment } from './grid/alignment.ts'
+export type { AlignedColumns, AlignedGrid } from './grid/alignment.ts'

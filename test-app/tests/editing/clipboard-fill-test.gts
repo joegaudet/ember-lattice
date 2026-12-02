@@ -1,44 +1,21 @@
 // Editing: the clipboard (copy, paste, cut) and the fill handle (plan section 7).
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { find, focus, render, settled, triggerKeyEvent } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
+import * as QUnit from 'qunit'
+import { ember } from '@harnessed-ts/ember'
+import { install } from '@harnessed-ts/qunit'
+import { GridEditHarness } from '@ember-lattice/test-support'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridRow } from '@ember-lattice/ember'
 import { EditController } from '@ember-lattice/editing'
 import { makeEditTable } from 'test-app/editing/fixtures'
 
+install(QUnit)
+
 const ROW_H = 32
-const cell = (row: number, column: string) =>
-  find(`.lt-body .lt-row[aria-rowindex="${row + 2}"] > [data-column-id="${column}"]`)!
-type Mods = { ctrlKey?: boolean; shiftKey?: boolean }
-const key = (target: Element, k: string, mods: Mods = {}) =>
-  triggerKeyEvent(target, 'keydown', k, mods)
-
-/** Sends a clipboard event to the focused cell, as the browser does on Ctrl+C, X or V. */
-async function clipboard(type: 'copy' | 'cut' | 'paste', text?: string) {
-  const data = new DataTransfer()
-  if (text !== undefined) data.setData('text/plain', text)
-  const event = new ClipboardEvent(type, { clipboardData: data, bubbles: true, cancelable: true })
-  document.activeElement!.dispatchEvent(event)
-  await settled()
-  return { data, event }
-}
-
-/** Drags the fill handle to the center of a cell. */
-async function dragFill(to: Element) {
-  const handle = find('.lt-fill-handle')!
-  const from = handle.getBoundingClientRect()
-  const box = to.getBoundingClientRect()
-  const init = { bubbles: true, cancelable: true, pointerId: 1, button: 0, isPrimary: true }
-  const at = { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }
-  handle.dispatchEvent(
-    new PointerEvent('pointerdown', { ...init, clientX: from.left, clientY: from.top }),
-  )
-  handle.dispatchEvent(new PointerEvent('pointermove', { ...init, ...at }))
-  handle.dispatchEvent(new PointerEvent('pointerup', { ...init, ...at }))
-  await settled()
-}
+const grid = () => GridEditHarness.named(ember(), 'Items')
 
 module('Editing | clipboard and fill', function (hooks) {
   setupRenderingTest(hooks)
@@ -51,14 +28,15 @@ module('Editing | clipboard and fill', function (hooks) {
         <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
       </template>,
     )
-    await focus(cell(0, 'name'))
-    await key(cell(0, 'name'), 'ArrowDown', { shiftKey: true })
-    await key(cell(0, 'name'), 'ArrowRight', { shiftKey: true })
-    const { data, event } = await clipboard('copy')
-    assert.true(event.defaultPrevented)
-    assert.strictEqual(data.getData('text/plain'), 'Item 0\t10\nItem 1\t20')
+    const g = grid()
+    await g.cell(0, 'name').focus()
+    await g.extend('ArrowDown')
+    await g.extend('ArrowRight')
+    const copied = await g.copy()
+    assert.true(copied.handled)
+    assert.strictEqual(copied.text, 'Item 0\t10\nItem 1\t20')
     assert.strictEqual(
-      data.getData('text/html'),
+      copied.html,
       '<table><tr><td>Item 0</td><td>10</td></tr><tr><td>Item 1</td><td>20</td></tr></table>',
     )
     await a11yAuditChecked()
@@ -80,23 +58,21 @@ module('Editing | clipboard and fill', function (hooks) {
         <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
       </template>,
     )
-    await focus(cell(1, 'qty'))
-    await clipboard('paste', '5\t2026-05-05\n6\t2026-06-06\n')
-    assert.dom(cell(1, 'qty')).hasText('5')
-    assert.dom(cell(2, 'qty')).hasText('6')
-    assert.dom(cell(2, 'due')).hasText('2026-06-06')
+    const g = grid()
+    await g.paste('5\t2026-05-05\n6\t2026-06-06\n', { rowIndex: 1, column: 'qty' })
+    await assert.harness(g.cell(1, 'qty')).readsAs('5')
+    await assert.harness(g.cell(2, 'qty')).readsAs('6')
+    await assert.harness(g.cell(2, 'due')).readsAs('2026-06-06')
     assert.deepEqual(values.slice(0, 2), [5, '2026-05-05'], 'qty parses to a number')
-    await focus(cell(3, 'name'))
-    await clipboard('paste', '\tnot a number')
+    await g.paste('\tnot a number', { rowIndex: 3, column: 'name' })
     assert.strictEqual(columns.length, 4, 'the schemas refuse an empty name and NaN: no save')
-    assert.dom(cell(3, 'name')).hasText('Item 3')
-    await focus(cell(0, 'done'))
-    await clipboard('paste', 'x\ty')
+    await assert.harness(g.cell(3, 'name')).readsAs('Item 3')
+    await g.paste('x\ty', { rowIndex: 0, column: 'done' })
     assert.deepEqual(columns.slice(4), ['done'], 'the code column has no editor: no save')
-    await key(cell(0, 'done'), 'Z', { ctrlKey: true })
-    await key(cell(0, 'done'), 'Z', { ctrlKey: true })
-    assert.dom(cell(1, 'qty')).hasText('20', 'one undo step for the first paste')
-    assert.dom(cell(2, 'due')).hasText('2026-01-03')
+    await g.undo()
+    await g.undo()
+    await assert.harness(g.cell(1, 'qty')).readsAs('20', 'one undo step for the first paste')
+    await assert.harness(g.cell(2, 'due')).readsAs('2026-01-03')
     await a11yAuditChecked()
   })
 
@@ -108,17 +84,20 @@ module('Editing | clipboard and fill', function (hooks) {
         <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
       </template>,
     )
-    await focus(cell(0, 'due'))
-    await key(cell(0, 'due'), 'ArrowDown', { shiftKey: true })
-    const { data } = await clipboard('cut')
-    assert.strictEqual(data.getData('text/plain'), '2026-01-01\n2026-01-02')
-    assert.dom(cell(0, 'due')).hasText('')
-    assert.dom(cell(1, 'due')).hasText('')
-    await key(cell(0, 'due'), 'Z', { ctrlKey: true })
-    assert.dom(cell(1, 'due')).hasText('2026-01-02')
-    await focus(cell(0, 'name'))
-    await clipboard('cut')
-    assert.dom(cell(0, 'name')).hasText('Item 0', 'the name schema refuses an empty name')
+    const g = grid()
+    await g.cell(0, 'due').focus()
+    await g.extend('ArrowDown')
+    const cut = await g.cut()
+    assert.strictEqual(cut.text, '2026-01-01\n2026-01-02')
+    await assert.harness(g.cell(0, 'due')).readsAs('')
+    await assert.harness(g.cell(1, 'due')).readsAs('')
+    await g.undo()
+    await assert.harness(g.cell(1, 'due')).readsAs('2026-01-02')
+    await g.cell(0, 'name').focus()
+    await g.cut()
+    await assert
+      .harness(g.cell(0, 'name'))
+      .readsAs('Item 0', 'the name schema refuses an empty name')
     await a11yAuditChecked()
   })
 
@@ -132,18 +111,21 @@ module('Editing | clipboard and fill', function (hooks) {
         <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
       </template>,
     )
-    await focus(cell(0, 'qty'))
-    await key(cell(0, 'qty'), 'ArrowDown', { shiftKey: true })
-    assert.dom('.lt-fill-handle').exists({ count: 1 })
-    assert.dom(cell(1, 'qty').querySelector('.lt-fill-handle')).hasAttribute('aria-hidden', 'true')
-    await dragFill(cell(4, 'qty'))
+    const g = grid()
+    await g.cell(0, 'qty').focus()
+    await g.extend('ArrowDown')
     assert.deepEqual(
-      [2, 3, 4, 5].map(r => cell(r, 'qty').textContent?.trim()),
-      ['9', '11', '13', '60'],
+      await g.fillHandle(),
+      { rowIndex: 1, column: 'qty', hidden: true },
+      'one fill handle, at the end of the range, hidden from the reader',
     )
-    assert.dom(cell(4, 'qty')).hasAttribute('aria-selected', 'true', 'the range grows')
-    await key(cell(0, 'qty'), 'Z', { ctrlKey: true })
-    assert.dom(cell(4, 'qty')).hasText('50', 'undo')
+    await g.dragFill(4, 'qty')
+    const filled = []
+    for (const r of [2, 3, 4, 5]) filled.push(await g.cell(r, 'qty').text())
+    assert.deepEqual(filled, ['9', '11', '13', '60'])
+    assert.true(await g.cell(4, 'qty').isInRange(), 'the range grows')
+    await g.undo()
+    await assert.harness(g.cell(4, 'qty')).readsAs('50', 'undo')
     await a11yAuditChecked()
   })
 
@@ -156,15 +138,16 @@ module('Editing | clipboard and fill', function (hooks) {
         <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
       </template>,
     )
-    await focus(cell(0, 'name'))
-    await key(cell(0, 'name'), 'ArrowRight', { shiftKey: true })
-    await key(cell(0, 'name'), 'ArrowRight', { shiftKey: true })
-    await key(cell(0, 'name'), 'ArrowRight', { shiftKey: true })
-    await dragFill(cell(2, 'status'))
-    assert.dom(cell(1, 'name')).hasText('Box 8')
-    assert.dom(cell(2, 'name')).hasText('Box 9')
-    assert.dom(cell(2, 'status')).hasText('open', 'a copy of the text')
-    assert.dom(cell(1, 'status')).hasText('open')
+    const g = grid()
+    await g.cell(0, 'name').focus()
+    await g.extend('ArrowRight')
+    await g.extend('ArrowRight')
+    await g.extend('ArrowRight')
+    await g.dragFill(2, 'status')
+    await assert.harness(g.cell(1, 'name')).readsAs('Box 8')
+    await assert.harness(g.cell(2, 'name')).readsAs('Box 9')
+    await assert.harness(g.cell(2, 'status')).readsAs('open', 'a copy of the text')
+    await assert.harness(g.cell(1, 'status')).readsAs('open')
     await a11yAuditChecked()
   })
 })

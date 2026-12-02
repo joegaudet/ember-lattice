@@ -10,7 +10,16 @@ import type {
   RowsRequest,
   RowsResponse,
 } from '../types'
-import { peopleColumns, peopleRows, wideColumns, wideRows } from './dataset'
+import {
+  peopleColumns,
+  peopleRows,
+  treeParentColumns,
+  treeParentRows,
+  treePathColumns,
+  treePathRows,
+  wideColumns,
+  wideRows,
+} from './dataset'
 
 /** A request and the exact response every server must give. */
 export interface ResponseCase {
@@ -264,6 +273,49 @@ const walkCases: [string, RowsRequest][] = [
   ],
 ]
 
+/** Tree data (ADR 0022). Each case runs on `tree_parent` and on `tree_path`, with the same result. */
+const tree = (keys: number[], r: Partial<RowsRequest> = {}) => req({ tree: { keys }, ...r })
+const treeResponseCases: [string, RowsRequest][] = [
+  ['tree roots with child counts', tree([])],
+  ['tree children of a root', tree([2])],
+  ['tree children two levels down', tree([2, 4])],
+  ['tree children of a row with no children', tree([2, 5])],
+  ['tree path that is not a real chain is empty', tree([1, 4])],
+  ['tree path to a row that does not exist is empty', tree([99])],
+  [
+    'tree filter applies to the level and to the child counts',
+    tree([2], { filter: { column: 'size', op: 'gt', value: 2 } }),
+  ],
+  ['tree quick search ignores case', tree([1, 7], { search: 'n' })],
+  ['tree sort desc puts nulls last', tree([2, 4], { sort: [{ column: 'size', dir: 'desc' }] })],
+  ['tree projection keeps the key and the child count', tree([2], { columns: ['name'] })],
+  ['tree offset page with count', tree([], { range: { start: 1, end: 2 }, count: true })],
+  ['tree cursor first page', tree([2, 4], { range: { limit: 2 } })],
+]
+const treeWalkCases: [string, RowsRequest][] = [
+  [
+    'tree cursor walk by name',
+    tree([2, 4], { range: { limit: 2 }, sort: [{ column: 'name', dir: 'asc' }] }),
+  ],
+]
+const treeErrorCases: [string, unknown, IssueCode][] = [
+  ['reject tree with group by', tree([], { group: { by: ['size'], keys: [] } }), 'not_groupable'],
+  [
+    'reject tree with an aggregate',
+    tree([], { aggregate: [{ column: 'size', fn: 'sum' }] }),
+    'invalid',
+  ],
+  ['reject a tree key of the wrong type', { ...tree([]), tree: { keys: ['2'] } }, 'invalid'],
+  ['reject a null tree key', { ...tree([]), tree: { keys: [null] } }, 'invalid'],
+  ['reject a tree key that is not an integer', tree([1.5]), 'invalid'],
+  [
+    'reject a tree too deep',
+    tree(Array.from({ length: LIMITS.maxTreeDepth + 1 }, (_, i) => i + 1)),
+    'too_deep',
+  ],
+  ['reject an unknown key in tree', { ...tree([]), tree: { keys: [], depth: 2 } }, 'unknown_key'],
+]
+
 let deep: unknown = { column: 'name', op: 'blank' }
 for (let i = 0; i < LIMITS.maxFilterDepth; i++) deep = { op: 'not', node: deep }
 
@@ -338,6 +390,7 @@ const errorCases: [string, unknown, IssueCode, string?][] = [
     'pivot_too_wide',
     'wide',
   ],
+  ['reject tree data on a table with no tree column', tree([]), 'invalid'],
 ]
 
 /**
@@ -349,31 +402,51 @@ export function conformanceCases(): ConformanceSuite {
   const datasets = {
     people: { columns: peopleColumns, rows: peopleRows },
     wide: { columns: wideColumns, rows: wideRows },
+    tree_parent: { columns: treeParentColumns, rows: treeParentRows },
+    tree_path: { columns: treePathColumns, rows: treePathRows },
   }
   const dataset = 'people'
   const run = (r: RowsRequest, d: keyof typeof datasets = dataset) =>
     evaluate(r, datasets[d].rows, datasets[d].columns)
-  const cases: ConformanceCase[] = [
-    ...responseCases.map(([name, request]) => ({ name, dataset, request, expected: run(request) })),
-    ...walkCases.map(([name, request]) => {
-      const pages: Row[][] = []
-      let res = run(request)
-      pages.push(res.rows)
-      while (res.cursor?.next) {
-        res = run({
+  type Name = keyof typeof datasets
+  const response = (name: string, request: RowsRequest, d: Name = dataset) => ({
+    name,
+    dataset: d,
+    request,
+    expected: run(request, d),
+  })
+  const walk = (name: string, request: RowsRequest, d: Name = dataset) => {
+    const pages: Row[][] = []
+    let res = run(request, d)
+    pages.push(res.rows)
+    while (res.cursor?.next) {
+      res = run(
+        {
           ...request,
           range: { after: res.cursor.next, limit: (request.range as { limit: number }).limit },
-        })
-        pages.push(res.rows)
-      }
-      return { name, dataset, request, pages, count: res.count! }
-    }),
-    ...errorCases.map(([name, request, error, d = dataset]) => {
-      const codes = errorCodes(() => run(request as RowsRequest, d as keyof typeof datasets))
-      if (!codes.includes(error))
-        throw new Error(`conformance case "${name}": evaluator gave ${codes.join(', ')}`)
-      return { name, dataset: d, request, error }
-    }),
+        },
+        d,
+      )
+      pages.push(res.rows)
+    }
+    return { name, dataset: d, request, pages, count: res.count! }
+  }
+  const error = (name: string, request: unknown, code: IssueCode, d: Name = dataset) => {
+    const codes = errorCodes(() => run(request as RowsRequest, d))
+    if (!codes.includes(code))
+      throw new Error(`conformance case "${name}": evaluator gave ${codes.join(', ')}`)
+    return { name, dataset: d, request, error: code }
+  }
+  const trees = ['tree_parent', 'tree_path'] as const
+  const cases: ConformanceCase[] = [
+    ...responseCases.map(([name, request]) => response(name, request)),
+    ...walkCases.map(([name, request]) => walk(name, request)),
+    ...errorCases.map(([name, request, code, d]) => error(name, request, code, d as Name)),
+    ...trees.flatMap(d => [
+      ...treeResponseCases.map(([name, request]) => response(`${name} (${d})`, request, d)),
+      ...treeWalkCases.map(([name, request]) => walk(`${name} (${d})`, request, d)),
+      ...treeErrorCases.map(([name, request, code]) => error(`${name} (${d})`, request, code, d)),
+    ]),
   ]
   // A JSON round trip: plain data only, and an own `__proto__` key stays a key.
   return JSON.parse(

@@ -9,7 +9,7 @@ const fx = JSON.parse(readFileSync(here('./fixture.json'), 'utf8'))
 const t0 = performance.now()
 const wasi = new WASI({ version: 'preview1' })
 const { instance } = await WebAssembly.instantiate(
-  readFileSync(here('../wasi-shim/target/wasm32-wasip1/release/ironcalc_wasi_shim.wasm')),
+  readFileSync(here('../../../wasm/ironcalc-wasi/target/wasm32-wasip1/release/ironcalc_wasi.wasm')),
   wasi.getImportObject(),
 )
 wasi.initialize(instance) // a reactor module: no _start

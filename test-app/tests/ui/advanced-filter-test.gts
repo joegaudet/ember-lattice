@@ -1,15 +1,15 @@
 // The advanced filter builder: AND and OR groups, nested 3 deep, that make a protocol FilterNode.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { click, fillIn, render, select } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
 import { FILTER_OPS, parseRowsRequest } from '@ember-lattice/protocol'
 import type { FilterNode } from '@ember-lattice/protocol'
 import { AdvancedFilterBuilder, advancedFilter } from '@ember-lattice/ui'
+import { AdvancedFilterHarness } from '@ember-lattice/test-support'
 import { makeOrders } from 'test-app/ui/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { setupPageSurface } from './page-surface.ts'
-
-const at = (path: string, part: string) => `[data-path="${path}"] > ${part}`
 
 module('UI | advanced filter builder', function (hooks) {
   setupRenderingTest(hooks)
@@ -22,31 +22,36 @@ module('UI | advanced filter builder', function (hooks) {
     await render(
       <template><AdvancedFilterBuilder @table={{table}} @onApply={{onApply}} /></template>,
     )
-    assert.dom('[data-path="root"]').hasAttribute('role', 'group')
+    const builder = new AdvancedFilterHarness(ember())
+    const root = await builder.group('root')
+    assert.strictEqual(await root.count(), 1, 'the root is a group')
 
     // Root (AND): customer contains "a", and a group (OR).
-    await click(at('root', '.lt-af-actions [data-action="add-condition"]'))
-    await select(at('0', 'select[aria-label="Column"]'), 'customer')
-    await select(at('0', 'select[aria-label="Condition"]'), 'contains')
-    await fillIn(at('0', 'input[aria-label="Value"]'), 'a')
-    await click(at('root', '.lt-af-actions [data-action="add-group"]'))
-    await select(at('1', 'select[aria-label="Join"]'), 'or')
+    await root.addCondition()
+    const first = await builder.condition('0')
+    await first.setColumn('customer')
+    await first.setOp('contains')
+    await first.enter('a')
+    await root.addGroup()
+    const or = await builder.group('1')
+    await or.setJoin('or')
 
     // The OR group: amount < 30, or a group (AND, depth 3) with one condition.
-    await click(at('1', '.lt-af-actions [data-action="add-condition"]'))
-    await select(at('1.0', 'select[aria-label="Column"]'), 'amount')
-    await select(at('1.0', 'select[aria-label="Condition"]'), 'lt')
-    await fillIn(at('1.0', 'input[aria-label="Value"]'), '30')
-    await click(at('1', '.lt-af-actions [data-action="add-group"]'))
-    assert
-      .dom(at('1.1', '.lt-af-actions [data-action="add-group"]'))
-      .isDisabled('a group 3 deep cannot have a group')
-    await click(at('1.1', '.lt-af-actions [data-action="add-condition"]'))
-    await select(at('1.1.0', 'select[aria-label="Column"]'), 'city')
-    await select(at('1.1.0', 'select[aria-label="Condition"]'), 'eq')
-    await fillIn(at('1.1.0', 'input[aria-label="Value"]'), 'Lima')
+    await or.addCondition()
+    const amount = await builder.condition('1.0')
+    await amount.setColumn('amount')
+    await amount.setOp('lt')
+    await amount.enter('30')
+    await or.addGroup()
+    const deep = await builder.group('1.1')
+    assert.false(await deep.canAddGroup(), 'a group 3 deep cannot have a group')
+    await deep.addCondition()
+    const city = await builder.condition('1.1.0')
+    await city.setColumn('city')
+    await city.setOp('eq')
+    await city.enter('Lima')
 
-    await click('[data-action="apply"]')
+    await builder.apply()
     const expected: FilterNode = {
       op: 'and',
       nodes: [
@@ -85,13 +90,13 @@ module('UI | advanced filter builder', function (hooks) {
       ['o0', 'o10', 'o30'],
     )
 
-    await click(at('1', '.lt-af-actions [data-action="remove"]'))
-    await click('[data-action="apply"]')
+    await (await builder.group('1')).remove()
+    await builder.apply()
     assert.deepEqual(applied, {
       op: 'and',
       nodes: [{ column: 'customer', op: 'contains', value: 'a' }],
     })
-    await click('[data-action="clear"]')
+    await builder.clear()
     assert.strictEqual(applied, null)
     assert.strictEqual(table.getRowModel().rows.length, 40)
     await a11yAuditChecked()

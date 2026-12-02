@@ -9,7 +9,7 @@ fx = JSON.parse(File.read(File.join(here, "fixture.json")))
 
 t0 = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 engine = Wasmtime::Engine.new
-mod = Wasmtime::Module.from_file(engine, File.join(here, "../wasi-shim/target/wasm32-wasip1/release/ironcalc_wasi_shim.wasm"))
+mod = Wasmtime::Module.from_file(engine, File.join(here, "../../../wasm/ironcalc-wasi/target/wasm32-wasip1/release/ironcalc_wasi.wasm"))
 linker = Wasmtime::Linker.new(engine)
 Wasmtime::WASI::P1.add_to_linker_sync(linker)
 store = Wasmtime::Store.new(engine, wasi_p1_config: Wasmtime::WasiConfig.new)

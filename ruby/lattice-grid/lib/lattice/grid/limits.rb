@@ -16,6 +16,7 @@ module Lattice
       maxSearch: 256,
       maxCursor: 4096,
       maxPivotValues: 200,
+      maxTreeDepth: 16,
       maxErrors: 50
     }.freeze
 
@@ -24,6 +25,7 @@ module Lattice
     AGGREGATE_FNS = %w[sum avg min max count first last].map(&:freeze).freeze
     COLUMN_TYPES = %w[string number boolean date].map(&:freeze).freeze
     GROUP_COUNT_KEY = "$count"
+    TREE_PATH_SEPARATOR = "/"
     RESERVED_NAMES = %w[__proto__ constructor prototype].freeze
     IDENTIFIER = /\A[A-Za-z_][A-Za-z0-9_]*\z/
 

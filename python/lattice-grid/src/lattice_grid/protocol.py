@@ -15,6 +15,8 @@ from typing import Any, Literal
 
 PROTOCOL_VERSION = 1
 GROUP_COUNT_KEY = "$count"
+#: The separator of the keys in a `path` column. A string key cannot contain it.
+TREE_PATH_SEPARATOR = "/"
 
 FILTER_OPS = (
     "eq",
@@ -50,6 +52,7 @@ class Limits:
     max_list: int = 1000
     max_sort: int = 16
     max_group_by: int = 16
+    max_tree_depth: int = 16
     max_page: int = 10_000
     max_string: int = 1024
     max_search: int = 256
@@ -133,6 +136,13 @@ class Pivot:
 
 
 @dataclass(frozen=True)
+class Tree:
+    """One level of tree data: the path of row keys from a root to the parent row."""
+
+    keys: tuple[Scalar, ...]
+
+
+@dataclass(frozen=True)
 class RowsRequest:
     range: OffsetRange | CursorRange
     sort: tuple[SortItem, ...]
@@ -143,6 +153,7 @@ class RowsRequest:
     pivot: Pivot | None = None
     columns: tuple[str, ...] | None = None
     count: bool | None = None
+    tree: Tree | None = None
     v: int = 1
 
 
@@ -386,7 +397,7 @@ class _Parser:
 
     def request(self, data: object) -> RowsRequest | None:
         keys = ["v", "range", "sort", "filter", "search", "group", "aggregate", "pivot"]
-        o = self.obj(data, "", [*keys, "columns", "count"])
+        o = self.obj(data, "", [*keys, "columns", "count", "tree"])
         if o is None:
             return None
         v = o.get("v", _MISSING)
@@ -418,6 +429,11 @@ class _Parser:
             else:
                 self.err("count", "invalid", "must be a boolean")
 
+        tree = None
+        if "tree" in o:
+            flat = bool(group and group.by) or pivot is not None or bool(aggregate)
+            tree = self.tree(o["tree"], flat)
+
         if range_ is None or sort is None or group is None or aggregate is None:
             return None
         if filter_ is _MISSING:
@@ -433,6 +449,7 @@ class _Parser:
             pivot=pivot,
             columns=columns,
             count=count,
+            tree=tree,
         )
 
     def range(self, data: object) -> OffsetRange | CursorRange | None:
@@ -655,6 +672,46 @@ class _Parser:
             used.add(a.key)
             out.append(a)
         return tuple(out) if len(out) == len(items) else None
+
+    def tree(self, data: object, flat: bool) -> Tree | None:
+        """Tree data: the path of row keys to the parent row. Not with group, pivot or aggregate."""
+        o = self.obj(data, "tree", ["keys"])
+        if o is None:
+            return None
+        cols = self.columns.values()
+        key = next((c for c in cols if c.get("key") is True), None)
+        tree_col = next((c for c in cols if c.get("parent") is True or c.get("path") is True), None)
+        if key is None or tree_col is None:
+            self.err("tree", "invalid", "tree data needs a key column and a parent or path column")
+            return None
+        if flat:
+            self.err("tree", "invalid", "tree data cannot have group, pivot or aggregate")
+            return None
+        raw = o.get("keys", _MISSING)
+        if isinstance(raw, list) and len(raw) > LIMITS.max_tree_depth:
+            self.err("tree.keys", "too_deep", f"tree depth is at most {LIMITS.max_tree_depth}")
+            return None
+        items = self.array(raw, "tree.keys", LIMITS.max_tree_depth)
+        if items is None:
+            return None
+        out: list[Scalar] = []
+        for i, k in enumerate(items):
+            path = f"tree.keys[{i}]"
+            v = self.scalar(k, str(key["type"]), path)
+            if v is _MISSING:
+                continue
+            # A number key is an integer, so each port writes it in a path in the same way.
+            if json_number(v) is not None:
+                n = _safe_int(v)
+                if n is None:
+                    self.err(path, "invalid", "must be an integer")
+                else:
+                    out.append(n)
+            elif tree_col.get("path") is True and isinstance(v, str) and TREE_PATH_SEPARATOR in v:
+                self.err(path, "invalid", f'must not contain "{TREE_PATH_SEPARATOR}"')
+            else:
+                out.append(_as_scalar(v))
+        return Tree(tuple(out)) if len(out) == len(items) else None
 
     def pivot(self, data: object) -> Pivot | None:
         o = self.obj(data, "pivot", ["by", "values"])

@@ -2,8 +2,11 @@ name: pages
 
 # Publishes docs/site to GitHub Pages at joegaudet.com/ember-lattice/.
 #
-# docs/site does not exist yet. When the docs track adds it, it also adds the build steps for
-# the demo and the guide here (as in Marquetry: site CSS, demo build, guide build).
+# docs/site/index.html is the landing page, with the Joinery tokens in docs/site/joinery
+# (`pnpm site:css`). The guide build writes docs/site/guide and docs/site/404.html, so the deep
+# links of the guide load. `pnpm site:build` builds the Jig stories of test-app into
+# docs/site/stories. `pnpm site:check` then checks that each local link of the landing page
+# resolves, before the upload.
 #
 # The deploy works only when the Pages source of the repository is "GitHub Actions"
 # (Settings, Pages). setup-ember-lattice.sh sets it.
@@ -12,6 +15,9 @@ on:
     branches: [main]
     paths:
       - 'docs/site/**'
+      - 'docs-app/**'
+      - 'test-app/**'
+      - 'scripts/site-*.mjs'
       - 'packages/*/src/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
@@ -41,6 +47,9 @@ jobs:
           # restores it.
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - run: pnpm guide:build
+      - run: pnpm site:build
+      - run: pnpm site:check
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:

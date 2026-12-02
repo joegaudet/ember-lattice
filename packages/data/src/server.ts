@@ -9,6 +9,7 @@ import {
   type GroupKey,
   type PivotColumn,
   type RowsRequest,
+  type Scalar,
   type Transaction,
 } from '@ember-lattice/protocol'
 import { BaseRowModel, type RowModelOptions } from './base.ts'
@@ -27,6 +28,12 @@ export interface ServerRowModelOptions<
   /** The aggregates of group rows and of the grand total. Each value is under its column id. */
   aggregate?: ReadonlyArray<Omit<Aggregate, 'as'>>
   pivot?: RowsRequest['pivot']
+  /**
+   * Tree data (ADR 0022). A row with `$count > 0` has children, which load when the row expands.
+   * `key` is the column of the row key (the AG Grid `getServerSideGroupKey`), and `label` is the
+   * column that the group cell shows. The table grouping is not used.
+   */
+  tree?: { key: string; label: string }
 }
 
 /** A group row that a block of a node loaded: its local index and its group key. */
@@ -169,7 +176,21 @@ export class ServerRowModel<
   }
 
   get tree() {
-    return this.groupBy.length > 0
+    return this.groupBy.length > 0 || this.options.tree !== undefined
+  }
+
+  /** The group key and label of a row that can expand, or undefined. */
+  private groupOf(node: GroupNode<Row>, row: Row): { key: GroupKey; label: unknown } | undefined {
+    const tree = this.options.tree
+    if (tree) {
+      const count: unknown = Reflect.get(row, GROUP_COUNT_KEY)
+      if (!is.number(count) || count <= 0) return undefined
+      return { key: Reflect.get(row, tree.key) as GroupKey, label: Reflect.get(row, tree.label) }
+    }
+    const column = this.groupBy[node.level]
+    if (column === undefined) return undefined
+    const key = Reflect.get(row, column) as GroupKey
+    return { key, label: key }
   }
 
   private node(route: GroupKey[], index: number): GroupNode<Row> {
@@ -182,6 +203,8 @@ export class ServerRowModel<
           toRowsRequest(this.query, {
             range: { start: block.start, end: block.start + this.blockSize },
             keys: node.route,
+            // A tree route holds row keys, and a row key is never null.
+            ...(this.options.tree && { tree: node.route as Scalar[] }),
             ...(aggregate && { aggregate }),
             ...(pivot && { pivot }),
             count: block.index === 0,
@@ -191,14 +214,15 @@ export class ServerRowModel<
           if (response.count !== undefined) node.count = response.count
           else if (response.rows.length < this.blockSize)
             node.count = block.start + response.rows.length
-          if (node.level < this.groupBy.length) {
-            const column = this.groupBy[node.level]!
+          if (this.options.tree || node.level < this.groupBy.length) {
             const groups = new Map(node.groups)
             response.rows.forEach((row, i) => {
-              const key = Reflect.get(row, column) as GroupKey
-              const id = groupId([...node.route, key])
-              this.groupIds.set(row, id)
-              groups.set(id, { index: block.start + i, key })
+              const group = this.groupOf(node, row)
+              if (!group) return
+              // A tree row keeps its own row ID, so the expanded state names the row.
+              const id = this.options.tree ? this.rowId(row) : groupId([...node.route, group.key])
+              if (!this.options.tree) this.groupIds.set(row, id)
+              groups.set(id, { index: block.start + i, key: group.key })
             })
             node.groups = groups
           }
@@ -302,24 +326,22 @@ export class ServerRowModel<
 
   groupAt(index: number) {
     const { node, local } = this.locate(index)
-    const column = this.groupBy[node.level]
     const row = node.cache.rowAt(local)
-    if (column === undefined || row === undefined) return undefined
-    const key: unknown = Reflect.get(row, column)
+    const group = row === undefined ? undefined : this.groupOf(node, row)
+    if (row === undefined || !group) return undefined
     const count: unknown = Reflect.get(row, GROUP_COUNT_KEY)
     return {
       level: node.level + 1,
       expanded: this.isExpanded(this.rowId(row)),
-      label: `${key === null ? '(blank)' : String(key)} (${String(count)})`,
+      label: `${group.label === null ? '(blank)' : String(group.label)} (${String(count)})`,
     }
   }
 
   /** Expand or collapse the group row at a display index. Its rows load when they come in view. */
   toggleGroup(index: number) {
     const { node, local } = this.locate(index)
-    const column = this.groupBy[node.level]
     const row = node.cache.rowAt(local)
-    if (column === undefined || row === undefined) return
+    if (row === undefined || !this.groupOf(node, row)) return
     const id = this.rowId(row)
     const open = this.isExpanded(id)
     if (open) {

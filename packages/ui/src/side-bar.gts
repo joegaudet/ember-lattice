@@ -1,27 +1,37 @@
-// The side bar: a Joinery tab strip (APG tabs) that opens the columns panel and the filters panel.
+// The side bar: Joinery Tabs (APG tabs) that open the columns panel and the filters panel.
 // A click on the open tab closes the panel, as in AG Grid.
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
-import { Tabs } from '@ember-joinery/primitives/tabs'
+import Tabs from '@ember-joinery/ember/components/tabs'
 import { ColumnsPanel } from './columns-panel.gts'
 import { ColumnFilter } from './filter/column-filter.gts'
+import type { PivotState } from './pivot-state.ts'
+import { localeOf } from './locale.ts'
+import type { LocaleArgs } from './locale.ts'
 import type { UiTable } from './types.ts'
 
 export type SideBarPanel = 'columns' | 'filters'
 
 export interface SideBarSignature {
   Element: HTMLDivElement
-  Args: {
+  Args: LocaleArgs & {
     table: UiTable
     /** The panel that is open at first. Default: none. */
     defaultPanel?: SideBarPanel
+    /** The zone state of the columns panel, for a server row model (see `ColumnsPanel`). */
+    pivot?: PivotState
+    onPivotChange?: (state: PivotState) => void
   }
 }
 
 export class SideBar extends Component<SideBarSignature> {
   @tracked panel: string = this.args.defaultPanel ?? ''
   private wasOpen = false
+
+  get l() {
+    return localeOf(this, this.args.localeText, this.args.locale)
+  }
 
   get filterColumns() {
     return this.args.table.getAllLeafColumns().filter(c => !!c.setFilterValue)
@@ -40,6 +50,8 @@ export class SideBar extends Component<SideBarSignature> {
   <template>
     <Tabs
       class='lt-side-bar'
+      role='region'
+      aria-label={{this.l.t 'ui.sideBar.label'}}
       @value={{this.panel}}
       @onValueChange={{this.select}}
       @orientation='vertical'
@@ -47,26 +59,32 @@ export class SideBar extends Component<SideBarSignature> {
       ...attributes
       as |t|
     >
-      <t.List class='lt-side-bar-tabs' aria-label='Tool panels'>
+      <t.List class='lt-side-bar-tabs' aria-label={{this.l.t 'ui.sideBar.label'}}>
         <t.Trigger
           @value='columns'
           data-panel='columns'
           {{on 'mousedown' (fn this.remember 'columns') capture=true}}
           {{on 'click' (fn this.toggle 'columns')}}
-        >Columns</t.Trigger>
+        >{{this.l.t 'ui.sideBar.columns'}}</t.Trigger>
         <t.Trigger
           @value='filters'
           data-panel='filters'
           {{on 'mousedown' (fn this.remember 'filters') capture=true}}
           {{on 'click' (fn this.toggle 'filters')}}
-        >Filters</t.Trigger>
+        >{{this.l.t 'ui.sideBar.filters'}}</t.Trigger>
       </t.List>
       <t.Content class='lt-side-bar-panel' @value='columns'>
-        <ColumnsPanel @table={{@table}} />
+        <ColumnsPanel
+          @table={{@table}}
+          @pivot={{@pivot}}
+          @onPivotChange={{@onPivotChange}}
+          @localeText={{@localeText}}
+          @locale={{@locale}}
+        />
       </t.Content>
       <t.Content class='lt-side-bar-panel' @value='filters'>
         {{#each this.filterColumns as |column|}}
-          <ColumnFilter @column={{column}} />
+          <ColumnFilter @column={{column}} @localeText={{@localeText}} @locale={{@locale}} />
         {{/each}}
       </t.Content>
     </Tabs>

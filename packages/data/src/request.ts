@@ -33,6 +33,8 @@ export interface RequestOptions {
   pivot?: RowsRequest['pivot']
   columns?: string[]
   count?: boolean
+  /** Tree data (ADR 0022): the path of row keys to the parent row. It replaces the group levels. */
+  tree?: Scalar[]
 }
 
 const isScalar = (value: unknown): value is Scalar =>
@@ -85,7 +87,9 @@ export function toRowsRequest(state: QueryState, options: RequestOptions): RowsR
     sort: (state.sorting ?? []).map(s => ({ column: s.id, dir: s.desc ? 'desc' : 'asc' })),
     filter:
       leaves.length === 0 ? null : leaves.length === 1 ? leaves[0]! : { op: 'and', nodes: leaves },
-    group: { by: [...(state.grouping ?? [])], keys: options.keys ?? [] },
+    group: options.tree
+      ? { by: [], keys: [] }
+      : { by: [...(state.grouping ?? [])], keys: options.keys ?? [] },
     aggregate: (options.aggregate ?? []).map(a => ({ ...a, as: a.column })),
   }
   // The parser rejects a key with no value, so an optional key is set only with a value.
@@ -94,5 +98,6 @@ export function toRowsRequest(state: QueryState, options: RequestOptions): RowsR
   if (options.pivot) request.pivot = options.pivot
   if (options.columns) request.columns = options.columns
   if (options.count) request.count = true
+  if (options.tree) request.tree = { keys: options.tree }
   return request
 }

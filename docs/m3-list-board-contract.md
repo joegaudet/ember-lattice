@@ -113,7 +113,7 @@ div.lt-list  role=list|feed|listbox  aria-label  aria-busy?  aria-multiselectabl
 ```
 div.lt-board  role=region  aria-label
   div.lt-board-lane  role=group  aria-labelledby=<lane title id>  data-lane
-    h3.lt-board-lane-title  id   label and item count
+    div.lt-board-lane-title  role=heading  aria-level=@headingLevel (default 3)  id   label and count
     div.lt-list  role=listbox  aria-label=<lane label>   (the List DOM, section 1)
   div.lt-board-live  aria-live=assertive  class=visually hidden   move announcements
   div.lt-board-drag-preview  aria-hidden=true             the card under the pointer

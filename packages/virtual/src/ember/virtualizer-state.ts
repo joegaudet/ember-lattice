@@ -63,6 +63,11 @@ export class VirtualizerState<TItemElement extends Element = Element> {
       observeElementRect,
       observeElementOffset,
       scrollToFn: elementScroll,
+      // Glimmer renders in the microtask after a ResizeObserver callback, still in the same
+      // ResizeObserver loop. A render there mounts and observes new items, and the browser
+      // reports "ResizeObserver loop completed with undelivered notifications". So the
+      // callback only schedules the sizes, and the next animation frame applies them.
+      useAnimationFrameWithResizeObserver: true,
       ...options,
       getScrollElement: () => this._element,
       onChange: (instance, sync) => {

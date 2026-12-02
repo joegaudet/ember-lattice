@@ -6,11 +6,20 @@ Make an `EditController` and give it to the grid as `@editing`. Give each editab
 `editor` in `meta.lattice`: a Formwright control name (`input`, `number`, `date`, `select`,
 `checkbox`) or a component.
 
+A column with `meta.columnType` (from `columnType()` in `@ember-lattice/column-types`) can use
+the editor of its type. Give it `editable: true` in `meta.lattice`, and no `editor`. A `number`
+type gets the number control, `date` and `datetime` the date controls, `boolean` a checkbox,
+`enum` a select of the type values with the type labels, and `text` and `email` an input.
+`money`, `decimal` and `percent` get a text input with the plain text of the value, and the text
+reads back through the type `parse`. Other types have no default editor. A typed key and a paste read through the type `parse`, when the
+column has no `parse` of its own.
+
 <Example @name="editing-cells" @title="Edit, undo, redo and ranges" @fullWidth={{true}} />
 
 | Key                    | Action                                         |
 | ---------------------- | ---------------------------------------------- |
 | Enter or F2            | Open the editor on the active cell.            |
+| Double click           | Open the editor (see the edit trigger).        |
 | A printable key        | Open the editor. The key replaces the value.   |
 | Enter (in the editor)  | Save. The active cell moves down.              |
 | Tab (in the editor)    | Save. The active cell moves to the inline end. |
@@ -20,12 +29,30 @@ Make an `EditController` and give it to the grid as `@editing`. Give each editab
 | Ctrl+Z                 | Undo.                                          |
 | Ctrl+Shift+Z or Ctrl+Y | Redo.                                          |
 
+- `@editTrigger` on the grid is the pointer action that opens an editor: `doubleClick` (the
+  default), `singleClick` or `none` (only the keys). `editTrigger` in `meta.lattice` changes it
+  for one column.
+- With `@stopEditingWhenCellsLoseFocus`, the edit saves when the focus leaves the editor.
+- A component as `editor` gets `@id`, `@label`, `@value`, `@onChange` and `@invalid`. Put `@id`
+  on its input. The [custom editors demo](/demos/custom-editors.md) has Joinery editors.
 - The editor is in an overlay above the cell, outside `role="grid"`.
 - The save is optimistic. The cell shows the new value at once. When the save fails, the value
   goes back, and the edit has no undo step.
 - `schema` in `meta.lattice` validates each value: a typed value, a paste and a fill. Give a
   Standard Schema, for example a Zod schema.
 - `parse` makes a value from the text of a key or a paste.
+
+### Rich select
+
+`RichSelect` is an editor for a long list of values. Give it as the `editor`, and give the values
+as `options`. It is an APG combobox with a listbox:
+
+- The text filters the list. The first match is the value.
+- The arrow keys, Home, End, PageUp and PageDown move the value. Enter saves it.
+- The list is virtual: only the visible options are in the DOM.
+- `search` in `meta.lattice` loads the values for a text from a server (a promise). A late
+  result of an old text is ignored.
+- `optionComponent` in `meta.lattice` renders each option. It gets `@option` and `@active`.
 
 With a data source from `@ember-lattice/data`, give its `mutate` in place of `onCellEdit`. The
 controller sends one `update` op for each value.
@@ -61,8 +88,29 @@ under the cell, not over it.
 After each save, the controller puts a message in `message`, for example `Saved Customer`. The
 live region of the grid reads it.
 
+## Testing
+
+`@ember-lattice/test-support` has `GridEditHarness` and `RowEditorHarness`. `GridEditHarness` is
+a `GridHarness` with the edit actions: `edit`, `openEditor`, `copy`, `cut`, `paste`,
+`dragFill`, `undo` and `redo`. The editor control has the column header label as its name.
+`RowEditorHarness` is the group of a full-row edit, named `Edit row N`.
+
+```ts
+import { ember } from '@harnessed-ts/ember'
+import { GridEditHarness, RowEditorHarness } from '@ember-lattice/test-support'
+
+const grid = GridEditHarness.named(ember(), 'Orders')
+await grid.edit(0, 'customer', 'Ada King')
+await assert.harness(grid.cell(0, 'customer')).readsAs('Ada King')
+await grid.undo()
+
+await grid.openEditor(0, 'customer')
+const row = RowEditorHarness.named(ember(), 'Edit row 1')
+await row.fill('Total', '500')
+await row.save('Total')
+```
+
 ## Not done yet
 
-- The enum and money editors, and a rich select.
 - The fill handle with a `@rowModel`.
 - A row edit that saves when the focus leaves the row.

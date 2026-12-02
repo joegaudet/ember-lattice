@@ -5,11 +5,16 @@ import Component from '@glimmer/component'
 import { cached, tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import is from '@sindresorhus/is'
-import { Checkbox } from '@ember-joinery/primitives'
+import { Minus } from 'lucide'
+import Checkbox from '@ember-joinery/ember/components/checkbox'
+import { asInput } from '@ember-joinery/ember/components/input'
 import type { CheckedState } from '@ember-joinery/primitives'
+import { DEFAULT_LOCALE_TEXT } from '@ember-lattice/core'
 import { LatticeList } from '@ember-lattice/ember'
 import type { FilterNode, Scalar } from '@ember-lattice/protocol'
-import { headerText } from '../types.ts'
+import { columnTypeOf, headerText } from '../types.ts'
+import { localeOf } from '../locale.ts'
+import type { LocaleArgs } from '../locale.ts'
 import type { UiColumn } from '../types.ts'
 
 /** The ID of the blank values (null, undefined and the empty string). */
@@ -24,17 +29,25 @@ export interface SetEntry {
 
 const isBlank = (v: unknown) => is.nullOrUndefined(v) || v === ''
 
-/** The entries of a faceted values map: blanks first, then by label. */
-export function setEntries(facets: Map<unknown, number>): SetEntry[] {
+/**
+ * The entries of a faceted values map: blanks first, then by label. `format` gives the text of a
+ * value that is not a scalar (an enum, for example): the text is its ID, its label and its value.
+ */
+export function setEntries(
+  facets: Map<unknown, number>,
+  format?: (value: unknown) => string,
+  blanks: string = DEFAULT_LOCALE_TEXT['ui.filter.blanks'],
+): SetEntry[] {
   const byId = new Map<string, SetEntry>()
-  for (const [value, count] of facets) {
+  for (const [raw, count] of facets) {
+    const value = format && is.object(raw) ? format(raw) : raw
     const id = isBlank(value) ? BLANK_ID : String(value)
     const entry = byId.get(id)
     if (entry) entry.count += count
     else
       byId.set(id, {
         id,
-        label: id === BLANK_ID ? '(Blanks)' : String(value),
+        label: id === BLANK_ID ? blanks : String(value),
         value: id === BLANK_ID ? null : (value as Scalar),
         count,
       })
@@ -70,7 +83,7 @@ const entryId = (entry: SetEntry) => entry.id
 
 export interface SetFilterSignature {
   Element: HTMLDivElement
-  Args: {
+  Args: LocaleArgs & {
     column: UiColumn
     /** With `@onChange`: the filter value. Else the column filter value is used. */
     value?: FilterNode
@@ -81,8 +94,18 @@ export interface SetFilterSignature {
 export class SetFilter extends Component<SetFilterSignature> {
   @tracked search = ''
 
+  get l() {
+    return localeOf(this, this.args.localeText, this.args.locale)
+  }
+
   @cached get entries(): SetEntry[] {
-    return setEntries(this.args.column.getFacetedUniqueValues?.() ?? new Map())
+    const type = columnTypeOf(this.args.column)
+    const l = this.l
+    return setEntries(
+      this.args.column.getFacetedUniqueValues?.() ?? new Map(),
+      type && (value => type.format(value, l.locale)),
+      l.t('ui.filter.blanks'),
+    )
   }
 
   get visible(): SetEntry[] {
@@ -105,7 +128,7 @@ export class SetFilter extends Component<SetFilterSignature> {
   }
 
   get label() {
-    return `Filter ${headerText(this.args.column)}`
+    return this.l.t('ui.filter.label', { column: headerText(this.args.column) })
   }
 
   private write(selection: Set<string>) {
@@ -141,26 +164,25 @@ export class SetFilter extends Component<SetFilterSignature> {
       <input
         class='lt-filter-search'
         type='search'
-        aria-label='Search values'
-        placeholder='Search'
+        aria-label={{this.l.t 'ui.filter.searchValues'}}
+        placeholder={{this.l.t 'ui.filter.searchPlaceholder'}}
         value={{this.search}}
+        {{asInput}}
         {{on 'input' this.onSearch}}
       />
       <label class='lt-set-filter-all'>
         <Checkbox
           @checked={{this.allState}}
           @onCheckedChange={{this.onAll}}
-          aria-label='Select all'
-          as |c|
-        >
-          <c.Indicator>✓</c.Indicator>
-        </Checkbox>
-        <span aria-hidden='true'>Select all</span>
+          @indeterminateIcon={{Minus}}
+          aria-label={{this.l.t 'ui.filter.selectAll'}}
+        />
+        <span aria-hidden='true'>{{this.l.t 'ui.filter.selectAll'}}</span>
       </label>
       <LatticeList
         class='lt-set-filter-list'
         @items={{this.visible}}
-        @label='Values'
+        @label={{this.l.t 'ui.filter.values'}}
         @role='listbox'
         @multiselect={{true}}
         @getItemId={{entryId}}

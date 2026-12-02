@@ -48,24 +48,27 @@
     "prepack": "node ../../scripts/legal-files.mjs . && rm -rf declarations && rollup --config"
   },
   "dependencies": {
-    "@ember-joinery/primitives": "^1.0.1",
     "@ember-lattice/core": "workspace:*",
     "@ember-lattice/ember": "workspace:*",
     "@ember-lattice/protocol": "workspace:*",
     "@ember/test-waiters": "^4.1.2",
     "@embroider/addon-shim": "^1.10.3",
     "@sindresorhus/is": "^7.2.0",
-    "decorator-transforms": "^2.4.0"
+    "decorator-transforms": "^2.4.0",
+    "lucide": "^0.474.0"
   },
   "peerDependencies": {
     "@glimmer/component": ">= 2.0.0",
-    "ember-source": ">= 6.12.0"
+    "ember-source": ">= 6.12.0",
+    "@ember-joinery/ember": "^1.0.1",
+    "@ember-joinery/primitives": "^1.0.1"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
     "@babel/plugin-transform-typescript": "^7.29.7",
     "@babel/runtime": "^7.29.7",
     "@ember-joinery/ember": "^1.0.1",
+    "@ember-joinery/primitives": "^1.0.1",
     "@ember/library-tsconfig": "^3.0.0",
     "@embroider/addon-dev": "^8.4.2",
     "@glimmer/component": "^2.2.1",

@@ -1,8 +1,15 @@
 // The side bar, the status bar, the toolbar and find.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { click, fillIn, find, render, settled, triggerKeyEvent } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
 import { FindBar, FindModel, SideBar, StatusBar, Toolbar } from '@ember-lattice/ui'
+import {
+  FindBarHarness,
+  SideBarHarness,
+  StatusBarHarness,
+  ToolbarHarness,
+} from '@ember-lattice/test-support'
 import ListStyles from 'test-app/list/list-styles'
 import { makeOrders } from 'test-app/ui/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
@@ -20,16 +27,18 @@ module('UI | side bar', function (hooks) {
         <SideBar @table={{table}} />
       </template>,
     )
-    assert.dom('[role="tablist"]').hasAria('label', 'Tool panels')
-    assert.dom('[role="tab"]').exists({ count: 2 })
-    assert.dom('[role="tabpanel"]:not([hidden])').doesNotExist('closed at first')
-    await click('[role="tab"][data-panel="columns"]')
-    assert.dom('[role="tabpanel"]:not([hidden]) [role="tree"]').exists()
-    await click('[role="tab"][data-panel="filters"]')
-    assert.dom('[role="tabpanel"]:not([hidden]) [aria-label="Filter Customer"]').exists()
-    assert.dom('[role="tabpanel"]:not([hidden]) [aria-label="Filter City"]').exists()
-    await click('[role="tab"][data-panel="filters"]')
-    assert.dom('[role="tabpanel"]:not([hidden])').doesNotExist('a second click closes it')
+    const sideBar = new SideBarHarness(ember())
+    assert.strictEqual(await sideBar.label(), 'Tool panels')
+    assert.deepEqual(await sideBar.tabs(), ['Columns', 'Filters'])
+    assert.strictEqual(await sideBar.openPanel(), null, 'closed at first')
+    await sideBar.toggle('Columns')
+    assert.strictEqual(await sideBar.openPanel(), 'Columns')
+    assert.strictEqual(await sideBar.columns().count(), 1, 'the columns tree')
+    await sideBar.toggle('Filters')
+    assert.true(await sideBar.filters().hasFilter('Customer'))
+    assert.true(await sideBar.filters().hasFilter('City'))
+    await sideBar.toggle('Filters')
+    assert.strictEqual(await sideBar.openPanel(), null, 'a second click closes it')
     await a11yAuditChecked()
   })
 })
@@ -45,13 +54,15 @@ module('UI | status bar', function (hooks) {
         <StatusBar @table={{table}}><span class="agg">Sum: 5</span></StatusBar>
       </template>,
     )
-    assert.dom('.lt-status-bar').hasText('Total: 20 Sum: 5')
+    const statusBar = new StatusBarHarness(ember())
+    assert.strictEqual(await statusBar.text(), 'Total: 20 Sum: 5')
+    assert.strictEqual(await statusBar.filtered(), null, 'no filter: no filtered count')
     table.getColumn('customer')!.setFilterValue({ column: 'customer', op: 'eq', value: 'Ada' })
     table.setRowSelection({ o0: true, o5: true })
     await settled()
-    assert.dom('[data-stat="total"]').hasText('Total: 20')
-    assert.dom('[data-stat="filtered"]').hasText('Filtered: 4')
-    assert.dom('[data-stat="selected"]').hasText('Selected: 2')
+    assert.strictEqual(await statusBar.total(), 'Total: 20')
+    assert.strictEqual(await statusBar.filtered(), 'Filtered: 4')
+    assert.strictEqual(await statusBar.selected(), 'Selected: 2')
     await a11yAuditChecked()
   })
 })
@@ -71,12 +82,14 @@ module('UI | toolbar', function (hooks) {
         </Toolbar>
       </template>,
     )
-    assert.dom('[role="toolbar"]').hasAria('label', 'Grid tools')
-    assert.dom('[role="toolbar"] input[type="search"]').exists()
-    assert.dom('[role="toolbar"] button:not([role])').hasText('Export CSV')
-    await click('[role="radio"][data-density="compact"]')
+    const toolbar = new ToolbarHarness(ember())
+    assert.strictEqual(await toolbar.label(), 'Grid tools')
+    assert.strictEqual(await toolbar.quickFilter.count(), 1, 'the quick filter')
+    assert.true(await toolbar.hasButton('Export CSV'), 'the export block')
+    assert.deepEqual(await toolbar.densities(), ['Compact', 'Normal', 'Comfortable'])
+    await toolbar.setDensity('Compact')
     assert.dom('.lt-grid').hasAttribute('data-lt-density', 'compact')
-    assert.dom('[role="radio"][data-density="compact"]').hasAria('checked', 'true')
+    assert.strictEqual(await toolbar.density(), 'Compact')
     await a11yAuditChecked()
   })
 })
@@ -108,15 +121,18 @@ module('UI | find', function (hooks) {
     const table = makeOrders(20)
     const model = new FindModel(table)
     await render(<template><FindBar @model={{model}} /></template>)
-    assert.dom('[role="search"]').exists()
-    await fillIn('input[aria-label="Find"]', 'lima')
-    assert.dom('[role="status"]').hasText('1 of 5')
-    await triggerKeyEvent('input[aria-label="Find"]', 'keydown', 'Enter')
-    assert.dom('[role="status"]').hasText('2 of 5')
-    await click('button[aria-label="Previous match"]')
-    await click('button[aria-label="Previous match"]')
-    assert.dom('[role="status"]').hasText('5 of 5')
-    assert.ok(find('button[aria-label="Next match"]'))
+    const findBar = new FindBarHarness(ember())
+    assert.strictEqual(await findBar.count(), 1)
+    await findBar.find('lima')
+    assert.strictEqual(await findBar.matchCount(), '1 of 5')
+    await findBar.pressEnter()
+    assert.strictEqual(await findBar.matchCount(), '2 of 5')
+    await findBar.previous()
+    await findBar.previous()
+    assert.strictEqual(await findBar.matchCount(), '5 of 5')
+    await findBar.next()
+    assert.strictEqual(await findBar.matchCount(), '1 of 5', 'next wraps')
+    assert.deepEqual(await findBar.buttonNames(), ['Previous match', 'Next match'])
     await a11yAuditChecked()
   })
 })

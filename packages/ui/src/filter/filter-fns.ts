@@ -2,9 +2,9 @@
 // filter value, so one filter function applies all of them, and a server gets the same tree.
 // The row test is the protocol's own `matchesFilter`, so the client and a server keep the same rows.
 import is from '@sindresorhus/is'
-import { constructFilterFn } from '@ember-lattice/core'
+import { compareBigInt, constructFilterFn, toBigInt } from '@ember-lattice/core'
 import { matchesFilter } from '@ember-lattice/protocol'
-import type { AllowList, ColumnType, FilterNode } from '@ember-lattice/protocol'
+import type { AllowList, ColumnType, FilterLeaf, FilterNode } from '@ember-lattice/protocol'
 import { filterKind } from '../types.ts'
 import type { FilterKind, UiColumn, UiTable } from '../types.ts'
 
@@ -15,15 +15,73 @@ interface FilterRow {
 }
 
 interface Prepared {
+  /** The tree, with each BigInt leaf (the protocol has no `bigint`) as a test of a boolean key (`$bigint0`, ...). */
+  node: FilterNode
   columns: string[]
   allowList: AllowList
+  bigint: Array<{ key: string; leaf: FilterLeaf }>
 }
 
 const TYPES: Record<FilterKind, ColumnType> = {
   text: 'string',
   set: 'string',
   number: 'number',
+  bigint: 'string',
   date: 'date',
+}
+
+const isBlank = (v: unknown) => v === undefined || v === null || v === ''
+
+/** True when a BigInt value passes a leaf. Values that are not integers never match. */
+export function bigintMatches(leaf: FilterLeaf, value: unknown): boolean {
+  if (leaf.op === 'blank') return isBlank(value)
+  if (leaf.op === 'notBlank') return !isBlank(value)
+  const v = toBigInt(value)
+  if (v === undefined) return false
+  const cmp = (operand: unknown) => {
+    const o = toBigInt(operand)
+    return o === undefined ? undefined : compareBigInt(v, o)
+  }
+  const operand: unknown = 'value' in leaf ? leaf.value : undefined
+  switch (leaf.op) {
+    case 'eq':
+      return cmp(operand) === 0
+    case 'ne':
+      return cmp(operand) !== 0
+    case 'lt':
+      return (cmp(operand) ?? 0) < 0
+    case 'lte':
+      return (cmp(operand) ?? 1) <= 0
+    case 'gt':
+      return (cmp(operand) ?? 0) > 0
+    case 'gte':
+      return (cmp(operand) ?? -1) >= 0
+    case 'between':
+    case 'inRange': {
+      const [lo, hi] = is.array(operand) ? operand : []
+      return (cmp(lo) ?? -1) >= 0 && (cmp(hi) ?? 1) <= 0
+    }
+    case 'in':
+    case 'notIn':
+      return (is.array(operand) ? operand : []).some(o => cmp(o) === 0) === (leaf.op === 'in')
+    default:
+      return false
+  }
+}
+
+/** Puts a boolean key test in place of each BigInt leaf. */
+function rewrite(
+  node: FilterNode,
+  isBigInt: (column: string) => boolean,
+  out: Prepared['bigint'],
+): FilterNode {
+  if (node.op === 'and' || node.op === 'or')
+    return { op: node.op, nodes: node.nodes.map(n => rewrite(n, isBigInt, out)) }
+  if (node.op === 'not') return { op: 'not', node: rewrite(node.node, isBigInt, out) }
+  if (!isBigInt(node.column)) return node
+  const key = `$bigint${out.length}`
+  out.push({ key, leaf: node })
+  return { column: key, op: 'eq', value: true }
 }
 
 function columnsOf(node: FilterNode, out: Set<string>): Set<string> {
@@ -40,12 +98,18 @@ const prepared = new WeakMap<FilterNode, Prepared>()
 function prepare(node: FilterNode, row: FilterRow): Prepared {
   let p = prepared.get(node)
   if (!p) {
-    const columns = [...columnsOf(node, new Set())]
-    const allowList = columns.map(name => {
+    const kindOf = (name: string) => {
       const column = row.table?.getColumn?.(name)
-      return { name, type: column ? TYPES[filterKind(column)] : ('string' as const) }
-    })
-    p = { columns, allowList }
+      return column ? filterKind(column) : 'text'
+    }
+    const bigint: Prepared['bigint'] = []
+    const tree = rewrite(node, name => kindOf(name) === 'bigint', bigint)
+    const columns = [...columnsOf(tree, new Set())].filter(c => !c.startsWith('$bigint'))
+    const allowList: AllowList = [
+      ...columns.map(name => ({ name, type: TYPES[kindOf(name)] })),
+      ...bigint.map(b => ({ name: b.key, type: 'boolean' as const })),
+    ]
+    p = { node: tree, columns, allowList, bigint }
     prepared.set(node, p)
   }
   return p
@@ -56,10 +120,11 @@ const toProtocol = (v: unknown) => (is.date(v) ? v.toISOString() : v)
 
 /** True when the tree keeps the engine row: the protocol's `matchesFilter`. */
 export function rowMatches(node: FilterNode, row: FilterRow): boolean {
-  const { columns, allowList } = prepare(node, row)
+  const p = prepare(node, row)
   const record: Record<string, unknown> = {}
-  for (const c of columns) record[c] = toProtocol(row.getValue(c))
-  return matchesFilter(node, record, allowList)
+  for (const c of p.columns) record[c] = toProtocol(row.getValue(c))
+  for (const b of p.bigint) record[b.key] = bigintMatches(b.leaf, row.getValue(b.leaf.column))
+  return matchesFilter(p.node, record, p.allowList)
 }
 
 /**

@@ -1,0 +1,130 @@
+/* The demo pages (components/demo-shell.gts and demo-page.gts), on the Joinery tokens. */
+.demo-shell {
+  min-block-size: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  /* The font stack of the Joinery components. */
+  font-family: var(
+    --font-sans,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    sans-serif
+  );
+}
+
+.demo-shell-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.demo-shell-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.demo-shell-nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.demo-shell-nav a.active {
+  background: var(--muted);
+}
+
+.demo-shell-rule {
+  block-size: 1.5rem;
+}
+
+.demo-shell-theme {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+
+.demo-shell-main {
+  padding: 1.5rem;
+}
+
+.demo-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.demo-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.demo-page-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.demo-page-summary {
+  margin: 0.25rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.demo-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.demo-status {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+/* The surface of each Jig story (app/stories/surface.gts). */
+.story-surface {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(
+    --font-sans,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    sans-serif
+  );
+}
+
+.story-surface-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.story-surface-caption {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.story-surface-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}

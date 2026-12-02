@@ -27,6 +27,11 @@ module Lattice
         @adapter.include?("sqlite")
       end
 
+      # The node as a string. MySQL casts to CHAR, not to TEXT.
+      def text(node)
+        cast(node, @adapter.match?(/mysql|trilogy/) ? "CHAR" : "TEXT")
+      end
+
       def type(name)
         @types.fetch(name)
       end

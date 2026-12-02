@@ -50,6 +50,9 @@ describe('parseClientMessage', () => {
       { type: 'addSheet', id: 's2', name: 'Data', rows: ['q1'], cols: ['k1'] },
       { type: 'renameSheet', id: 's2', name: 'Data 2' },
       { type: 'removeSheet', id: 's2' },
+      { type: 'setNote', sheet: 's1', row: 'r1', col: 'c1', note: 'Check this' },
+      { type: 'setNote', sheet: 's1', row: 'r1', col: 'c1', note: null },
+      { type: 'freeze', sheet: 's1', rows: 1, cols: 2 },
     ]
     expect(parseClientMessage(submit(ops))).toEqual({ ok: true, message: submit(ops) })
   })
@@ -74,6 +77,23 @@ describe('parseClientMessage', () => {
     ],
     ['a lone surrogate', submit([{ ...setCell, value: 'a\uD800' }])],
     ['a bad sheet name', submit([{ type: 'renameSheet', id: 's1', name: 'a/b' }])],
+    ['a negative frozen count', submit([{ type: 'freeze', sheet: 's1', rows: -1, cols: 0 }])],
+    [
+      'a frozen count that is not an integer',
+      submit([{ type: 'freeze', sheet: 's1', rows: 1.5, cols: 0 }]),
+    ],
+    [
+      'too long a note',
+      submit([
+        {
+          type: 'setNote',
+          sheet: 's1',
+          row: 'r1',
+          col: 'c1',
+          note: 'x'.repeat(COLLAB_LIMITS.maxText + 1),
+        },
+      ]),
+    ],
     ['a negative baseSeq', submit([setCell], { baseSeq: -1 })],
     ['too many ops', submit(Array.from({ length: COLLAB_LIMITS.maxOps + 1 }, () => setCell))],
     ['too long a string', submit([{ ...setCell, value: 'x'.repeat(COLLAB_LIMITS.maxText + 1) }])],

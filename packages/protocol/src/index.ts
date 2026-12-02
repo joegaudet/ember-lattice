@@ -18,6 +18,6 @@ export type {
   ResponseCase,
   WalkCase,
 } from './conformance/index'
-export { fromAgGrid, toAgGrid, AgGridTranslationError } from './ag-grid/index'
+export { fromAgGrid, toAgGrid, agGridTree, AgGridTranslationError } from './ag-grid/index'
 export type { FromAgGridOptions } from './ag-grid/index'
 export type * from './ag-grid/types'

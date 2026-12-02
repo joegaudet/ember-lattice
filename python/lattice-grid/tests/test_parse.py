@@ -18,6 +18,7 @@ from lattice_grid import (
     Or,
     ParseResult,
     ProtocolIssue,
+    Tree,
     parse_rows_request,
 )
 
@@ -464,3 +465,32 @@ def test_rejects_a_lone_surrogate_in_every_string() -> None:
 def test_accepts_a_surrogate_pair() -> None:
     ok(req(search="\U0001f600"))
     ok(req(search=json.loads('"\\ud83d\\ude00"')))
+
+
+# Tree data (ADR 0022)
+
+TREE: list[dict[str, Any]] = [
+    {"name": "id", "type": "number", "key": True},
+    {"name": "path", "type": "string", "path": True},
+]
+
+
+def test_accepts_tree_keys_and_writes_integral_floats_as_integers() -> None:
+    v = ok(req(tree={"keys": [2, 4.0]}), TREE).value
+    assert v is not None and v.tree == Tree((2, 4))
+    assert isinstance(v.tree.keys[1], int)
+
+
+def test_rejects_a_path_separator_in_a_string_key_of_a_path_column() -> None:
+    allow = [{"name": "id", "type": "string", "key": True}, TREE[1]]
+    assert [e.message for e in errors(req(tree={"keys": ["a/b"]}), allow)] == [
+        'must not contain "/"'
+    ]
+    parent = [allow[0], {"name": "up", "type": "string", "parent": True}]
+    assert ok(req(tree={"keys": ["a/b"]}), parent).value is not None
+
+
+def test_rejects_tree_keys_over_the_depth_limit() -> None:
+    keys = list(range(LIMITS.max_tree_depth + 1))
+    assert [e.code for e in errors(req(tree={"keys": keys}), TREE)] == ["too_deep"]
+    assert ok(req(tree={"keys": keys[:-1]}), TREE).value is not None

@@ -25,6 +25,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./collab": {
+      "types": "./dist/collab/index.d.ts",
+      "default": "./dist/collab/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

@@ -29,6 +29,12 @@ describe('arrayDataSource', () => {
     expect(res.count).toBe(3)
     expect(source.getRowId(rows[1]!)).toBe('2')
     expect(source.capabilities.sort).toBe(true)
+    expect(source.capabilities.tree).toBe(false)
+  })
+
+  it('has the tree capability when the allow-list has a parent column', () => {
+    const tree = arrayDataSource(rows, [...allow, { name: 'boss', type: 'number', parent: true }])
+    expect(tree.capabilities.tree).toBe(true)
   })
 
   it('rejects when the signal is aborted', async () => {

@@ -14,5 +14,5 @@ their READMEs in the repository:
   `@ember-lattice/data-ag-grid`: the data source adapters.
 - `@ember-lattice/server`: the Node server.
 - `@ember-lattice/sheet`, `@ember-lattice/formula`, `@ember-lattice/formula-ironcalc` and
-  `@ember-lattice/collab`: the Sheet, which is not released yet.
+  `@ember-lattice/collab`: the Sheet. Read [Sheet](/surfaces/sheet.md).
 - The gem `lattice-grid` (Rails) and the PyPI package `lattice-grid` (Python).

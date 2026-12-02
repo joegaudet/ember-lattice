@@ -1,7 +1,9 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
-import { a11yAudit } from 'ember-a11y-testing/test-support'
+import { a11yAuditChecked } from 'docs-app/tests/helpers/a11y-audit-checked'
+import { ember } from '@harnessed-ts/ember'
+import { GridHarness } from '@ember-lattice/test-support'
 import FirstGrid from 'docs-app/examples/start-first-grid'
 
 module('Example | start-first-grid', function (hooks) {
@@ -9,14 +11,13 @@ module('Example | start-first-grid', function (hooks) {
 
   test('the grid shows the orders with the ARIA of a grid', async function (assert) {
     await render(<template><FirstGrid /></template>)
-    assert
-      .dom('.lt-grid')
-      .hasAttribute('role', 'grid')
-      .hasAria('label', 'Orders')
-      .hasAria('rowcount', '49', '48 orders and the header row')
-      .hasAria('colcount', '3')
-    assert.dom('.lt-header-cell[aria-colindex="2"]').includesText('Customer')
-    assert.dom('.lt-row[aria-rowindex="2"] [data-column-id="customer"]').hasText('Ada Lovelace')
-    await a11yAudit()
+    // `named` finds the grid by its role and its accessible name.
+    const grid = GridHarness.named(ember(), 'Orders')
+    await assert.harness(grid).isPresent()
+    assert.strictEqual(await grid.rowCount(), 48, '48 orders')
+    assert.strictEqual(await grid.columnCount(), 3)
+    await assert.harness(grid.headers().nth(1)).readsAs(/Customer/)
+    await assert.harness(grid.cell(0, 'customer')).readsAs('Ada Lovelace')
+    await a11yAuditChecked()
   })
 })

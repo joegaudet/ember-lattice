@@ -156,3 +156,21 @@ export * from './reactivity.ts'
 export * from './store-reactivity-bindings.ts'
 export * from './static-functions.ts'
 export * from './flex-render.ts'
+
+/**
+ * Lattice additions (not ported; see PORT_MAP.md and ADR 0019)
+ */
+
+export * from './fns/bigintFns.ts'
+export * from './features/column-flex/columnFlex.ts'
+export * from './fns/groupFilter.ts'
+export * from './features/latticeFeatures.ts'
+export * from './features/column-pivoting/columnPivotingFeature.ts'
+export * from './features/column-pivoting/columnPivotingFeature.types.ts'
+export * from './features/column-pivoting/pivot.ts'
+export * from './features/calculated-columns/calculatedColumnsFeature.ts'
+export * from './features/calculated-columns/expression.ts'
+export * from './features/value-cache/valueCacheFeature.ts'
+
+// Lattice: the locale text map and its owner-scoped provider (ADR 0024).
+export * from './i18n/locale.ts'

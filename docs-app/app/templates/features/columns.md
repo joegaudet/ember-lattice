@@ -12,8 +12,9 @@ const columns = [
 ]
 ```
 
-Put the grid options of a column in `meta.lattice`: `format`, `align`, `cell`, `cellKind` and
-`header` (a component in the header cell, after the label). Other packages add their own keys:
+Put the grid options of a column in `meta.lattice`: `format`, `align`, `cell`, `cellKind`,
+`header` (a component in the header cell, after the label) and `headerLabel` (a component in
+place of the label text, for example an editable header). Other packages add their own keys:
 `editor` (editing) and `latticeUi.filter` (the filter UI).
 
 ## Types
@@ -23,8 +24,26 @@ the accessor, the sort function names and the filter function names against your
 add your own keys to `ColumnMeta` or `TableMeta`, use a `declare module` augmentation. The
 README of `@ember-lattice/core` shows how.
 
-The built-in column types of the plan (money, percent, enum and others, with a format, a parse
-and a default filter) are not done yet. Today, give `format` and `sortFn` on each column.
+`@ember-lattice/column-types` has built-in column types (money, percent, enum and others, with
+a format, a parse and a default filter). `columnType(type, def)` sets `meta.columnType`, and the
+grid shows `type.format(value, @locale)` in each cell of the column. `meta.lattice.format`
+wins. Without `@locale`, the grid uses the owner locale of `setLatticeLocale`.
+
+```hbs
+<LatticeGrid @table={{this.table}} @label='Orders' @locale='de-DE' />
+```
+
+## Columns from the data
+
+A table with `columns: []` gets one column for each key of its first 10 rows, after the first
+render. To choose the types, make the columns yourself with `autoColumns`:
+
+```ts
+import { autoColumns } from '@ember-lattice/ember'
+import { numberType, textType } from '@ember-lattice/column-types'
+
+const columns = autoColumns(rows, { types: [numberType, textType] })
+```
 
 ## Header groups, pinning and sizes
 
@@ -39,6 +58,12 @@ column, or focus the separator and press ArrowLeft or ArrowRight (10 px).
   `position: sticky` (ADR 0004).
 - Sizes: add `columnSizingFeature`. Give `size`, `minSize` and `maxSize` in px.
 - Resize: add `columnResizingFeature`. The grid shows a resize handle only with this feature.
+- Flex: give a column `flex` (a share, for example `1` or `2`). The flex columns share the width
+  that the other columns leave. The grid sets their sizes again when its width changes. A resize
+  of a flex column takes it out of flex.
+- Auto-size: double-click the separator to size a column to its content.
+  `handle.autoSizeColumns()` (from `LatticeGrid.stateHost()`, given to `@stateHost`) sizes all
+  columns. Only the rendered rows and columns count.
 
 ## Visibility and order
 
@@ -54,7 +79,15 @@ only the visible columns, in the column order.
 The columns panel of `@ember-lattice/ui` gives the user a tree of the columns, with a checkbox
 for each one. Read [Grid UI](/features/grid-ui.md).
 
-## Not done yet
+## Aligned grids
 
-Auto-size from the content, flex widths, column spanning in the body, and calculated columns
-are planned. Read the [parity matrix](/migrate/parity-matrix.md).
+Grids with the same `@aligned` handle have the same horizontal scroll, and the same column
+sizes, order and visibility. Use it for a totals grid under a main grid:
+
+```hbs
+<LatticeGrid @table={{this.orders}} @label='Orders' @aligned={{this.alignment}} />
+<LatticeGrid @table={{this.totals}} @label='Totals' @aligned={{this.alignment}} />
+```
+
+Make the handle with `LatticeGrid.alignment()`. Only the column IDs that both tables have are
+aligned.

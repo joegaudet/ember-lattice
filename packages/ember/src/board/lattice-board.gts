@@ -6,12 +6,15 @@ import { cached, tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { registerDestructor } from '@ember/destroyable'
 import type Owner from '@ember/owner'
+import { getOwner } from '@ember/owner'
 import { guidFor } from '@ember/object/internals'
 import { htmlSafe } from '@ember/template'
 import type { SafeString } from '@ember/template'
 import { modifier } from 'ember-modifier'
 import { waitForPromise } from '@ember/test-waiters'
 import is from '@sindresorhus/is'
+import { latticeLocale } from '@ember-lattice/core'
+import type { LatticeLocale, LatticeLocaleTextOverride } from '@ember-lattice/core'
 import { isRTL } from '@ember-joinery/primitives/direction'
 import { visuallyHidden } from '@ember-joinery/primitives/visually-hidden'
 import LatticeList from '../list/lattice-list.gts'
@@ -40,6 +43,10 @@ export interface LatticeBoardSignature<T, K> {
     estimateSize?: number
     /** The name of a card in the announcements. The default is the text of the card. */
     cardLabel?: (item: T) => string
+    /** The heading level of the lane titles, one more than the heading above the board. Default 3. */
+    headingLevel?: number
+    /** Locale text that replaces the owner text and the English defaults for this board (ADR 0024). */
+    localeText?: LatticeLocaleTextOverride
   }
   Blocks: { default: [item: T] }
 }
@@ -159,6 +166,10 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
 
   idOf = (item: T) => this.args.getItemId(item)
 
+  get headingLevel() {
+    return this.args.headingLevel ?? 3
+  }
+
   get heldId() {
     return this.held?.id
   }
@@ -181,6 +192,11 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
 
   // Places and announcements ------------------------------------------------------------------
 
+  /** The locale text of this component (ADR 0024): `@localeText`, then the owner text. */
+  @cached get l(): LatticeLocale {
+    return latticeLocale(getOwner(this), this.args.localeText)
+  }
+
   private placeOf(id: string): Place<K> | null {
     const item = this.itemById.get(id)
     if (item === undefined) return null
@@ -195,8 +211,10 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
     return this.laneItems.get(lane)?.length ?? 0
   }
 
+  /** The params of a place in a message: the lane label, the position and the card count. */
   private where(place: Place<K>) {
-    return `${this.args.laneLabel(place.lane)}, position ${place.index + 1} of ${this.countIn(place.lane)}`
+    const lane = this.args.laneLabel(place.lane)
+    return { lane, position: place.index + 1, total: this.countIn(place.lane) }
   }
 
   private setOverride(id: string, place: Place<K> | null): object {
@@ -211,7 +229,7 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
   /** Drop a card: call @onMove, and show the new place while its promise is in progress. */
   private commit(card: Held<T, K>, to: Place<K>) {
     const token = this.setOverride(card.id, to)
-    this.message = `Dropped ${card.name} in ${this.where(to)}.`
+    this.message = this.l.t('board.dropped', { card: card.name, ...this.where(to) })
     if (sameLane(to.lane, card.from.lane) && to.index === card.from.index) {
       this.setOverride(card.id, null)
       return
@@ -220,7 +238,10 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
       if (this.isDestroying || this.overrides.get(card.id)?.token !== token) return
       this.setOverride(card.id, null)
       if (failed) {
-        this.message = `Could not move ${card.name}. It is back in ${this.args.laneLabel(card.from.lane)}.`
+        this.message = this.l.t('board.moveFailed', {
+          card: card.name,
+          lane: this.args.laneLabel(card.from.lane),
+        })
       }
     }
     let result: unknown
@@ -321,8 +342,8 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
     this.held = null
     this.setOverride(held.id, null)
     this.message = this.itemById.has(held.id)
-      ? `Move canceled. ${held.name} is back in ${this.where(held.from)}.`
-      : `Move canceled. ${held.name} is not on the board.`
+      ? this.l.t('board.moveCanceled', { card: held.name, ...this.where(held.from) })
+      : this.l.t('board.moveCanceledRemoved', { card: held.name })
   }
 
   /** Cancel a keyboard move when the user goes out of the board: the card keeps no focus. */
@@ -369,7 +390,7 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
     const name = this.nameOf(item, option)
     this.held = { id, item, name, from }
     this._focusId = id
-    this.message = `Picked up ${name}. Use the arrow keys to move it.`
+    this.message = this.l.t('board.pickedUp', { card: name })
   }
 
   private moveInLane(held: Held<T, K>, step: number) {
@@ -404,7 +425,7 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
 
   private moveTo(held: Held<T, K>, place: Place<K>) {
     this.setOverride(held.id, place)
-    this.message = `${held.name}: ${this.where(place)}.`
+    this.message = this.l.t('board.moved', { card: held.name, ...this.where(place) })
   }
 
   // Pointer -----------------------------------------------------------------------------------
@@ -481,7 +502,7 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || card === null) return
       this.stop(e)
-      this.message = `Move canceled. ${card.name} is back in ${this.where(card.from)}.`
+      this.message = this.l.t('board.moveCanceled', { card: card.name, ...this.where(card.from) })
       card = null
       cleanup()
     }
@@ -605,16 +626,23 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
           aria-labelledby={{lane.titleId}}
           data-lane={{lane.dataLane}}
         >
-          <h3 class='lt-board-lane-title' id={{lane.titleId}}>
+          {{! Glimmer has no dynamic tag, so the title is a heading by role at any level. }}
+          <div
+            class='lt-board-lane-title'
+            id={{lane.titleId}}
+            role='heading'
+            aria-level={{this.headingLevel}}
+          >
             {{lane.label}}
             <span class='lt-board-lane-count'>{{lane.items.length}}</span>
-          </h3>
+          </div>
           <LatticeList
             @items={{lane.items}}
             @label={{lane.label}}
             @role='listbox'
             @getItemId={{@getItemId}}
             @estimateSize={{@estimateSize}}
+            @localeText={{@localeText}}
             as |item index|
           >
             {{! A touch pan on a card starts a drag: the browser does not scroll. }}

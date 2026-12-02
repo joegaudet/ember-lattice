@@ -1,6 +1,6 @@
 # @ember-lattice/test-support
 
-Test harnesses on harnessed: `GridHarness`, `ListHarness` and `BoardHarness`. For examples, read [its guide page](/surfaces/grid.md).
+Test harnesses on harnessed: `GridHarness`, `ListHarness`, `BoardHarness`, and a harness for each part of `@ember-lattice/ui`. For examples, read [the grid page](/surfaces/grid.md) and [the grid UI page](/features/grid-ui.md).
 
 ```bash
 pnpm add @ember-lattice/test-support

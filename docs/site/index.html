@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lattice: one grid for every collection, for Ember</title>
+    <meta
+      name="description"
+      content="Lattice shows lists, feeds, tables, boards and spreadsheets in Ember from one engine. AG Grid features under MIT, one server protocol with Node, Rails and Python servers, and an IronCalc sheet with live collaboration."
+    />
+    <link rel="canonical" href="https://joegaudet.com/ember-lattice/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lattice" />
+    <meta property="og:title" content="Lattice: one grid for every collection" />
+    <meta
+      property="og:description"
+      content="Lists, feeds, tables, boards and spreadsheets for Ember, from one engine, under MIT."
+    />
+    <meta property="og:url" content="https://joegaudet.com/ember-lattice/" />
+    <meta property="og:image" content="https://joegaudet.com/ember-lattice/social-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Lattice: one grid for every collection. Lists, feeds, tables, boards and spreadsheets."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- The remembered light or dark choice, else the system setting, before the page draws. -->
+    <script>
+      try {
+        const saved = localStorage.getItem('lattice-site-scheme')
+        const dark = saved
+          ? saved === 'dark'
+          : window.matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.classList.toggle('dark', dark)
+      } catch {
+        if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.classList.add('dark')
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- The font loads after the first paint; the system font shows until then. -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      media="print"
+      onload="this.media = 'all'"
+    />
+    <!-- site.css first: it puts its layer below the layer of Joinery. -->
+    <link rel="stylesheet" href="site.css" />
+    <!-- The CSS of Joinery, as an app imports it (`pnpm site:css` copies it in). -->
+    <link rel="stylesheet" href="joinery/tokens.css" />
+    <link rel="stylesheet" href="joinery/joinery.css" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <nav class="site-nav" aria-label="Site">
+      <div class="container">
+        <a href="./" class="brand"
+          ><img src="logo.svg" alt="" width="28" height="28" /><span>Lattice</span></a
+        >
+        <ul>
+          <li class="wide-only roomy-only"><a href="#surfaces">Surfaces</a></li>
+          <li class="wide-only roomy-only"><a href="#parity">Parity</a></li>
+          <li class="wide-only roomy-only"><a href="#servers">Servers</a></li>
+          <li class="wide-only"><a href="#install">Install</a></li>
+          <li><a href="guide/">Guide</a></li>
+          <li class="wide-only"><a href="guide/demos/">Demos</a></li>
+          <li><a href="stories/">Stories</a></li>
+          <li class="wide-only"><a href="guide/reference/index.md">API</a></li>
+          <li><a href="https://github.com/joegaudet/ember-lattice">GitHub</a></li>
+          <li>
+            <button
+              type="button"
+              class="jn-button group/button jn-button-variant-ghost jn-button-size-icon-sm mode-toggle"
+              data-slot="button"
+              data-variant="ghost"
+              data-size="icon-sm"
+              aria-label="Dark mode"
+              aria-pressed="false"
+              data-site-scheme-toggle
+            >
+              <svg
+                class="when-light"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <svg
+                class="when-dark"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+                />
+              </svg>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <header class="hero-band">
+      <div class="container hero">
+        <div class="hero-copy dark">
+          <p class="eyebrow">
+            Data views for Ember 6.12 and later
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Preview</span
+            >
+          </p>
+          <h1>
+            One grid for
+            <span class="accent-text">every collection.</span>
+          </h1>
+          <p class="hero-sub">
+            Lists, feeds, tables, boards and spreadsheets come from one engine and one data source.
+            Lattice ports TanStack Table and TanStack Virtual to Ember, and adds the AG Grid feature
+            set, Community and Enterprise, under the MIT license.
+          </p>
+          <div class="hero-actions">
+            <a
+              href="guide/"
+              class="jn-button group/button jn-button-variant-default jn-button-size-lg"
+              data-slot="button"
+              data-variant="default"
+              data-size="lg"
+              >Read the guide</a
+            >
+            <a
+              href="guide/demos/"
+              class="jn-button group/button jn-button-variant-outline jn-button-size-lg"
+              data-slot="button"
+              data-variant="outline"
+              data-size="lg"
+              >See the demos</a
+            >
+            <a
+              href="https://github.com/joegaudet/ember-lattice"
+              class="jn-button group/button jn-button-variant-ghost jn-button-size-lg"
+              data-slot="button"
+              data-variant="ghost"
+              data-size="lg"
+            >
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+                />
+              </svg>
+              GitHub
+            </a>
+          </div>
+          <div class="install">
+            <span class="prompt" aria-hidden="true">$</span>
+            <code>pnpm add @ember-lattice/core @ember-lattice/ember @ember-lattice/theme</code>
+          </div>
+        </div>
+
+        <!-- A static picture of the four surfaces, in Joinery tabs, tables and badges. The live
+             surfaces are in the guide, the demos and the stories. -->
+        <section class="preview" aria-labelledby="preview-title">
+          <div class="chrome" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="jn-tabs group/tabs" data-slot="tabs" data-orientation="horizontal">
+            <h2 id="preview-title" class="sr-only">Five orders, four views</h2>
+            <div
+              class="jn-tabs-list group/tabs-list jn-tabs-list-variant-default"
+              data-slot="tabs-list"
+              data-variant="default"
+              role="tablist"
+              aria-label="View"
+            >
+              <button
+                type="button"
+                class="jn-tabs-trigger"
+                data-slot="tabs-trigger"
+                data-state="active"
+                role="tab"
+                id="view-tab-table"
+                aria-controls="view-table"
+                aria-selected="true"
+              >
+                Table
+              </button>
+              <button
+                type="button"
+                class="jn-tabs-trigger"
+                data-slot="tabs-trigger"
+                data-state="inactive"
+                role="tab"
+                id="view-tab-list"
+                aria-controls="view-list"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                List
+              </button>
+              <button
+                type="button"
+                class="jn-tabs-trigger"
+                data-slot="tabs-trigger"
+                data-state="inactive"
+                role="tab"
+                id="view-tab-board"
+                aria-controls="view-board"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Board
+              </button>
+              <button
+                type="button"
+                class="jn-tabs-trigger"
+                data-slot="tabs-trigger"
+                data-state="inactive"
+                role="tab"
+                id="view-tab-sheet"
+                aria-controls="view-sheet"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                Sheet
+              </button>
+            </div>
+
+            <div
+              class="jn-tabs-content"
+              data-slot="tabs-content"
+              role="tabpanel"
+              id="view-table"
+              aria-labelledby="view-tab-table"
+              tabindex="0"
+            >
+              <div class="jn-table-container" data-slot="table-container">
+                <table class="jn-table" data-slot="table">
+                  <thead class="jn-table-header" data-slot="table-header">
+                    <tr class="jn-table-row" data-slot="table-row">
+                      <th class="jn-table-head" data-slot="table-head" scope="col">Order</th>
+                      <th class="jn-table-head" data-slot="table-head" scope="col">Customer</th>
+                      <th class="jn-table-head" data-slot="table-head" scope="col">Status</th>
+                      <th class="jn-table-head num" data-slot="table-head" scope="col">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody class="jn-table-body" data-slot="table-body">
+                    <tr class="jn-table-row" data-slot="table-row">
+                      <td class="jn-table-cell" data-slot="table-cell">1041</td>
+                      <td class="jn-table-cell" data-slot="table-cell">Ada Lovelace</td>
+                      <td class="jn-table-cell" data-slot="table-cell">
+                        <span
+                          class="jn-badge group/badge jn-badge-variant-secondary"
+                          data-slot="badge"
+                          data-variant="secondary"
+                          >New</span
+                        >
+                      </td>
+                      <td class="jn-table-cell num" data-slot="table-cell">120.00</td>
+                    </tr>
+                    <tr class="jn-table-row" data-slot="table-row">
+                      <td class="jn-table-cell" data-slot="table-cell">1042</td>
+                      <td class="jn-table-cell" data-slot="table-cell">Grace Hopper</td>
+                      <td class="jn-table-cell" data-slot="table-cell">
+                        <span
+                          class="jn-badge group/badge jn-badge-variant-outline"
+                          data-slot="badge"
+                          data-variant="outline"
+                          >Packed</span
+                        >
+                      </td>
+                      <td class="jn-table-cell num" data-slot="table-cell">86.50</td>
+                    </tr>
+                    <tr class="jn-table-row" data-slot="table-row">
+                      <td class="jn-table-cell" data-slot="table-cell">1043</td>
+                      <td class="jn-table-cell" data-slot="table-cell">Alan Turing</td>
+                      <td class="jn-table-cell" data-slot="table-cell">
+                        <span
+                          class="jn-badge group/badge jn-badge-variant-default"
+                          data-slot="badge"
+                          data-variant="default"
+                          >Shipped</span
+                        >
+                      </td>
+                      <td class="jn-table-cell num" data-slot="table-cell">240.00</td>
+                    </tr>
+                    <tr class="jn-table-row" data-slot="table-row">
+                      <td class="jn-table-cell" data-slot="table-cell">1044</td>
+                      <td class="jn-table-cell" data-slot="table-cell">Edsger Dijkstra</td>
+                      <td class="jn-table-cell" data-slot="table-cell">
+                        <span
+                          class="jn-badge group/badge jn-badge-variant-secondary"
+                          data-slot="badge"
+                          data-variant="secondary"
+                          >New</span
+                        >
+                      </td>
+                      <td class="jn-table-cell num" data-slot="table-cell">54.25</td>
+                    </tr>
+                    <tr class="jn-table-row" data-slot="table-row">
+                      <td class="jn-table-cell" data-slot="table-cell">1045</td>
+                      <td class="jn-table-cell" data-slot="table-cell">Barbara Liskov</td>
+                      <td class="jn-table-cell" data-slot="table-cell">
+                        <span
+                          class="jn-badge group/badge jn-badge-variant-default"
+                          data-slot="badge"
+                          data-variant="default"
+                          >Shipped</span
+                        >
+                      </td>
+                      <td class="jn-table-cell num" data-slot="table-cell">310.00</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div
+              class="jn-tabs-content"
+              data-slot="tabs-content"
+              role="tabpanel"
+              id="view-list"
+              aria-labelledby="view-tab-list"
+              tabindex="0"
+              hidden
+            >
+              <ul class="view-list">
+                <li>
+                  <strong>Ada Lovelace</strong
+                  ><span
+                    class="jn-badge group/badge jn-badge-variant-secondary"
+                    data-slot="badge"
+                    data-variant="secondary"
+                    >New</span
+                  ><span class="sub">Order 1041 · 120.00</span>
+                </li>
+                <li>
+                  <strong>Grace Hopper</strong
+                  ><span
+                    class="jn-badge group/badge jn-badge-variant-outline"
+                    data-slot="badge"
+                    data-variant="outline"
+                    >Packed</span
+                  ><span class="sub">Order 1042 · 86.50</span>
+                </li>
+                <li>
+                  <strong>Alan Turing</strong
+                  ><span
+                    class="jn-badge group/badge jn-badge-variant-default"
+                    data-slot="badge"
+                    data-variant="default"
+                    >Shipped</span
+                  ><span class="sub">Order 1043 · 240.00</span>
+                </li>
+                <li>
+                  <strong>Edsger Dijkstra</strong
+                  ><span
+                    class="jn-badge group/badge jn-badge-variant-secondary"
+                    data-slot="badge"
+                    data-variant="secondary"
+                    >New</span
+                  ><span class="sub">Order 1044 · 54.25</span>
+                </li>
+                <li>
+                  <strong>Barbara Liskov</strong
+                  ><span
+                    class="jn-badge group/badge jn-badge-variant-default"
+                    data-slot="badge"
+                    data-variant="default"
+                    >Shipped</span
+                  ><span class="sub">Order 1045 · 310.00</span>
+                </li>
+              </ul>
+            </div>
+
+            <div
+              class="jn-tabs-content"
+              data-slot="tabs-content"
+              role="tabpanel"
+              id="view-board"
+              aria-labelledby="view-tab-board"
+              tabindex="0"
+              hidden
+            >
+              <div class="view-board">
+                <section aria-labelledby="lane-new">
+                  <h3 id="lane-new">New <span>2</span></h3>
+                  <ul>
+                    <li>Ada Lovelace<span>1041 · 120.00</span></li>
+                    <li>Edsger Dijkstra<span>1044 · 54.25</span></li>
+                  </ul>
+                </section>
+                <section aria-labelledby="lane-packed">
+                  <h3 id="lane-packed">Packed <span>1</span></h3>
+                  <ul>
+                    <li class="held">Grace Hopper<span>1042 · 86.50</span></li>
+                  </ul>
+                </section>
+                <section aria-labelledby="lane-shipped">
+                  <h3 id="lane-shipped">Shipped <span>2</span></h3>
+                  <ul>
+                    <li>Alan Turing<span>1043 · 240.00</span></li>
+                    <li>Barbara Liskov<span>1045 · 310.00</span></li>
+                  </ul>
+                </section>
+              </div>
+            </div>
+
+            <div
+              class="jn-tabs-content"
+              data-slot="tabs-content"
+              role="tabpanel"
+              id="view-sheet"
+              aria-labelledby="view-tab-sheet"
+              tabindex="0"
+              hidden
+            >
+              <p class="formula-bar"><b>C7</b><span>=SUM(C2:C6)</span></p>
+              <div class="scroll-x">
+                <table class="view-sheet">
+                  <thead>
+                    <tr>
+                      <td></td>
+                      <th scope="col">A</th>
+                      <th scope="col">B</th>
+                      <th scope="col">C</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">1</th>
+                      <td>Order</td>
+                      <td>Customer</td>
+                      <td class="num">Total</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">2</th>
+                      <td>1041</td>
+                      <td>Ada Lovelace</td>
+                      <td class="num">120.00</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">3</th>
+                      <td>1042</td>
+                      <td>Grace Hopper</td>
+                      <td class="num">86.50</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">4</th>
+                      <td>1043</td>
+                      <td class="peer">Alan Turing<span class="peer-name">Sam</span></td>
+                      <td class="num">240.00</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">5</th>
+                      <td>1044</td>
+                      <td>Edsger Dijkstra</td>
+                      <td class="num">54.25</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">6</th>
+                      <td>1045</td>
+                      <td>Barbara Liskov</td>
+                      <td class="num">310.00</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">7</th>
+                      <td></td>
+                      <td>Sum</td>
+                      <td class="num active">810.75</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <p class="preview-note">
+            A picture of the surfaces. The <a href="guide/demos/">demos</a> run each one live.
+          </p>
+        </section>
+      </div>
+    </header>
+
+    <main id="main" class="container">
+      <section id="surfaces">
+        <p class="eyebrow">One engine</p>
+        <h2>
+          Four surfaces, one table<a
+            class="section-link"
+            href="#surfaces"
+            aria-label="Link to “Four surfaces, one table”"
+            >#</a
+          >
+        </h2>
+        <p>
+          Each surface reads the same table: the same columns, row models, sorts, filters and state.
+          Thus one data set can show as a table, a list or a board, and an edit on the board is an
+          edit of the data.
+        </p>
+        <div class="features four">
+          <article class="jn-card group/card" data-slot="card" data-size="default">
+            <div class="jn-card-header group/card-header" data-slot="card-header">
+              <h3 class="jn-card-title jn-font-heading" data-slot="card-title">
+                <code>LatticeGrid</code>
+              </h3>
+              <p class="jn-card-description" data-slot="card-description">
+                Tables and data grids, with every grid feature. Rows and columns are virtual, and
+                any gts component can be a cell.
+              </p>
+            </div>
+          </article>
+          <article class="jn-card group/card" data-slot="card" data-size="default">
+            <div class="jn-card-header group/card-header" data-slot="card-header">
+              <h3 class="jn-card-title jn-font-heading" data-slot="card-title">
+                <code>LatticeList</code>
+              </h3>
+              <p class="jn-card-description" data-slot="card-description">
+                Lists and feeds: rows of different heights, masonry lanes, card grids and loads in
+                two directions.
+              </p>
+            </div>
+          </article>
+          <article class="jn-card group/card" data-slot="card" data-size="default">
+            <div class="jn-card-header group/card-header" data-slot="card-header">
+              <h3 class="jn-card-title jn-font-heading" data-slot="card-title">
+                <code>LatticeBoard</code>
+              </h3>
+              <p class="jn-card-description" data-slot="card-description">
+                Kanban lanes by a group field. Move a card to a different lane, by pointer or by
+                keyboard, to edit that field.
+              </p>
+            </div>
+          </article>
+          <article class="jn-card group/card" data-slot="card" data-size="default">
+            <div class="jn-card-header group/card-header" data-slot="card-header">
+              <h3 class="jn-card-title jn-font-heading" data-slot="card-title">
+                <code>LatticeSheet</code>
+              </h3>
+              <p class="jn-card-description" data-slot="card-description">
+                A spreadsheet: A1 headers, a formula bar, sheet tabs, frozen panes, merges and a
+                fill handle, on IronCalc.
+              </p>
+            </div>
+          </article>
+        </div>
+        <p>
+          The engine keeps the words of TanStack Table: column defs, features, row models and state
+          atoms. It has no dependency on a TanStack package. See
+          <a href="guide/start/introduction.md">the introduction</a> and
+          <a href="guide/surfaces/grid.md">the surfaces</a>.
+        </p>
+      </section>
+
+      <section id="parity">
+        <p class="eyebrow">AG Grid parity</p>
+        <h2>
+          The AG Grid feature set, under MIT<a
+            class="section-link"
+            href="#parity"
+            aria-label="Link to “The AG Grid feature set, under MIT”"
+            >#</a
+          >
+        </h2>
+        <p>
+          The parity matrix compares Lattice with AG Grid 36.3.0, Community and Enterprise. Each row
+          names the test that proves it. There is no paid tier.
+        </p>
+        <div class="stats">
+          <p><strong data-parity="done">81</strong>features done</p>
+          <p><strong data-parity="all">81</strong>features in the matrix</p>
+          <p><strong>0</strong>features behind a license key</p>
+        </div>
+        <ul class="chips" aria-label="Some of the Enterprise features in Lattice">
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Server-side row model</span
+            >
+          </li>
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Viewport row model</span
+            >
+          </li>
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Row grouping and aggregation</span
+            >
+          </li>
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Pivot</span
+            >
+          </li>
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Tree data</span
+            >
+          </li>
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Master and detail</span
+            >
+          </li>
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Set and multi filters</span
+            >
+          </li>
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Advanced filter builder</span
+            >
+          </li>
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Cell range selection</span
+            >
+          </li>
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Fill handle</span
+            >
+          </li>
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Clipboard</span
+            >
+          </li>
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Batch edit</span
+            >
+          </li>
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Formulas</span
+            >
+          </li>
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Excel and PDF export</span
+            >
+          </li>
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Integrated charts</span
+            >
+          </li>
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Sparklines</span
+            >
+          </li>
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Side bar and tool panels</span
+            >
+          </li>
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Status bar</span
+            >
+          </li>
+          <li>
+            <span
+              class="jn-badge group/badge jn-badge-variant-outline"
+              data-slot="badge"
+              data-variant="outline"
+              >Find</span
+            >
+          </li>
+        </ul>
+        <p>
+          Read the <a href="guide/migrate/parity-matrix.md">parity matrix</a>, or
+          <a href="guide/migrate/ag-grid.md">migrate from AG Grid</a>. The AG Grid AI toolkit is not
+          in the matrix: <a href="https://joegaudet.com/ember-marquetry/">Marquetry</a> does that
+          work.
+        </p>
+      </section>
+
+      <section id="servers">
+        <p class="eyebrow">Data</p>
+        <h2>
+          One protocol, three servers<a
+            class="section-link"
+            href="#servers"
+            aria-label="Link to “One protocol, three servers”"
+            >#</a
+          >
+        </h2>
+        <p>
+          The Lattice protocol is one request for rows: a range or a cursor, sorts, one filter tree,
+          groups, aggregates and pivots. Three server packages answer it from SQL, and all three
+          pass the same conformance suite.
+        </p>
+        <div class="jn-table-container" data-slot="table-container">
+          <table class="jn-table site-table" data-slot="table">
+            <thead class="jn-table-header" data-slot="table-header">
+              <tr class="jn-table-row" data-slot="table-row">
+                <th class="jn-table-head" data-slot="table-head" scope="col">Server</th>
+                <th class="jn-table-head" data-slot="table-head" scope="col">Package</th>
+                <th class="jn-table-head" data-slot="table-head" scope="col">Query layer</th>
+                <th class="jn-table-head" data-slot="table-head" scope="col">Live collaboration</th>
+              </tr>
+            </thead>
+            <tbody class="jn-table-body" data-slot="table-body">
+              <tr class="jn-table-row" data-slot="table-row">
+                <th class="jn-table-cell" data-slot="table-cell" scope="row">Node</th>
+                <td class="jn-table-cell" data-slot="table-cell">
+                  <code>@ember-lattice/server</code> on npm
+                </td>
+                <td class="jn-table-cell" data-slot="table-cell">
+                  Kysely: Postgres, SQLite and MySQL
+                </td>
+                <td class="jn-table-cell" data-slot="table-cell">A WebSocket doc server</td>
+              </tr>
+              <tr class="jn-table-row" data-slot="table-row">
+                <th class="jn-table-cell" data-slot="table-cell" scope="row">Rails</th>
+                <td class="jn-table-cell" data-slot="table-cell"><code>lattice-grid</code> gem</td>
+                <td class="jn-table-cell" data-slot="table-cell">Arel and ActiveRecord</td>
+                <td class="jn-table-cell" data-slot="table-cell">An Action Cable channel</td>
+              </tr>
+              <tr class="jn-table-row" data-slot="table-row">
+                <th class="jn-table-cell" data-slot="table-cell" scope="row">Python</th>
+                <td class="jn-table-cell" data-slot="table-cell">
+                  <code>lattice-grid</code> on PyPI
+                </td>
+                <td class="jn-table-cell" data-slot="table-cell">SQLAlchemy 2 Core</td>
+                <td class="jn-table-cell" data-slot="table-cell">An ASGI WebSocket app</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="checklist">
+          <li>
+            Each server allow-lists every column, aggregate function and op. That is the trust
+            boundary.
+          </li>
+          <li>Each value goes to the database as a bound parameter, never into the SQL text.</li>
+          <li>Keyset paging for a cursor, and a count only when the request asks for one.</li>
+          <li>Group rows, pivot columns and server-side tree data.</li>
+        </ul>
+        <p>
+          On the client, one <code>DataSource</code> interface has adapters for <code>fetch</code>,
+          WarpDrive, GraphQL Relay connections and an existing AG Grid server-side row model
+          backend. Read <a href="guide/data/protocol.md">the protocol</a> and
+          <a href="guide/data/servers.md">the servers</a>.
+        </p>
+      </section>
+
+      <section id="sheet">
+        <p class="eyebrow">Sheet</p>
+        <h2>
+          A spreadsheet with live collaboration<a
+            class="section-link"
+            href="#sheet"
+            aria-label="Link to “A spreadsheet with live collaboration”"
+            >#</a
+          >
+        </h2>
+        <p>
+          <code>LatticeSheet</code> runs IronCalc, an MIT formula engine in WebAssembly, in a
+          worker. The servers run the same IronCalc module, so the client and the server compute the
+          same values.
+        </p>
+        <div class="features three">
+          <article class="jn-card group/card" data-slot="card" data-size="default">
+            <div class="jn-card-header group/card-header" data-slot="card-header">
+              <h3 class="jn-card-title jn-font-heading" data-slot="card-title">
+                Formulas that match Excel
+              </h3>
+              <p class="jn-card-description" data-slot="card-description">
+                IronCalc has 176 of 178 common functions. In a test of 71,661 formula cells, 99.81%
+                gave the same value as Excel.
+              </p>
+            </div>
+          </article>
+          <article class="jn-card group/card" data-slot="card" data-size="default">
+            <div class="jn-card-header group/card-header" data-slot="card-header">
+              <h3 class="jn-card-title jn-font-heading" data-slot="card-title">
+                The server keeps the truth
+              </h3>
+              <p class="jn-card-description" data-slot="card-description">
+                The server orders each op in a log and sends it to every client. A client shows its
+                own edit at once, then rebases it on the server ops.
+              </p>
+            </div>
+          </article>
+          <article class="jn-card group/card" data-slot="card" data-size="default">
+            <div class="jn-card-header group/card-header" data-slot="card-header">
+              <h3 class="jn-card-title jn-font-heading" data-slot="card-title">See who is there</h3>
+              <p class="jn-card-description" data-slot="card-description">
+                Each user has a colour, a cursor and a selection. The others see them as outlines
+                with a name, over the same socket.
+              </p>
+            </div>
+          </article>
+        </div>
+        <p>
+          The sheet stores each reference by row and column ID, so it stays correct when rows and
+          columns move. The sheet also has number formats, conditional formats, data validation,
+          notes and named ranges. Read <a href="guide/surfaces/sheet.md">the sheet page</a>.
+        </p>
+      </section>
+
+      <section id="themes">
+        <p class="eyebrow">Styles</p>
+        <h2>
+          Themes on Joinery tokens<a
+            class="section-link"
+            href="#themes"
+            aria-label="Link to “Themes on Joinery tokens”"
+            >#</a
+          >
+        </h2>
+        <p>
+          <code>@ember-lattice/theme</code> reads the
+          <a href="https://joegaudet.com/ember-joinery/">Joinery</a> tokens. Each Joinery theme,
+          style and the dark mode work with no more configuration. This page uses the same tokens.
+        </p>
+        <div class="pair">
+          <div>
+            <p class="label-above">Presets, as attributes</p>
+            <div class="jn-table-container" data-slot="table-container">
+              <table class="jn-table site-table" data-slot="table">
+                <thead class="jn-table-header" data-slot="table-header">
+                  <tr class="jn-table-row" data-slot="table-row">
+                    <th class="jn-table-head" data-slot="table-head" scope="col">Attribute</th>
+                    <th class="jn-table-head" data-slot="table-head" scope="col">Values</th>
+                  </tr>
+                </thead>
+                <tbody class="jn-table-body" data-slot="table-body">
+                  <tr class="jn-table-row" data-slot="table-row">
+                    <th class="jn-table-cell" data-slot="table-cell" scope="row">
+                      <code>data-lt-density</code>
+                    </th>
+                    <td class="jn-table-cell" data-slot="table-cell">
+                      compact, normal, comfortable
+                    </td>
+                  </tr>
+                  <tr class="jn-table-row" data-slot="table-row">
+                    <th class="jn-table-cell" data-slot="table-cell" scope="row">
+                      <code>data-lt-borders</code>
+                    </th>
+                    <td class="jn-table-cell" data-slot="table-cell">none, rows, cells</td>
+                  </tr>
+                  <tr class="jn-table-row" data-slot="table-row">
+                    <th class="jn-table-cell" data-slot="table-cell" scope="row">
+                      <code>data-lt-zebra</code>
+                    </th>
+                    <td class="jn-table-cell" data-slot="table-cell">
+                      a background on every second row
+                    </td>
+                  </tr>
+                  <tr class="jn-table-row" data-slot="table-row">
+                    <th class="jn-table-cell" data-slot="table-cell" scope="row">
+                      <code>data-lt-preset</code>
+                    </th>
+                    <td class="jn-table-cell" data-slot="table-cell">sheet: A1 grid lines</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <p class="label-above">Tokens, as CSS</p>
+            <pre><code>.orders {
+  --lt-row-height: 28px;
+  --lt-header-bg: var(--muted);
+  --lt-range-bg: color-mix(in oklab, var(--primary) 8%, transparent);
+}</code></pre>
+          </div>
+        </div>
+        <p>
+          All rules are in the <code>lattice</code> cascade layer, inside <code>:where()</code>. One
+          class of your own CSS wins. Light, dark and high contrast work in each preset. Read
+          <a href="guide/design/styles.md">styles</a>.
+        </p>
+      </section>
+
+      <section id="accessibility">
+        <p class="eyebrow">Accessibility</p>
+        <h2>
+          The APG patterns, and axe on every test<a
+            class="section-link"
+            href="#accessibility"
+            aria-label="Link to “The APG patterns, and axe on every test”"
+            >#</a
+          >
+        </h2>
+        <p>
+          Lattice follows the WAI-ARIA Authoring Practices. Every render test of Lattice, and every
+          example of the guide, ends with an axe audit.
+        </p>
+        <ul class="checklist">
+          <li>
+            The grid is an ARIA <code>grid</code>, or a <code>treegrid</code> with groups. It has
+            one tab stop and the full APG keyboard.
+          </li>
+          <li>
+            <code>aria-rowcount</code> and <code>aria-colcount</code> give the full size, also for a
+            virtual grid of a million rows.
+          </li>
+          <li>The focused row stays in the DOM when it scrolls out of view.</li>
+          <li>A list is a <code>list</code>, a <code>feed</code> or a <code>listbox</code>.</li>
+          <li>
+            On a board, Space picks up a card, the arrow keys move it, and a live region says each
+            step.
+          </li>
+          <li>Right-to-left layouts swap the arrow keys and the pinned sides.</li>
+        </ul>
+        <p>Read <a href="guide/design/accessibility.md">accessibility</a>.</p>
+      </section>
+
+      <section id="performance">
+        <p class="eyebrow">Performance</p>
+        <h2>
+          Measured, with the conditions<a
+            class="section-link"
+            href="#performance"
+            aria-label="Link to “Measured, with the conditions”"
+            >#</a
+          >
+        </h2>
+        <p>
+          Lattice renders only the rows and columns in view. These numbers come from the ADRs in the
+          repository. Each one names its machine and its conditions.
+        </p>
+        <div class="jn-table-container" data-slot="table-container">
+          <table class="jn-table site-table" data-slot="table">
+            <thead class="jn-table-header" data-slot="table-header">
+              <tr class="jn-table-row" data-slot="table-row">
+                <th class="jn-table-head" data-slot="table-head" scope="col">Measure</th>
+                <th class="jn-table-head" data-slot="table-head" scope="col">Result</th>
+                <th class="jn-table-head" data-slot="table-head" scope="col">Conditions</th>
+              </tr>
+            </thead>
+            <tbody class="jn-table-body" data-slot="table-body">
+              <tr class="jn-table-row" data-slot="table-row">
+                <th class="jn-table-cell" data-slot="table-cell" scope="row">
+                  Live updates, viewport row model
+                </th>
+                <td class="jn-table-cell" data-slot="table-cell">
+                  1,000 row updates a second, 0 of 121 frames dropped
+                </td>
+                <td class="jn-table-cell" data-slot="table-cell">
+                  The test browser (<a
+                    href="https://github.com/joegaudet/ember-lattice/blob/main/docs/adr/0010-row-models.md"
+                    >ADR 0010</a
+                  >)
+                </td>
+              </tr>
+              <tr class="jn-table-row" data-slot="table-row">
+                <th class="jn-table-cell" data-slot="table-cell" scope="row">
+                  Sheet edit to paint, 100,000 formula cells
+                </th>
+                <td class="jn-table-cell" data-slot="table-cell">Median 83 ms, 0 long tasks</td>
+                <td class="jn-table-cell" data-slot="table-cell">
+                  IronCalc in a worker, production build, headless Chromium, Apple M4 (<a
+                    href="https://github.com/joegaudet/ember-lattice/blob/main/docs/adr/0017-sheet-surface.md"
+                    >ADR 0017</a
+                  >)
+                </td>
+              </tr>
+              <tr class="jn-table-row" data-slot="table-row">
+                <th class="jn-table-cell" data-slot="table-cell" scope="row">50 viewport jumps</th>
+                <td class="jn-table-cell" data-slot="table-cell">
+                  Hybrid rows 147 to 306 ms, new rows each time 645 to 937 ms
+                </td>
+                <td class="jn-table-cell" data-slot="table-cell">
+                  Headless Chrome, median of 5, four runs on a loaded machine (<a
+                    href="https://github.com/joegaudet/ember-lattice/blob/main/docs/adr/0002-row-recycling.md"
+                    >ADR 0002</a
+                  >)
+                </td>
+              </tr>
+              <tr class="jn-table-row" data-slot="table-row">
+                <th class="jn-table-cell" data-slot="table-cell" scope="row">
+                  Reactivity, 100,000 rows
+                </th>
+                <td class="jn-table-cell" data-slot="table-cell">
+                  One tag for each row: 7 ms and 42 MB to make
+                </td>
+                <td class="jn-table-cell" data-slot="table-cell">
+                  Apple M4, Node 24. One <code>@tracked</code> for each of 1,000,000 cells took 720
+                  ms and 570 MB (<a
+                    href="https://github.com/joegaudet/ember-lattice/blob/main/docs/adr/0001-reactivity-atoms.md"
+                    >ADR 0001</a
+                  >)
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The first-render gate (50,000 rows) and the scroll gate (1,000,000 rows) have no result
+          yet. Read <a href="guide/design/performance.md">performance</a> for the gates and the
+          rules for fast grids.
+        </p>
+      </section>
+
+      <section id="install">
+        <p class="eyebrow">Get started</p>
+        <h2>Install<a class="section-link" href="#install" aria-label="Link to “Install”">#</a></h2>
+        <p>
+          Lattice needs ember-source 6.12 or later, with Embroider and Vite. Install the engine, the
+          surfaces and the theme, and the Joinery tokens.
+        </p>
+        <pre><code>pnpm add @ember-lattice/core @ember-lattice/ember @ember-lattice/theme
+pnpm add @ember-joinery/ember</code></pre>
+        <div class="pair">
+          <div>
+            <p class="label-above">Load the styles</p>
+            <pre><code>@import '@ember-joinery/ember/tokens.css';
+@import '@ember-joinery/ember/themes/zinc.css';
+@import '@ember-joinery/ember/joinery.css';
+@import '@ember-lattice/theme/lattice.css';</code></pre>
+          </div>
+          <div>
+            <p class="label-above">The first grid</p>
+            <pre><code>import { constructTable, emberReactivityBindings, tableFeatures } from '@ember-lattice/core'
+import { LatticeGrid } from '@ember-lattice/ember'
+
+const table = constructTable({
+  features: tableFeatures({ coreReactivityFeature: emberReactivityBindings() }),
+  data: orders,
+  columns: [
+    { id: 'id', accessorKey: 'id', header: 'Order' },
+    { id: 'customer', accessorKey: 'customer', header: 'Customer' },
+    { id: 'total', accessorKey: 'total', header: 'Total' },
+  ],
+})
+
+&lt;template&gt;
+  &lt;div class='orders'&gt;&lt;LatticeGrid @table={{table}} @label='Orders' /&gt;&lt;/div&gt;
+&lt;/template&gt;</code></pre>
+          </div>
+        </div>
+        <p>
+          Give the grid a parent with a height, and a label. Load <code>joinery.css</code> only if
+          your app uses the Joinery components. Read
+          <a href="guide/start/installation.md">installation</a>, the
+          <a href="guide/reference/index.md">API reference</a>, the
+          <a href="guide/demos/">demos</a> and the <a href="stories/">stories</a>.
+        </p>
+      </section>
+
+      <section id="siblings">
+        <p class="eyebrow">Ember Workbench</p>
+        <h2>
+          Built on the bench<a
+            class="section-link"
+            href="#siblings"
+            aria-label="Link to “Built on the bench”"
+            >#</a
+          >
+        </h2>
+        <p>
+          Lattice is one of the tools on the
+          <a href="https://joegaudet.com/ember-workbench/">Ember Workbench</a>. It uses most of its
+          siblings.
+        </p>
+        <div class="features three">
+          <article class="jn-card group/card" data-slot="card" data-size="default">
+            <div class="jn-card-header group/card-header" data-slot="card-header">
+              <h3 class="jn-card-title jn-font-heading" data-slot="card-title">
+                <a href="https://joegaudet.com/ember-joinery/">Joinery</a>
+              </h3>
+              <p class="jn-card-description" data-slot="card-description">
+                The tokens, themes and primitives under each Lattice surface.
+              </p>
+            </div>
+          </article>
+          <article class="jn-card group/card" data-slot="card" data-size="default">
+            <div class="jn-card-header group/card-header" data-slot="card-header">
+              <h3 class="jn-card-title jn-font-heading" data-slot="card-title">
+                <a href="https://joegaudet.com/ember-formwright/">Formwright</a>
+              </h3>
+              <p class="jn-card-description" data-slot="card-description">
+                The cell editors, and the forms for row and popup edit.
+              </p>
+            </div>
+          </article>
+          <article class="jn-card group/card" data-slot="card" data-size="default">
+            <div class="jn-card-header group/card-header" data-slot="card-header">
+              <h3 class="jn-card-title jn-font-heading" data-slot="card-title">
+                <a href="https://joegaudet.com/switchyard/">Switchyard</a>
+              </h3>
+              <p class="jn-card-description" data-slot="card-description">
+                The state machines for edit, load, drag and resize, and the announcer.
+              </p>
+            </div>
+          </article>
+          <article class="jn-card group/card" data-slot="card" data-size="default">
+            <div class="jn-card-header group/card-header" data-slot="card-header">
+              <h3 class="jn-card-title jn-font-heading" data-slot="card-title">
+                <a href="https://joegaudet.com/millwork/">Millwork</a>
+              </h3>
+              <p class="jn-card-description" data-slot="card-description">
+                Column types from codecs: money, decimals, dates and more.
+              </p>
+            </div>
+          </article>
+          <article class="jn-card group/card" data-slot="card" data-size="default">
+            <div class="jn-card-header group/card-header" data-slot="card-header">
+              <h3 class="jn-card-title jn-font-heading" data-slot="card-title">
+                <a href="https://joegaudet.com/real-enums/">real-enums</a>
+              </h3>
+              <p class="jn-card-description" data-slot="card-description">
+                Enum columns, with their order, labels and set filter options.
+              </p>
+            </div>
+          </article>
+          <article class="jn-card group/card" data-slot="card" data-size="default">
+            <div class="jn-card-header group/card-header" data-slot="card-header">
+              <h3 class="jn-card-title jn-font-heading" data-slot="card-title">
+                <a href="https://joegaudet.com/harnessed/">harnessed</a>
+              </h3>
+              <p class="jn-card-description" data-slot="card-description">
+                The test harnesses of <code>@ember-lattice/test-support</code>.
+              </p>
+            </div>
+          </article>
+          <article class="jn-card group/card" data-slot="card" data-size="default">
+            <div class="jn-card-header group/card-header" data-slot="card-header">
+              <h3 class="jn-card-title jn-font-heading" data-slot="card-title">
+                <a href="https://joegaudet.com/jig/">Jig</a>
+              </h3>
+              <p class="jn-card-description" data-slot="card-description">
+                The <a href="stories/">stories</a>: one for each surface.
+              </p>
+            </div>
+          </article>
+          <article class="jn-card group/card" data-slot="card" data-size="default">
+            <div class="jn-card-header group/card-header" data-slot="card-header">
+              <h3 class="jn-card-title jn-font-heading" data-slot="card-title">
+                <a href="https://joegaudet.com/ember-marquetry/">Marquetry</a>
+              </h3>
+              <p class="jn-card-description" data-slot="card-description">
+                A model streams a spec, and Marquetry renders it as a Lattice grid.
+              </p>
+            </div>
+          </article>
+          <article class="jn-card group/card" data-slot="card" data-size="default">
+            <div class="jn-card-header group/card-header" data-slot="card-header">
+              <h3 class="jn-card-title jn-font-heading" data-slot="card-title">
+                <a href="https://joegaudet.com/benchdog/">Benchdog</a>
+              </h3>
+              <p class="jn-card-description" data-slot="card-description">
+                Feature flags for Ember and the server, from the same bench.
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>
+          Lattice ports code from TanStack Table and TanStack Virtual (both MIT). The full notices
+          are in <a href="https://github.com/joegaudet/ember-lattice/blob/main/NOTICE">NOTICE</a>.
+        </p>
+        <p>
+          MIT © Joe Gaudet · <a href="guide/">Guide</a> · <a href="stories/">Stories</a> ·
+          <a href="https://github.com/joegaudet/ember-lattice#readme">README</a> ·
+          <a href="https://www.npmjs.com/package/@ember-lattice/ember">npm</a> ·
+          <a href="llms.txt">llms.txt</a>
+        </p>
+        <p>
+          More open source from <a href="https://joegaudet.com/">Joe Gaudet</a>:
+          <a href="https://joegaudet.com/harnessed/">harnessed</a> ·
+          <a href="https://joegaudet.com/real-enums/">real-enums</a> ·
+          <a href="https://joegaudet.com/millwork/">Millwork</a> ·
+          <a href="https://joegaudet.com/ember-formwright/">Formwright</a> ·
+          <a href="https://joegaudet.com/ember-joinery/">Joinery</a> ·
+          <a href="https://joegaudet.com/switchyard/">switchyard</a> ·
+          <a href="https://joegaudet.com/ember-marquetry/">Marquetry</a> ·
+          <a href="https://joegaudet.com/jig/">Jig</a> ·
+          <a href="https://joegaudet.com/benchdog/">Benchdog</a> ·
+          <a href="./" aria-current="page">Lattice</a>
+        </p>
+      </div>
+    </footer>
+
+    <script src="site.js"></script>
+  </body>
+</html>

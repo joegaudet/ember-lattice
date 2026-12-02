@@ -12,6 +12,7 @@ import {
   AGGREGATE_FNS,
   FILTER_OPS,
   GROUP_COUNT_KEY,
+  TREE_PATH_SEPARATOR,
   type Aggregate,
   type AggregateFn,
   type AllowList,
@@ -247,6 +248,7 @@ class Parser {
       'pivot',
       'columns',
       'count',
+      'tree',
     ]
     const o = this.obj(input, '', keys)
     if (!o) return undefined
@@ -285,6 +287,10 @@ class Parser {
     if (Object.hasOwn(o, 'count')) {
       if (isBoolean(o['count'])) out.count = o['count']
       else this.err('count', 'invalid', 'must be a boolean')
+    }
+    if (Object.hasOwn(o, 'tree')) {
+      const tree = this.tree(o['tree'], out)
+      if (tree) out.tree = tree
     }
     return range && sort && group && aggregate && filter !== undefined ? out : undefined
   }
@@ -510,6 +516,42 @@ class Parser {
       out.push(a)
     })
     return out.length === items.length ? out : undefined
+  }
+
+  /** Tree data: the path of row keys to the parent row. Not with group, pivot or aggregate. */
+  private tree(input: unknown, req: RowsRequest): RowsRequest['tree'] | undefined {
+    const o = this.obj(input, 'tree', ['keys'])
+    if (!o) return undefined
+    const all = [...this.columns.values()]
+    const key = all.find(c => c.key === true)
+    const treeColumn = all.find(c => c.parent === true || c.path === true)
+    if (!key || !treeColumn) {
+      this.err('tree', 'invalid', 'tree data needs a key column and a parent or path column')
+      return undefined
+    }
+    if (req.group?.by.length || req.pivot || req.aggregate?.length) {
+      this.err('tree', 'invalid', 'tree data cannot have group, pivot or aggregate')
+      return undefined
+    }
+    const keys = this.get(o, 'keys')
+    if (isArray(keys) && keys.length > LIMITS.maxTreeDepth) {
+      this.err('tree.keys', 'too_deep', `tree depth is at most ${LIMITS.maxTreeDepth}`)
+      return undefined
+    }
+    const items = this.list(keys, 'tree.keys', LIMITS.maxTreeDepth)
+    if (!items) return undefined
+    const out: Scalar[] = []
+    items.forEach((k, i) => {
+      const path = `tree.keys[${i}]`
+      const v = this.scalar(k, key.type, path)
+      if (v === undefined || v === null) return
+      // A number key is an integer, so each port writes it in a path the same way.
+      if (isNumber(v) && !isSafeInteger(v)) this.err(path, 'invalid', 'must be an integer')
+      else if (treeColumn.path === true && isString(v) && v.includes(TREE_PATH_SEPARATOR))
+        this.err(path, 'invalid', `must not contain "${TREE_PATH_SEPARATOR}"`)
+      else out.push(v)
+    })
+    return out.length === items.length ? { keys: out } : undefined
   }
 
   private pivot(input: unknown): RowsRequest['pivot'] | undefined {

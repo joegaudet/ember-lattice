@@ -4,6 +4,7 @@ import type { TableState_ColumnFiltering } from '../features/column-filtering/co
 import type { TableState_ColumnGrouping } from '../features/column-grouping/columnGroupingFeature.types.ts'
 import type { TableState_ColumnOrdering } from '../features/column-ordering/columnOrderingFeature.types.ts'
 import type { TableState_ColumnPinning } from '../features/column-pinning/columnPinningFeature.types.ts'
+import type { TableState_ColumnPivoting } from '../features/column-pivoting/columnPivotingFeature.types.ts'
 import type { TableState_ColumnResizing } from '../features/column-resizing/columnResizingFeature.types.ts'
 import type { TableState_ColumnSizing } from '../features/column-sizing/columnSizingFeature.types.ts'
 import type { TableState_ColumnVisibility } from '../features/column-visibility/columnVisibilityFeature.types.ts'
@@ -21,6 +22,7 @@ export interface TableState_FeatureMap {
   columnGroupingFeature: TableState_ColumnGrouping
   columnOrderingFeature: TableState_ColumnOrdering
   columnPinningFeature: TableState_ColumnPinning
+  columnPivotingFeature: TableState_ColumnPivoting
   columnResizingFeature: TableState_ColumnResizing
   columnSizingFeature: TableState_ColumnSizing
   columnVisibilityFeature: TableState_ColumnVisibility
@@ -55,6 +57,7 @@ export interface TableState_All extends Partial<
     TableState_ColumnGrouping &
     TableState_ColumnOrdering &
     TableState_ColumnPinning &
+    TableState_ColumnPivoting &
     TableState_ColumnResizing &
     TableState_ColumnSizing &
     TableState_ColumnVisibility &

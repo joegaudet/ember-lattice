@@ -122,6 +122,10 @@ describe('native controls', () => {
       const page = await open('ui', mode === 'dark' ? 'dark' : '')
       await page.focus('.lt-quick-filter')
       await page.keyboard.type('a')
+      // The Joinery input has a color transition: read the end color.
+      await page.evaluate(() =>
+        Promise.all(document.getAnimations().map(a => a.finished.catch(() => undefined))),
+      )
       const s = await style(page, '.lt-quick-filter')
       assert.equal(s['border-top-style'], 'solid')
       assert.equal(s['outline-style'], 'solid')
@@ -133,11 +137,16 @@ describe('native controls', () => {
     })
   }
 
-  test('a button in the advanced filter has a border and a pointer', async () => {
+  test('Apply in the advanced filter is the Joinery primary button', async () => {
     const page = await open('ui')
     const s = await style(page, '[data-action="apply"]')
-    assert.equal(s['border-top-style'], 'solid')
-    assert.equal(s.cursor, 'pointer')
+    const primary = await page.evaluate(() => {
+      const probe = document.createElement('div')
+      probe.style.background = 'var(--primary)'
+      document.body.append(probe)
+      return getComputedStyle(probe).backgroundColor
+    })
+    assert.equal(s['background-color'], primary)
     await page.close()
   })
 })
@@ -225,7 +234,7 @@ describe('grid parts of the ui (contract section 2)', () => {
               </div>
               <div class="lt-row lt-header-row lt-floating-row" role="row" aria-rowindex="2" style="inline-size: 300px">
                 <div class="lt-header-cell lt-floating-cell" role="gridcell" aria-colindex="1" style="inline-size: 300px">
-                  <input class="lt-floating-filter" type="text" aria-label="Filter Region" />
+                  <input class="lt-floating-filter jn-input" data-slot="input" type="text" aria-label="Filter Region" />
                 </div>
               </div>
             </div></div></div>

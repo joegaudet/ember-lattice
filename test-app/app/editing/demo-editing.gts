@@ -2,9 +2,10 @@
 // and a switch to full-row edit. The /editing route shows it.
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { on } from '@ember/modifier'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { EditController } from '@ember-lattice/editing'
+import { Label, Switch } from '@ember-joinery/ember'
+import DemoPage from '../components/demo-page.gts'
 import { makeEditTable } from './fixtures.ts'
 
 export default class DemoEditing extends Component {
@@ -16,23 +17,30 @@ export default class DemoEditing extends Component {
     return new EditController({ onCellEdit: this.edit.onCellEdit, rowEdit: this.rowEdit })
   }
 
-  toggleRowEdit = () => {
-    this.rowEdit = !this.rowEdit
+  setRowEdit = (rowEdit: boolean) => {
+    this.rowEdit = rowEdit
     this.editing = this.makeController()
   }
 
   <template>
-    <label>
-      <input type="checkbox" checked={{this.rowEdit}} {{on "change" this.toggleRowEdit}} />
-      Full-row edit
-    </label>
-    <div style="block-size: 70vh">
-      <LatticeGrid
-        @table={{this.edit.table}}
-        @label="Items"
-        @rowHeight={{32}}
-        @editing={{this.editing}}
-      />
-    </div>
+    <DemoPage
+      @title="Editing"
+      @summary="Cell edit, popup edit on Status, ranges, the clipboard, the fill handle, and undo and redo."
+    >
+      <:actions>
+        <Switch id="demo-row-edit" @checked={{this.rowEdit}} @onCheckedChange={{this.setRowEdit}} />
+        <Label for="demo-row-edit">Full-row edit</Label>
+      </:actions>
+      <:default>
+        <div style="block-size: 70vh">
+          <LatticeGrid
+            @table={{this.edit.table}}
+            @label="Items"
+            @rowHeight={{32}}
+            @editing={{this.editing}}
+          />
+        </div>
+      </:default>
+    </DemoPage>
   </template>
 }

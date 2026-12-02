@@ -10,6 +10,15 @@ import type {
   SheetOp,
 } from '@ember-lattice/formula'
 
+/**
+ * An op on the wire: a `SheetOp` (the engine ops), or a model op that the engine does not see.
+ * `freeze` keeps the counts of frozen rows and columns; 0 and 0 removes the panes.
+ */
+export type CollabOp =
+  | SheetOp
+  | { type: 'setNote'; sheet: string; row: string; col: string; note: string | null }
+  | { type: 'freeze'; sheet: string; rows: number; cols: number }
+
 /** A cell, a selection or a cell in edit mode, as presence. */
 export interface Presence {
   cursor: CellRef | null
@@ -35,7 +44,7 @@ export type ClientMessage =
       clientId: string
       opId: string
       baseSeq: number
-      ops: SheetOp[]
+      ops: CollabOp[]
     }
   | ({ v: 1; type: 'presence'; docId: string } & Presence)
 
@@ -48,6 +57,7 @@ export interface CollabCell {
   computed?: CellValue
   format?: string
   style?: string
+  note?: string
 }
 
 export interface CollabArea {
@@ -63,6 +73,8 @@ export interface CollabDoc {
     cols: string[]
     cells: CollabCell[]
     merges?: CollabArea[]
+    /** Not there when no row and no column is frozen. */
+    frozen?: { rows: number; cols: number }
   }[]
   names?: { name: string; ref: string }[]
   styles?: Record<string, CellStyle>
@@ -78,7 +90,7 @@ export type ServerMessage =
       seq: number
       clientId: string
       opId: string
-      ops: SheetOp[]
+      ops: CollabOp[]
       changes: CellChange[]
     }
   /** A submit that the server sequenced before (a resend after a reconnect). */

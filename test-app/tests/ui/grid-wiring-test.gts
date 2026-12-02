@@ -2,23 +2,30 @@
 // the floating filter row, find with scroll to the match, and the side bar region.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import {
-  click,
-  fillIn,
-  find,
-  findAll,
-  render,
-  triggerKeyEvent,
-  waitUntil,
-} from '@ember/test-helpers'
+import { findAll, render } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { FindBar, FindModel, GridFloatingFilter, SideBar } from '@ember-lattice/ui'
+import {
+  ColumnMenuHarness,
+  FindBarHarness,
+  FloatingFilterHarness,
+  GridHarness,
+  SideBarHarness,
+} from '@ember-lattice/test-support'
 import ListStyles from 'test-app/list/list-styles'
 import { makeOrders } from 'test-app/ui/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { setupPageSurface } from './page-surface.ts'
 
-const header = (id: string) => `.lt-header-cell[data-column-id="${id}"]`
+/** Polls an async check: `waitUntil` of test-helpers does not await its callback. */
+async function eventually(check: () => Promise<boolean>, ms = 3000): Promise<void> {
+  const end = Date.now() + ms
+  while (!(await check())) {
+    if (Date.now() > end) throw new Error('the check did not pass in time')
+    await new Promise(resolve => setTimeout(resolve, 10))
+  }
+}
 
 module('UI | on the grid', function (hooks) {
   setupRenderingTest(hooks)
@@ -29,16 +36,15 @@ module('UI | on the grid', function (hooks) {
     await render(
       <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
     )
-    const trigger = `${header('amount')} .lt-header-slot button[aria-label="Amount column menu"]`
-    assert.dom(trigger).hasAttribute('tabindex', '-1', 'not a tab stop')
+    const grid = GridHarness.named(ember(), 'Orders')
+    const menu = ColumnMenuHarness.named(ember(), 'Amount', grid)
+    assert.false(await menu.isTabStop(), 'not a tab stop')
     assert.strictEqual(findAll('[tabindex="0"]').length, 1, 'one tab stop')
-    await triggerKeyEvent(trigger, 'keydown', 'Enter')
-    const item = findAll('[role^="menuitem"]').find(el => el.textContent?.trim() === 'Pin to end')
-    await click(item!)
+    await menu.choose('Pin to end')
     assert.strictEqual(table.getColumn('amount')!.getIsPinned(), 'end', 'the menu pins')
     assert.false(table.getColumn('amount')!.getIsSorted(), 'no sort from the menu clicks')
-    await triggerKeyEvent(header('amount'), 'keydown', 'F2')
-    assert.dom(trigger).isFocused('F2 moves the focus to the menu button')
+    await menu.pressOnHeader('F2')
+    assert.true(await menu.isFocused(), 'F2 moves the focus to the menu button')
     await a11yAuditChecked()
   })
 
@@ -54,10 +60,15 @@ module('UI | on the grid', function (hooks) {
         />
       </template>,
     )
-    assert.dom('.lt-grid').hasAria('rowcount', '23', '20 rows, 2 header rows and the floating row')
-    const input = '.lt-floating-row [data-column-id="amount"] input'
-    assert.dom(input).hasAttribute('tabindex', '-1').hasAria('label', 'Filter Amount')
-    await fillIn(input, '>= 150')
+    const grid = GridHarness.named(ember(), 'Orders')
+    assert.strictEqual(
+      await grid.self.attribute('aria-rowcount'),
+      '23',
+      '20 rows, 2 header rows and the floating row',
+    )
+    const filter = FloatingFilterHarness.named(ember(), 'Amount', grid)
+    assert.false(await filter.isTabStop(), 'not a tab stop')
+    await filter.enter('>= 150')
     assert.deepEqual(table.getColumn('amount')!.getFilterValue(), {
       column: 'amount',
       op: 'gte',
@@ -85,23 +96,20 @@ module('UI | on the grid', function (hooks) {
         </div>
       </template>,
     )
-    await fillIn('.lt-find input', 'SKU-0420')
+    const grid = GridHarness.named(ember(), 'Orders')
+    const findBar = new FindBarHarness(ember())
+    await findBar.find('SKU-0420')
     // The rows in view change on the scroll event, after the render.
-    await waitUntil(() => find('.lt-body .lt-row[data-row-id="o419"]'))
-    const row = '.lt-body .lt-row[data-row-id="o420"]'
-    assert.dom(row).exists('the grid scrolled to the match')
-    assert.dom('.lt-body .lt-row[data-row-id="o419"]').exists('the rows near it are rendered')
-    assert.dom(`${row} [data-column-id="sku"]`).hasAttribute('data-find-match', 'current')
-    assert.dom(`${row} [data-column-id="sku"]`).hasAttribute('tabindex', '0')
-    assert.dom('.lt-find input').isFocused('the focus stays in the find input')
-    await fillIn('.lt-find input', 'Ada')
-    await waitUntil(() => find('.lt-body .lt-row[data-row-id="o5"]'))
-    assert
-      .dom('[data-row-id="o0"] [data-column-id="customer"]')
-      .hasAttribute('data-find-match', 'current')
-    assert
-      .dom('[data-row-id="o5"] [data-column-id="customer"]')
-      .hasAttribute('data-find-match', 'match')
+    await eventually(async () => (await grid.cell(419, 'sku').count()) === 1)
+    assert.strictEqual(await grid.cell(420, 'sku').count(), 1, 'the grid scrolled to the match')
+    assert.strictEqual(await grid.cell(419, 'sku').count(), 1, 'the rows near it are rendered')
+    assert.strictEqual(await grid.cell(420, 'sku').findMatch(), 'current')
+    assert.true(await grid.cell(420, 'sku').isActive())
+    assert.true(await findBar.isInputFocused(), 'the focus stays in the find input')
+    await findBar.find('Ada')
+    await eventually(async () => (await grid.cell(5, 'customer').count()) === 1)
+    assert.strictEqual(await grid.cell(0, 'customer').findMatch(), 'current')
+    assert.strictEqual(await grid.cell(5, 'customer').findMatch(), 'match')
     await a11yAuditChecked()
   })
 
@@ -116,11 +124,12 @@ module('UI | on the grid', function (hooks) {
       </template>,
     )
     assert.dom('.lt-grid-root > .lt-side-bar-region [role="tablist"]').exists()
-    const grid = find('.lt-grid')!.getBoundingClientRect()
-    const side = find('.lt-side-bar-region')!.getBoundingClientRect()
-    assert.true(side.left >= grid.right - 1, 'the side bar is at the inline end')
-    await click('[role="tab"][data-panel="columns"]')
-    assert.dom('.lt-side-bar-region [role="tree"]').exists()
+    const sideBar = new SideBarHarness(ember())
+    const grid = await GridHarness.named(ember(), 'Orders').self.boundingBox()
+    const side = await sideBar.self.boundingBox()
+    assert.true(side.x >= grid.x + grid.width - 1, 'the side bar is at the inline end')
+    await sideBar.toggle('Columns')
+    assert.strictEqual(await sideBar.columns().count(), 1, 'the columns tree')
     await a11yAuditChecked()
   })
 })

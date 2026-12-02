@@ -72,6 +72,13 @@ describe('toRowsRequest', () => {
     expect(req.aggregate).toEqual([{ column: 'salary', fn: 'sum', as: 'salary' }])
   })
 
+  it('sends a tree path, and no group levels, for tree data', () => {
+    const req = toRowsRequest({ grouping: ['team'] }, { tree: [1, 2] })
+    expect(req.tree).toEqual({ keys: [1, 2] })
+    expect(req.group).toEqual({ by: [], keys: [] })
+    expect(toRowsRequest({}, {}).tree).toBeUndefined()
+  })
+
   it('uses the pagination state when no range is given', () => {
     const req = toRowsRequest({ pagination: { pageIndex: 2, pageSize: 25 } }, {})
     expect(req.range).toEqual({ start: 50, end: 75 })

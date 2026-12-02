@@ -1,6 +1,7 @@
+import DemoShell from 'test-app/components/demo-shell'
+
 <template>
-  <main>
-    <h1>Lattice test app</h1>
+  <DemoShell>
     {{outlet}}
-  </main>
+  </DemoShell>
 </template>

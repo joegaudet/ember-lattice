@@ -1,4 +1,5 @@
-import { createAtom } from '@ember-lattice/core'
+import { createAtom, latticeLocale } from '@ember-lattice/core'
+import type { LatticeLocale } from '@ember-lattice/core'
 import { isBoolean, isNumber, isString } from '@sindresorhus/is'
 import {
   createRefContext,
@@ -160,7 +161,16 @@ export class Workbook {
 
   /** Applies ops to the model at once, then gives the engine ops to the engine. */
   async apply(ops: WorkbookOp[]): Promise<CellChange[]> {
-    for (const op of ops) this.#apply(op)
+    // The computed value of each set cell before the batch: the last value the engine read. A
+    // formula keeps it until the engine reports a change, also after a plain value in the batch.
+    const read = new Map<string, CellValue | undefined>()
+    for (const op of ops) {
+      if (op.type === 'setCell') {
+        const at = `${op.sheet} ${op.row} ${op.col}`
+        if (!read.has(at)) read.set(at, this.sheet(op.sheet).cell(op.row, op.col)?.computed)
+        this.#apply(op, read.get(at))
+      } else this.#apply(op)
+    }
     const engineOps = ops.filter(isEngineOp)
     if (engineOps.length === 0) return []
     const changes = await this.engine.apply(engineOps)
@@ -175,14 +185,14 @@ export class Workbook {
     }
   }
 
-  #apply(op: WorkbookOp) {
+  #apply(op: WorkbookOp, read?: CellValue) {
     switch (op.type) {
       case 'setCell': {
         const sheet = this.sheet(op.sheet)
         sheet.updateCell(op.row, op.col, {
           value: op.formula ? undefined : op.value,
           formula: op.formula,
-          computed: op.formula ? sheet.cell(op.row, op.col)?.computed : op.value,
+          computed: op.formula ? read : op.value,
         })
         return
       }
@@ -337,12 +347,18 @@ export class Workbook {
   /**
    * Sets a cell from typed text. A formula goes from A1 to the stored form. A value must pass
    * the data validation of the cell; if not, the cell keeps its value and the result has the
-   * note to show.
+   * note to show. `locale` gives the default notes (ADR 0024). Without it, they are in English.
    */
-  async setInput(sheet: string, row: string, col: string, text: string): Promise<InputResult> {
+  async setInput(
+    sheet: string,
+    row: string,
+    col: string,
+    text: string,
+    locale?: LatticeLocale,
+  ): Promise<InputResult> {
     const input = parseInput(text)
     if (!input.formula && input.value !== undefined) {
-      const check = await this.validate(sheet, row, col, input.value)
+      const check = await this.validate(sheet, row, col, input.value, locale)
       if (!check.ok) return check
     }
     const formula = input.formula && toStored(input.formula, sheet, this.refs())
@@ -440,30 +456,32 @@ export class Workbook {
     }
   }
 
-  /** Checks a value against the data validation of a cell. */
+  /** Checks a value against the data validation of a cell. `locale` gives the default notes. */
   async validate(
     sheetId: string,
     row: string,
     col: string,
     value: CellValue,
+    locale: LatticeLocale = latticeLocale(undefined, undefined, this.locale),
   ): Promise<InputResult> {
     const sheet = this.sheet(sheetId)
     for (const validation of sheet.validations) {
       if (!sheet.contains(validation.range, row, col)) continue
       if (!(await this.#valid(sheet, validation, value, row, col))) {
-        return { ok: false, message: validation.message ?? this.#message(validation) }
+        return { ok: false, message: validation.message ?? this.#message(validation, locale) }
       }
     }
     return { ok: true }
   }
 
-  #message(validation: Validation): string {
+  #message(validation: Validation, l: LatticeLocale): string {
     const rule = validation.rule
-    if (rule.kind === 'list') return `The value must be one of: ${rule.values.join(', ')}`
+    if (rule.kind === 'list')
+      return l.t('sheet.validation.oneOf', { values: rule.values.join(', ') })
     if (rule.kind === 'range') {
-      return `The value must be a number from ${rule.min ?? '-∞'} to ${rule.max ?? '∞'}`
+      return l.t('sheet.validation.range', { min: rule.min ?? '-∞', max: rule.max ?? '∞' })
     }
-    return 'The value is not valid'
+    return l.t('sheet.validation.invalid')
   }
 
   async #valid(sheet: Sheet, v: Validation, value: CellValue, row: string, col: string) {

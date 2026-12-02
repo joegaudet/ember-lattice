@@ -58,7 +58,7 @@ export function arrayDataSource<Row extends object>(
       group: true,
       aggregate: true,
       pivot: true,
-      tree: false,
+      tree: allowList.some(c => c.parent === true || c.path === true),
       count: true,
       transactions: true,
       push: true,

@@ -129,6 +129,7 @@ export const rowsRequestSchema = {
       ),
       columns: list(column, LIMITS.maxList),
       count: { type: 'boolean' },
+      tree: obj({ keys: list({ $ref: '#/$defs/scalar' }, LIMITS.maxTreeDepth) }, ['keys']),
     },
     ['v', 'range', 'sort', 'filter', 'group', 'aggregate'],
   ),

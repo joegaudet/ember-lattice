@@ -14,7 +14,16 @@ const PAGES = Object.keys(
   .sort()
 
 /** The sections, in the order of app/templates/meta.json. */
-const SECTIONS = ['start', 'surfaces', 'features', 'data', 'design', 'migrate', 'reference']
+const SECTIONS = [
+  'start',
+  'demos',
+  'surfaces',
+  'features',
+  'data',
+  'design',
+  'migrate',
+  'reference',
+]
 
 module('Acceptance | guide pages', function (hooks) {
   setupApplicationTest(hooks)
@@ -65,7 +74,7 @@ module('Acceptance | guide pages', function (hooks) {
     )
     assert.deepEqual(
       sections,
-      ['Start', 'Surfaces', 'Features', 'Data', 'Design', 'Migrate', 'Reference'],
+      ['Start', 'Demos', 'Surfaces', 'Features', 'Data', 'Design', 'Migrate', 'Reference'],
       'the sections, in the order of the plan',
     )
     assert.dom('.guide-sidebar a.active').hasText('Introduction')

@@ -1,7 +1,7 @@
 """Behavior of the SQLAlchemy layer that the conformance suite does not cover."""
 
 from datetime import datetime
-from typing import Any
+from typing import Any, cast
 
 import pytest
 import sqlalchemy as sa
@@ -216,3 +216,63 @@ def test_a_cursor_walk_with_a_projection_without_the_sort_column(
             res = q(req(range=nxt, sort=sort, columns=["name"]), c)
             seen += ids(res)
     assert seen == [11, 1, 7, 2, 12, 4, 6, 9, 5, 8, 3, 10]
+
+
+TREE: list[dict[str, Any]] = suite()["datasets"]["tree_parent"]["columns"]
+
+
+@pytest.mark.parametrize(
+    "cols",
+    [
+        [*TREE, {"name": "path", "type": "string", "path": True}],
+        [TREE[0], {"name": "parent_id", "type": "string", "parent": True}],
+        [TREE[0], {"name": "path", "type": "number", "path": True}],
+    ],
+    ids=["parent and path", "parent not of the key type", "path not a string"],
+)
+def test_tree_data_needs_one_parent_column_of_the_key_type_or_one_string_path_column(
+    cols: list[dict[str, Any]],
+) -> None:
+    table = sa.Table(
+        "t", sa.MetaData(), *(sa.Column(n) for n in ("id", "parent_id", "name", "size", "path"))
+    )
+    message = "tree data needs one parent column of the key type, or one string path column"
+    with pytest.raises(ValueError, match=message):
+        RowsQuery(table, columns=cols)
+
+
+def test_tree_data_keeps_the_conditions_of_the_source(engine: sa.Engine) -> None:
+    from tests.conformance import create_table
+
+    with engine.begin() as conn:
+        table = create_table(conn, "tree_scoped", suite()["datasets"]["tree_parent"])
+
+    def rows(source: sa.Select[Any], keys: list[int]) -> list[dict[str, Any]]:
+        with engine.connect() as c:
+            res = RowsQuery(source, columns=TREE)(req(tree={"keys": keys}), c)
+        out: list[dict[str, Any]] = res["rows"]
+        return out
+
+    roots = rows(sa.select(table).where(table.c.id != 4), [])
+    assert next(r for r in roots if r["id"] == 2)["$count"] == 1
+    assert rows(sa.select(table).where(table.c.id != 2), [2]) == []
+    assert ids({"rows": rows(sa.select(table), [2])}) == [4, 5]
+
+
+def test_the_path_child_count_runs_on_mysql() -> None:
+    from types import SimpleNamespace
+
+    from sqlalchemy.dialects import mysql
+
+    from lattice_grid.protocol import parse_rows_request
+    from lattice_grid.sqlalchemy import _Run
+
+    dataset = suite()["datasets"]["tree_path"]
+    table = sa.Table("t", sa.MetaData(), *(sa.Column(c["name"]) for c in dataset["columns"]))
+    q = RowsQuery(table, columns=dataset["columns"])
+    parsed = parse_rows_request(req(tree={"keys": [2]}), q.columns).value
+    assert parsed is not None
+    conn = cast(sa.Connection, SimpleNamespace(dialect=mysql.dialect()))
+    run = _Run(q, parsed, conn)
+    sql = str(run.tree_count(run.scope()).compile(dialect=mysql.dialect()))
+    assert "concat(" in sql and "AS CHAR)" in sql

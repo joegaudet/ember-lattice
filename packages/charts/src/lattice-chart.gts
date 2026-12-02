@@ -1,6 +1,11 @@
 // An integrated chart: the rows of a Lattice table, drawn by @ember-joinery/chart.
 import Component from '@glimmer/component'
+import { getOwner } from '@ember/owner'
+import { guidFor } from '@ember/object/internals'
+import { htmlSafe } from '@ember/template'
 import is from '@sindresorhus/is'
+import { latticeLocale } from '@ember-lattice/core'
+import type { LatticeLocaleTextOverride } from '@ember-lattice/core'
 import { ChartContainer } from '@ember-joinery/chart'
 import type { ChartConfig } from '@ember-joinery/chart'
 
@@ -35,6 +40,10 @@ export interface LatticeChartSignature {
     category?: string
     /** A selected range: only these rows, in table order. Default: all the current rows. */
     rowIds?: ReadonlyArray<string>
+    /** Locale text that replaces the owner text for this chart. */
+    localeText?: LatticeLocaleTextOverride
+    /** The locale of the description and the numbers. Default: the owner locale. */
+    locale?: string
   }
   Element: HTMLElement
 }
@@ -42,8 +51,57 @@ export interface LatticeChartSignature {
 /** The data key of the x-axis labels. A column id cannot start with `__lattice`. */
 const CATEGORY = '__lattice_category'
 
+/** The data table is for screen readers only: it is not visible. */
+const HIDDEN = htmlSafe(
+  'position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap',
+)
+
 export default class LatticeChart extends Component<LatticeChartSignature> {
   CATEGORY = CATEGORY
+  HIDDEN = HIDDEN
+  captionId = `${guidFor(this)}-caption`
+
+  get l() {
+    return latticeLocale(getOwner(this), this.args.localeText, this.args.locale)
+  }
+
+  /** The header text of a column, or its id. */
+  headerOf = (id: string) => {
+    const header = this.args.table.getAllLeafColumns().find(c => c.id === id)?.columnDef.header
+    return is.string(header) ? header : id
+  }
+
+  get seriesNames(): string[] {
+    return this.args.columns.map(this.headerOf)
+  }
+
+  get categoryName(): string {
+    const category = this.category
+    return category ? this.headerOf(category) : this.l.t('charts.chart.category')
+  }
+
+  /** The SVG `<desc>`: the kind, the series, the category and the number of points. */
+  get description(): string {
+    const l = this.l
+    return l.t('charts.chart.description', {
+      type: l.t(`charts.chart.${this.args.type}`),
+      series: new Intl.ListFormat(l.locale, { type: 'conjunction' }).format(this.seriesNames),
+      category: this.categoryName,
+      points: l.plural('charts.chart.points', this.data.length),
+    })
+  }
+
+  /** The rows of the data table: the category, then a text for each series. */
+  get tableRows(): { category: string; values: string[] }[] {
+    const number = new Intl.NumberFormat(this.l.locale)
+    return this.data.map(datum => ({
+      category: String(datum[CATEGORY]),
+      values: this.args.columns.map(id => {
+        const value = datum[id]
+        return is.number(value) ? number.format(value) : ''
+      }),
+    }))
+  }
 
   get columns() {
     const table = this.args.table
@@ -98,11 +156,11 @@ export default class LatticeChart extends Component<LatticeChartSignature> {
   }
 
   <template>
-    <figure class='lt-chart' ...attributes>
-      <figcaption class='lt-chart-caption'>{{@label}}</figcaption>
+    <figure class='lt-chart' aria-labelledby={{this.captionId}} ...attributes>
+      <figcaption class='lt-chart-caption' id={{this.captionId}}>{{@label}}</figcaption>
       <ChartContainer @config={{this.config}} as |chart|>
         {{#if this.isBar}}
-          <chart.BarChart @data={{this.data}} @title={{@label}} as |c|>
+          <chart.BarChart @data={{this.data}} @title={{@label}} @desc={{this.description}} as |c|>
             <c.CartesianGrid @vertical={{false}} />
             <c.XAxis @dataKey={{this.CATEGORY}} />
             <c.YAxis />
@@ -112,7 +170,7 @@ export default class LatticeChart extends Component<LatticeChartSignature> {
             {{/each}}
           </chart.BarChart>
         {{else if this.isArea}}
-          <chart.AreaChart @data={{this.data}} @title={{@label}} as |c|>
+          <chart.AreaChart @data={{this.data}} @title={{@label}} @desc={{this.description}} as |c|>
             <c.CartesianGrid @vertical={{false}} />
             <c.XAxis @dataKey={{this.CATEGORY}} />
             <c.YAxis />
@@ -122,7 +180,7 @@ export default class LatticeChart extends Component<LatticeChartSignature> {
             {{/each}}
           </chart.AreaChart>
         {{else}}
-          <chart.LineChart @data={{this.data}} @title={{@label}} as |c|>
+          <chart.LineChart @data={{this.data}} @title={{@label}} @desc={{this.description}} as |c|>
             <c.CartesianGrid @vertical={{false}} />
             <c.XAxis @dataKey={{this.CATEGORY}} />
             <c.YAxis />
@@ -133,6 +191,27 @@ export default class LatticeChart extends Component<LatticeChartSignature> {
           </chart.LineChart>
         {{/if}}
       </ChartContainer>
+      <table class='lt-chart-data' style={{this.HIDDEN}}>
+        <caption>{{@label}}</caption>
+        <thead>
+          <tr>
+            <th scope='col'>{{this.categoryName}}</th>
+            {{#each this.seriesNames as |name|}}
+              <th scope='col'>{{name}}</th>
+            {{/each}}
+          </tr>
+        </thead>
+        <tbody>
+          {{#each this.tableRows as |row|}}
+            <tr>
+              <th scope='row'>{{row.category}}</th>
+              {{#each row.values as |value|}}
+                <td>{{value}}</td>
+              {{/each}}
+            </tr>
+          {{/each}}
+        </tbody>
+      </table>
     </figure>
   </template>
 }

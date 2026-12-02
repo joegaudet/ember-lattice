@@ -1,0 +1,6 @@
+# Pinned here, so the global default toolchain does not change. ironcalc_base needs Rust 1.85 or
+# later (rand 0.10).
+[toolchain]
+channel = "1.90.0"
+targets = ["wasm32-wasip1"]
+profile = "minimal"

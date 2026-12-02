@@ -4,6 +4,7 @@ import type { ExtractFeatureMapTypes, IsAny, TableFeatures } from './TableFeatur
 import type { CellContext } from '../core/cells/coreCellsFeature.types.ts'
 import type { HeaderContext } from '../core/headers/coreHeadersFeature.types.ts'
 import type { ColumnDef_ColumnFiltering } from '../features/column-filtering/columnFilteringFeature.types.ts'
+import type { ColumnDef_CalculatedColumns } from '../features/calculated-columns/calculatedColumnsFeature.ts'
 import type { ColumnDef_RowAggregation } from '../features/row-aggregation/rowAggregationFeature.types.ts'
 import type { ColumnDef_CellSelection } from '../features/cell-selection/cellSelectionFeature.types.ts'
 import type { ColumnDef_CellSpanning } from '../features/cell-spanning/cellSpanningFeature.types.ts'
@@ -133,6 +134,7 @@ export interface ColumnDef_FeatureMap<
   in out TData extends RowData,
   TValue extends CellData,
 > {
+  calculatedColumnsFeature: ColumnDef_CalculatedColumns
   cellSelectionFeature: ColumnDef_CellSelection
   cellSpanningFeature: ColumnDef_CellSpanning<TFeatures, TData, TValue>
   columnFilteringFeature: ColumnDef_ColumnFiltering<TFeatures, TData>
@@ -169,7 +171,8 @@ export type ColumnDefBase_All<
       ColumnDef_RowSorting<TFeatures, TData> &
       ColumnDef_ColumnGrouping<TFeatures, TData> &
       ColumnDef_ColumnSizing &
-      ColumnDef_ColumnResizing
+      ColumnDef_ColumnResizing &
+      ColumnDef_CalculatedColumns
   >
 
 export type IdentifiedColumnDef<

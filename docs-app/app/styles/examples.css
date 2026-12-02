@@ -76,3 +76,67 @@
   box-sizing: border-box;
   overflow-x: auto;
 }
+
+/* The demos (guide/demos): a Joinery card around each surface. */
+@layer guide {
+  .demo-shell {
+    inline-size: 100%;
+  }
+
+  .demo-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .demo-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .demo-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    block-size: 100%;
+    color: var(--muted-foreground);
+  }
+
+  .demo-post {
+    margin-block-end: 0.5rem;
+  }
+}
+
+@layer guide {
+  .demo-tile {
+    background: var(--card, var(--background));
+  }
+}
+
+/*
+ * Phone width: the demos keep their card, with less spacing and a shorter surface. Outside the
+ * layers, because the `joinery` layer sets `--card-spacing` on the card.
+ */
+@media (max-width: 480px) {
+  .demo-shell {
+    --card-spacing: 0.75rem;
+  }
+
+  .demo-frame-tall {
+    block-size: 20rem;
+  }
+
+  /* The header actions go under the title, so the description keeps its width. */
+  .demo-shell [data-slot='card-header'] {
+    grid-template-columns: 1fr;
+  }
+
+  .demo-shell [data-slot='card-action'] {
+    grid-column-start: 1;
+    grid-row: auto;
+    justify-self: start;
+  }
+}

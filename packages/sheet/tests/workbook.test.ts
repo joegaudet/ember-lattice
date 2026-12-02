@@ -1,5 +1,6 @@
 import { createCache, getValue } from '@glimmer/tracking/primitives/cache'
 import { describe, expect, it } from 'vitest'
+import { latticeLocale } from '@ember-lattice/core'
 import type { WorkbookDoc } from '../src/index.ts'
 import { Workbook } from '../src/index.ts'
 import { FakeEngine } from './fake-engine.ts'
@@ -73,6 +74,16 @@ describe('Workbook: cells and reactivity', () => {
     expect(s1.cell('r3', 'c1')?.computed).toBe(5)
     await done
     expect(s1.cell('r3', 'c1')?.computed).toBe(10)
+  })
+
+  it('keeps the engine value of a formula set after a plain value in the same batch', async () => {
+    const { book, s1 } = await setup()
+    // The formula gives 5 again, the last value the engine read, so the engine reports no change.
+    await book.apply([
+      { type: 'setCell', sheet: 's1', row: 'r3', col: 'c1', value: 9 },
+      { type: 'setCell', sheet: 's1', row: 'r3', col: 'c1', formula: '=SUM({{c1,r1:c1,r2}})' },
+    ])
+    expect(s1.cell('r3', 'c1')?.computed).toBe(5)
   })
 })
 
@@ -267,6 +278,34 @@ describe('Workbook: data validation', () => {
     })
     engine.result = () => true
     expect(await book.validate('s1', 'r4', 'c1', 8)).toEqual({ ok: true })
+  })
+
+  it('gives the default messages in the locale text, with numbers in the locale', async () => {
+    const { book } = await setup()
+    await book.apply([
+      {
+        type: 'addValidation',
+        sheet: 's1',
+        validation: { id: 'n', range, rule: { kind: 'range', min: 0, max: 10000 } },
+      },
+    ])
+    const l = latticeLocale(
+      undefined,
+      { 'sheet.validation.range': 'Eine Zahl von {min} bis {max}' },
+      'de-DE',
+    )
+    expect(await book.validate('s1', 'r4', 'c1', 20000, l)).toEqual({
+      ok: false,
+      message: 'Eine Zahl von 0 bis 10.000',
+    })
+    expect(await book.setInput('s1', 'r4', 'c1', '20000', l)).toEqual({
+      ok: false,
+      message: 'Eine Zahl von 0 bis 10.000',
+    })
+    expect(await book.validate('s1', 'r4', 'c1', 20000)).toEqual({
+      ok: false,
+      message: 'The value must be a number from 0 to 10,000',
+    })
   })
 })
 

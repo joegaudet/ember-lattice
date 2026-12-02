@@ -12,6 +12,7 @@ import type { Prototype } from '../utils.ts'
 import type { TableOptions_All } from './TableOptions.ts'
 import type { TableState_All } from './TableState.ts'
 import type { StockFeatures } from '../features/stockFeatures.ts'
+import type { LatticeFeatures } from '../features/latticeFeatures.ts'
 import type { RowModel } from '../core/row-models/coreRowModelsFeature.types.ts'
 
 /**
@@ -216,7 +217,11 @@ export type ValidateFeatureSlots<TFeatures extends TableFeatures> =
  * options, and state types.
  */
 export interface TableFeatures
-  extends Partial<CoreFeatures>, Partial<StockFeatures>, Partial<Plugins> {
+  extends
+    Partial<CoreFeatures>,
+    Partial<StockFeatures>,
+    Partial<LatticeFeatures>,
+    Partial<Plugins> {
   /**
    * Registry of aggregation functions available to this table by name.
    *

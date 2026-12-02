@@ -1,13 +1,13 @@
-import type { CellChange, SheetOp } from '@ember-lattice/formula'
+import type { CellChange } from '@ember-lattice/formula'
 import type { Axes } from './model'
-import type { CollabDoc } from './wire'
+import type { CollabDoc, CollabOp } from './wire'
 
 /** One sequenced submit: the ops as the server applied them, and the computed changes. */
 export interface LogEntry {
   seq: number
   clientId: string
   opId: string
-  ops: SheetOp[]
+  ops: CollabOp[]
   changes: CellChange[]
 }
 

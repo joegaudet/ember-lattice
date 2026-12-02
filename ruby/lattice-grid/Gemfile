@@ -5,9 +5,11 @@ source "https://rubygems.org"
 gemspec
 
 group :development do
+  gem "actioncable", ">= 7.1"
   gem "pg", "~> 1.5"
   gem "rspec", "~> 3.13"
   gem "rubocop", "~> 1.71"
   gem "rubocop-rspec", "~> 3.4"
   gem "sqlite3", ">= 2.1"
+  gem "wasmtime", "~> 50.0"
 end

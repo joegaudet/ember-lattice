@@ -1,3 +1,3 @@
 {
-  "order": ["start", "surfaces", "features", "data", "design", "migrate", "reference"]
+  "order": ["start", "demos", "surfaces", "features", "data", "design", "migrate", "reference"]
 }

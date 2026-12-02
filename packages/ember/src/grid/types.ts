@@ -17,8 +17,45 @@ export interface LatticeColumnMeta {
   align?: 'start' | 'end' | 'center'
   /** `popup`: the editor opens under the cell, not over it. Default: `cell`. */
   editMode?: 'cell' | 'popup'
+  /**
+   * The pointer action that opens the editor of this column: `singleClick`, `doubleClick` or
+   * `none` (only the keys). Default: the grid `@editTrigger`.
+   */
+  editTrigger?: GridEditTrigger
   /** A component in the header cell, after the label: a column menu button, for example. */
   header?: ComponentLike<LatticeHeaderSignature>
+  /** The cells of this column have a drag handle: a drag moves the row (`@onRowMove`). */
+  rowDrag?: boolean
+  /** The tooltip text of a cell, shown on hover and on focus. No text: no tooltip. */
+  tooltip?: (value: unknown, row: GridRow) => string | undefined
+  /** True for the row number column (`rowNumberColumn()`): pinned at the start, cells show the row position. */
+  rowNumber?: boolean
+  /** A component in place of the header label text: an editable header, for example. */
+  headerLabel?: ComponentLike<LatticeHeaderLabelSignature>
+}
+
+/** The pointer action that opens a cell editor (`@editTrigger`, `meta.lattice.editTrigger`). */
+export type GridEditTrigger = 'singleClick' | 'doubleClick' | 'none'
+
+/** The args of a header label component (`meta.lattice.headerLabel`). */
+export interface LatticeHeaderLabelSignature {
+  Args: { column: GridColumn; label: string }
+}
+
+/**
+ * The part of a `@ember-lattice/column-types` `ColumnType` that the grid reads, in
+ * `columnDef.meta.columnType`. A structural type: the grid does not import that package.
+ */
+export interface GridColumnType {
+  readonly name: string
+  // Method syntax: a type of a narrower value (`ColumnType<number>`) fits it.
+  isValue?(input: unknown): boolean
+  format(value: unknown, locale?: string): string
+}
+
+/** The notes hook (`@notes`): the note of a cell, or undefined. */
+export interface GridNotes {
+  noteAt(rowId: string, columnId: string): string | undefined
 }
 
 /** The args of a header slot (`meta.lattice.header`) and of a floating filter (`@floatingFilter`). */
@@ -47,6 +84,8 @@ export interface GridContextTarget {
 export interface GridContextMenuApi {
   /** The cell of the open request, or null. */
   target: GridContextTarget | null
+  /** The current ranges (0-based display indexes), or the active cell when there is no range. */
+  selection: ReadonlyArray<GridRange>
   /** Tell the grid that the menu closed. */
   close: () => void
   /** The selected cells (or the active cell) as TSV, with the header labels first if asked. */
@@ -63,6 +102,8 @@ declare module '@ember-lattice/core' {
     _TValue extends CellData = CellData,
   > {
     lattice?: LatticeColumnMeta
+    /** The column type of `@ember-lattice/column-types` `columnType()`. */
+    columnType?: GridColumnType
   }
 }
 
@@ -70,8 +111,16 @@ export type PinSide = false | 'start' | 'end'
 
 export interface GridColumn {
   id: string
-  columnDef: { header?: unknown; meta?: { lattice?: LatticeColumnMeta } }
+  columnDef: {
+    header?: unknown
+    meta?: { lattice?: LatticeColumnMeta; columnType?: GridColumnType }
+    /** The flex share of the free width (core `applyFlexWidths`). */
+    flex?: number
+    minSize?: number
+    maxSize?: number
+  }
   getSize?(): number
+  getIsVisible?(): boolean
   getStart?(position?: PinSide | 'center'): number
   getAfter?(position?: PinSide | 'center'): number
   getIsPinned?(): PinSide
@@ -102,6 +151,9 @@ export interface GridCell {
   // The cell selection feature of the engine: a mouse press starts or extends a range.
   getSelectionStartHandler?(contextDocument?: Document): (event: unknown) => void
   getSelectionExtendHandler?(): (event: unknown) => void
+  // The engine cell spanning feature: 0 is a covered cell.
+  getRowSpan?(): number
+  getColSpan?(): number
 }
 
 export interface GridRow {
@@ -114,6 +166,17 @@ export interface GridRow {
   getCanMultiSelect?(): boolean
   getIsSelected?(): boolean
   toggleSelected?(value?: boolean): void
+  // Client groups and tree data (the engine grouping and expanding features, ADR 0018).
+  /** The 0-based depth: 0 for a root row. */
+  depth?: number
+  getIsGrouped?(): boolean
+  getCanExpand?(): boolean
+  getIsExpanded?(): boolean
+  toggleExpanded?(expanded?: boolean): void
+  groupingColumnId?: string
+  groupingValue?: unknown
+  getLeafRows?(): ReadonlyArray<unknown>
+  getParentRow?(): GridRow | undefined
 }
 
 type Updater<T> = T | ((old: T) => T)
@@ -129,7 +192,16 @@ export interface GridTable {
   getEndVisibleLeafColumns?(): ReadonlyArray<GridColumn>
   setColumnSizing?(updater: Updater<Record<string, number>>): void
   setColumnOrder?(updater: Updater<Array<string>>): void
+  setColumnVisibility?(updater: Updater<Record<string, boolean>>): void
   toggleAllRowsSelected?(value?: boolean): void
+  // The engine expanding feature: with it, client rows have levels and the grid is a treegrid.
+  toggleAllRowsExpanded?(expanded?: boolean): void
+  // The engine row pinning feature: pinned rows come first and last (ADR 0018).
+  getTopRows?(): ReadonlyArray<GridRow>
+  getCenterRows?(): ReadonlyArray<GridRow>
+  getBottomRows?(): ReadonlyArray<GridRow>
+  // The engine cell spanning feature: the row spans by column ID (0 for a covered cell).
+  getCellSpanIndex?(): { rowSpans: Record<string, ArrayLike<number>> }
   getIsAllRowsSelected?(): boolean
   // The cell selection feature of the engine (ranges of cells, M6).
   getCellSelectionBounds?(): ReadonlyArray<GridRange>
@@ -243,6 +315,29 @@ export interface GridRowEditorSignature {
     values: Readonly<Record<string, unknown>>
     onChange: (columnId: string, value: unknown) => void
   }
+}
+
+/** A row move in one grid (`@onRowMove`): the app moves the row in its data. */
+export interface GridRowMove {
+  row: GridRow
+  /** The 0-based display index of the row. */
+  fromIndex: number
+  /** The 0-based display index where the row goes. */
+  toIndex: number
+}
+
+/** A row from another grid, dropped on this grid (`@onRowDrop`). */
+export interface GridRowDrop {
+  row: GridRow
+  /** The accessible name (`@label`) of the grid that the row comes from. */
+  source: string
+  /** The 0-based display index where the row goes. */
+  toIndex: number
+}
+
+/** The args of a full-width row component (`@fullWidthRow`) and a detail row (`@detailRow`). */
+export interface GridRowComponentSignature {
+  Args: { row: GridRow }
 }
 
 /** The arguments of a full cell component. */

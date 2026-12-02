@@ -1,10 +1,9 @@
 // Spike S7: 10 random clients with random ops, random delivery order and lost links. After
 // all messages arrive, every client and the server hold the same doc: the same row and
-// column order, merges, raw values, formulas (by ID) and computed values.
+// column order, merges, panes, raw values, formulas (by ID), notes and computed values.
 import fc from 'fast-check'
 import { expect, it } from 'vitest'
-import type { SheetOp } from '@ember-lattice/formula'
-import type { CollabDoc } from '../../server/src/index.ts'
+import type { CollabDoc, CollabOp } from '../../server/src/index.ts'
 import { createNet, stateOf } from './harness.ts'
 import { newEngine } from '../../formula-ironcalc/tests/load.ts'
 import type { Link } from './harness.ts'
@@ -38,7 +37,7 @@ const action = fc.record({
 let fresh = 0
 
 /** A random op for the view of one client, with targets from that view. */
-function randomOp(link: Link, x: number, y: number, z: number): SheetOp | undefined {
+function randomOp(link: Link, x: number, y: number, z: number): CollabOp | undefined {
   const sheet = link.book.sheet('s1')
   const rows = sheet.rows
   const cols = sheet.cols
@@ -47,7 +46,7 @@ function randomOp(link: Link, x: number, y: number, z: number): SheetOp | undefi
   const other = rows[(y + 1 + (z % 3)) % rows.length]!
   const [lo, hi] = rows.indexOf(row) <= rows.indexOf(other) ? [row, other] : [other, row]
   const id = () => String(++fresh)
-  switch (x % 9) {
+  switch (x % 11) {
     case 0:
     case 1:
       return { type: 'setCell', sheet: 's1', row, col, value: z % 50 }
@@ -78,6 +77,10 @@ function randomOp(link: Link, x: number, y: number, z: number): SheetOp | undefi
         range: { sheet: 's1', start: { row: lo, col }, end: { row: hi, col: right } },
       }
     }
+    case 8:
+      return { type: 'setNote', sheet: 's1', row, col, note: z % 3 ? `n${z % 7}` : null }
+    case 9:
+      return { type: 'freeze', sheet: 's1', rows: y % 3, cols: z % 2 }
     default: {
       const merge = sheet.merges[z % Math.max(sheet.merges.length, 1)]
       return merge ? { type: 'unmerge', range: { sheet: 's1', ...merge } } : undefined
@@ -117,15 +120,9 @@ it(
           expect(link.session.pending).toBe(0)
           expect(stateOf(link.book)).toEqual(server)
         }
-        // The server values agree with a fresh recalc of the final doc. Only the error kind can
-        // differ: IronCalc gives #VALUE! after an incremental delete of all the rows of a range,
-        // and #REF! after a fresh load of the same formula.
+        // The server values agree with a fresh recalc of the final doc.
         const replay = await createNet((await net.server.snapshot('d1')).doc)
-        const anyError = (state: unknown) =>
-          JSON.parse(JSON.stringify(state).replace(/\{"error":"[^"]*"\}/g, '"#ERROR"'))
-        expect(anyError(stateOf((await replay.server.snapshot('d1')).doc))).toEqual(
-          anyError(server),
-        )
+        expect(stateOf((await replay.server.snapshot('d1')).doc)).toEqual(server)
         checked++
       }),
       { numRuns: 100 },

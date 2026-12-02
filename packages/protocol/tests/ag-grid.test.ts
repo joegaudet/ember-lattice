@@ -7,6 +7,7 @@ import {
   fromAgGrid,
   LIMITS,
   parseRowsRequest,
+  agGridTree,
   toAgGrid,
   type AdvancedFilterModel,
   type FilterModel,
@@ -95,6 +96,42 @@ describe('fromAgGrid: request', () => {
       AgGridTranslationError,
     )
     expect(() => ag({ valueCols: [{ id: 'salary', displayName: 'S' }] })).toThrow(/aggFunc/)
+  })
+})
+
+describe('fromAgGrid: tree data (ADR 0022)', () => {
+  const tree = conformanceCases().datasets['tree_parent']!
+  const treeAg = (r: Partial<IServerSideGetRowsRequest>) =>
+    fromAgGrid({ ...agBase, ...r }, { columns: tree.columns, treeData: true })
+
+  it('maps groupKeys to the tree path, typed by the key column', () => {
+    const r = treeAg({ groupKeys: ['2', '4'] })
+    expect(r.tree).toEqual({ keys: [2, 4] })
+    expect(r.group).toEqual({ by: [], keys: [] })
+    expect(treeAg({}).tree).toEqual({ keys: [] })
+    const parsed = parseRowsRequest(r, tree.columns)
+    expect(parsed.ok).toBe(true)
+    expect(evaluate(r, tree.rows, tree.columns).rows.map(x => x['id'])).toEqual([8, 9, 11])
+  })
+
+  it('rejects row group columns with tree data, and a key that is not a number', () => {
+    expect(() => treeAg({ rowGroupCols: [{ id: 'name', displayName: 'N' }] })).toThrow(
+      AgGridTranslationError,
+    )
+    expect(() => treeAg({ groupKeys: ['x'] })).toThrow(AgGridTranslationError)
+  })
+
+  it('without treeData, groupKeys stay group keys', () => {
+    expect(fromAgGrid({ ...agBase, groupKeys: [] }).tree).toBeUndefined()
+  })
+
+  it('agGridTree gives the AG Grid tree callbacks over $count and the key', () => {
+    const t = agGridTree('id')
+    expect(t.treeData).toBe(true)
+    expect(t.isServerSideGroup({ id: 2, $count: 2 })).toBe(true)
+    expect(t.isServerSideGroup({ id: 3, $count: 0 })).toBe(false)
+    expect(t.getServerSideGroupKey({ id: 2, $count: 2 })).toBe('2')
+    expect(t.getChildCount({ id: 2, $count: 2 })).toBe(2)
   })
 })
 

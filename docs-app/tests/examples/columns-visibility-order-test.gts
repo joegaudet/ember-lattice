@@ -1,27 +1,28 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, findAll, render } from '@ember/test-helpers'
-import { a11yAudit } from 'ember-a11y-testing/test-support'
+import { render } from '@ember/test-helpers'
+import { a11yAuditChecked } from 'docs-app/tests/helpers/a11y-audit-checked'
+import { createQuery, label, testId } from '@harnessed-ts/core'
+import { ember } from '@harnessed-ts/ember'
+import { GridHarness } from '@ember-lattice/test-support'
 import VisibilityOrder from 'docs-app/examples/columns-visibility-order'
-
-const headerIds = () =>
-  findAll('.lt-header-row:last-child .lt-header-cell').map(h => h.getAttribute('data-column-id'))
 
 module('Example | columns-visibility-order', function (hooks) {
   setupRenderingTest(hooks)
 
   test('a checkbox hides a column, and a button changes the order', async function (assert) {
     await render(<template><VisibilityOrder /></template>)
-    assert.dom('.lt-grid').hasAria('colcount', '5')
+    const grid = GridHarness.named(ember(), 'Orders')
+    assert.strictEqual(await grid.columnCount(), 5)
 
-    await click('input[data-column="region"]')
-    assert.dom('.lt-grid').hasAria('colcount', '4')
-    assert.dom('.lt-header-cell[data-column-id="region"]').doesNotExist()
+    await createQuery(ember(), [], label('Region')).click()
+    assert.strictEqual(await grid.columnCount(), 4)
+    await assert.harness(grid.header('Region')).isAbsent()
 
-    await click('[data-test-total-first]')
-    assert.deepEqual(headerIds(), ['total', 'id', 'customer', 'items'])
-    await click('[data-test-reset]')
-    assert.deepEqual(headerIds(), ['id', 'customer', 'items', 'total'])
-    await a11yAudit()
+    await createQuery(ember(), [], testId('total-first')).click()
+    assert.deepEqual(await grid.columnIds(), ['total', 'id', 'customer', 'items'])
+    await createQuery(ember(), [], testId('reset')).click()
+    assert.deepEqual(await grid.columnIds(), ['id', 'customer', 'items', 'total'])
+    await a11yAuditChecked()
   })
 })

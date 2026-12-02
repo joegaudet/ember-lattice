@@ -7,10 +7,12 @@ import { ConditionFilter } from './condition-filter.gts'
 import { SetFilter } from './set-filter.gts'
 import { headerText } from '../types.ts'
 import type { UiColumn } from '../types.ts'
+import { localeOf } from '../locale.ts'
+import type { LocaleArgs } from '../locale.ts'
 
 export interface MultiFilterSignature {
   Element: HTMLDivElement
-  Args: {
+  Args: LocaleArgs & {
     column: UiColumn
     /** How the parts join. Default: `and`. */
     join?: 'and' | 'or'
@@ -21,8 +23,20 @@ export class MultiFilter extends Component<MultiFilterSignature> {
   @tracked conditionPart: FilterNode | undefined
   @tracked setPart: FilterNode | undefined
 
+  get l() {
+    return localeOf(this, this.args.localeText, this.args.locale)
+  }
+
   get label() {
-    return `Filter ${headerText(this.args.column)}`
+    return this.l.t('ui.filter.label', { column: headerText(this.args.column) })
+  }
+
+  get conditionLabel() {
+    return this.l.t('ui.filter.conditionPart', { column: headerText(this.args.column) })
+  }
+
+  get valuesLabel() {
+    return this.l.t('ui.filter.valuesPart', { column: headerText(this.args.column) })
   }
 
   private write() {
@@ -49,8 +63,18 @@ export class MultiFilter extends Component<MultiFilterSignature> {
         @kind='text'
         @value={{this.conditionPart}}
         @onChange={{this.onCondition}}
+        @localeText={{@localeText}}
+        @locale={{@locale}}
+        aria-label={{this.conditionLabel}}
       />
-      <SetFilter @column={{@column}} @value={{this.setPart}} @onChange={{this.onSet}} />
+      <SetFilter
+        @column={{@column}}
+        @value={{this.setPart}}
+        @onChange={{this.onSet}}
+        @localeText={{@localeText}}
+        @locale={{@locale}}
+        aria-label={{this.valuesLabel}}
+      />
     </div>
   </template>
 }

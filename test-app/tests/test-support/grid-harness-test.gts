@@ -140,7 +140,7 @@ const Fixture: TOC<{ Args: { state: ScrollState } }> = <template>
             role="row"
             aria-rowindex="3"
             data-row-id="r0"
-            data-slot="0"
+            data-lt-slot="0"
             style="{{ROW}}; transform: translateY(0px)"
           >
             <div class="lt-spacer" aria-hidden="true"></div>
@@ -178,7 +178,7 @@ const Fixture: TOC<{ Args: { state: ScrollState } }> = <template>
             aria-rowindex="4"
             aria-selected="true"
             data-row-id="r1"
-            data-slot="1"
+            data-lt-slot="1"
             style="{{ROW}}; transform: translateY(32px)"
           >
             <div
@@ -213,7 +213,7 @@ const Fixture: TOC<{ Args: { state: ScrollState } }> = <template>
             role="row"
             aria-rowindex="5"
             data-row-id="r2"
-            data-slot="2"
+            data-lt-slot="2"
             style="{{ROW}}; transform: translateY(64px)"
           >
             <div
@@ -249,7 +249,7 @@ const Fixture: TOC<{ Args: { state: ScrollState } }> = <template>
               role="row"
               aria-rowindex="52"
               data-row-id="r49"
-              data-slot="3"
+              data-lt-slot="3"
               style="{{ROW}}; transform: translateY(1568px)"
             >
               <div
@@ -505,6 +505,92 @@ module('test-support | GridHarness', function (hooks) {
     )
     await a11yAudit()
   })
+
+  test('headerRowCount, columnIds and renderedCellCount read the header and body rows', async function (assert) {
+    const grid = GridHarness.named(ember(), 'Orders')
+    assert.strictEqual(await grid.headerRowCount(), 2, 'the group row and the leaf row')
+    assert.deepEqual(await grid.columnIds(), ['name', 'city', 'total'], 'the leaf row only')
+    assert.strictEqual(await grid.renderedCellCount(), 9, '3 rendered rows of 3 cells')
+    await a11yAudit()
+  })
+
+  test('tabStopCount counts the cells and headers with tabindex=0; a header can be active', async function (assert) {
+    const grid = GridHarness.named(ember(), 'Orders')
+    assert.strictEqual(await grid.tabStopCount(), 1)
+    assert.false(await grid.header('Name').isActive())
+    find('[role="gridcell"][tabindex="0"]')!.setAttribute('tabindex', '-1')
+    find('[role="columnheader"][data-column-id="name"]')!.setAttribute('tabindex', '0')
+    assert.strictEqual(await grid.tabStopCount(), 1)
+    assert.true(await grid.header('Name').isActive())
+    assert.strictEqual(await grid.activeCell(), null, 'activeCell sees body cells only')
+    await a11yAudit()
+  })
+
+  test('a header reads its separator value and resizes with a key', async function (assert) {
+    const name = GridHarness.named(ember(), 'Orders').header('Name')
+    assert.strictEqual(await name.resizeValue(), 120)
+    const events = recordEvents('keydown')
+    await name.resizeWithKey('ArrowRight')
+    events.stop()
+    const seen = events.seen as KeyboardEvent[]
+    assert.deepEqual(
+      seen.map(event => [event.key, (event.target as Element).getAttribute('aria-label')]),
+      [['ArrowRight', 'Resize Name']],
+    )
+    assert.strictEqual(document.activeElement?.getAttribute('aria-label'), 'Resize Name')
+    await a11yAudit()
+  })
+
+  test('toggleSort with modifiers sends a click with the modifier keys', async function (assert) {
+    const events = recordEvents('click')
+    await GridHarness.named(ember(), 'Orders').header('City').toggleSort({ shiftKey: true })
+    events.stop()
+    const seen = events.seen as MouseEvent[]
+    assert.strictEqual(seen.length, 1)
+    assert.true(seen[0]!.shiftKey)
+    assert.strictEqual(
+      (seen[0]!.target as Element).closest('[role="columnheader"]')?.getAttribute('data-column-id'),
+      'city',
+    )
+    await a11yAudit()
+  })
+
+  test('a cell presses a key on itself, with or without modifiers', async function (assert) {
+    const grid = GridHarness.named(ember(), 'Orders')
+    const events = recordEvents('keydown')
+    await grid.cell(1, 'city').press(' ')
+    await grid.cell(2, 'name').press('a', { ctrlKey: true })
+    events.stop()
+    const seen = events.seen as KeyboardEvent[]
+    assert.deepEqual(
+      seen.map(event => [event.key, event.ctrlKey, (event.target as Element).textContent]),
+      [
+        [' ', false, 'Arlington'],
+        ['a', true, 'Linus'],
+      ],
+    )
+    await a11yAudit()
+  })
+
+  test('rowHeight and rowOffset read the height and the translateY of a rendered row', async function (assert) {
+    const grid = GridHarness.named(ember(), 'Orders')
+    assert.strictEqual(await grid.rowHeight(1), 32)
+    assert.strictEqual(await grid.rowOffset(0), 0)
+    assert.strictEqual(await grid.rowOffset(1), 32)
+    assert.strictEqual(await grid.rowOffset(2), 64)
+    await assert.rejects(grid.rowHeight(60), /row 60/)
+    await assert.rejects(grid.rowOffset(60), /row 60/)
+    await a11yAudit()
+  })
+
+  test('a cell waits until its row renders', async function (assert) {
+    const grid = GridHarness.named(ember(), 'Orders')
+    setTimeout(() => (state.scrolled = true), 50)
+    await grid.cell(49, 'name').self.waitFor('visible', { timeout: 2000 })
+    assert.strictEqual(await grid.cell(49, 'name').text(), 'Late')
+    await assert.rejects(grid.cell(80, 'name').self.waitFor('visible', { timeout: 50 }))
+    await a11yAudit()
+  })
 })
 
 module('test-support | GridHarness on a treegrid', function (hooks) {
@@ -595,6 +681,50 @@ module('test-support | GridHarness on a treegrid', function (hooks) {
     )
     const found = GridHarness.named(ember(), 'Found')
     assert.strictEqual(await found.cell(0, 'a').findMatch(), 'current')
+    await a11yAudit()
+  })
+
+  test('a group cell reads the level and the expanded state of its row, and toggles the group', async function (assert) {
+    const source = peopleSource(30)
+    source.auto = true
+    const table = makeServerTable(['team'])
+    const model = new ServerRowModel({ source, table, blockSize: 20 })
+    await render(
+      <template>
+        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{32}} />
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'People', [], 'treegrid')
+    const blue = grid.cell(0, 'Team')
+    await blue.self.waitFor('visible', { timeout: 5000 })
+    assert.strictEqual(await blue.level(), 1)
+    assert.false(await blue.isExpanded())
+    await blue.toggleGroup()
+    assert.true(await blue.isExpanded())
+    await grid.cell(1, 'Team').self.waitFor('visible', { timeout: 5000 })
+    assert.strictEqual(await grid.cell(1, 'Team').level(), 2, 'a row of the group')
+    await a11yAudit()
+  })
+
+  test('toggleRowSelection clicks the checkbox in the row', async function (assert) {
+    await render(
+      <template>
+        <div role="grid" aria-label="Picks" aria-rowcount="2">
+          <div role="rowgroup"><div role="row" aria-rowindex="1">
+              <div role="columnheader" aria-colindex="1" data-column-id="a">A</div>
+            </div></div>
+          <div role="rowgroup"><div role="row" aria-rowindex="2">
+              <div role="gridcell" aria-colindex="1" data-column-id="a"><input
+                  type="checkbox"
+                  aria-label="Select row"
+                /></div>
+            </div></div>
+        </div>
+      </template>,
+    )
+    await GridHarness.named(ember(), 'Picks').toggleRowSelection(0)
+    assert.true((find('input') as HTMLInputElement).checked)
+    await assert.rejects(GridHarness.named(ember(), 'Picks').toggleRowSelection(5), /row 5/)
     await a11yAudit()
   })
 })

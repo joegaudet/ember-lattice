@@ -4,7 +4,7 @@ module Lattice
   module Grid
     # The rules for the request, the range and the sort.
     class Parser
-      REQUEST_KEYS = %w[v range sort filter search group aggregate pivot columns count].freeze
+      REQUEST_KEYS = %w[v range sort filter search group aggregate pivot columns count tree].freeze
 
       # The request, or NONE.
       def request(input)
@@ -14,6 +14,7 @@ module Lattice
         version(get(hash, "v"))
         parts = required_parts(hash)
         optional = optional_parts(hash)
+        optional[:tree] = tree_part(hash, parts, optional)
         return NONE if none?(*parts.values)
 
         Request.new(v: 1, **parts, **optional)

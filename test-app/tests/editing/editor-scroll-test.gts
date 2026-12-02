@@ -1,15 +1,13 @@
 // Editing: the editor follows its cell when the grid scrolls (ADR 0012, ADR 0002 amendment 1).
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { find, focus, render, triggerKeyEvent, waitUntil } from '@ember/test-helpers'
+import { render, waitUntil } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
+import { GridEditHarness } from '@ember-lattice/test-support'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { EditController } from '@ember-lattice/editing'
 import { makeEditTable } from 'test-app/editing/fixtures'
-
-const cell = (row: number, column: string) =>
-  find(`.lt-body .lt-row[aria-rowindex="${row + 2}"] > [data-column-id="${column}"]`)!
-const editor = () => find('.lt-overlay .lt-editor') as HTMLElement
 
 module('Editing | editor and scroll', function (hooks) {
   setupRenderingTest(hooks)
@@ -24,34 +22,21 @@ module('Editing | editor and scroll', function (hooks) {
         </div>
       </template>,
     )
-    await focus(cell(3, 'name'))
-    await triggerKeyEvent(cell(3, 'name'), 'keydown', 'Enter')
-    const scroller = find('.lt-scroller') as HTMLElement
-    scroller.scrollTop = 64
-    scroller.dispatchEvent(new Event('scroll'))
-    await waitUntil(
-      () =>
-        Math.abs(
-          editor().getBoundingClientRect().top - cell(3, 'name').getBoundingClientRect().top,
-        ) < 1,
-      { timeout: 1000 },
-    )
-    assert.dom('.lt-overlay .lt-editor').doesNotHaveAttribute('data-lt-offscreen')
-    scroller.scrollTop = 3000
-    scroller.dispatchEvent(new Event('scroll'))
-    await waitUntil(() => editor().hasAttribute('data-lt-offscreen'), { timeout: 1000 })
-    assert.dom('.lt-overlay .lt-editor .fw-control').isFocused('the control keeps the focus')
-    assert
-      .dom('.lt-body .lt-row[data-row-id="i3"]')
-      .hasAttribute('data-held', '', 'the row is held')
-    scroller.scrollTop = 0
-    scroller.dispatchEvent(new Event('scroll'))
-    await waitUntil(() => !editor().hasAttribute('data-lt-offscreen'), { timeout: 1000 })
-    assert.true(
-      Math.abs(editor().getBoundingClientRect().top - cell(3, 'name').getBoundingClientRect().top) <
-        1,
-      'back on the cell',
-    )
+    const grid = GridEditHarness.named(ember(), 'Items')
+    const onCell = async () =>
+      Math.abs((await grid.editorBounds()).y - (await grid.cell(3, 'name').self.boundingBox()).y) <
+      1
+    await grid.openEditor(3, 'name')
+    await grid.scrollToRow(2)
+    await waitUntil(onCell, { timeout: 1000 })
+    assert.false(await grid.isEditorOffscreen())
+    await grid.scrollToRow(100)
+    await waitUntil(() => grid.isEditorOffscreen(), { timeout: 1000 })
+    assert.true(await grid.isEditorFocused('name'), 'the control keeps the focus')
+    assert.true(await grid.isRowHeld(3), 'the row is held')
+    await grid.scrollToRow(0)
+    await waitUntil(async () => !(await grid.isEditorOffscreen()), { timeout: 1000 })
+    assert.true(await onCell(), 'back on the cell')
     await a11yAuditChecked()
   })
 })

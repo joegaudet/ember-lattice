@@ -4,6 +4,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { find, findAll, focus, render, scrollTo, settled, waitUntil } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
+import { htmlSafe } from '@ember/template'
 import { LatticeList } from '@ember-lattice/ember'
 import ListStyles from 'test-app/list/list-styles'
 import { MessageCard, heightAt, makeMessages, messageId } from 'test-app/list/fixtures'
@@ -17,6 +18,12 @@ const translateY = (el: Element) =>
 class Model {
   @tracked items: Message[] = makeMessages(50)
 }
+
+class Sizes {
+  @tracked small = false
+}
+
+const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve))
 
 module('List | render', function (hooks) {
   setupRenderingTest(hooks)
@@ -231,6 +238,47 @@ module('List | render', function (hooks) {
     assert.false(
       errors.some(message => message.includes('You attempted to update')),
       'no backtracking error',
+    )
+    await a11yAuditChecked()
+  })
+
+  test('a resize that adds items to the range causes no ResizeObserver loop', async function (assert) {
+    // The items shrink, so the ResizeObserver reports new sizes, the range grows and new items
+    // mount. The list must not observe or resize items in the same ResizeObserver loop.
+    const errors: string[] = []
+    const onError = (event: ErrorEvent) => errors.push(event.message)
+    window.addEventListener('error', onError)
+    const sizes = new Sizes()
+    const style = (small: boolean) => htmlSafe(`block-size: ${small ? 30 : 200}px`)
+    const items = makeMessages(100)
+    try {
+      await render(
+        <template>
+          <ListStyles />
+          <LatticeList
+            @items={{items}}
+            @label="Messages"
+            @getItemId={{messageId}}
+            @estimateSize={{200}}
+            as |item|
+          >
+            <div style={{style sizes.small}}><button type="button">{{item.text}}</button></div>
+          </LatticeList>
+        </template>,
+      )
+      for (let i = 0; i < 5; i++) {
+        sizes.small = !sizes.small
+        await settled()
+        for (let f = 0; f < 4; f++) await nextFrame()
+      }
+      await waitUntil(() => findAll('.lt-list-item').length > 4)
+    } finally {
+      window.removeEventListener('error', onError)
+    }
+    assert.deepEqual(
+      errors.filter(message => message.includes('ResizeObserver')),
+      [],
+      'no ResizeObserver loop error',
     )
     await a11yAuditChecked()
   })

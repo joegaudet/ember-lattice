@@ -3,12 +3,19 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
+import { X } from 'lucide'
+import Button from '@ember-joinery/ember/components/button'
+import Icon from '@ember-joinery/ember/components/icon'
+import { asInput } from '@ember-joinery/ember/components/input'
+import NativeSelect from '@ember-joinery/ember/components/native-select'
 import type { FilterNode } from '@ember-lattice/protocol'
-import { CONDITION_OPS, conditionNode } from './condition-filter.gts'
+import { CONDITION_OPS, conditionNode, conditionOpLabel } from './condition-filter.gts'
 import type { ConditionKind } from './condition-filter.gts'
 import { setAdvancedFilter } from './filter-fns.ts'
 import { filterKind, headerText } from '../types.ts'
 import type { UiColumn, UiTable } from '../types.ts'
+import { localeOf } from '../locale.ts'
+import type { LocaleArgs } from '../locale.ts'
 
 /** The deepest group level. The root group is level 1. */
 export const MAX_DEPTH = 3
@@ -48,13 +55,12 @@ export function builderNode(
   return nodes.length ? { op: group.join, nodes } : null
 }
 
-const isAnd = (join: string) => join === 'and'
 const inc = (n: number) => n + 1
 const asGroup = (c: BuilderGroup | BuilderCondition) => c as BuilderGroup
 const asCondition = (c: BuilderGroup | BuilderCondition) => c as BuilderCondition
 
 interface ConditionSignature {
-  Args: {
+  Args: LocaleArgs & {
     condition: BuilderCondition
     path: string
     columns: ReadonlyArray<UiColumn>
@@ -63,6 +69,10 @@ interface ConditionSignature {
 }
 
 class ConditionEditor extends Component<ConditionSignature> {
+  get l() {
+    return localeOf(this, this.args.localeText, this.args.locale)
+  }
+
   get column() {
     return this.args.columns.find(c => c.id === this.args.condition.column)
   }
@@ -72,18 +82,14 @@ class ConditionEditor extends Component<ConditionSignature> {
   }
 
   get columnOptions() {
-    return this.args.columns.map(c => ({
-      id: c.id,
-      label: headerText(c),
-      selected: c.id === this.args.condition.column,
-    }))
+    return this.args.columns.map(c => ({ id: c.id, label: headerText(c) }))
   }
 
   get opOptions() {
-    return CONDITION_OPS[this.kind].map(([value, label]) => ({
+    const l = this.l
+    return CONDITION_OPS[this.kind].map(value => ({
       value,
-      label,
-      selected: value === this.args.condition.op,
+      label: conditionOpLabel(l, this.kind, value),
     }))
   }
 
@@ -99,53 +105,75 @@ class ConditionEditor extends Component<ConditionSignature> {
     return this.kind === 'number' ? 'number' : this.kind === 'date' ? 'date' : 'text'
   }
 
-  onColumn = (event: Event) => {
+  onColumn = (column: string) => {
     const c = this.args.condition
-    c.column = (event.target as HTMLSelectElement).value
+    c.column = column
     // A new column kind can have other ops: keep the op only when it is still there.
-    if (!CONDITION_OPS[this.kind].some(([op]) => op === c.op))
-      c.op = CONDITION_OPS[this.kind][0]![0]
+    if (!CONDITION_OPS[this.kind].includes(c.op)) c.op = CONDITION_OPS[this.kind][0]!
   }
 
-  onOp = (event: Event) => (this.args.condition.op = (event.target as HTMLSelectElement).value)
+  onOp = (op: string) => (this.args.condition.op = op)
   onValue = (event: Event) => (this.args.condition.value = (event.target as HTMLInputElement).value)
   onTo = (event: Event) => (this.args.condition.to = (event.target as HTMLInputElement).value)
 
   <template>
-    <div class='lt-af-condition' role='group' aria-label='Condition' data-path={{@path}}>
-      <select aria-label='Column' {{on 'change' this.onColumn}}>
+    <div
+      class='lt-af-condition'
+      role='group'
+      aria-label={{this.l.t 'ui.advancedFilter.conditionAt' path=(position @path)}}
+      data-path={{@path}}
+    >
+      <NativeSelect
+        @value={{@condition.column}}
+        @onValueChange={{this.onColumn}}
+        aria-label={{this.l.t 'ui.advancedFilter.column'}}
+        as |s|
+      >
         {{#each this.columnOptions as |o|}}
-          <option value={{o.id}} selected={{o.selected}}>{{o.label}}</option>
+          <s.Option @value={{o.id}}>{{o.label}}</s.Option>
         {{/each}}
-      </select>
-      <select aria-label='Condition' {{on 'change' this.onOp}}>
+      </NativeSelect>
+      <NativeSelect
+        @value={{@condition.op}}
+        @onValueChange={{this.onOp}}
+        aria-label={{this.l.t 'ui.advancedFilter.condition'}}
+        as |s|
+      >
         {{#each this.opOptions as |o|}}
-          <option value={{o.value}} selected={{o.selected}}>{{o.label}}</option>
+          <s.Option @value={{o.value}}>{{o.label}}</s.Option>
         {{/each}}
-      </select>
+      </NativeSelect>
       {{#if this.hasValue}}
         <input
           type={{this.inputType}}
-          aria-label='Value'
+          aria-label={{this.l.t 'ui.advancedFilter.value'}}
           value={{@condition.value}}
+          {{asInput}}
           {{on 'input' this.onValue}}
         />
         {{#if this.isRange}}
           <input
             type={{this.inputType}}
-            aria-label='Value to'
+            aria-label={{this.l.t 'ui.advancedFilter.valueTo'}}
             value={{@condition.to}}
+            {{asInput}}
             {{on 'input' this.onTo}}
           />
         {{/if}}
       {{/if}}
-      <button type='button' aria-label='Remove condition' {{on 'click' @onRemove}}>✕</button>
+      <Button
+        @variant='ghost'
+        @size='icon-sm'
+        type='button'
+        aria-label={{this.l.t 'ui.advancedFilter.removeCondition'}}
+        {{on 'click' @onRemove}}
+      ><Icon @icon={{X}} /></Button>
     </div>
   </template>
 }
 
 interface GroupSignature {
-  Args: {
+  Args: LocaleArgs & {
     group: BuilderGroup
     path: string
     depth: number
@@ -157,13 +185,21 @@ interface GroupSignature {
 const childPath = (path: string, index: number) =>
   path === 'root' ? String(index) : `${path}.${index}`
 
+/** The 1-based position of a part, for its name: `root` is `1`, `1.0` is `1.2.1`. */
+const position = (path: string) =>
+  path === 'root' ? '1' : ['1', ...path.split('.').map(i => String(Number(i) + 1))].join('.')
+
 class GroupEditor extends Component<GroupSignature> {
+  get l() {
+    return localeOf(this, this.args.localeText, this.args.locale)
+  }
+
   get canNest() {
     return this.args.depth < MAX_DEPTH
   }
 
-  get label() {
-    return this.args.depth === 1 ? 'Filter group' : `Group at level ${this.args.depth}`
+  get position() {
+    return position(this.args.path)
   }
 
   get rows() {
@@ -174,15 +210,15 @@ class GroupEditor extends Component<GroupSignature> {
     }))
   }
 
-  onJoin = (event: Event) => {
-    this.args.group.join = (event.target as HTMLSelectElement).value as 'and' | 'or'
+  onJoin = (join: string) => {
+    this.args.group.join = join as 'and' | 'or'
   }
 
   addCondition = () => {
     const c = new BuilderCondition()
     const first = this.args.columns[0]
     c.column = first?.id ?? ''
-    c.op = CONDITION_OPS[conditionKind(first)][0]![0]
+    c.op = CONDITION_OPS[conditionKind(first)][0]!
     this.args.group.children = [...this.args.group.children, c]
   }
 
@@ -195,11 +231,21 @@ class GroupEditor extends Component<GroupSignature> {
   }
 
   <template>
-    <div class='lt-af-group' role='group' aria-label={{this.label}} data-path={{@path}}>
-      <select aria-label='Join' {{on 'change' this.onJoin}}>
-        <option value='and' selected={{if (isAnd @group.join) true false}}>All (AND)</option>
-        <option value='or' selected={{if (isAnd @group.join) false true}}>Any (OR)</option>
-      </select>
+    <div
+      class='lt-af-group'
+      role='group'
+      aria-label={{this.l.t 'ui.advancedFilter.group' path=this.position}}
+      data-path={{@path}}
+    >
+      <NativeSelect
+        @value={{@group.join}}
+        @onValueChange={{this.onJoin}}
+        aria-label={{this.l.t 'ui.advancedFilter.join'}}
+        as |s|
+      >
+        <s.Option @value='and'>{{this.l.t 'ui.advancedFilter.joinAnd'}}</s.Option>
+        <s.Option @value='or'>{{this.l.t 'ui.advancedFilter.joinOr'}}</s.Option>
+      </NativeSelect>
       {{#each this.rows as |row|}}
         {{#if row.isGroup}}
           <GroupEditor
@@ -208,6 +254,8 @@ class GroupEditor extends Component<GroupSignature> {
             @depth={{inc @depth}}
             @columns={{@columns}}
             @onRemove={{fn this.remove row.child}}
+            @localeText={{@localeText}}
+            @locale={{@locale}}
           />
         {{else}}
           <ConditionEditor
@@ -215,23 +263,39 @@ class GroupEditor extends Component<GroupSignature> {
             @path={{row.path}}
             @columns={{@columns}}
             @onRemove={{fn this.remove row.child}}
+            @localeText={{@localeText}}
+            @locale={{@locale}}
           />
         {{/if}}
       {{/each}}
       <div class='lt-af-actions'>
-        <button type='button' data-action='add-condition' {{on 'click' this.addCondition}}>
-          Add condition
-        </button>
-        <button
+        <Button
+          @variant='outline'
+          @size='sm'
+          type='button'
+          data-action='add-condition'
+          {{on 'click' this.addCondition}}
+        >
+          {{this.l.t 'ui.advancedFilter.addCondition'}}
+        </Button>
+        <Button
+          @variant='outline'
+          @size='sm'
           type='button'
           data-action='add-group'
           disabled={{if this.canNest false true}}
           {{on 'click' this.addGroup}}
         >
-          Add group
-        </button>
+          {{this.l.t 'ui.advancedFilter.addGroup'}}
+        </Button>
         {{#if @onRemove}}
-          <button type='button' data-action='remove' {{on 'click' @onRemove}}>Remove group</button>
+          <Button
+            @variant='ghost'
+            @size='sm'
+            type='button'
+            data-action='remove'
+            {{on 'click' @onRemove}}
+          >{{this.l.t 'ui.advancedFilter.removeGroup'}}</Button>
         {{/if}}
       </div>
     </div>
@@ -240,7 +304,7 @@ class GroupEditor extends Component<GroupSignature> {
 
 export interface AdvancedFilterBuilderSignature {
   Element: HTMLFormElement
-  Args: {
+  Args: LocaleArgs & {
     table: UiTable
     /** Called with the tree on "Apply", and with `null` on "Clear". */
     onApply?: (node: FilterNode | null) => void
@@ -249,6 +313,10 @@ export interface AdvancedFilterBuilderSignature {
 
 export class AdvancedFilterBuilder extends Component<AdvancedFilterBuilderSignature> {
   root = new BuilderGroup()
+
+  get l() {
+    return localeOf(this, this.args.localeText, this.args.locale)
+  }
 
   get columns() {
     return this.args.table.getAllLeafColumns()
@@ -274,14 +342,26 @@ export class AdvancedFilterBuilder extends Component<AdvancedFilterBuilderSignat
   <template>
     <form
       class='lt-advanced-filter'
-      aria-label='Advanced filter'
+      aria-label={{this.l.t 'ui.advancedFilter.label'}}
       {{on 'submit' this.apply}}
       ...attributes
     >
-      <GroupEditor @group={{this.root}} @path='root' @depth={{1}} @columns={{this.columns}} />
+      <GroupEditor
+        @group={{this.root}}
+        @path='root'
+        @depth={{1}}
+        @columns={{this.columns}}
+        @localeText={{@localeText}}
+        @locale={{@locale}}
+      />
       <div class='lt-af-footer'>
-        <button type='submit' data-action='apply'>Apply</button>
-        <button type='button' data-action='clear' {{on 'click' this.clear}}>Clear</button>
+        <Button type='submit' data-action='apply'>{{this.l.t 'ui.advancedFilter.apply'}}</Button>
+        <Button
+          @variant='outline'
+          type='button'
+          data-action='clear'
+          {{on 'click' this.clear}}
+        >{{this.l.t 'ui.advancedFilter.clear'}}</Button>
       </div>
     </form>
   </template>

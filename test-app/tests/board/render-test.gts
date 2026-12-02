@@ -49,8 +49,10 @@ module('Board | render', function (hooks) {
     )
     for (const lane of lanes) {
       assert.strictEqual(lane.getAttribute('role'), 'group')
-      const title = lane.querySelector('h3.lt-board-lane-title')!
+      const title = lane.querySelector('.lt-board-lane-title')!
       assert.strictEqual(lane.getAttribute('aria-labelledby'), title.id, 'labelled by its title')
+      assert.strictEqual(title.getAttribute('role'), 'heading', 'the title is a heading')
+      assert.strictEqual(title.getAttribute('aria-level'), '3', 'at level 3 by default')
     }
     assert.dom('.lt-board-lane[data-lane="todo"] .lt-board-lane-title').hasText(/^\s*To do\s+3\s*$/)
     assert
@@ -70,6 +72,35 @@ module('Board | render', function (hooks) {
     assert.dom('.lt-board-live').hasAttribute('aria-live', 'assertive').hasText('')
     assert.true(find('.lt-board-live')!.getBoundingClientRect().width <= 1, 'visually hidden')
     assert.dom('.lt-board-drag-preview').doesNotExist('no preview without a drag')
+    await a11yAuditChecked()
+  })
+
+  test('@headingLevel sets the level of the lane titles, so the board can sit under an h1', async function (assert) {
+    const data = new IssueBoard(makeIssues(2, ['todo']))
+    await render(
+      <template>
+        <ListStyles />
+        <BoardStyles />
+        <h1>Issues</h1>
+        <LatticeBoard
+          @items={{data.issues}}
+          @label="Issues by status"
+          @getItemId={{issueId}}
+          @lanes={{STATUSES}}
+          @laneOf={{statusOf}}
+          @laneLabel={{statusLabel}}
+          @estimateSize={{40}}
+          @headingLevel={{2}}
+          as |issue|
+        >
+          <IssueCard @issue={{issue}} />
+        </LatticeBoard>
+      </template>,
+    )
+    for (const title of findAll('.lt-board-lane-title')) {
+      assert.strictEqual(title.getAttribute('role'), 'heading')
+      assert.strictEqual(title.getAttribute('aria-level'), '2')
+    }
     await a11yAuditChecked()
   })
 })

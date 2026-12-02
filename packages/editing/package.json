@@ -51,6 +51,7 @@
     "@ember-formwright/ember": "^2.0.1",
     "@ember-lattice/core": "workspace:*",
     "@ember-lattice/ember": "workspace:*",
+    "@ember/test-waiters": "^4.1.2",
     "@embroider/addon-shim": "^1.10.3",
     "@embroider/macros": "^1.21.4",
     "@sindresorhus/is": "^7.2.0",

@@ -1,29 +1,34 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, findAll, render, waitUntil } from '@ember/test-helpers'
-import { a11yAudit } from 'ember-a11y-testing/test-support'
+import { until } from 'docs-app/tests/helpers/until'
+import { render } from '@ember/test-helpers'
+import { a11yAuditChecked } from 'docs-app/tests/helpers/a11y-audit-checked'
+import { ember } from '@harnessed-ts/ember'
+import { GridHarness } from '@ember-lattice/test-support'
 import RowsGrouping from 'docs-app/examples/rows-grouping'
-
-const groupRow = (label: string) =>
-  findAll('.lt-body .lt-row').find(r =>
-    r.querySelector('.lt-group-label')?.textContent?.trim().startsWith(label),
-  )
 
 module('Example | rows-grouping', function (hooks) {
   setupRenderingTest(hooks)
 
   test('a treegrid of regions, with sums, and groups that expand', async function (assert) {
     await render(<template><RowsGrouping /></template>)
-    await waitUntil(() => groupRow('North'), { timeout: 5000 })
-    assert.dom('.lt-grid').hasAttribute('role', 'treegrid')
-    const north = groupRow('North')!
-    assert.dom(north).hasAria('level', '1').hasAria('expanded', 'false')
-    assert.dom(north.querySelector('.lt-group-label')).hasText('North (12)')
+    // A grid with groups is a treegrid.
+    const grid = GridHarness.named(ember(), 'Orders by region', [], 'treegrid')
+    // The grouped column moves to the start, so its cell holds the group label. The groups are
+    // in A to Z order: East, North, South, West.
+    const north = grid.cell(1, 'region')
+    // The row model loads the group rows from the source, after the first render.
+    await north.self.waitFor('visible', { timeout: 5000 })
+    await until(async () => (await north.text()) !== '', { message: 'the group label' })
+    await assert.harness(north).readsAs('North (12)')
+    assert.strictEqual(await north.level(), 1)
+    assert.false(await north.isExpanded())
 
-    await click(north.querySelector('.lt-group-toggle')!)
-    await waitUntil(() => find('.lt-row[aria-level="2"]'), { timeout: 5000 })
-    assert.dom(groupRow('North')).hasAria('expanded', 'true')
-    assert.dom('.lt-row[aria-level="2"]').exists()
-    await a11yAudit()
+    await north.toggleGroup()
+    const firstOrder = grid.cell(2, 'region')
+    await firstOrder.self.waitFor('visible', { timeout: 5000 })
+    assert.true(await north.isExpanded())
+    assert.strictEqual(await firstOrder.level(), 2)
+    await a11yAuditChecked()
   })
 })

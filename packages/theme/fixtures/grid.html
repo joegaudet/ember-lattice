@@ -173,7 +173,7 @@
             'aria-rowindex': String(r + headerRows + 1),
             'aria-level': String(group?.level ?? 1),
             ...(loading ? {} : { 'data-row-id': `r${r}` }),
-            'data-slot': String(r),
+            'data-lt-slot': String(r),
             ...(r === selectedRow ? { 'aria-selected': 'true' } : {}),
             ...(r === skeletonRow ? { 'aria-busy': 'true' } : {}),
             ...(r === failedRow ? { 'data-failed': '' } : {}),

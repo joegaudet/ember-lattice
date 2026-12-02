@@ -9,6 +9,8 @@ import type { Table_ColumnGrouping } from '../features/column-grouping/columnGro
 import type { Table_ColumnPinning } from '../features/column-pinning/columnPinningFeature.types.ts'
 import type { Table_ColumnOrdering } from '../features/column-ordering/columnOrderingFeature.types.ts'
 import type { Table_ColumnVisibility } from '../features/column-visibility/columnVisibilityFeature.types.ts'
+import type { Table_ColumnPivoting } from '../features/column-pivoting/columnPivotingFeature.types.ts'
+import type { Table_ValueCache } from '../features/value-cache/valueCacheFeature.ts'
 import type { Table_ColumnSizing } from '../features/column-sizing/columnSizingFeature.types.ts'
 import type { Table_RowPinning } from '../features/row-pinning/rowPinningFeature.types.ts'
 import type { Table_RowAggregation } from '../features/row-aggregation/rowAggregationFeature.types.ts'
@@ -59,6 +61,7 @@ export interface Table_FeatureMap<
   columnGroupingFeature: Table_ColumnGrouping<TFeatures, TData>
   columnOrderingFeature: Table_ColumnOrdering<TFeatures, TData>
   columnPinningFeature: Table_ColumnPinning<TFeatures, TData>
+  columnPivotingFeature: Table_ColumnPivoting
   columnResizingFeature: Table_ColumnResizing
   columnSizingFeature: Table_ColumnSizing
   columnVisibilityFeature: Table_ColumnVisibility<TFeatures, TData>
@@ -69,6 +72,7 @@ export interface Table_FeatureMap<
   rowPinningFeature: Table_RowPinning<TFeatures, TData>
   rowSelectionFeature: Table_RowSelection<TFeatures, TData>
   rowSortingFeature: Table_RowSorting<TFeatures, TData>
+  valueCacheFeature: Table_ValueCache
 }
 
 /**

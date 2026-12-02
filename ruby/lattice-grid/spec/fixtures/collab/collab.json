@@ -1,0 +1,7064 @@
+{
+ "scenarios": [
+  {
+   "name": "a delete of all the rows of a range",
+   "doc": {
+    "sheets": [
+     {
+      "id": "s1",
+      "name": "Sheet1",
+      "rows": [
+       "r1",
+       "r2",
+       "r3",
+       "r4"
+      ],
+      "cols": [
+       "c1",
+       "c2"
+      ],
+      "cells": [
+       {
+        "row": "r1",
+        "col": "c1",
+        "value": 2
+       },
+       {
+        "row": "r2",
+        "col": "c1",
+        "value": 3
+       },
+       {
+        "row": "r4",
+        "col": "c1",
+        "formula": "=SUM({{c1,r1:c1,r3}})"
+       }
+      ]
+     }
+    ]
+   },
+   "snapshotEvery": 100,
+   "steps": [
+    [
+     "connect",
+     "a"
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "join",
+      "docId": "d1",
+      "clientId": "a",
+      "sinceSeq": 0
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a1",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "deleteRows",
+        "sheet": "s1",
+        "ids": [
+         "r1",
+         "r2",
+         "r3"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "inboxes": {
+    "a": [
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 1,
+      "clientId": "a",
+      "opId": "a1",
+      "ops": [
+       {
+        "type": "deleteRows",
+        "sheet": "s1",
+        "ids": [
+         "r1",
+         "r2",
+         "r3"
+        ]
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": {
+         "error": "#REF!"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "snapshot": {
+    "seq": 1,
+    "doc": {
+     "sheets": [
+      {
+       "id": "s1",
+       "name": "Sheet1",
+       "rows": [
+        "r4"
+       ],
+       "cols": [
+        "c1",
+        "c2"
+       ],
+       "cells": [
+        {
+         "row": "r4",
+         "col": "c1",
+         "formula": "=SUM({{c1,r1:c1,r3}})",
+         "computed": {
+          "error": "#REF!"
+         }
+        }
+       ],
+       "merges": []
+      }
+     ],
+     "names": [],
+     "styles": {}
+    }
+   },
+   "history": [
+    {
+     "seq": 1,
+     "clientId": "a",
+     "opId": "a1",
+     "ops": [
+      {
+       "type": "deleteRows",
+       "sheet": "s1",
+       "ids": [
+        "r1",
+        "r2",
+        "r3"
+       ]
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r4",
+       "col": "c1",
+       "value": {
+        "error": "#REF!"
+       }
+      }
+     ]
+    }
+   ],
+   "docAt": []
+  },
+  {
+   "name": "values, formulas and recalc",
+   "doc": {
+    "sheets": [
+     {
+      "id": "s1",
+      "name": "Sheet1",
+      "rows": [
+       "r1",
+       "r2",
+       "r3",
+       "r4"
+      ],
+      "cols": [
+       "c1",
+       "c2"
+      ],
+      "cells": [
+       {
+        "row": "r1",
+        "col": "c1",
+        "value": 2
+       },
+       {
+        "row": "r2",
+        "col": "c1",
+        "value": 3
+       },
+       {
+        "row": "r4",
+        "col": "c1",
+        "formula": "=SUM({{c1,r1:c1,r3}})"
+       }
+      ]
+     }
+    ]
+   },
+   "snapshotEvery": 100,
+   "steps": [
+    [
+     "connect",
+     "a"
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "join",
+      "docId": "d1",
+      "clientId": "a",
+      "sinceSeq": null,
+      "name": "Ann"
+     }
+    ],
+    [
+     "connect",
+     "b"
+    ],
+    [
+     "send",
+     "b",
+     {
+      "v": 1,
+      "type": "join",
+      "docId": "d1",
+      "clientId": "b",
+      "sinceSeq": 0
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a1",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c1",
+        "value": 10
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "b",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "b",
+      "opId": "b1",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "formula": "=1/3"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c2",
+        "formula": "=0.1+0.2"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "formula": "=1/0"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c2",
+        "value": true
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a2",
+      "baseSeq": 2,
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c1",
+        "value": "12"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c1",
+        "value": {
+         "error": "#N/A"
+        }
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a3",
+      "baseSeq": 3,
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c1"
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "b",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "b",
+      "opId": "b2",
+      "baseSeq": 4,
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "value": 9
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "formula": "={{c2,r1}}*3"
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "b",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "b",
+      "opId": "b3",
+      "baseSeq": 5,
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c1",
+        "value": null
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c1",
+        "value": 7
+       }
+      ]
+     }
+    ]
+   ],
+   "inboxes": {
+    "a": [
+     {
+      "v": 1,
+      "type": "snapshot",
+      "docId": "d1",
+      "seq": 0,
+      "doc": {
+       "sheets": [
+        {
+         "id": "s1",
+         "name": "Sheet1",
+         "rows": [
+          "r1",
+          "r2",
+          "r3",
+          "r4"
+         ],
+         "cols": [
+          "c1",
+          "c2"
+         ],
+         "cells": [
+          {
+           "row": "r1",
+           "col": "c1",
+           "value": 2,
+           "computed": 2
+          },
+          {
+           "row": "r2",
+           "col": "c1",
+           "value": 3,
+           "computed": 3
+          },
+          {
+           "row": "r4",
+           "col": "c1",
+           "formula": "=SUM({{c1,r1:c1,r3}})",
+           "computed": 5
+          }
+         ],
+         "merges": []
+        }
+       ],
+       "names": [],
+       "styles": {}
+      }
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 1,
+      "clientId": "a",
+      "opId": "a1",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c1",
+        "value": 10
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": 15
+       },
+       {
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c1",
+        "value": 10
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 2,
+      "clientId": "b",
+      "opId": "b1",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "formula": "=1/3"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c2",
+        "formula": "=0.1+0.2"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "formula": "=1/0"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c2",
+        "value": true
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": 0.333333333333333
+       },
+       {
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c2",
+        "value": 0.3
+       },
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c2",
+        "value": true
+       },
+       {
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "value": {
+         "error": "#DIV/0!"
+        }
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 3,
+      "clientId": "a",
+      "opId": "a2",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c1",
+        "value": "12"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c1",
+        "value": {
+         "error": "#N/A"
+        }
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c1",
+        "value": {
+         "error": "#N/A"
+        }
+       },
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": {
+         "error": "#N/A"
+        }
+       },
+       {
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c1",
+        "value": "12"
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 4,
+      "clientId": "a",
+      "opId": "a3",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c1"
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c1",
+        "value": null
+       },
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": 3
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 5,
+      "clientId": "b",
+      "opId": "b2",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "value": 9
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "formula": "={{c2,r1}}*3"
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 6,
+      "clientId": "b",
+      "opId": "b3",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c1",
+        "value": null
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c1",
+        "value": 7
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c1",
+        "value": 7
+       },
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": 7
+       }
+      ]
+     }
+    ],
+    "b": [
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 1,
+      "clientId": "a",
+      "opId": "a1",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c1",
+        "value": 10
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": 15
+       },
+       {
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c1",
+        "value": 10
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 2,
+      "clientId": "b",
+      "opId": "b1",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "formula": "=1/3"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c2",
+        "formula": "=0.1+0.2"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "formula": "=1/0"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c2",
+        "value": true
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": 0.333333333333333
+       },
+       {
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c2",
+        "value": 0.3
+       },
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c2",
+        "value": true
+       },
+       {
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "value": {
+         "error": "#DIV/0!"
+        }
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 3,
+      "clientId": "a",
+      "opId": "a2",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c1",
+        "value": "12"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c1",
+        "value": {
+         "error": "#N/A"
+        }
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c1",
+        "value": {
+         "error": "#N/A"
+        }
+       },
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": {
+         "error": "#N/A"
+        }
+       },
+       {
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c1",
+        "value": "12"
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 4,
+      "clientId": "a",
+      "opId": "a3",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c1"
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c1",
+        "value": null
+       },
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": 3
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 5,
+      "clientId": "b",
+      "opId": "b2",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "value": 9
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "formula": "={{c2,r1}}*3"
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 6,
+      "clientId": "b",
+      "opId": "b3",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c1",
+        "value": null
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c1",
+        "value": 7
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c1",
+        "value": 7
+       },
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": 7
+       }
+      ]
+     }
+    ]
+   },
+   "snapshot": {
+    "seq": 6,
+    "doc": {
+     "sheets": [
+      {
+       "id": "s1",
+       "name": "Sheet1",
+       "rows": [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+       ],
+       "cols": [
+        "c1",
+        "c2"
+       ],
+       "cells": [
+        {
+         "row": "r1",
+         "col": "c2",
+         "formula": "=1/3",
+         "computed": 0.333333333333333
+        },
+        {
+         "row": "r2",
+         "col": "c1",
+         "value": 7,
+         "computed": 7
+        },
+        {
+         "row": "r2",
+         "col": "c2",
+         "formula": "=0.1+0.2",
+         "computed": 0.3
+        },
+        {
+         "row": "r4",
+         "col": "c1",
+         "formula": "=SUM({{c1,r1:c1,r3}})",
+         "computed": 7
+        },
+        {
+         "row": "r4",
+         "col": "c2",
+         "value": true,
+         "computed": true
+        },
+        {
+         "row": "r3",
+         "col": "c1",
+         "value": "12",
+         "computed": "12"
+        },
+        {
+         "row": "r3",
+         "col": "c2",
+         "formula": "={{c2,r1}}*3",
+         "computed": 1
+        }
+       ],
+       "merges": []
+      }
+     ],
+     "names": [],
+     "styles": {}
+    }
+   },
+   "history": [
+    {
+     "seq": 1,
+     "clientId": "a",
+     "opId": "a1",
+     "ops": [
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r3",
+       "col": "c1",
+       "value": 10
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r4",
+       "col": "c1",
+       "value": 15
+      },
+      {
+       "sheet": "s1",
+       "row": "r3",
+       "col": "c1",
+       "value": 10
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "clientId": "b",
+     "opId": "b1",
+     "ops": [
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c2",
+       "formula": "=1/3"
+      },
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r2",
+       "col": "c2",
+       "formula": "=0.1+0.2"
+      },
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r3",
+       "col": "c2",
+       "formula": "=1/0"
+      },
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r4",
+       "col": "c2",
+       "value": true
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c2",
+       "value": 0.333333333333333
+      },
+      {
+       "sheet": "s1",
+       "row": "r2",
+       "col": "c2",
+       "value": 0.3
+      },
+      {
+       "sheet": "s1",
+       "row": "r4",
+       "col": "c2",
+       "value": true
+      },
+      {
+       "sheet": "s1",
+       "row": "r3",
+       "col": "c2",
+       "value": {
+        "error": "#DIV/0!"
+       }
+      }
+     ]
+    },
+    {
+     "seq": 3,
+     "clientId": "a",
+     "opId": "a2",
+     "ops": [
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r3",
+       "col": "c1",
+       "value": "12"
+      },
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c1",
+       "value": {
+        "error": "#N/A"
+       }
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c1",
+       "value": {
+        "error": "#N/A"
+       }
+      },
+      {
+       "sheet": "s1",
+       "row": "r4",
+       "col": "c1",
+       "value": {
+        "error": "#N/A"
+       }
+      },
+      {
+       "sheet": "s1",
+       "row": "r3",
+       "col": "c1",
+       "value": "12"
+      }
+     ]
+    },
+    {
+     "seq": 4,
+     "clientId": "a",
+     "opId": "a3",
+     "ops": [
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c1"
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c1",
+       "value": null
+      },
+      {
+       "sheet": "s1",
+       "row": "r4",
+       "col": "c1",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "seq": 5,
+     "clientId": "b",
+     "opId": "b2",
+     "ops": [
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r3",
+       "col": "c2",
+       "value": 9
+      },
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r3",
+       "col": "c2",
+       "formula": "={{c2,r1}}*3"
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r3",
+       "col": "c2",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "seq": 6,
+     "clientId": "b",
+     "opId": "b3",
+     "ops": [
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r2",
+       "col": "c1",
+       "value": null
+      },
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r2",
+       "col": "c1",
+       "value": 7
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r2",
+       "col": "c1",
+       "value": 7
+      },
+      {
+       "sheet": "s1",
+       "row": "r4",
+       "col": "c1",
+       "value": 7
+      }
+     ]
+    }
+   ],
+   "docAt": [
+    {
+     "seq": 0,
+     "doc": {
+      "sheets": [
+       {
+        "id": "s1",
+        "name": "Sheet1",
+        "rows": [
+         "r1",
+         "r2",
+         "r3",
+         "r4"
+        ],
+        "cols": [
+         "c1",
+         "c2"
+        ],
+        "cells": [
+         {
+          "row": "r1",
+          "col": "c1",
+          "value": 2,
+          "computed": 2
+         },
+         {
+          "row": "r2",
+          "col": "c1",
+          "value": 3,
+          "computed": 3
+         },
+         {
+          "row": "r4",
+          "col": "c1",
+          "formula": "=SUM({{c1,r1:c1,r3}})"
+         }
+        ],
+        "merges": []
+       }
+      ],
+      "names": [],
+      "styles": {}
+     }
+    },
+    {
+     "seq": 2,
+     "doc": {
+      "sheets": [
+       {
+        "id": "s1",
+        "name": "Sheet1",
+        "rows": [
+         "r1",
+         "r2",
+         "r3",
+         "r4"
+        ],
+        "cols": [
+         "c1",
+         "c2"
+        ],
+        "cells": [
+         {
+          "row": "r1",
+          "col": "c1",
+          "value": 2,
+          "computed": 2
+         },
+         {
+          "row": "r1",
+          "col": "c2",
+          "formula": "=1/3",
+          "computed": 0.333333333333333
+         },
+         {
+          "row": "r2",
+          "col": "c1",
+          "value": 3,
+          "computed": 3
+         },
+         {
+          "row": "r2",
+          "col": "c2",
+          "formula": "=0.1+0.2",
+          "computed": 0.3
+         },
+         {
+          "row": "r4",
+          "col": "c1",
+          "formula": "=SUM({{c1,r1:c1,r3}})",
+          "computed": 15
+         },
+         {
+          "row": "r4",
+          "col": "c2",
+          "value": true,
+          "computed": true
+         },
+         {
+          "row": "r3",
+          "col": "c1",
+          "value": 10,
+          "computed": 10
+         },
+         {
+          "row": "r3",
+          "col": "c2",
+          "formula": "=1/0",
+          "computed": {
+           "error": "#DIV/0!"
+          }
+         }
+        ],
+        "merges": []
+       }
+      ],
+      "names": [],
+      "styles": {}
+     }
+    },
+    {
+     "seq": 4,
+     "doc": {
+      "sheets": [
+       {
+        "id": "s1",
+        "name": "Sheet1",
+        "rows": [
+         "r1",
+         "r2",
+         "r3",
+         "r4"
+        ],
+        "cols": [
+         "c1",
+         "c2"
+        ],
+        "cells": [
+         {
+          "row": "r1",
+          "col": "c2",
+          "formula": "=1/3",
+          "computed": 0.333333333333333
+         },
+         {
+          "row": "r2",
+          "col": "c1",
+          "value": 3,
+          "computed": 3
+         },
+         {
+          "row": "r2",
+          "col": "c2",
+          "formula": "=0.1+0.2",
+          "computed": 0.3
+         },
+         {
+          "row": "r4",
+          "col": "c1",
+          "formula": "=SUM({{c1,r1:c1,r3}})",
+          "computed": 3
+         },
+         {
+          "row": "r4",
+          "col": "c2",
+          "value": true,
+          "computed": true
+         },
+         {
+          "row": "r3",
+          "col": "c1",
+          "value": "12",
+          "computed": "12"
+         },
+         {
+          "row": "r3",
+          "col": "c2",
+          "formula": "=1/0",
+          "computed": {
+           "error": "#DIV/0!"
+          }
+         }
+        ],
+        "merges": []
+       }
+      ],
+      "names": [],
+      "styles": {}
+     }
+    }
+   ]
+  },
+  {
+   "name": "an edit to a deleted row",
+   "doc": {
+    "sheets": [
+     {
+      "id": "s1",
+      "name": "Sheet1",
+      "rows": [
+       "r1",
+       "r2",
+       "r3",
+       "r4"
+      ],
+      "cols": [
+       "c1",
+       "c2"
+      ],
+      "cells": [
+       {
+        "row": "r1",
+        "col": "c1",
+        "value": 2
+       },
+       {
+        "row": "r2",
+        "col": "c1",
+        "value": 3
+       },
+       {
+        "row": "r4",
+        "col": "c1",
+        "formula": "=SUM({{c1,r1:c1,r3}})"
+       }
+      ]
+     }
+    ]
+   },
+   "snapshotEvery": 100,
+   "steps": [
+    [
+     "connect",
+     "a"
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "join",
+      "docId": "d1",
+      "clientId": "a",
+      "sinceSeq": 0
+     }
+    ],
+    [
+     "connect",
+     "b"
+    ],
+    [
+     "send",
+     "b",
+     {
+      "v": 1,
+      "type": "join",
+      "docId": "d1",
+      "clientId": "b",
+      "sinceSeq": 0
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a1",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "formula": "={{c1,r2}}+SUM({{c1,r1:c1,r3}})"
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a2",
+      "baseSeq": 1,
+      "ops": [
+       {
+        "type": "deleteRows",
+        "sheet": "s1",
+        "ids": [
+         "r2"
+        ]
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "b",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "b",
+      "opId": "b1",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c2",
+        "value": 7
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": 8
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "b",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "b",
+      "opId": "b2",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c2",
+        "value": 9
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "b",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "b",
+      "opId": "b3",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "deleteRows",
+        "sheet": "s1",
+        "ids": [
+         "r2",
+         "r3",
+         "r3"
+        ]
+       }
+      ]
+     }
+    ]
+   ],
+   "inboxes": {
+    "a": [
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 1,
+      "clientId": "a",
+      "opId": "a1",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "formula": "={{c1,r2}}+SUM({{c1,r1:c1,r3}})"
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": 8
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 2,
+      "clientId": "a",
+      "opId": "a2",
+      "ops": [
+       {
+        "type": "deleteRows",
+        "sheet": "s1",
+        "ids": [
+         "r2"
+        ]
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": {
+         "error": "#REF!"
+        }
+       },
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 3,
+      "clientId": "b",
+      "opId": "b1",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": 8
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": 8
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 4,
+      "clientId": "b",
+      "opId": "b3",
+      "ops": [
+       {
+        "type": "deleteRows",
+        "sheet": "s1",
+        "ids": [
+         "r3"
+        ]
+       }
+      ],
+      "changes": []
+     }
+    ],
+    "b": [
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 1,
+      "clientId": "a",
+      "opId": "a1",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "formula": "={{c1,r2}}+SUM({{c1,r1:c1,r3}})"
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": 8
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 2,
+      "clientId": "a",
+      "opId": "a2",
+      "ops": [
+       {
+        "type": "deleteRows",
+        "sheet": "s1",
+        "ids": [
+         "r2"
+        ]
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": {
+         "error": "#REF!"
+        }
+       },
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 3,
+      "clientId": "b",
+      "opId": "b1",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": 8
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": 8
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "reject",
+      "docId": "d1",
+      "opId": "b2",
+      "reason": "conflict"
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 4,
+      "clientId": "b",
+      "opId": "b3",
+      "ops": [
+       {
+        "type": "deleteRows",
+        "sheet": "s1",
+        "ids": [
+         "r3"
+        ]
+       }
+      ],
+      "changes": []
+     }
+    ]
+   },
+   "snapshot": {
+    "seq": 4,
+    "doc": {
+     "sheets": [
+      {
+       "id": "s1",
+       "name": "Sheet1",
+       "rows": [
+        "r1",
+        "r4"
+       ],
+       "cols": [
+        "c1",
+        "c2"
+       ],
+       "cells": [
+        {
+         "row": "r1",
+         "col": "c1",
+         "value": 2,
+         "computed": 2
+        },
+        {
+         "row": "r1",
+         "col": "c2",
+         "value": 8,
+         "computed": 8
+        },
+        {
+         "row": "r4",
+         "col": "c1",
+         "formula": "=SUM({{c1,r1:c1,r1}})",
+         "computed": 2
+        }
+       ],
+       "merges": []
+      }
+     ],
+     "names": [],
+     "styles": {}
+    }
+   },
+   "history": [
+    {
+     "seq": 1,
+     "clientId": "a",
+     "opId": "a1",
+     "ops": [
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c2",
+       "formula": "={{c1,r2}}+SUM({{c1,r1:c1,r3}})"
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c2",
+       "value": 8
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "clientId": "a",
+     "opId": "a2",
+     "ops": [
+      {
+       "type": "deleteRows",
+       "sheet": "s1",
+       "ids": [
+        "r2"
+       ]
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c2",
+       "value": {
+        "error": "#REF!"
+       }
+      },
+      {
+       "sheet": "s1",
+       "row": "r4",
+       "col": "c1",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "seq": 3,
+     "clientId": "b",
+     "opId": "b1",
+     "ops": [
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c2",
+       "value": 8
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c2",
+       "value": 8
+      }
+     ]
+    },
+    {
+     "seq": 4,
+     "clientId": "b",
+     "opId": "b3",
+     "ops": [
+      {
+       "type": "deleteRows",
+       "sheet": "s1",
+       "ids": [
+        "r3"
+       ]
+      }
+     ],
+     "changes": []
+    }
+   ],
+   "docAt": []
+  },
+  {
+   "name": "late inserts, ranges and merges",
+   "doc": {
+    "sheets": [
+     {
+      "id": "s1",
+      "name": "Sheet1",
+      "rows": [
+       "r1",
+       "r2",
+       "r3",
+       "r4"
+      ],
+      "cols": [
+       "c1",
+       "c2"
+      ],
+      "cells": [
+       {
+        "row": "r1",
+        "col": "c1",
+        "value": 2
+       },
+       {
+        "row": "r2",
+        "col": "c1",
+        "value": 3
+       },
+       {
+        "row": "r4",
+        "col": "c1",
+        "formula": "=SUM({{c1,r1:c1,r3}})"
+       }
+      ]
+     }
+    ]
+   },
+   "snapshotEvery": 100,
+   "steps": [
+    [
+     "connect",
+     "a"
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "join",
+      "docId": "d1",
+      "clientId": "a",
+      "sinceSeq": 0
+     }
+    ],
+    [
+     "connect",
+     "b"
+    ],
+    [
+     "send",
+     "b",
+     {
+      "v": 1,
+      "type": "join",
+      "docId": "d1",
+      "clientId": "b",
+      "sinceSeq": 0
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a1",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "deleteRows",
+        "sheet": "s1",
+        "ids": [
+         "r2",
+         "r3"
+        ]
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "b",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "b",
+      "opId": "b1",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "insertRows",
+        "sheet": "s1",
+        "ids": [
+         "n1"
+        ],
+        "before": "r3"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "formula": "=SUM({{c1,r1:c1,r3}})"
+       },
+       {
+        "type": "merge",
+        "range": {
+         "sheet": "s1",
+         "start": {
+          "row": "r2",
+          "col": "c1"
+         },
+         "end": {
+          "row": "r4",
+          "col": "c2"
+         }
+        }
+       },
+       {
+        "type": "setFormat",
+        "range": {
+         "sheet": "s1",
+         "start": {
+          "row": "r1",
+          "col": "c1"
+         },
+         "end": {
+          "row": "r3",
+          "col": "c2"
+         }
+        },
+        "format": "0.00"
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "b",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "b",
+      "opId": "b2",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "insertRows",
+        "sheet": "s1",
+        "ids": [
+         "n1"
+        ],
+        "before": null
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "b",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "b",
+      "opId": "b3",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "unmerge",
+        "range": {
+         "sheet": "s1",
+         "start": {
+          "row": "n1",
+          "col": "c1"
+         },
+         "end": {
+          "row": "r4",
+          "col": "c2"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   ],
+   "inboxes": {
+    "a": [
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 1,
+      "clientId": "a",
+      "opId": "a1",
+      "ops": [
+       {
+        "type": "deleteRows",
+        "sheet": "s1",
+        "ids": [
+         "r2",
+         "r3"
+        ]
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 2,
+      "clientId": "b",
+      "opId": "b1",
+      "ops": [
+       {
+        "type": "insertRows",
+        "sheet": "s1",
+        "ids": [
+         "n1"
+        ],
+        "before": "r4"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "formula": "=SUM({{c1,r1:c1,r1}})"
+       },
+       {
+        "type": "merge",
+        "range": {
+         "sheet": "s1",
+         "start": {
+          "row": "n1",
+          "col": "c1"
+         },
+         "end": {
+          "row": "r4",
+          "col": "c2"
+         }
+        }
+       },
+       {
+        "type": "setFormat",
+        "range": {
+         "sheet": "s1",
+         "start": {
+          "row": "r1",
+          "col": "c1"
+         },
+         "end": {
+          "row": "r1",
+          "col": "c2"
+         }
+        },
+        "format": "0.00"
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 3,
+      "clientId": "b",
+      "opId": "b3",
+      "ops": [
+       {
+        "type": "unmerge",
+        "range": {
+         "sheet": "s1",
+         "start": {
+          "row": "n1",
+          "col": "c1"
+         },
+         "end": {
+          "row": "r4",
+          "col": "c2"
+         }
+        }
+       }
+      ],
+      "changes": []
+     }
+    ],
+    "b": [
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 1,
+      "clientId": "a",
+      "opId": "a1",
+      "ops": [
+       {
+        "type": "deleteRows",
+        "sheet": "s1",
+        "ids": [
+         "r2",
+         "r3"
+        ]
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 2,
+      "clientId": "b",
+      "opId": "b1",
+      "ops": [
+       {
+        "type": "insertRows",
+        "sheet": "s1",
+        "ids": [
+         "n1"
+        ],
+        "before": "r4"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "formula": "=SUM({{c1,r1:c1,r1}})"
+       },
+       {
+        "type": "merge",
+        "range": {
+         "sheet": "s1",
+         "start": {
+          "row": "n1",
+          "col": "c1"
+         },
+         "end": {
+          "row": "r4",
+          "col": "c2"
+         }
+        }
+       },
+       {
+        "type": "setFormat",
+        "range": {
+         "sheet": "s1",
+         "start": {
+          "row": "r1",
+          "col": "c1"
+         },
+         "end": {
+          "row": "r1",
+          "col": "c2"
+         }
+        },
+        "format": "0.00"
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "reject",
+      "docId": "d1",
+      "opId": "b2",
+      "reason": "conflict"
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 3,
+      "clientId": "b",
+      "opId": "b3",
+      "ops": [
+       {
+        "type": "unmerge",
+        "range": {
+         "sheet": "s1",
+         "start": {
+          "row": "n1",
+          "col": "c1"
+         },
+         "end": {
+          "row": "r4",
+          "col": "c2"
+         }
+        }
+       }
+      ],
+      "changes": []
+     }
+    ]
+   },
+   "snapshot": {
+    "seq": 3,
+    "doc": {
+     "sheets": [
+      {
+       "id": "s1",
+       "name": "Sheet1",
+       "rows": [
+        "r1",
+        "n1",
+        "r4"
+       ],
+       "cols": [
+        "c1",
+        "c2"
+       ],
+       "cells": [
+        {
+         "row": "r1",
+         "col": "c1",
+         "value": 2,
+         "computed": 2,
+         "format": "0.00"
+        },
+        {
+         "row": "r1",
+         "col": "c2",
+         "formula": "=SUM({{c1,r1:c1,r1}})",
+         "computed": 2,
+         "format": "0.00"
+        },
+        {
+         "row": "r4",
+         "col": "c1",
+         "formula": "=SUM({{c1,r1:c1,r1}})",
+         "computed": 2
+        }
+       ],
+       "merges": []
+      }
+     ],
+     "names": [],
+     "styles": {}
+    }
+   },
+   "history": [
+    {
+     "seq": 1,
+     "clientId": "a",
+     "opId": "a1",
+     "ops": [
+      {
+       "type": "deleteRows",
+       "sheet": "s1",
+       "ids": [
+        "r2",
+        "r3"
+       ]
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r4",
+       "col": "c1",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "clientId": "b",
+     "opId": "b1",
+     "ops": [
+      {
+       "type": "insertRows",
+       "sheet": "s1",
+       "ids": [
+        "n1"
+       ],
+       "before": "r4"
+      },
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c2",
+       "formula": "=SUM({{c1,r1:c1,r1}})"
+      },
+      {
+       "type": "merge",
+       "range": {
+        "sheet": "s1",
+        "start": {
+         "row": "n1",
+         "col": "c1"
+        },
+        "end": {
+         "row": "r4",
+         "col": "c2"
+        }
+       }
+      },
+      {
+       "type": "setFormat",
+       "range": {
+        "sheet": "s1",
+        "start": {
+         "row": "r1",
+         "col": "c1"
+        },
+        "end": {
+         "row": "r1",
+         "col": "c2"
+        }
+       },
+       "format": "0.00"
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c2",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "seq": 3,
+     "clientId": "b",
+     "opId": "b3",
+     "ops": [
+      {
+       "type": "unmerge",
+       "range": {
+        "sheet": "s1",
+        "start": {
+         "row": "n1",
+         "col": "c1"
+        },
+        "end": {
+         "row": "r4",
+         "col": "c2"
+        }
+       }
+      }
+     ],
+     "changes": []
+    }
+   ],
+   "docAt": []
+  },
+  {
+   "name": "sheets, columns, names and styles",
+   "doc": {
+    "sheets": [
+     {
+      "id": "s1",
+      "name": "Sheet1",
+      "rows": [
+       "r1",
+       "r2",
+       "r3",
+       "r4"
+      ],
+      "cols": [
+       "c1",
+       "c2"
+      ],
+      "cells": [
+       {
+        "row": "r1",
+        "col": "c1",
+        "value": 2
+       },
+       {
+        "row": "r2",
+        "col": "c1",
+        "value": 3
+       },
+       {
+        "row": "r4",
+        "col": "c1",
+        "formula": "=SUM({{c1,r1:c1,r3}})"
+       }
+      ]
+     }
+    ]
+   },
+   "snapshotEvery": 3,
+   "steps": [
+    [
+     "connect",
+     "a"
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "join",
+      "docId": "d1",
+      "clientId": "a",
+      "sinceSeq": 0
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a1",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "addSheet",
+        "id": "s2",
+        "name": "Data",
+        "rows": [
+         "q1",
+         "q2"
+        ],
+        "cols": [
+         "k1"
+        ]
+       },
+       {
+        "type": "setCell",
+        "sheet": "s2",
+        "row": "q1",
+        "col": "k1",
+        "value": 4
+       },
+       {
+        "type": "setCell",
+        "sheet": "s2",
+        "row": "q2",
+        "col": "k1",
+        "formula": "={{s1!c1,r1}}+{{k1,q1}}"
+       },
+       {
+        "type": "setName",
+        "name": "Total",
+        "ref": "{{s1!c1,r1:c1,r2}}"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "formula": "=SUM(Total)"
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a2",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "insertCols",
+        "sheet": "s1",
+        "ids": [
+         "k9"
+        ],
+        "before": "c2"
+       },
+       {
+        "type": "setStyle",
+        "range": {
+         "sheet": "s1",
+         "start": {
+          "row": "r1",
+          "col": "c1"
+         },
+         "end": {
+          "row": "r2",
+          "col": "k9"
+         }
+        },
+        "style": {
+         "bold": true
+        }
+       },
+       {
+        "type": "setStyle",
+        "range": {
+         "sheet": "s1",
+         "start": {
+          "row": "r4",
+          "col": "c2"
+         },
+         "end": {
+          "row": "r4",
+          "col": "c2"
+         }
+        },
+        "style": {
+         "bold": true
+        }
+       },
+       {
+        "type": "renameSheet",
+        "id": "s2",
+        "name": "Data 2"
+       },
+       {
+        "type": "addSheet",
+        "id": "s3",
+        "name": "data 2",
+        "rows": [
+         "x"
+        ],
+        "cols": [
+         "y"
+        ]
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a3",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "deleteCols",
+        "sheet": "s1",
+        "ids": [
+         "k9"
+        ]
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "formula": "=SUM({{c1,r1:k9,r2}})"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c2",
+        "formula": "={{c1,r2}}"
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a4",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "deleteRows",
+        "sheet": "s1",
+        "ids": [
+         "r2"
+        ]
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a5",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "setStyle",
+        "range": {
+         "sheet": "s1",
+         "start": {
+          "row": "r1",
+          "col": "c1"
+         },
+         "end": {
+          "row": "r1",
+          "col": "c1"
+         }
+        },
+        "style": null
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a6",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "removeSheet",
+        "id": "s2"
+       },
+       {
+        "type": "setName",
+        "name": "Total",
+        "ref": null
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a7",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "addSheet",
+        "id": "s2",
+        "name": "Again",
+        "rows": [
+         "x"
+        ],
+        "cols": [
+         "y"
+        ]
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a8",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "removeSheet",
+        "id": "s1"
+       }
+      ]
+     }
+    ]
+   ],
+   "inboxes": {
+    "a": [
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 1,
+      "clientId": "a",
+      "opId": "a1",
+      "ops": [
+       {
+        "type": "addSheet",
+        "id": "s2",
+        "name": "Data",
+        "rows": [
+         "q1",
+         "q2"
+        ],
+        "cols": [
+         "k1"
+        ]
+       },
+       {
+        "type": "setCell",
+        "sheet": "s2",
+        "row": "q1",
+        "col": "k1",
+        "value": 4
+       },
+       {
+        "type": "setCell",
+        "sheet": "s2",
+        "row": "q2",
+        "col": "k1",
+        "formula": "={{s1!c1,r1}}+{{k1,q1}}"
+       },
+       {
+        "type": "setName",
+        "name": "Total",
+        "ref": "{{s1!c1,r1:c1,r2}}"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "formula": "=SUM(Total)"
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "value": 5
+       },
+       {
+        "sheet": "s2",
+        "row": "q1",
+        "col": "k1",
+        "value": 4
+       },
+       {
+        "sheet": "s2",
+        "row": "q2",
+        "col": "k1",
+        "value": 6
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 2,
+      "clientId": "a",
+      "opId": "a2",
+      "ops": [
+       {
+        "type": "insertCols",
+        "sheet": "s1",
+        "ids": [
+         "k9"
+        ],
+        "before": "c2"
+       },
+       {
+        "type": "setStyle",
+        "range": {
+         "sheet": "s1",
+         "start": {
+          "row": "r1",
+          "col": "c1"
+         },
+         "end": {
+          "row": "r2",
+          "col": "k9"
+         }
+        },
+        "style": {
+         "bold": true
+        }
+       },
+       {
+        "type": "setStyle",
+        "range": {
+         "sheet": "s1",
+         "start": {
+          "row": "r4",
+          "col": "c2"
+         },
+         "end": {
+          "row": "r4",
+          "col": "c2"
+         }
+        },
+        "style": {
+         "bold": true
+        }
+       },
+       {
+        "type": "renameSheet",
+        "id": "s2",
+        "name": "Data 2"
+       }
+      ],
+      "changes": []
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 3,
+      "clientId": "a",
+      "opId": "a3",
+      "ops": [
+       {
+        "type": "deleteCols",
+        "sheet": "s1",
+        "ids": [
+         "k9"
+        ]
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "formula": "=SUM({{c1,r1:c1,r2}})"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c2",
+        "formula": "={{c1,r2}}"
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": 5
+       },
+       {
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c2",
+        "value": 3
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 4,
+      "clientId": "a",
+      "opId": "a4",
+      "ops": [
+       {
+        "type": "deleteRows",
+        "sheet": "s1",
+        "ids": [
+         "r2"
+        ]
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": 2
+       },
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": 2
+       },
+       {
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 5,
+      "clientId": "a",
+      "opId": "a5",
+      "ops": [
+       {
+        "type": "setStyle",
+        "range": {
+         "sheet": "s1",
+         "start": {
+          "row": "r1",
+          "col": "c1"
+         },
+         "end": {
+          "row": "r1",
+          "col": "c1"
+         }
+        },
+        "style": null
+       }
+      ],
+      "changes": []
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 6,
+      "clientId": "a",
+      "opId": "a6",
+      "ops": [
+       {
+        "type": "removeSheet",
+        "id": "s2"
+       },
+       {
+        "type": "setName",
+        "name": "Total",
+        "ref": null
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "value": {
+         "error": "#NAME?"
+        }
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "reject",
+      "docId": "d1",
+      "opId": "a7",
+      "reason": "conflict"
+     },
+     {
+      "v": 1,
+      "type": "reject",
+      "docId": "d1",
+      "opId": "a8",
+      "reason": "conflict"
+     }
+    ]
+   },
+   "snapshot": {
+    "seq": 6,
+    "doc": {
+     "sheets": [
+      {
+       "id": "s1",
+       "name": "Sheet1",
+       "rows": [
+        "r1",
+        "r3",
+        "r4"
+       ],
+       "cols": [
+        "c1",
+        "c2"
+       ],
+       "cells": [
+        {
+         "row": "r1",
+         "col": "c1",
+         "value": 2,
+         "computed": 2
+        },
+        {
+         "row": "r1",
+         "col": "c2",
+         "formula": "=SUM({{c1,r1:c1,r1}})",
+         "computed": 2
+        },
+        {
+         "row": "r4",
+         "col": "c1",
+         "formula": "=SUM({{c1,r1:c1,r3}})",
+         "computed": 2
+        },
+        {
+         "row": "r4",
+         "col": "c2",
+         "style": "st1"
+        },
+        {
+         "row": "r3",
+         "col": "c2",
+         "formula": "=SUM(Total)",
+         "computed": {
+          "error": "#NAME?"
+         }
+        }
+       ],
+       "merges": []
+      }
+     ],
+     "names": [],
+     "styles": {
+      "st1": {
+       "bold": true
+      }
+     }
+    }
+   },
+   "history": [
+    {
+     "seq": 1,
+     "clientId": "a",
+     "opId": "a1",
+     "ops": [
+      {
+       "type": "addSheet",
+       "id": "s2",
+       "name": "Data",
+       "rows": [
+        "q1",
+        "q2"
+       ],
+       "cols": [
+        "k1"
+       ]
+      },
+      {
+       "type": "setCell",
+       "sheet": "s2",
+       "row": "q1",
+       "col": "k1",
+       "value": 4
+      },
+      {
+       "type": "setCell",
+       "sheet": "s2",
+       "row": "q2",
+       "col": "k1",
+       "formula": "={{s1!c1,r1}}+{{k1,q1}}"
+      },
+      {
+       "type": "setName",
+       "name": "Total",
+       "ref": "{{s1!c1,r1:c1,r2}}"
+      },
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r3",
+       "col": "c2",
+       "formula": "=SUM(Total)"
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r3",
+       "col": "c2",
+       "value": 5
+      },
+      {
+       "sheet": "s2",
+       "row": "q1",
+       "col": "k1",
+       "value": 4
+      },
+      {
+       "sheet": "s2",
+       "row": "q2",
+       "col": "k1",
+       "value": 6
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "clientId": "a",
+     "opId": "a2",
+     "ops": [
+      {
+       "type": "insertCols",
+       "sheet": "s1",
+       "ids": [
+        "k9"
+       ],
+       "before": "c2"
+      },
+      {
+       "type": "setStyle",
+       "range": {
+        "sheet": "s1",
+        "start": {
+         "row": "r1",
+         "col": "c1"
+        },
+        "end": {
+         "row": "r2",
+         "col": "k9"
+        }
+       },
+       "style": {
+        "bold": true
+       }
+      },
+      {
+       "type": "setStyle",
+       "range": {
+        "sheet": "s1",
+        "start": {
+         "row": "r4",
+         "col": "c2"
+        },
+        "end": {
+         "row": "r4",
+         "col": "c2"
+        }
+       },
+       "style": {
+        "bold": true
+       }
+      },
+      {
+       "type": "renameSheet",
+       "id": "s2",
+       "name": "Data 2"
+      }
+     ],
+     "changes": []
+    },
+    {
+     "seq": 3,
+     "clientId": "a",
+     "opId": "a3",
+     "ops": [
+      {
+       "type": "deleteCols",
+       "sheet": "s1",
+       "ids": [
+        "k9"
+       ]
+      },
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c2",
+       "formula": "=SUM({{c1,r1:c1,r2}})"
+      },
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r2",
+       "col": "c2",
+       "formula": "={{c1,r2}}"
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c2",
+       "value": 5
+      },
+      {
+       "sheet": "s1",
+       "row": "r2",
+       "col": "c2",
+       "value": 3
+      }
+     ]
+    },
+    {
+     "seq": 4,
+     "clientId": "a",
+     "opId": "a4",
+     "ops": [
+      {
+       "type": "deleteRows",
+       "sheet": "s1",
+       "ids": [
+        "r2"
+       ]
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c2",
+       "value": 2
+      },
+      {
+       "sheet": "s1",
+       "row": "r4",
+       "col": "c1",
+       "value": 2
+      },
+      {
+       "sheet": "s1",
+       "row": "r3",
+       "col": "c2",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "seq": 5,
+     "clientId": "a",
+     "opId": "a5",
+     "ops": [
+      {
+       "type": "setStyle",
+       "range": {
+        "sheet": "s1",
+        "start": {
+         "row": "r1",
+         "col": "c1"
+        },
+        "end": {
+         "row": "r1",
+         "col": "c1"
+        }
+       },
+       "style": null
+      }
+     ],
+     "changes": []
+    },
+    {
+     "seq": 6,
+     "clientId": "a",
+     "opId": "a6",
+     "ops": [
+      {
+       "type": "removeSheet",
+       "id": "s2"
+      },
+      {
+       "type": "setName",
+       "name": "Total",
+       "ref": null
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r3",
+       "col": "c2",
+       "value": {
+        "error": "#NAME?"
+       }
+      }
+     ]
+    }
+   ],
+   "docAt": [
+    {
+     "seq": 1,
+     "doc": {
+      "sheets": [
+       {
+        "id": "s1",
+        "name": "Sheet1",
+        "rows": [
+         "r1",
+         "r2",
+         "r3",
+         "r4"
+        ],
+        "cols": [
+         "c1",
+         "c2"
+        ],
+        "cells": [
+         {
+          "row": "r1",
+          "col": "c1",
+          "value": 2,
+          "computed": 2
+         },
+         {
+          "row": "r2",
+          "col": "c1",
+          "value": 3,
+          "computed": 3
+         },
+         {
+          "row": "r4",
+          "col": "c1",
+          "formula": "=SUM({{c1,r1:c1,r3}})"
+         },
+         {
+          "row": "r3",
+          "col": "c2",
+          "formula": "=SUM(Total)",
+          "computed": 5
+         }
+        ],
+        "merges": []
+       },
+       {
+        "id": "s2",
+        "name": "Data",
+        "rows": [
+         "q1",
+         "q2"
+        ],
+        "cols": [
+         "k1"
+        ],
+        "cells": [
+         {
+          "row": "q1",
+          "col": "k1",
+          "value": 4,
+          "computed": 4
+         },
+         {
+          "row": "q2",
+          "col": "k1",
+          "formula": "={{s1!c1,r1}}+{{k1,q1}}",
+          "computed": 6
+         }
+        ],
+        "merges": []
+       }
+      ],
+      "names": [
+       {
+        "name": "Total",
+        "ref": "{{s1!c1,r1:c1,r2}}"
+       }
+      ],
+      "styles": {}
+     }
+    },
+    {
+     "seq": 3,
+     "doc": {
+      "sheets": [
+       {
+        "id": "s1",
+        "name": "Sheet1",
+        "rows": [
+         "r1",
+         "r2",
+         "r3",
+         "r4"
+        ],
+        "cols": [
+         "c1",
+         "c2"
+        ],
+        "cells": [
+         {
+          "row": "r1",
+          "col": "c1",
+          "value": 2,
+          "computed": 2,
+          "style": "st1"
+         },
+         {
+          "row": "r1",
+          "col": "c2",
+          "formula": "=SUM({{c1,r1:c1,r2}})",
+          "computed": 5
+         },
+         {
+          "row": "r2",
+          "col": "c1",
+          "value": 3,
+          "computed": 3,
+          "style": "st1"
+         },
+         {
+          "row": "r2",
+          "col": "c2",
+          "formula": "={{c1,r2}}",
+          "computed": 3
+         },
+         {
+          "row": "r4",
+          "col": "c1",
+          "formula": "=SUM({{c1,r1:c1,r3}})",
+          "computed": 5
+         },
+         {
+          "row": "r4",
+          "col": "c2",
+          "style": "st1"
+         },
+         {
+          "row": "r3",
+          "col": "c2",
+          "formula": "=SUM(Total)",
+          "computed": 5
+         }
+        ],
+        "merges": []
+       },
+       {
+        "id": "s2",
+        "name": "Data 2",
+        "rows": [
+         "q1",
+         "q2"
+        ],
+        "cols": [
+         "k1"
+        ],
+        "cells": [
+         {
+          "row": "q1",
+          "col": "k1",
+          "value": 4,
+          "computed": 4
+         },
+         {
+          "row": "q2",
+          "col": "k1",
+          "formula": "={{s1!c1,r1}}+{{k1,q1}}",
+          "computed": 6
+         }
+        ],
+        "merges": []
+       }
+      ],
+      "names": [
+       {
+        "name": "Total",
+        "ref": "{{s1!c1,r1:c1,r2}}"
+       }
+      ],
+      "styles": {
+       "st1": {
+        "bold": true
+       }
+      }
+     }
+    },
+    {
+     "seq": 5,
+     "doc": {
+      "sheets": [
+       {
+        "id": "s1",
+        "name": "Sheet1",
+        "rows": [
+         "r1",
+         "r3",
+         "r4"
+        ],
+        "cols": [
+         "c1",
+         "c2"
+        ],
+        "cells": [
+         {
+          "row": "r1",
+          "col": "c1",
+          "value": 2,
+          "computed": 2
+         },
+         {
+          "row": "r1",
+          "col": "c2",
+          "formula": "=SUM({{c1,r1:c1,r1}})",
+          "computed": 2
+         },
+         {
+          "row": "r4",
+          "col": "c1",
+          "formula": "=SUM({{c1,r1:c1,r3}})",
+          "computed": 2
+         },
+         {
+          "row": "r4",
+          "col": "c2",
+          "style": "st1"
+         },
+         {
+          "row": "r3",
+          "col": "c2",
+          "formula": "=SUM(Total)",
+          "computed": 2
+         }
+        ],
+        "merges": []
+       },
+       {
+        "id": "s2",
+        "name": "Data 2",
+        "rows": [
+         "q1",
+         "q2"
+        ],
+        "cols": [
+         "k1"
+        ],
+        "cells": [
+         {
+          "row": "q1",
+          "col": "k1",
+          "value": 4,
+          "computed": 4
+         },
+         {
+          "row": "q2",
+          "col": "k1",
+          "formula": "={{s1!c1,r1}}+{{k1,q1}}",
+          "computed": 6
+         }
+        ],
+        "merges": []
+       }
+      ],
+      "names": [
+       {
+        "name": "Total",
+        "ref": "{{s1!c1,r1:c1,r1}}"
+       }
+      ],
+      "styles": {
+       "st1": {
+        "bold": true
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "engine failure, links, resend and presence",
+   "doc": {
+    "sheets": [
+     {
+      "id": "s1",
+      "name": "Sheet1",
+      "rows": [
+       "r1",
+       "r2",
+       "r3",
+       "r4"
+      ],
+      "cols": [
+       "c1",
+       "c2"
+      ],
+      "cells": [
+       {
+        "row": "r1",
+        "col": "c1",
+        "value": 2
+       },
+       {
+        "row": "r2",
+        "col": "c1",
+        "value": 3
+       },
+       {
+        "row": "r4",
+        "col": "c1",
+        "formula": "=SUM({{c1,r1:c1,r3}})"
+       }
+      ]
+     }
+    ]
+   },
+   "snapshotEvery": 100,
+   "steps": [
+    [
+     "connect",
+     "a"
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "join",
+      "docId": "d1",
+      "clientId": "a",
+      "sinceSeq": 0,
+      "name": "Ann"
+     }
+    ],
+    [
+     "connect",
+     "b"
+    ],
+    [
+     "send",
+     "b",
+     {
+      "v": 1,
+      "type": "join",
+      "docId": "d1",
+      "clientId": "b",
+      "sinceSeq": 0
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a1",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "setName",
+        "name": "Bad",
+        "ref": "(((("
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a2",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "formula": "=(((("
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a3",
+      "baseSeq": 1,
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c1",
+        "value": 10
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "presence",
+      "docId": "d1",
+      "cursor": {
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c1"
+      },
+      "selection": {
+       "sheet": "s1",
+       "start": {
+        "row": "r1",
+        "col": "c1"
+       },
+       "end": {
+        "row": "r2",
+        "col": "c2"
+       }
+      },
+      "editing": null
+     }
+    ],
+    [
+     "send",
+     "b",
+     {
+      "v": 1,
+      "type": "nope",
+      "docId": "d1"
+     }
+    ],
+    [
+     "send",
+     "b",
+     "hello"
+    ],
+    [
+     "send",
+     "b",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "z",
+      "opId": "x1",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c1",
+        "value": 1
+       }
+      ]
+     }
+    ],
+    [
+     "connect",
+     "c"
+    ],
+    [
+     "send",
+     "c",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "c",
+      "opId": "c1",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c1",
+        "value": 1
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "c",
+     {
+      "v": 1,
+      "type": "join",
+      "docId": "nope",
+      "clientId": "c",
+      "sinceSeq": null
+     }
+    ],
+    [
+     "send",
+     "c",
+     {
+      "v": 1,
+      "type": "presence",
+      "docId": "d1",
+      "cursor": null,
+      "selection": null,
+      "editing": null
+     }
+    ],
+    [
+     "close",
+     "a"
+    ],
+    [
+     "connect",
+     "a"
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "join",
+      "docId": "d1",
+      "clientId": "a",
+      "sinceSeq": 1
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a3",
+      "baseSeq": 1,
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c1",
+        "value": 10
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a4",
+      "baseSeq": 2,
+      "ops": []
+     }
+    ],
+    [
+     "connect",
+     "d"
+    ],
+    [
+     "send",
+     "d",
+     {
+      "v": 1,
+      "type": "join",
+      "docId": "d1",
+      "clientId": "d",
+      "sinceSeq": 99
+     }
+    ],
+    [
+     "connect",
+     "e"
+    ],
+    [
+     "send",
+     "e",
+     {
+      "v": 1,
+      "type": "join",
+      "docId": "d1",
+      "clientId": "e",
+      "sinceSeq": 2
+     }
+    ],
+    [
+     "close",
+     "b"
+    ]
+   ],
+   "inboxes": {
+    "a": [
+     {
+      "v": 1,
+      "type": "reject",
+      "docId": "d1",
+      "opId": "a1",
+      "reason": "invalid"
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 1,
+      "clientId": "a",
+      "opId": "a2",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "formula": "=(((("
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": {
+         "error": "#ERROR!"
+        }
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 2,
+      "clientId": "a",
+      "opId": "a3",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c1",
+        "value": 10
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": 15
+       },
+       {
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c1",
+        "value": 10
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 2,
+      "clientId": "a",
+      "opId": "a3",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c1",
+        "value": 10
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": 15
+       },
+       {
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c1",
+        "value": 10
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ack",
+      "docId": "d1",
+      "opId": "a3",
+      "seq": 2
+     },
+     {
+      "v": 1,
+      "type": "reject",
+      "docId": "d1",
+      "opId": "a4",
+      "reason": "conflict"
+     },
+     {
+      "v": 1,
+      "type": "leave",
+      "docId": "d1",
+      "clientId": "b"
+     }
+    ],
+    "b": [
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 1,
+      "clientId": "a",
+      "opId": "a2",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "formula": "=(((("
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": {
+         "error": "#ERROR!"
+        }
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 2,
+      "clientId": "a",
+      "opId": "a3",
+      "ops": [
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c1",
+        "value": 10
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": 15
+       },
+       {
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c1",
+        "value": 10
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "presence",
+      "docId": "d1",
+      "clientId": "a",
+      "name": "Ann",
+      "cursor": {
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c1"
+      },
+      "selection": {
+       "sheet": "s1",
+       "start": {
+        "row": "r1",
+        "col": "c1"
+       },
+       "end": {
+        "row": "r2",
+        "col": "c2"
+       }
+      },
+      "editing": null
+     },
+     {
+      "v": 1,
+      "type": "reject",
+      "docId": "d1",
+      "opId": null,
+      "reason": "bad_message"
+     },
+     {
+      "v": 1,
+      "type": "reject",
+      "docId": "",
+      "opId": null,
+      "reason": "bad_message"
+     },
+     {
+      "v": 1,
+      "type": "reject",
+      "docId": "d1",
+      "opId": "x1",
+      "reason": "not_joined"
+     },
+     {
+      "v": 1,
+      "type": "leave",
+      "docId": "d1",
+      "clientId": "a"
+     }
+    ],
+    "c": [
+     {
+      "v": 1,
+      "type": "reject",
+      "docId": "d1",
+      "opId": "c1",
+      "reason": "not_joined"
+     },
+     {
+      "v": 1,
+      "type": "reject",
+      "docId": "nope",
+      "opId": null,
+      "reason": "unknown_doc"
+     },
+     {
+      "v": 1,
+      "type": "reject",
+      "docId": "d1",
+      "opId": null,
+      "reason": "not_joined"
+     }
+    ],
+    "d": [
+     {
+      "v": 1,
+      "type": "snapshot",
+      "docId": "d1",
+      "seq": 2,
+      "doc": {
+       "sheets": [
+        {
+         "id": "s1",
+         "name": "Sheet1",
+         "rows": [
+          "r1",
+          "r2",
+          "r3",
+          "r4"
+         ],
+         "cols": [
+          "c1",
+          "c2"
+         ],
+         "cells": [
+          {
+           "row": "r1",
+           "col": "c1",
+           "value": 2,
+           "computed": 2
+          },
+          {
+           "row": "r1",
+           "col": "c2",
+           "formula": "=((((",
+           "computed": {
+            "error": "#ERROR!"
+           }
+          },
+          {
+           "row": "r2",
+           "col": "c1",
+           "value": 3,
+           "computed": 3
+          },
+          {
+           "row": "r4",
+           "col": "c1",
+           "formula": "=SUM({{c1,r1:c1,r3}})",
+           "computed": 15
+          },
+          {
+           "row": "r3",
+           "col": "c1",
+           "value": 10,
+           "computed": 10
+          }
+         ],
+         "merges": []
+        }
+       ],
+       "names": [],
+       "styles": {}
+      }
+     },
+     {
+      "v": 1,
+      "type": "leave",
+      "docId": "d1",
+      "clientId": "b"
+     }
+    ],
+    "e": [
+     {
+      "v": 1,
+      "type": "leave",
+      "docId": "d1",
+      "clientId": "b"
+     }
+    ]
+   },
+   "snapshot": {
+    "seq": 2,
+    "doc": {
+     "sheets": [
+      {
+       "id": "s1",
+       "name": "Sheet1",
+       "rows": [
+        "r1",
+        "r2",
+        "r3",
+        "r4"
+       ],
+       "cols": [
+        "c1",
+        "c2"
+       ],
+       "cells": [
+        {
+         "row": "r1",
+         "col": "c1",
+         "value": 2,
+         "computed": 2
+        },
+        {
+         "row": "r1",
+         "col": "c2",
+         "formula": "=((((",
+         "computed": {
+          "error": "#ERROR!"
+         }
+        },
+        {
+         "row": "r2",
+         "col": "c1",
+         "value": 3,
+         "computed": 3
+        },
+        {
+         "row": "r4",
+         "col": "c1",
+         "formula": "=SUM({{c1,r1:c1,r3}})",
+         "computed": 15
+        },
+        {
+         "row": "r3",
+         "col": "c1",
+         "value": 10,
+         "computed": 10
+        }
+       ],
+       "merges": []
+      }
+     ],
+     "names": [],
+     "styles": {}
+    }
+   },
+   "history": [
+    {
+     "seq": 1,
+     "clientId": "a",
+     "opId": "a2",
+     "ops": [
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c2",
+       "formula": "=(((("
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c2",
+       "value": {
+        "error": "#ERROR!"
+       }
+      }
+     ]
+    },
+    {
+     "seq": 2,
+     "clientId": "a",
+     "opId": "a3",
+     "ops": [
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r3",
+       "col": "c1",
+       "value": 10
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r4",
+       "col": "c1",
+       "value": 15
+      },
+      {
+       "sheet": "s1",
+       "row": "r3",
+       "col": "c1",
+       "value": 10
+      }
+     ]
+    }
+   ],
+   "docAt": []
+  },
+  {
+   "name": "notes and frozen panes",
+   "doc": {
+    "sheets": [
+     {
+      "id": "s1",
+      "name": "Sheet1",
+      "rows": [
+       "r1",
+       "r2",
+       "r3",
+       "r4"
+      ],
+      "cols": [
+       "c1",
+       "c2"
+      ],
+      "cells": [
+       {
+        "row": "r1",
+        "col": "c1",
+        "value": 2
+       },
+       {
+        "row": "r2",
+        "col": "c1",
+        "value": 3
+       },
+       {
+        "row": "r4",
+        "col": "c1",
+        "formula": "=SUM({{c1,r1:c1,r3}})"
+       },
+       {
+        "row": "r3",
+        "col": "c2",
+        "note": "start"
+       }
+      ],
+      "frozen": {
+       "rows": 1,
+       "cols": 0
+      }
+     }
+    ]
+   },
+   "snapshotEvery": 2,
+   "steps": [
+    [
+     "connect",
+     "a"
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "join",
+      "docId": "d1",
+      "clientId": "a",
+      "sinceSeq": 0
+     }
+    ],
+    [
+     "connect",
+     "b"
+    ],
+    [
+     "send",
+     "b",
+     {
+      "v": 1,
+      "type": "join",
+      "docId": "d1",
+      "clientId": "b",
+      "sinceSeq": null
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a1",
+      "baseSeq": 0,
+      "ops": [
+       {
+        "type": "setNote",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c1",
+        "note": "hello"
+       },
+       {
+        "type": "freeze",
+        "sheet": "s1",
+        "rows": 2,
+        "cols": 1
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a2",
+      "baseSeq": 1,
+      "ops": [
+       {
+        "type": "setNote",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c2",
+        "note": "x"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c2",
+        "value": 5
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "formula": "={{c2,r2}}*2"
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a3",
+      "baseSeq": 2,
+      "ops": [
+       {
+        "type": "setNote",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c1",
+        "note": null
+       },
+       {
+        "type": "setNote",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "note": null
+       },
+       {
+        "type": "freeze",
+        "sheet": "s1",
+        "rows": 0,
+        "cols": 0
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a4",
+      "baseSeq": 3,
+      "ops": [
+       {
+        "type": "deleteRows",
+        "sheet": "s1",
+        "ids": [
+         "r2"
+        ]
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "b",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "b",
+      "opId": "b1",
+      "baseSeq": 1,
+      "ops": [
+       {
+        "type": "setNote",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c1",
+        "note": "late"
+       },
+       {
+        "type": "freeze",
+        "sheet": "s9",
+        "rows": 1,
+        "cols": 1
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "b",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "b",
+      "opId": "b2",
+      "baseSeq": 1,
+      "ops": [
+       {
+        "type": "setNote",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "zz",
+        "note": "x"
+       },
+       {
+        "type": "freeze",
+        "sheet": "s1",
+        "rows": 3,
+        "cols": 3
+       },
+       {
+        "type": "setNote",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "note": "kept"
+       }
+      ]
+     }
+    ],
+    [
+     "send",
+     "a",
+     {
+      "v": 1,
+      "type": "submit",
+      "docId": "d1",
+      "clientId": "a",
+      "opId": "a5",
+      "baseSeq": 5,
+      "ops": [
+       {
+        "type": "addSheet",
+        "id": "s2",
+        "name": "D",
+        "rows": [
+         "q"
+        ],
+        "cols": [
+         "k"
+        ]
+       },
+       {
+        "type": "freeze",
+        "sheet": "s2",
+        "rows": 1,
+        "cols": 1
+       },
+       {
+        "type": "setNote",
+        "sheet": "s2",
+        "row": "q",
+        "col": "k",
+        "note": "n"
+       }
+      ]
+     }
+    ],
+    [
+     "connect",
+     "c"
+    ],
+    [
+     "send",
+     "c",
+     {
+      "v": 1,
+      "type": "join",
+      "docId": "d1",
+      "clientId": "c",
+      "sinceSeq": null
+     }
+    ]
+   ],
+   "inboxes": {
+    "a": [
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 1,
+      "clientId": "a",
+      "opId": "a1",
+      "ops": [
+       {
+        "type": "setNote",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c1",
+        "note": "hello"
+       },
+       {
+        "type": "freeze",
+        "sheet": "s1",
+        "rows": 2,
+        "cols": 1
+       }
+      ],
+      "changes": []
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 2,
+      "clientId": "a",
+      "opId": "a2",
+      "ops": [
+       {
+        "type": "setNote",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c2",
+        "note": "x"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c2",
+        "value": 5
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "formula": "={{c2,r2}}*2"
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": 10
+       },
+       {
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c2",
+        "value": 5
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 3,
+      "clientId": "a",
+      "opId": "a3",
+      "ops": [
+       {
+        "type": "setNote",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c1",
+        "note": null
+       },
+       {
+        "type": "setNote",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "note": null
+       },
+       {
+        "type": "freeze",
+        "sheet": "s1",
+        "rows": 0,
+        "cols": 0
+       }
+      ],
+      "changes": []
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 4,
+      "clientId": "a",
+      "opId": "a4",
+      "ops": [
+       {
+        "type": "deleteRows",
+        "sheet": "s1",
+        "ids": [
+         "r2"
+        ]
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": {
+         "error": "#REF!"
+        }
+       },
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 5,
+      "clientId": "b",
+      "opId": "b2",
+      "ops": [
+       {
+        "type": "freeze",
+        "sheet": "s1",
+        "rows": 3,
+        "cols": 3
+       },
+       {
+        "type": "setNote",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "note": "kept"
+       }
+      ],
+      "changes": []
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 6,
+      "clientId": "a",
+      "opId": "a5",
+      "ops": [
+       {
+        "type": "addSheet",
+        "id": "s2",
+        "name": "D",
+        "rows": [
+         "q"
+        ],
+        "cols": [
+         "k"
+        ]
+       },
+       {
+        "type": "freeze",
+        "sheet": "s2",
+        "rows": 1,
+        "cols": 1
+       },
+       {
+        "type": "setNote",
+        "sheet": "s2",
+        "row": "q",
+        "col": "k",
+        "note": "n"
+       }
+      ],
+      "changes": []
+     }
+    ],
+    "b": [
+     {
+      "v": 1,
+      "type": "snapshot",
+      "docId": "d1",
+      "seq": 0,
+      "doc": {
+       "sheets": [
+        {
+         "id": "s1",
+         "name": "Sheet1",
+         "rows": [
+          "r1",
+          "r2",
+          "r3",
+          "r4"
+         ],
+         "cols": [
+          "c1",
+          "c2"
+         ],
+         "cells": [
+          {
+           "row": "r1",
+           "col": "c1",
+           "value": 2,
+           "computed": 2
+          },
+          {
+           "row": "r2",
+           "col": "c1",
+           "value": 3,
+           "computed": 3
+          },
+          {
+           "row": "r4",
+           "col": "c1",
+           "formula": "=SUM({{c1,r1:c1,r3}})",
+           "computed": 5
+          },
+          {
+           "row": "r3",
+           "col": "c2",
+           "note": "start"
+          }
+         ],
+         "merges": [],
+         "frozen": {
+          "rows": 1,
+          "cols": 0
+         }
+        }
+       ],
+       "names": [],
+       "styles": {}
+      }
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 1,
+      "clientId": "a",
+      "opId": "a1",
+      "ops": [
+       {
+        "type": "setNote",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c1",
+        "note": "hello"
+       },
+       {
+        "type": "freeze",
+        "sheet": "s1",
+        "rows": 2,
+        "cols": 1
+       }
+      ],
+      "changes": []
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 2,
+      "clientId": "a",
+      "opId": "a2",
+      "ops": [
+       {
+        "type": "setNote",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c2",
+        "note": "x"
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c2",
+        "value": 5
+       },
+       {
+        "type": "setCell",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "formula": "={{c2,r2}}*2"
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": 10
+       },
+       {
+        "sheet": "s1",
+        "row": "r2",
+        "col": "c2",
+        "value": 5
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 3,
+      "clientId": "a",
+      "opId": "a3",
+      "ops": [
+       {
+        "type": "setNote",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c1",
+        "note": null
+       },
+       {
+        "type": "setNote",
+        "sheet": "s1",
+        "row": "r3",
+        "col": "c2",
+        "note": null
+       },
+       {
+        "type": "freeze",
+        "sheet": "s1",
+        "rows": 0,
+        "cols": 0
+       }
+      ],
+      "changes": []
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 4,
+      "clientId": "a",
+      "opId": "a4",
+      "ops": [
+       {
+        "type": "deleteRows",
+        "sheet": "s1",
+        "ids": [
+         "r2"
+        ]
+       }
+      ],
+      "changes": [
+       {
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "value": {
+         "error": "#REF!"
+        }
+       },
+       {
+        "sheet": "s1",
+        "row": "r4",
+        "col": "c1",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "v": 1,
+      "type": "reject",
+      "docId": "d1",
+      "opId": "b1",
+      "reason": "conflict"
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 5,
+      "clientId": "b",
+      "opId": "b2",
+      "ops": [
+       {
+        "type": "freeze",
+        "sheet": "s1",
+        "rows": 3,
+        "cols": 3
+       },
+       {
+        "type": "setNote",
+        "sheet": "s1",
+        "row": "r1",
+        "col": "c2",
+        "note": "kept"
+       }
+      ],
+      "changes": []
+     },
+     {
+      "v": 1,
+      "type": "ops",
+      "docId": "d1",
+      "seq": 6,
+      "clientId": "a",
+      "opId": "a5",
+      "ops": [
+       {
+        "type": "addSheet",
+        "id": "s2",
+        "name": "D",
+        "rows": [
+         "q"
+        ],
+        "cols": [
+         "k"
+        ]
+       },
+       {
+        "type": "freeze",
+        "sheet": "s2",
+        "rows": 1,
+        "cols": 1
+       },
+       {
+        "type": "setNote",
+        "sheet": "s2",
+        "row": "q",
+        "col": "k",
+        "note": "n"
+       }
+      ],
+      "changes": []
+     }
+    ],
+    "c": [
+     {
+      "v": 1,
+      "type": "snapshot",
+      "docId": "d1",
+      "seq": 6,
+      "doc": {
+       "sheets": [
+        {
+         "id": "s1",
+         "name": "Sheet1",
+         "rows": [
+          "r1",
+          "r3",
+          "r4"
+         ],
+         "cols": [
+          "c1",
+          "c2"
+         ],
+         "cells": [
+          {
+           "row": "r1",
+           "col": "c1",
+           "value": 2,
+           "computed": 2
+          },
+          {
+           "row": "r1",
+           "col": "c2",
+           "formula": "={{c2,r2}}*2",
+           "computed": {
+            "error": "#REF!"
+           },
+           "note": "kept"
+          },
+          {
+           "row": "r4",
+           "col": "c1",
+           "formula": "=SUM({{c1,r1:c1,r3}})",
+           "computed": 2
+          }
+         ],
+         "merges": [],
+         "frozen": {
+          "rows": 3,
+          "cols": 3
+         }
+        },
+        {
+         "id": "s2",
+         "name": "D",
+         "rows": [
+          "q"
+         ],
+         "cols": [
+          "k"
+         ],
+         "cells": [
+          {
+           "row": "q",
+           "col": "k",
+           "note": "n"
+          }
+         ],
+         "merges": [],
+         "frozen": {
+          "rows": 1,
+          "cols": 1
+         }
+        }
+       ],
+       "names": [],
+       "styles": {}
+      }
+     }
+    ]
+   },
+   "snapshot": {
+    "seq": 6,
+    "doc": {
+     "sheets": [
+      {
+       "id": "s1",
+       "name": "Sheet1",
+       "rows": [
+        "r1",
+        "r3",
+        "r4"
+       ],
+       "cols": [
+        "c1",
+        "c2"
+       ],
+       "cells": [
+        {
+         "row": "r1",
+         "col": "c1",
+         "value": 2,
+         "computed": 2
+        },
+        {
+         "row": "r1",
+         "col": "c2",
+         "formula": "={{c2,r2}}*2",
+         "computed": {
+          "error": "#REF!"
+         },
+         "note": "kept"
+        },
+        {
+         "row": "r4",
+         "col": "c1",
+         "formula": "=SUM({{c1,r1:c1,r3}})",
+         "computed": 2
+        }
+       ],
+       "merges": [],
+       "frozen": {
+        "rows": 3,
+        "cols": 3
+       }
+      },
+      {
+       "id": "s2",
+       "name": "D",
+       "rows": [
+        "q"
+       ],
+       "cols": [
+        "k"
+       ],
+       "cells": [
+        {
+         "row": "q",
+         "col": "k",
+         "note": "n"
+        }
+       ],
+       "merges": [],
+       "frozen": {
+        "rows": 1,
+        "cols": 1
+       }
+      }
+     ],
+     "names": [],
+     "styles": {}
+    }
+   },
+   "history": [
+    {
+     "seq": 1,
+     "clientId": "a",
+     "opId": "a1",
+     "ops": [
+      {
+       "type": "setNote",
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c1",
+       "note": "hello"
+      },
+      {
+       "type": "freeze",
+       "sheet": "s1",
+       "rows": 2,
+       "cols": 1
+      }
+     ],
+     "changes": []
+    },
+    {
+     "seq": 2,
+     "clientId": "a",
+     "opId": "a2",
+     "ops": [
+      {
+       "type": "setNote",
+       "sheet": "s1",
+       "row": "r2",
+       "col": "c2",
+       "note": "x"
+      },
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r2",
+       "col": "c2",
+       "value": 5
+      },
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c2",
+       "formula": "={{c2,r2}}*2"
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c2",
+       "value": 10
+      },
+      {
+       "sheet": "s1",
+       "row": "r2",
+       "col": "c2",
+       "value": 5
+      }
+     ]
+    },
+    {
+     "seq": 3,
+     "clientId": "a",
+     "opId": "a3",
+     "ops": [
+      {
+       "type": "setNote",
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c1",
+       "note": null
+      },
+      {
+       "type": "setNote",
+       "sheet": "s1",
+       "row": "r3",
+       "col": "c2",
+       "note": null
+      },
+      {
+       "type": "freeze",
+       "sheet": "s1",
+       "rows": 0,
+       "cols": 0
+      }
+     ],
+     "changes": []
+    },
+    {
+     "seq": 4,
+     "clientId": "a",
+     "opId": "a4",
+     "ops": [
+      {
+       "type": "deleteRows",
+       "sheet": "s1",
+       "ids": [
+        "r2"
+       ]
+      }
+     ],
+     "changes": [
+      {
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c2",
+       "value": {
+        "error": "#REF!"
+       }
+      },
+      {
+       "sheet": "s1",
+       "row": "r4",
+       "col": "c1",
+       "value": 2
+      }
+     ]
+    },
+    {
+     "seq": 5,
+     "clientId": "b",
+     "opId": "b2",
+     "ops": [
+      {
+       "type": "freeze",
+       "sheet": "s1",
+       "rows": 3,
+       "cols": 3
+      },
+      {
+       "type": "setNote",
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c2",
+       "note": "kept"
+      }
+     ],
+     "changes": []
+    },
+    {
+     "seq": 6,
+     "clientId": "a",
+     "opId": "a5",
+     "ops": [
+      {
+       "type": "addSheet",
+       "id": "s2",
+       "name": "D",
+       "rows": [
+        "q"
+       ],
+       "cols": [
+        "k"
+       ]
+      },
+      {
+       "type": "freeze",
+       "sheet": "s2",
+       "rows": 1,
+       "cols": 1
+      },
+      {
+       "type": "setNote",
+       "sheet": "s2",
+       "row": "q",
+       "col": "k",
+       "note": "n"
+      }
+     ],
+     "changes": []
+    }
+   ],
+   "docAt": [
+    {
+     "seq": 1,
+     "doc": {
+      "sheets": [
+       {
+        "id": "s1",
+        "name": "Sheet1",
+        "rows": [
+         "r1",
+         "r2",
+         "r3",
+         "r4"
+        ],
+        "cols": [
+         "c1",
+         "c2"
+        ],
+        "cells": [
+         {
+          "row": "r1",
+          "col": "c1",
+          "value": 2,
+          "computed": 2,
+          "note": "hello"
+         },
+         {
+          "row": "r2",
+          "col": "c1",
+          "value": 3,
+          "computed": 3
+         },
+         {
+          "row": "r4",
+          "col": "c1",
+          "formula": "=SUM({{c1,r1:c1,r3}})"
+         },
+         {
+          "row": "r3",
+          "col": "c2",
+          "note": "start"
+         }
+        ],
+        "merges": [],
+        "frozen": {
+         "rows": 2,
+         "cols": 1
+        }
+       }
+      ],
+      "names": [],
+      "styles": {}
+     }
+    },
+    {
+     "seq": 3,
+     "doc": {
+      "sheets": [
+       {
+        "id": "s1",
+        "name": "Sheet1",
+        "rows": [
+         "r1",
+         "r2",
+         "r3",
+         "r4"
+        ],
+        "cols": [
+         "c1",
+         "c2"
+        ],
+        "cells": [
+         {
+          "row": "r1",
+          "col": "c1",
+          "value": 2,
+          "computed": 2
+         },
+         {
+          "row": "r1",
+          "col": "c2",
+          "formula": "={{c2,r2}}*2",
+          "computed": 10
+         },
+         {
+          "row": "r2",
+          "col": "c1",
+          "value": 3,
+          "computed": 3
+         },
+         {
+          "row": "r2",
+          "col": "c2",
+          "note": "x",
+          "value": 5,
+          "computed": 5
+         },
+         {
+          "row": "r4",
+          "col": "c1",
+          "formula": "=SUM({{c1,r1:c1,r3}})",
+          "computed": 5
+         }
+        ],
+        "merges": []
+       }
+      ],
+      "names": [],
+      "styles": {}
+     }
+    },
+    {
+     "seq": 5,
+     "doc": {
+      "sheets": [
+       {
+        "id": "s1",
+        "name": "Sheet1",
+        "rows": [
+         "r1",
+         "r3",
+         "r4"
+        ],
+        "cols": [
+         "c1",
+         "c2"
+        ],
+        "cells": [
+         {
+          "row": "r1",
+          "col": "c1",
+          "value": 2,
+          "computed": 2
+         },
+         {
+          "row": "r1",
+          "col": "c2",
+          "formula": "={{c2,r2}}*2",
+          "computed": {
+           "error": "#REF!"
+          },
+          "note": "kept"
+         },
+         {
+          "row": "r4",
+          "col": "c1",
+          "formula": "=SUM({{c1,r1:c1,r3}})",
+          "computed": 2
+         }
+        ],
+        "merges": [],
+        "frozen": {
+         "rows": 3,
+         "cols": 3
+        }
+       }
+      ],
+      "names": [],
+      "styles": {}
+     }
+    }
+   ]
+  }
+ ],
+ "parse": [
+  {
+   "input": {
+    "v": 1,
+    "type": "join",
+    "docId": "d1",
+    "clientId": "a",
+    "sinceSeq": null,
+    "name": "Ann"
+   },
+   "output": {
+    "ok": true,
+    "message": {
+     "v": 1,
+     "type": "join",
+     "docId": "d1",
+     "clientId": "a",
+     "sinceSeq": null,
+     "name": "Ann"
+    }
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "join",
+    "docId": "d1",
+    "clientId": "a",
+    "sinceSeq": 4
+   },
+   "output": {
+    "ok": true,
+    "message": {
+     "v": 1,
+     "type": "join",
+     "docId": "d1",
+     "clientId": "a",
+     "sinceSeq": 4
+    }
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setCell",
+      "sheet": "s1",
+      "row": "r1",
+      "col": "c1",
+      "value": 2
+     },
+     {
+      "type": "insertRows",
+      "sheet": "s1",
+      "ids": [
+       "n1"
+      ],
+      "before": null
+     }
+    ]
+   },
+   "output": {
+    "ok": true,
+    "message": {
+     "v": 1,
+     "type": "submit",
+     "docId": "d1",
+     "clientId": "a",
+     "opId": "a-1",
+     "baseSeq": 0,
+     "ops": [
+      {
+       "type": "setCell",
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c1",
+       "value": 2
+      },
+      {
+       "type": "insertRows",
+       "sheet": "s1",
+       "ids": [
+        "n1"
+       ],
+       "before": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setStyle",
+      "range": {
+       "sheet": "s1",
+       "start": {
+        "row": "r1",
+        "col": "c1"
+       },
+       "end": {
+        "row": "r2",
+        "col": "c2"
+       }
+      },
+      "style": {
+       "italic": false,
+       "align": "center",
+       "valign": "top",
+       "border": {
+        "left": "x"
+       }
+      }
+     },
+     {
+      "type": "setFormat",
+      "range": {
+       "sheet": "s1",
+       "start": {
+        "row": "r1",
+        "col": "c1"
+       },
+       "end": {
+        "row": "r2",
+        "col": "c2"
+       }
+      },
+      "format": null
+     },
+     {
+      "type": "setName",
+      "name": "_x.y",
+      "ref": null
+     }
+    ]
+   },
+   "output": {
+    "ok": true,
+    "message": {
+     "v": 1,
+     "type": "submit",
+     "docId": "d1",
+     "clientId": "a",
+     "opId": "a-1",
+     "baseSeq": 0,
+     "ops": [
+      {
+       "type": "setStyle",
+       "range": {
+        "sheet": "s1",
+        "start": {
+         "row": "r1",
+         "col": "c1"
+        },
+        "end": {
+         "row": "r2",
+         "col": "c2"
+        }
+       },
+       "style": {
+        "italic": false,
+        "align": "center",
+        "valign": "top",
+        "border": {
+         "left": "x"
+        }
+       }
+      },
+      {
+       "type": "setFormat",
+       "range": {
+        "sheet": "s1",
+        "start": {
+         "row": "r1",
+         "col": "c1"
+        },
+        "end": {
+         "row": "r2",
+         "col": "c2"
+        }
+       },
+       "format": null
+      },
+      {
+       "type": "setName",
+       "name": "_x.y",
+       "ref": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "input": "hello",
+   "output": {
+    "ok": false,
+    "error": "the message must be an object"
+   }
+  },
+  {
+   "input": null,
+   "output": {
+    "ok": false,
+    "error": "the message must be an object"
+   }
+  },
+  {
+   "input": [],
+   "output": {
+    "ok": false,
+    "error": "the message must be an object"
+   }
+  },
+  {
+   "input": {
+    "v": 2,
+    "type": "join"
+   },
+   "output": {
+    "ok": false,
+    "error": "v must be 1"
+   }
+  },
+  {
+   "input": {
+    "v": "1",
+    "type": "join"
+   },
+   "output": {
+    "ok": false,
+    "error": "v must be 1"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "hack",
+    "docId": "d1"
+   },
+   "output": {
+    "ok": false,
+    "error": "type is not a known message type"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "join",
+    "docId": "d1",
+    "clientId": "a"
+   },
+   "output": {
+    "ok": false,
+    "error": "join.sinceSeq is missing"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "join",
+    "docId": "d1",
+    "clientId": "a",
+    "sinceSeq": null,
+    "admin": 1
+   },
+   "output": {
+    "ok": false,
+    "error": "join.admin is not known"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "join",
+    "docId": "d 1",
+    "clientId": "a",
+    "sinceSeq": null
+   },
+   "output": {
+    "ok": false,
+    "error": "docId must match /^[\\w.-]+$/"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "join",
+    "docId": "d1",
+    "clientId": "a",
+    "sinceSeq": -1
+   },
+   "output": {
+    "ok": false,
+    "error": "sinceSeq must be an integer >= 0"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "join",
+    "docId": "d1",
+    "clientId": "a",
+    "sinceSeq": 1.5
+   },
+   "output": {
+    "ok": false,
+    "error": "sinceSeq must be an integer >= 0"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "join",
+    "docId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "clientId": "a",
+    "sinceSeq": null
+   },
+   "output": {
+    "ok": false,
+    "error": "docId has more than 64 characters"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "join",
+    "docId": "d1",
+    "clientId": "a",
+    "sinceSeq": null,
+    "name": 7
+   },
+   "output": {
+    "ok": false,
+    "error": "name must be a string"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": "x"
+   },
+   "output": {
+    "ok": false,
+    "error": "ops must be a list"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setCell",
+      "sheet": "s1",
+      "row": "r1",
+      "col": "c1",
+      "value": 2,
+      "extra": 1
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].extra is not known"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setCell",
+      "sheet": "s1",
+      "row": "r1",
+      "col": "c1",
+      "value": 2
+     },
+     {
+      "type": "dropTable"
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[1].type is not a known op"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setCell",
+      "sheet": "s1",
+      "row": "r1",
+      "col": "c1",
+      "value": 2
+     },
+     5
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[1] must be an object"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setCell",
+      "sheet": "s1",
+      "row": "r 1",
+      "col": "c1",
+      "value": 2
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].row must match /^[\\w.-]+$/"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setCell",
+      "sheet": "s1",
+      "row": "r1",
+      "col": "c1",
+      "value": {
+       "error": "=HACK()"
+      }
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].value.error is not known"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setCell",
+      "sheet": "s1",
+      "row": "r1",
+      "col": "c1",
+      "value": {
+       "error": "#N/A",
+       "x": 1
+      }
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].value.x is not known"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setCell",
+      "sheet": "s1",
+      "row": "r1",
+      "col": "c1",
+      "value": [
+       1
+      ]
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].value must be an object"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setCell",
+      "sheet": "s1",
+      "row": "r1",
+      "col": "c1",
+      "formula": "SUM(1)"
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].formula must start with ="
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setCell",
+      "sheet": "s1",
+      "row": "r1",
+      "col": "c1",
+      "formula": "="
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].formula must start with ="
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setCell",
+      "sheet": "s1",
+      "row": "r1",
+      "col": "c1",
+      "value": "a\u0000"
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].value has U+0000 or a lone surrogate"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setCell",
+      "sheet": "s1",
+      "row": "r1",
+      "col": "c1",
+      "value": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].value has more than 32767 characters"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "renameSheet",
+      "id": "s1",
+      "name": "a/b"
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].name is not a valid sheet name"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "renameSheet",
+      "id": "s1",
+      "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].name has more than 31 characters"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "deleteRows",
+      "sheet": "s1",
+      "ids": []
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].ids must have 1 to 10000 IDs"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "deleteRows",
+      "sheet": "s1",
+      "ids": [
+       "r1",
+       "r 2"
+      ]
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].ids[1] must match /^[\\w.-]+$/"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "insertCols",
+      "sheet": "s1",
+      "ids": [
+       "k1"
+      ]
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].before is missing"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setStyle",
+      "range": {},
+      "style": {
+       "border": {
+        "top": {}
+       }
+      }
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].style.border.top must be a string"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setStyle",
+      "range": {
+       "sheet": "s1",
+       "start": {
+        "row": "r1",
+        "col": "c1"
+       },
+       "end": {
+        "row": "r1",
+        "col": "c1"
+       }
+      },
+      "style": {
+       "bold": 1
+      }
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].style.bold must be a boolean"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setStyle",
+      "range": {
+       "sheet": "s1",
+       "start": {
+        "row": "r1",
+        "col": "c1"
+       },
+       "end": {
+        "row": "r1",
+        "col": "c1"
+       }
+      },
+      "style": {
+       "align": "justify"
+      }
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].style.align is not known"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setStyle",
+      "range": {
+       "sheet": "s1",
+       "start": {
+        "row": "r1",
+        "col": "c1"
+       },
+       "end": {
+        "row": "r1",
+        "col": "c1"
+       }
+      },
+      "style": {
+       "border": {
+        "middle": "x"
+       }
+      }
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].style.border.middle is not known"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setName",
+      "name": "1x",
+      "ref": "a"
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].name is not a valid name"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "addSheet",
+      "id": "s2",
+      "name": "D",
+      "rows": [
+       "a"
+      ],
+      "cols": "b"
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].cols must be a list"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "merge",
+      "range": {
+       "sheet": "s1",
+       "start": {
+        "row": "r1"
+       },
+       "end": {
+        "row": "r1",
+        "col": "c1"
+       }
+      }
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].range.start.col is missing"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setNote",
+      "sheet": "s1",
+      "row": "r1",
+      "col": "c1",
+      "note": "a note"
+     },
+     {
+      "type": "setNote",
+      "sheet": "s1",
+      "row": "r1",
+      "col": "c1",
+      "note": null
+     },
+     {
+      "type": "freeze",
+      "sheet": "s1",
+      "rows": 0,
+      "cols": 10000
+     }
+    ]
+   },
+   "output": {
+    "ok": true,
+    "message": {
+     "v": 1,
+     "type": "submit",
+     "docId": "d1",
+     "clientId": "a",
+     "opId": "a-1",
+     "baseSeq": 0,
+     "ops": [
+      {
+       "type": "setNote",
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c1",
+       "note": "a note"
+      },
+      {
+       "type": "setNote",
+       "sheet": "s1",
+       "row": "r1",
+       "col": "c1",
+       "note": null
+      },
+      {
+       "type": "freeze",
+       "sheet": "s1",
+       "rows": 0,
+       "cols": 10000
+      }
+     ]
+    }
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setNote",
+      "sheet": "s1",
+      "row": "r1",
+      "col": "c1",
+      "note": 5
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].note must be a string"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setNote",
+      "sheet": "s1",
+      "row": "r1",
+      "col": "c1",
+      "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].note has more than 32767 characters"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setNote",
+      "sheet": "s1",
+      "row": "r1",
+      "col": "c1"
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].note is missing"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "setNote",
+      "sheet": "s1",
+      "row": "r 1",
+      "col": "c1",
+      "note": "x"
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].row must match /^[\\w.-]+$/"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "freeze",
+      "sheet": "s1",
+      "rows": -1,
+      "cols": 0
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].rows must be an integer from 0 to 10000"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "freeze",
+      "sheet": "s1",
+      "rows": 1.5,
+      "cols": 0
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].rows must be an integer from 0 to 10000"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "freeze",
+      "sheet": "s1",
+      "rows": 0,
+      "cols": 10001
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].cols must be an integer from 0 to 10000"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "freeze",
+      "sheet": "s1",
+      "rows": true,
+      "cols": 0
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].rows must be an integer from 0 to 10000"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "freeze",
+      "sheet": "s1",
+      "rows": "1",
+      "cols": 0
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].rows must be an integer from 0 to 10000"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "submit",
+    "docId": "d1",
+    "clientId": "a",
+    "opId": "a-1",
+    "baseSeq": 0,
+    "ops": [
+     {
+      "type": "freeze",
+      "sheet": "s1",
+      "rows": 1
+     }
+    ]
+   },
+   "output": {
+    "ok": false,
+    "error": "ops[0].cols is missing"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "presence",
+    "docId": "d1",
+    "cursor": {
+     "sheet": "s1",
+     "row": "r1"
+    },
+    "selection": null,
+    "editing": null
+   },
+   "output": {
+    "ok": false,
+    "error": "cursor.col is missing"
+   }
+  },
+  {
+   "input": {
+    "v": 1,
+    "type": "presence",
+    "docId": "d1",
+    "cursor": null,
+    "selection": null,
+    "editing": null
+   },
+   "output": {
+    "ok": true,
+    "message": {
+     "v": 1,
+     "type": "presence",
+     "docId": "d1",
+     "cursor": null,
+     "selection": null,
+     "editing": null
+    }
+   }
+  }
+ ]
+}

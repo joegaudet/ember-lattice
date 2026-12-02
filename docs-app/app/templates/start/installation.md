@@ -12,15 +12,16 @@ pnpm add @ember-joinery/ember
 
 Add more packages when you need them:
 
-| Package                   | Use                                                          |
-| ------------------------- | ------------------------------------------------------------ |
-| `@ember-lattice/data`     | Row models from a server: infinite, cursor, server, viewport |
-| `@ember-lattice/ui`       | Filters, menus, the side bar, the status bar and find        |
-| `@ember-lattice/editing`  | Cell editing, batch edit, undo, the clipboard, fill handle   |
-| `@ember-lattice/state`    | The grid state in the URL, in localStorage or on a server    |
-| `@ember-lattice/export`   | CSV, XLSX and PDF                                            |
-| `@ember-lattice/charts`   | Sparklines and charts                                        |
-| `@ember-lattice/protocol` | The wire protocol, for a server in TypeScript                |
+| Package                    | Use                                                                           |
+| -------------------------- | ----------------------------------------------------------------------------- |
+| `@ember-lattice/data`      | Row models from a server: infinite, cursor, server, viewport                  |
+| `@ember-lattice/ui`        | Filters, menus, the side bar, the status bar and find                         |
+| `@ember-lattice/editing`   | Cell editing, batch edit, undo, the clipboard, fill handle                    |
+| `@ember-lattice/state`     | The grid state in the URL, in localStorage or on a server                     |
+| `@ember-lattice/export`    | CSV, XLSX and PDF                                                             |
+| `@ember-lattice/charts`    | Sparklines and charts                                                         |
+| `@ember-lattice/protocol`  | The wire protocol, for a server in TypeScript                                 |
+| `@ember-lattice/marquetry` | Marquetry catalog entries: a model streams a grid, a list, a board or a sheet |
 
 ## Load the styles
 
@@ -56,6 +57,23 @@ Three rules apply to every grid:
 2. **Give the grid a label.** `@label` is the accessible name of the grid.
 3. **Give the table only the features that you use.** A table without a feature does not show
    that feature. The grid reads the features of the table.
+
+## Testing
+
+`@ember-lattice/test-support` has a harness for each surface. `GridHarness` finds a grid by its
+label and reads it through the ARIA attributes. Install `@harnessed-ts/ember` for the `ember()`
+driver and `@harnessed-ts/qunit` for `assert.harness`. Call `install(QUnit)` from
+`@harnessed-ts/qunit` one time in `tests/test-helper.ts`. The guide's test of the first grid
+(`docs-app/tests/examples/start-first-grid-test.gts`) is:
+
+```ts
+import { ember } from '@harnessed-ts/ember'
+import { GridHarness } from '@ember-lattice/test-support'
+
+const grid = GridHarness.named(ember(), 'Orders')
+assert.strictEqual(await grid.rowCount(), 48)
+await assert.harness(grid.cell(0, 'customer')).readsAs('Ada Lovelace')
+```
 
 ## Next steps
 

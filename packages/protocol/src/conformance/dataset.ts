@@ -1,5 +1,5 @@
 import { LIMITS } from '../limits'
-import type { AllowList, Row } from '../types'
+import type { AllowList, ColumnSchema, Row } from '../types'
 
 /** ASCII strings and integers only, so every language and database gives the same values. */
 export const peopleColumns: AllowList = [
@@ -141,4 +141,59 @@ export const wideColumns: AllowList = [
 export const wideRows: Row[] = Array.from({ length: LIMITS.maxPivotValues + 1 }, (_, i) => ({
   id: i + 1,
   bucket: i + 1,
+}))
+
+/**
+ * Tree data (ADR 0022): one tree in two forms. `tree_parent` has a self-referencing parent column.
+ * `tree_path` has a materialized path: the ancestor keys joined with `/`, and `''` for a root.
+ */
+const treeNodes: [id: number, parent: number | null, name: string, size: number | null][] = [
+  [1, null, 'docs', 10],
+  [2, null, 'src', 20],
+  [3, null, 'empty', 5],
+  [4, 2, 'api', 7],
+  [5, 2, 'ui', 3],
+  [6, 1, 'readme', 1],
+  [7, 1, 'guide', 4],
+  [8, 4, 'v1', 2],
+  [9, 4, 'v2', 6],
+  [10, 7, 'Notes', null],
+  [11, 4, 'old', null],
+]
+
+const treeColumn = (tree: ColumnSchema): AllowList => [
+  { name: 'id', type: 'number', key: true, filter: ['eq', 'in'], sort: true },
+  tree,
+  {
+    name: 'name',
+    type: 'string',
+    filter: ['eq', 'contains'],
+    sort: true,
+    search: true,
+  },
+  { name: 'size', type: 'number', filter: ['gt', 'blank'], sort: true, aggregate: ['sum'] },
+]
+
+export const treeParentColumns = treeColumn({ name: 'parent_id', type: 'number', parent: true })
+export const treePathColumns = treeColumn({ name: 'path', type: 'string', path: true })
+
+export const treeParentRows: Row[] = treeNodes.map(([id, parent_id, name, size]) => ({
+  id,
+  parent_id,
+  name,
+  size,
+}))
+
+const pathOf = (id: number | null): string => {
+  const node = treeNodes.find(n => n[0] === id)
+  if (!node || node[1] === null) return ''
+  const up = pathOf(node[1])
+  return up === '' ? String(node[1]) : `${up}/${node[1]}`
+}
+
+export const treePathRows: Row[] = treeNodes.map(([id, , name, size]) => ({
+  id,
+  path: pathOf(id),
+  name,
+  size,
 }))

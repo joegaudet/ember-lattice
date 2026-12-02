@@ -232,6 +232,49 @@ test('ci.yml runs the Ruby gem checks on Postgres, with the full repository', ()
   assert.doesNotMatch(ruby, /sparse-checkout/)
 })
 
+const WASM_DOWNLOAD =
+  /uses: actions\/download-artifact@.*\n {8}with:\n {10}name: ironcalc-wasi\n {10}path: wasm\/ironcalc-wasi\/target\/wasm32-wasip1\/release\n/
+
+// ADR 0020: the .wasm is not in git. One job builds it, and the Ruby and Python jobs test and
+// pack that file.
+test('ci.yml builds the IronCalc WASI module, with a cache by Cargo.lock', () => {
+  const wasm = job(read('ci.yml'), 'wasm')
+  assert.match(wasm, /working-directory: wasm\/ironcalc-wasi/)
+  assert.match(wasm, /uses: actions\/cache@/)
+  assert.match(wasm, /key: .*\$\{\{ hashFiles\('wasm\/ironcalc-wasi\/Cargo\.lock'\) \}\}/)
+  assert.match(wasm, /run: rustup toolchain install$/m)
+  assert.match(wasm, /run: cargo test --locked$/m)
+  assert.match(wasm, /run: cargo build --locked --release --target wasm32-wasip1$/m)
+  assert.match(wasm, /uses: actions\/upload-artifact@/)
+  assert.match(
+    wasm,
+    /path: wasm\/ironcalc-wasi\/target\/wasm32-wasip1\/release\/ironcalc_wasi\.wasm/,
+  )
+})
+
+test('ci.yml gives the built module to the Ruby and Python jobs, and packs it', () => {
+  const ci = read('ci.yml')
+  for (const name of ['ruby', 'python', 'python-postgres']) {
+    const j = job(ci, name)
+    assert.match(j, /needs: wasm$/m, name)
+    assert.match(j, WASM_DOWNLOAD, name)
+  }
+  const wasmFile =
+    '\\.\\.\\/\\.\\.\\/wasm\\/ironcalc-wasi\\/target\\/wasm32-wasip1\\/release\\/ironcalc_wasi\\.wasm'
+  const ruby = job(ci, 'ruby')
+  assert.match(ruby, new RegExp(`run: mkdir -p wasm && cp ${wasmFile} wasm\\/\\n.*run: gem build`))
+  const python = job(ci, 'python')
+  assert.match(
+    python,
+    new RegExp(
+      `run: cp ${wasmFile} src\\/lattice_grid\\/collab\\/ironcalc\\.wasm\\n.*run: python -m build`,
+    ),
+  )
+  for (const name of ['python', 'python-postgres']) {
+    assert.match(job(ci, name), /pip install -e '\.\[collab\]'/, name)
+  }
+})
+
 const PYTHON_CHECKS = [
   /run: ruff check$/m,
   /run: ruff format --check$/m,
@@ -271,4 +314,42 @@ test('ci.yml runs the cross-browser checks in Chromium, Firefox and WebKit', () 
   assert.match(browsers, /run: pnpm --filter @ember-lattice\/theme build$/m)
   assert.match(browsers, /BROWSERS: \$\{\{ matrix\.browser \}\}/)
   assert.match(browsers, /run: node --test scripts\/browser-checks\.mjs$/m)
+})
+
+test('pages.yml builds the guide, the stories and the Joinery tokens, then checks the links', () => {
+  const source = read('pages.yml')
+  const deploy = job(source, 'deploy')
+  const runs = [...deploy.matchAll(/^ {6}- run: (.+)$/gm)].map(match => match[1])
+  assert.deepEqual(runs, [
+    'pnpm install --frozen-lockfile',
+    'pnpm build',
+    'pnpm guide:build',
+    'pnpm site:build',
+    'pnpm site:check',
+  ])
+  // The link check runs before the upload, so a broken site never deploys.
+  assert.ok(deploy.indexOf('pnpm site:check') < deploy.indexOf('upload-pages-artifact'))
+  assert.match(deploy, /path: docs\/site$/m)
+  const paths = block(source, 'on')
+  for (const path of ['docs/site/**', 'docs-app/**', 'test-app/**', 'scripts/site-*.mjs']) {
+    assert.ok(paths.includes(`- '${path}'`), path)
+  }
+})
+
+test('site:build puts the Jig stories in docs/site/stories, and git ignores the built parts', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+  const { scripts } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+  assert.equal(scripts['stories:build'], 'pnpm --filter test-app build:jig')
+  assert.equal(
+    scripts['site:build'],
+    'pnpm site:css && pnpm stories:build && rm -rf docs/site/stories && cp -R test-app/dist-jig docs/site/stories',
+  )
+  assert.equal(scripts['site:css'], 'node scripts/site-css.mjs')
+  assert.equal(scripts['site:check'], 'node scripts/site-links.mjs')
+  const gitignore = readFileSync(join(root, '.gitignore'), 'utf8')
+  const prettierignore = readFileSync(join(root, '.prettierignore'), 'utf8')
+  for (const dir of ['docs/site/stories/', 'docs/site/joinery/', 'docs/site/guide/']) {
+    assert.match(gitignore, new RegExp(`^${dir}$`, 'm'), `.gitignore: ${dir}`)
+    assert.match(prettierignore, new RegExp(`^${dir}$`, 'm'), `.prettierignore: ${dir}`)
+  }
 })

@@ -1,32 +1,31 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { fillIn, find, findAll, focus, render, triggerKeyEvent } from '@ember/test-helpers'
-import { a11yAudit } from 'ember-a11y-testing/test-support'
+import { render } from '@ember/test-helpers'
+import { a11yAuditChecked } from 'docs-app/tests/helpers/a11y-audit-checked'
+import { ember } from '@harnessed-ts/ember'
+import { GridEditHarness, RowEditorHarness } from '@ember-lattice/test-support'
 import EditingRow from 'docs-app/examples/editing-row'
-
-const cell = (row: number, column: string) =>
-  find(`.lt-body .lt-row[aria-rowindex="${row + 2}"] > [data-column-id="${column}"]`)!
-const field = (column: string) =>
-  `.lt-overlay .lt-row-editor [data-column-id="${column}"] .fw-control`
 
 module('Example | editing-row', function (hooks) {
   setupRenderingTest(hooks)
 
   test('Enter opens every field of the row, and Enter saves them all', async function (assert) {
     await render(<template><EditingRow /></template>)
-    await focus(cell(0, 'customer'))
-    await triggerKeyEvent(cell(0, 'customer'), 'keydown', 'Enter')
-    assert.dom('.lt-overlay .lt-row-editor').hasAttribute('role', 'group')
-    assert.strictEqual(findAll('.lt-row-editor .lt-row-editor-field').length, 3)
-    assert.dom(field('customer')).isFocused()
-    await a11yAudit()
+    const grid = GridEditHarness.named(ember(), 'Orders')
+    await grid.openEditor(0, 'customer')
+    // The row editor is a group named "Edit row 1". Each field has its column label as its name.
+    const row = RowEditorHarness.named(ember(), 'Edit row 1')
+    await assert.harness(row).isPresent()
+    assert.strictEqual((await row.fieldNames()).length, 3)
+    assert.strictEqual(await row.focusedField(), 'Customer')
+    await a11yAuditChecked()
 
-    await fillIn(field('customer'), 'Ada King')
-    await fillIn(field('total'), '500')
-    await triggerKeyEvent(field('customer'), 'keydown', 'Enter')
-    assert.dom('.lt-row-editor').doesNotExist()
-    assert.dom(cell(0, 'customer')).hasText('Ada King')
-    assert.dom(cell(0, 'total')).hasText('$500')
-    await a11yAudit()
+    await row.fill('Customer', 'Ada King')
+    await row.fill('Total', '500')
+    await row.save('Customer')
+    await assert.harness(row).isAbsent()
+    await assert.harness(grid.cell(0, 'customer')).readsAs('Ada King')
+    await assert.harness(grid.cell(0, 'total')).readsAs('$500')
+    await a11yAuditChecked()
   })
 })

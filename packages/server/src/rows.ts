@@ -16,6 +16,7 @@ import {
   type RowsRequest,
   type RowsResponse,
   type Scalar,
+  TREE_PATH_SEPARATOR,
 } from '@ember-lattice/protocol'
 
 export type Dialect = 'postgres' | 'sqlite' | 'mysql'
@@ -45,6 +46,8 @@ interface SortKey {
   notNull: boolean
 }
 
+/** The alias of the outer table of a tree level. */
+const OUTER = sql.id('$to')
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/
 const RESERVED = new Set(['__proto__', 'constructor', 'prototype'])
 
@@ -81,6 +84,17 @@ export function createRowsHandler(
   }
   if (!options.columns.some(c => c.name === options.key))
     throw new Error(`lattice: the key "${options.key}" is not in the allow-list`)
+  const treeColumns = options.columns.filter(c => c.parent === true || c.path === true)
+  const treeColumn = treeColumns[0]
+  const keyType = options.columns.find(c => c.name === options.key)!.type
+  if (
+    treeColumns.length > 1 ||
+    (treeColumn?.parent === true && treeColumn.type !== keyType) ||
+    (treeColumn?.path === true && treeColumn.type !== 'string')
+  )
+    throw new Error(
+      'lattice: tree data needs one parent column of the key type, or one string path column',
+    )
   const allowList: AllowList = options.columns.map(c => ({ ...c, key: c.name === options.key }))
   const types = new Map(allowList.map(c => [c.name, c.type]))
   const type = (c: string) => types.get(c)!
@@ -270,6 +284,10 @@ export function createRowsHandler(
       conds.push(or(searchColumns.map(c => like(c.name, pattern))))
     }
     keys.forEach((k, i) => conds.push(same(by[i]!, k)))
+    // The filter and the search without the tree level: the `$count` of a tree row uses them.
+    const matchScope = and(conds)
+    const tree = req.tree ? treeLevel(req.tree.keys) : undefined
+    if (tree) conds.push(tree.level)
     const scope = and(conds)
 
     // 2. The leaf sort: the request sort, then the key.
@@ -387,14 +405,21 @@ export function createRowsHandler(
         const cols = [
           ...names.map((n, i) => sql`${id(n)} as ${sql.id(`$c${i}`)}`),
           ...leafKeys.map((k, i) => sql`${id(k.column)} as ${sql.id(`$k${i}`)}`),
+          ...(tree ? [sql`${tree.children(matchScope)} as ${sql.id('$t')}`] : []),
         ]
+        // A tree level names the outer table, so the `$count` subquery can refer to its key.
+        const from = tree ? sql`${table} as ${OUTER}` : table
         page = await paged(
           req,
           leafKeys,
-          extra => sql`select ${comma(cols)} from ${table} where ${and([scope, extra])}`,
+          extra => sql`select ${comma(cols)} from ${from} where ${and([scope, extra])}`,
           extra =>
             sql`select count(*) as ${sql.id('$n')} from ${table} where ${and([scope, extra])}`,
-          r => Object.fromEntries(names.map((n, i) => [n, decode(type(n), r[`$c${i}`])])),
+          r =>
+            Object.fromEntries([
+              ...names.map((n, i) => [n, decode(type(n), r[`$c${i}`])]),
+              ...(tree ? [[GROUP_COUNT_KEY, Number(r['$t'])]] : []),
+            ]),
         )
       }
       Object.assign(res, page)
@@ -407,6 +432,42 @@ export function createRowsHandler(
       res.total = Object.fromEntries(t.read(r[0]!))
     }
     return res
+  }
+
+  /**
+   * Tree data (ADR 0022). `level` keeps the rows of the level. A parent column also needs each key
+   * to be a child of the key before it: flat `exists` tests, one for each key, with no recursion.
+   * `children` is the correlated count of the child rows that match `match` (the filter and the
+   * search). Its unqualified names refer to the inner table.
+   */
+  function treeLevel(keys: Scalar[]): { level: Sql; children: (match: Sql) => Sql } {
+    const col = treeColumn!
+    const key = id(options.key)
+    const outerKey = sql`${OUTER}.${key}`
+    const inner = sql.id('$tc')
+    if (col.parent === true) {
+      const parent = id(col.name)
+      const is = (e: Sql, v: Scalar | null): Sql =>
+        v === null ? sql`${e} is null` : sql`${e} = ${param(v)}`
+      const chain = keys.map(
+        (k, i) =>
+          sql`exists (select 1 from ${table} as ${inner} where ${is(sql`${inner}.${key}`, k)} and ${is(sql`${inner}.${parent}`, i ? keys[i - 1]! : null)})`,
+      )
+      return {
+        level: and([...chain, is(parent, keys.length ? keys[keys.length - 1]! : null)]),
+        children: match =>
+          sql`(select count(*) from ${table} as ${inner} where ${and([match, sql`${inner}.${parent} = ${outerKey}`])})`,
+      }
+    }
+    const path = id(col.name)
+    const prefix = keys.map(k => `${String(k)}${TREE_PATH_SEPARATOR}`).join('')
+    const keyText = mysql ? sql`cast(${outerKey} as char)` : sql`cast(${outerKey} as text)`
+    const childPath = mysql ? sql`concat(${prefix}, ${keyText})` : sql`(${prefix} || ${keyText})`
+    return {
+      level: sql`${path} = ${prefix.slice(0, -1)}`,
+      children: match =>
+        sql`(select count(*) from ${table} as ${inner} where ${and([match, sql`${inner}.${path} = ${childPath}`])})`,
+    }
   }
 
   // Paging (offset or keyset) over a query that `select(extra)` builds.

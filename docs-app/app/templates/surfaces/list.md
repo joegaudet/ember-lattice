@@ -24,6 +24,7 @@ its height at any time.
 | `@onLoadPrevious`    | Called when the start comes into range.                                 |
 | `@selection`         | Listbox only. A `Set` of the selected IDs.                              |
 | `@onSelectionChange` | Listbox only. Called with the new `Set`.                                |
+| `@localeText`        | Locale text for this list, such as `list.loading`. See Locale.          |
 
 ## Roles
 
@@ -39,6 +40,22 @@ its height at any time.
 Give `@onLoadMore` and `@onLoadPrevious` for a feed or a chat. While a load function runs, the
 list sets `aria-busy="true"` and shows a status row at that edge. When the list adds items at the
 start, the list keeps the items in view at the same place (a scroll anchor).
+
+## Testing
+
+`@ember-lattice/test-support` has `ListHarness`. It reads only the list DOM and the ARIA
+attributes. Read [Installation](/start/installation.md) to set up the harnesses.
+This is a part of the guide's test of the example above
+(`docs-app/tests/examples/surfaces-list-test.gts`):
+
+```ts
+import { ember } from '@harnessed-ts/ember'
+import { ListHarness } from '@ember-lattice/test-support'
+
+const list = ListHarness.named(ember(), 'Orders', 'list')
+assert.strictEqual(await list.itemCount(), 200)
+await assert.harness(list.item('1')).readsAs(/Ada Lovelace/)
+```
 
 ## Limits
 

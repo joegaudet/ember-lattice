@@ -27,3 +27,10 @@ spikes/
 # The server ports have their own formatters (ruff, rubocop).
 python/
 ruby/
+# The stories page (Jig), built by `pnpm stories:build`.
+test-app/dist-jig/
+
+# Rust build output of the IronCalc WASI shim.
+wasm/*/target/
+# Built by `pnpm site:build`: the Jig stories of the landing page.
+docs/site/stories/

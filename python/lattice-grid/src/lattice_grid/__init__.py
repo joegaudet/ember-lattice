@@ -6,6 +6,7 @@ from lattice_grid.protocol import (
     GROUP_COUNT_KEY,
     LIMITS,
     PROTOCOL_VERSION,
+    TREE_PATH_SEPARATOR,
     Aggregate,
     And,
     CursorRange,
@@ -23,6 +24,7 @@ from lattice_grid.protocol import (
     RowsRequest,
     Scalar,
     SortItem,
+    Tree,
     aggregate_key,
     parse_rows_request,
 )
@@ -33,6 +35,7 @@ __all__ = [
     "GROUP_COUNT_KEY",
     "LIMITS",
     "PROTOCOL_VERSION",
+    "TREE_PATH_SEPARATOR",
     "Aggregate",
     "And",
     "CursorRange",
@@ -50,6 +53,7 @@ __all__ = [
     "RowsRequest",
     "Scalar",
     "SortItem",
+    "Tree",
     "aggregate_key",
     "parse_rows_request",
 ]

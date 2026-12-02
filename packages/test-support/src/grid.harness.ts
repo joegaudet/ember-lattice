@@ -10,6 +10,7 @@ import {
 } from '@harnessed-ts/core'
 import type { EnvConfig, Query, Selector, WaitOptions } from '@harnessed-ts/core'
 import { LazyQuery } from './lazy-query.ts'
+import { sendKey } from './in-page.ts'
 
 /** The modifier keys for `GridHarness.press`, with the names of `KeyboardEventInit`. */
 export type Modifiers = Pick<KeyboardEventInit, 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'>
@@ -31,6 +32,9 @@ interface LocatedCell {
 }
 
 const PREFIX = '@ember-lattice/test-support:'
+
+/** The roles of a body cell: a data cell, or a row header (the row number column). */
+const CELL_ROLES = ['gridcell', 'rowheader'] as const
 
 /** A grid with server groups is a `treegrid` (contract section 7). */
 export type GridRole = 'grid' | 'treegrid'
@@ -109,8 +113,46 @@ export class HeaderCellHarness extends ComponentHarness {
     return ((await this.self.attribute('aria-sort')) ?? 'none') as SortDirection
   }
 
-  async toggleSort(): Promise<void> {
-    await this.self.click()
+  /** True when the header is the tab stop (`tabindex=0`), for example after Ctrl+Home. */
+  async isActive(): Promise<boolean> {
+    return (await this.self.attribute('tabindex')) === '0'
+  }
+
+  /** Clicks the header. With modifiers (Shift adds a sort) it sends a `click` event. */
+  async toggleSort(modifiers?: Modifiers): Promise<void> {
+    if (modifiers === undefined) {
+      await this.self.click()
+      return
+    }
+    const id = (await this.self.attribute('data-column-id')) ?? ''
+    const header = gridElement(this._scope).querySelector(columnSelector('columnheader', id))
+    if (header === null) throw new Error(`${PREFIX} the header "${id}" is not rendered.`)
+    header.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, ...modifiers }),
+    )
+    await this.self.waitFor('visible')
+  }
+
+  /** The `aria-valuenow` of the resize separator: the column width in px. */
+  async resizeValue(): Promise<number> {
+    return Number((await this.#handle()).getAttribute('aria-valuenow'))
+  }
+
+  /** Focuses the resize separator and presses a key on it: ArrowLeft or ArrowRight resize. */
+  async resizeWithKey(key: string): Promise<void> {
+    const handle = await this.#handle()
+    handle.focus()
+    sendKey(handle, key)
+    await this.self.waitFor('visible')
+  }
+
+  async #handle(): Promise<HTMLElement> {
+    const id = (await this.self.attribute('data-column-id')) ?? ''
+    const handle = gridElement(this._scope).querySelector<HTMLElement>(
+      `${columnSelector('columnheader', id)} [role="separator"]`,
+    )
+    if (handle === null) throw new Error(`${PREFIX} the header "${id}" has no resize handle.`)
+    return handle
   }
 
   /** The `inline-size` in px from the inline style. It is not scaled by the test container. */
@@ -125,11 +167,7 @@ export class HeaderCellHarness extends ComponentHarness {
 
   /** Drags the resize handle by `dx` CSS px: pointerdown, pointermove, pointerup. */
   async resizeBy(dx: number): Promise<void> {
-    const id = (await this.self.attribute('data-column-id')) ?? ''
-    const handle = gridElement(this._scope).querySelector<HTMLElement>(
-      `${columnSelector('columnheader', id)} [role="separator"]`,
-    )
-    if (handle === null) throw new Error(`${PREFIX} the header "${id}" has no resize handle.`)
+    const handle = await this.#handle()
     const box = handle.getBoundingClientRect()
     const x = Math.round(box.left + box.width / 2)
     const init: PointerEventInit = {
@@ -209,25 +247,62 @@ export class CellHarness extends ComponentHarness {
     return value === 'current' || value === 'match' ? value : null
   }
 
+  /** The `aria-level` of the row of the cell, in a treegrid (contract section 7). */
+  async level(): Promise<number> {
+    return Number(await this.#row.attribute('aria-level'))
+  }
+
+  /** True when the row of the cell has `aria-expanded=true`: an open group or tree row. */
+  async isExpanded(): Promise<boolean> {
+    return (await this.#row.attribute('aria-expanded')) === 'true'
+  }
+
+  /** Clicks the expand or collapse button in the cell (the first cell of a group row). */
+  async toggleGroup(): Promise<void> {
+    const button = (await this.#element()).querySelector<HTMLElement>('button')
+    if (button === null) throw new Error(`${PREFIX} the cell has no expand button.`)
+    button.click()
+    await this.self.waitFor('visible')
+  }
+
   async click(): Promise<void> {
     await this.self.click()
+  }
+
+  /**
+   * Presses a key on this cell, also when it is not the tab stop. Without modifiers it uses the
+   * driver's own key press. With modifiers it sends `keydown` and `keyup` events.
+   */
+  async press(key: string, modifiers?: Modifiers): Promise<void> {
+    if (modifiers === undefined) {
+      await this.self.press(key)
+      return
+    }
+    sendKey(await this.#element(), key, modifiers)
+    await this.self.waitFor('visible')
   }
 
   /** Two clicks, then a `dblclick` event, as a browser sends them. */
   async doubleClick(): Promise<void> {
     await this.self.click()
     await this.self.click()
-    const found = await this.#locate()
-    const element =
-      found &&
-      gridElement(this._scope).querySelector(
-        `.lt-body [role="row"][aria-rowindex="${found.rowAria}"] ${columnSelector('gridcell', found.columnId)}`,
-      )
-    if (!element) throw new Error(`${PREFIX} the cell is not rendered.`)
+    const element = await this.#element()
     element.dispatchEvent(
       new MouseEvent('dblclick', { bubbles: true, cancelable: true, composed: true, detail: 2 }),
     )
     await this.self.waitFor('visible')
+  }
+
+  /** The cell element, for the in-page actions. */
+  async #element(): Promise<Element> {
+    const found = await this.#locate()
+    const element =
+      found &&
+      gridElement(this._scope).querySelector(
+        `.lt-body [role="row"][aria-rowindex="${found.rowAria}"] > [data-column-id="${CSS.escape(found.columnId)}"]`,
+      )
+    if (!element) throw new Error(`${PREFIX} the cell is not rendered.`)
+    return element
   }
 }
 
@@ -259,7 +334,7 @@ export class GridHarness extends ComponentHarness {
   /** The number of data rows: `aria-rowcount` minus the header rows and the total row. */
   async rowCount(): Promise<number> {
     const count = Number(await this.self.attribute('aria-rowcount'))
-    return count - (await this.#headerRowCount()) - (await this.#footerRowCount())
+    return count - (await this.headerRowCount()) - (await this.#footerRowCount())
   }
 
   async columnCount(): Promise<number> {
@@ -270,6 +345,52 @@ export class GridHarness extends ComponentHarness {
   async renderedRowIndexes(): Promise<number[]> {
     const indexes = await this.#bodyRows().map(row => row.attribute('aria-rowindex'))
     return indexes.map(Number).sort((a, b) => a - b)
+  }
+
+  /** The number of header rows: the group header rows and the leaf header row. */
+  headerRowCount(): Promise<number> {
+    return createQuery(this._env, this.#rowGroup(0), role('row')).count()
+  }
+
+  /** The `data-column-id` of each leaf column header (the last header row), in DOM order. */
+  async columnIds(): Promise<string[]> {
+    const leafRow = nth(role('row'), (await this.headerRowCount()) - 1)
+    const headers = createQuery(this._env, [...this.#rowGroup(0), leafRow], role('columnheader'))
+    return headers.map(async header => (await header.attribute('data-column-id')) ?? '')
+  }
+
+  /** The number of rendered body cells. The grid renders only the rows and columns in view. */
+  async renderedCellCount(): Promise<number> {
+    const counts = CELL_ROLES.map(kind =>
+      createQuery(this._env, this.#rowGroup(1), role(kind)).count(),
+    )
+    return (await Promise.all(counts)).reduce((sum, count) => sum + count, 0)
+  }
+
+  /** The number of elements in the grid with `tabindex=0`. A grid has one tab stop. */
+  async tabStopCount(): Promise<number> {
+    return gridElement(this._scope).querySelectorAll('[tabindex="0"]').length
+  }
+
+  /** The height in CSS px of a rendered row (`offsetHeight`, not scaled by a transform). */
+  async rowHeight(rowIndex: number): Promise<number> {
+    return (await this.#rowElement(rowIndex)).offsetHeight
+  }
+
+  /** The `translateY` in px of a rendered row: its place in the body, set by the virtualizer. */
+  async rowOffset(rowIndex: number): Promise<number> {
+    const style = (await this.#rowElement(rowIndex)).getAttribute('style') ?? ''
+    return Number.parseFloat(/translateY\(([-\d.]+)px\)/.exec(style)?.[1] ?? 'NaN')
+  }
+
+  /** Clicks the select checkbox (`role=checkbox`) in a rendered row. */
+  async toggleRowSelection(rowIndex: number): Promise<void> {
+    const rowAria = rowIndex + (await this.headerRowCount()) + 1
+    const rows = await this.#bodyRows().map(row => row.attribute('aria-rowindex'))
+    const index = rows.indexOf(String(rowAria))
+    if (index === -1) throw new Error(`${PREFIX} row ${rowIndex} is not rendered.`)
+    const rowScope = [...this.#rowGroup(1), nth(role('row'), index)]
+    await createQuery(this._env, rowScope, role('checkbox')).click()
   }
 
   /** All column headers, also group headers, in DOM order (header rows from top to bottom). */
@@ -292,7 +413,7 @@ export class GridHarness extends ComponentHarness {
     return new CellHarness(this._env, this._scope, async () => {
       const id = await this.#columnId(column)
       if (id === undefined) return undefined
-      const rowAria = rowIndex + (await this.#headerRowCount()) + 1
+      const rowAria = rowIndex + (await this.headerRowCount()) + 1
       return this.#findCell(async cell => (await cell.attribute('data-column-id')) === id, rowAria)
     })
   }
@@ -301,7 +422,7 @@ export class GridHarness extends ComponentHarness {
   async activeCell(): Promise<CellPosition | null> {
     const found = await this.#findActive()
     if (found === undefined) return null
-    return { rowIndex: found.rowAria - (await this.#headerRowCount()) - 1, column: found.columnId }
+    return { rowIndex: found.rowAria - (await this.headerRowCount()) - 1, column: found.columnId }
   }
 
   /**
@@ -327,7 +448,7 @@ export class GridHarness extends ComponentHarness {
     const ratio = realRange >= virtualRange || realRange <= 0 ? 1 : virtualRange / realRange
     scroller.scrollTop = (rowIndex * rowHeight) / ratio
 
-    const rowAria = rowIndex + (await this.#headerRowCount()) + 1
+    const rowAria = rowIndex + (await this.headerRowCount()) + 1
     const timeout = timeoutFor(options?.timeout)
     const deadline = Date.now() + timeout
     do {
@@ -352,7 +473,7 @@ export class GridHarness extends ComponentHarness {
       return
     }
     const active = gridElement(this._scope).querySelector<HTMLElement>(
-      '[role="gridcell"][tabindex="0"]',
+      ':is([role="gridcell"], [role="rowheader"])[tabindex="0"]',
     )
     if (active === null) throw new Error(`${PREFIX} the grid has no active cell.`)
     active.focus()
@@ -370,16 +491,21 @@ export class GridHarness extends ComponentHarness {
     await this.self.waitFor('visible')
   }
 
+  async #rowElement(rowIndex: number): Promise<HTMLElement> {
+    const rowAria = rowIndex + (await this.headerRowCount()) + 1
+    const row = gridElement(this._scope).querySelector<HTMLElement>(
+      `.lt-body [role="row"][aria-rowindex="${rowAria}"]`,
+    )
+    if (row === null) throw new Error(`${PREFIX} row ${rowIndex} is not rendered.`)
+    return row
+  }
+
   #rowGroup(index: number): Selector[] {
     return [...this._scope, nth(role('rowgroup'), index)]
   }
 
   #bodyRows(): Query {
     return createQuery(this._env, this.#rowGroup(1), role('row'))
-  }
-
-  #headerRowCount(): Promise<number> {
-    return createQuery(this._env, this.#rowGroup(0), role('row')).count()
   }
 
   /** The rows of the third rowgroup (the grand total row), or 0 when it is not there. */
@@ -413,12 +539,11 @@ export class GridHarness extends ComponentHarness {
     for (const [index, row] of rows.entries()) {
       const aria = Number(await row.attribute('aria-rowindex'))
       if (rowAria !== undefined && aria !== rowAria) continue
-      const cells = createQuery(
-        this._env,
-        [...this.#rowGroup(1), nth(role('row'), index)],
-        role('gridcell'),
+      // The row number cells are row headers (contract section 11).
+      const cells = CELL_ROLES.map(kind =>
+        createQuery(this._env, [...this.#rowGroup(1), nth(role('row'), index)], role(kind)),
       )
-      for (const cell of await cells.all()) {
+      for (const cell of (await Promise.all(cells.map(query => query.all()))).flat()) {
         if (await match(cell)) {
           return {
             row,

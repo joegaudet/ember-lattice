@@ -109,14 +109,65 @@ The gem follows the reference evaluator in `packages/protocol/src/evaluate.ts`:
 - A date-time column comes back as `2020-01-01T10:00:00.000Z`, not as the text that was stored.
 - MySQL is not tested.
 
-## Tests
+## Collaboration (the op log server)
+
+`Lattice::Grid::Collab` is a port of the Node collab server in `packages/server/src/collab`
+([ADR 0016](../../docs/adr/0016-collaboration.md)). It has the same wire format, limits,
+conflict rules, tombstones, snapshots, history and presence. Load it on its own:
+
+```ruby
+require "lattice/grid/collab"
+
+server = Lattice::Grid::Collab::DocServer.new(
+  store: Lattice::Grid::Collab::MemoryStore.new,
+  engine: -> { Lattice::Grid::Collab::IronCalc.new }
+)
+server.create("d1", { "sheets" => [{ "id" => "s1", "name" => "Sheet1", "rows" => ["r1"], "cols" => ["c1"], "cells" => [] }] })
+```
+
+For Action Cable, `require "lattice/grid/collab/channel"` and set
+`Lattice::Grid::Collab::Channel.collab_server = server`. To use your own
+`ApplicationCable::Channel`, include `Lattice::Grid::Collab::ChannelHandler` and define
+`collab_server`. Authenticate the connection before it subscribes: the server trusts the client
+ID of the join.
+
+The formula engine is the IronCalc WASI module of [ADR 0007](../../docs/adr/0007-server-formula-runtime.md)
+and [ADR 0020](../../docs/adr/0020-ironcalc-wasi-module.md). It needs the `wasmtime` gem (add
+`gem "wasmtime"` to your Gemfile). The gem ships the module in `wasm/ironcalc_wasi.wasm`. Set
+`LATTICE_IRONCALC_WASM` or `Lattice::Grid::Collab::WasmBook.path` to use another file. The engine
+keeps the workbook between submits and applies each submit with one `ic_apply_batch` call: about
+5 ms to 20 ms for each submit at 10,000 cells.
+
+Action Cable can run two messages of one connection on two threads, in a different order. The
+channel runs its messages one at a time, and it holds the messages that arrive before the first
+join until that join is done.
+
+`spec/fixtures/collab/collab.json` holds client message sequences and the outputs of the Node
+server. The cross spec checks that the Ruby server gives the same outputs. Make the file again
+after a change to the Node server:
 
 ```sh
+volta run --node 24.11.1 node ruby/lattice-grid/spec/fixtures/collab/generate.mjs   # from the repo root
+```
+
+## Tests
+
+The collab specs need the IronCalc module. Build it first; the specs find it in `target/`:
+
+```sh
+(cd ../../wasm/ironcalc-wasi && cargo build --release --target wasm32-wasip1)
 bundle config set --local path vendor/bundle
 bundle install
 bundle exec rspec
 LATTICE_PG=1 bundle exec rspec   # Postgres too; PGHOST and PGUSER select the server
 bundle exec rubocop
+```
+
+`gem build` needs the module in the gem. Copy it there first, as CI does:
+
+```sh
+mkdir -p wasm && cp ../../wasm/ironcalc-wasi/target/wasm32-wasip1/release/ironcalc_wasi.wasm wasm/
+gem build lattice-grid.gemspec
 ```
 
 The conformance spec runs every case in `packages/protocol/conformance/cases.v1.json`. The

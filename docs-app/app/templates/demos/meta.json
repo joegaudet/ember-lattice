@@ -1,0 +1,3 @@
+{
+  "order": ["every-collection", "million-rows", "feed", "collab-sheet", "kanban", "custom-editors"]
+}
