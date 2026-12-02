@@ -51,9 +51,29 @@ Switchyard, because the Grid works with no editing.
 
 ## Consequences
 
-- The editor does not follow the cell when the grid scrolls during an edit (a shortcut in
-  `placeEditor`).
 - Ctrl+A selects all cells when the table has the cell selection feature. Without it, Ctrl+A
   selects all rows, as before (contract section 3).
 - A copy of many ranges puts them one after the other. Spreadsheets refuse such a copy.
-- Full-row edit and popup edit are not done.
+
+## Amendment 1 (2026-12-02): row edit, popup edit, scroll and server rows
+
+- The editor follows its cell on each scroll. Out of the view, it is clipped, not hidden, so the
+  control keeps the focus. The edited row stays held (ADR 0002, amendment 1).
+- Popup edit is a column option, `editMode: 'popup'`. The Grid puts the same editor under the cell.
+  It does not use the Formwright callout: the callout anchors to the value that the Formwright
+  field shows, and in the Grid the cell shows the value.
+- Full-row edit is `new EditController({ rowEdit: true })`. The row editor has the Formwright
+  control of each editable column, over its cell. It does not use Formwright `Form @inline`: that
+  mode shows each value and opens one field on a click, but a row edit opens all fields with one
+  key. The controller validates all fields, and saves the changed values as one undo step.
+- With `@rowModel`, the Grid owns one range. A paste into rows that are not loaded is refused.
+- The live region of the Grid announces the results of `@editing` (`message`). The editing
+  package does not use `SwitchyardAnnouncer`: the edit machine changes with each edit, and a paste
+  does not use a machine.
+
+## Remaining work
+
+- The fill handle does not work with `@rowModel`. Shift+click does not extend a grid range.
+- A row edit has fields only for the columns in the column range. A field out of the view is not
+  clipped.
+- A row edit does not save when the focus leaves the row editor.

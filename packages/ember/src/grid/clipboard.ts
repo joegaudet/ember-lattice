@@ -20,3 +20,15 @@ export const inRange = (range: GridRange, row: number, col: number) =>
   row <= range.maxRowIndex &&
   col >= range.minColumnIndex &&
   col <= range.maxColumnIndex
+
+/** The number of rows in a TSV text: line ends outside quotes; a last line end adds no row. */
+export function tsvRowCount(text: string): number {
+  let rows = 1
+  let quoted = false
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (c === '"') quoted = !quoted
+    else if (c === '\n' && !quoted && i < text.length - 1) rows++
+  }
+  return text === '' ? 0 : rows
+}

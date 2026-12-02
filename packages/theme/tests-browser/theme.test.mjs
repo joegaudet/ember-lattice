@@ -120,8 +120,19 @@ test('all rules are in @layer lattice, and all selectors have zero specificity',
   const rules = css.replace(/@keyframes [\w-]+ \{[\s\S]*?\n {2}\}/g, '')
   const selectors = [...rules.matchAll(/^\s*([^@\s{}][^{}]*?)\s*\{/gm)].map(m => m[1])
   assert.ok(selectors.length > 20)
+  // Split each list on the commas at depth 0 only: :where() can hold :not() or :is().
+  const split = list => {
+    const parts = ['']
+    let depth = 0
+    for (const ch of list) {
+      depth += ch === '(' ? 1 : ch === ')' ? -1 : 0
+      if (ch === ',' && depth === 0) parts.push('')
+      else parts[parts.length - 1] += ch
+    }
+    return parts
+  }
   for (const list of selectors)
-    for (const sel of list.split(/,\s*(?![^()]*\))/)) assert.match(sel.trim(), /^:where\(/, sel)
+    for (const sel of split(list)) assert.match(sel.trim(), /^:where\(/, sel)
 })
 
 describe('density', () => {

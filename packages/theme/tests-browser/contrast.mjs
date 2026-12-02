@@ -18,3 +18,18 @@ export const contrast = (page, fg, bg) =>
     },
     [fg, bg],
   )
+
+// The color of a translucent CSS color on top of another color, as an rgb() string.
+export const composite = (page, top, bottom) =>
+  page.evaluate(
+    ([top, bottom]) => {
+      const ctx = document.createElement('canvas').getContext('2d')
+      ctx.fillStyle = bottom
+      ctx.fillRect(0, 0, 1, 1)
+      ctx.fillStyle = top
+      ctx.fillRect(0, 0, 1, 1)
+      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
+      return `rgb(${r}, ${g}, ${b})`
+    },
+    [top, bottom],
+  )

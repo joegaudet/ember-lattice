@@ -2,6 +2,7 @@
 // structural types, so it works with a table of any features and any row type.
 import is from '@sindresorhus/is'
 import type { CellData, RowData, TableFeatures } from '@ember-lattice/core'
+import type { GridColumn } from '@ember-lattice/ember'
 
 /** The filter UI of a column. */
 export type FilterKind = 'text' | 'number' | 'date' | 'set'
@@ -85,3 +86,10 @@ export const headerText = (column: UiColumn): string =>
 /** The filter kind of a column. */
 export const filterKind = (column: UiColumn): FilterKind =>
   column.columnDef.meta?.latticeUi?.filter ?? 'text'
+
+const isUiColumn = (column: GridColumn): column is GridColumn & UiColumn =>
+  'columns' in column && is.array(column.columns)
+
+/** The column of a Grid slot as a UI column: an engine column has all of it. */
+export const asUiColumn = (column: GridColumn): UiColumn | undefined =>
+  isUiColumn(column) ? column : undefined

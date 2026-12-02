@@ -30,12 +30,13 @@ value back.
 
 Put these in `columnDef.meta.lattice`. A column with no `editor` does not edit.
 
-| Key       | Type                         | Meaning                                                                 |
-| --------- | ---------------------------- | ----------------------------------------------------------------------- |
-| `editor`  | control name or component    | A Formwright control (`input`, `number`, `date`, `select`, `checkbox`). |
-| `schema`  | Standard Schema or validator | Validates each value: a typed value, a paste and a fill.                |
-| `parse`   | `(text: string) => unknown`  | Makes a value from a typed key or a pasted text. Default: the text.     |
-| `options` | `readonly unknown[]`         | The options of a `select` editor.                                       |
+| Key        | Type                         | Meaning                                                                 |
+| ---------- | ---------------------------- | ----------------------------------------------------------------------- |
+| `editor`   | control name or component    | A Formwright control (`input`, `number`, `date`, `select`, `checkbox`). |
+| `schema`   | Standard Schema or validator | Validates each value: a typed value, a paste and a fill.                |
+| `parse`    | `(text: string) => unknown`  | Makes a value from a typed key or a pasted text. Default: the text.     |
+| `options`  | `readonly unknown[]`         | The options of a `select` editor.                                       |
+| `editMode` | `'cell' \| 'popup'`          | `popup`: the editor opens under the cell. Default: `cell`.              |
 
 Any component with the Formwright `ControlSignature` is an editor. Put `@id` on its focusable
 element and call `@onChange(value)`.
@@ -58,6 +59,17 @@ element and call `@onChange(value)`.
 A press on a cell selects it. Shift and a press extend the range. Ctrl and a press add a range.
 A press on another cell while the editor is open saves the edit.
 
+## Full-row edit
+
+Give `rowEdit: true`. Enter or F2 opens one Formwright control over each editable cell of the
+row. The field of the active cell gets the focus.
+
+- Tab and Shift+Tab move between the fields.
+- Enter validates all fields. When all values are valid, it saves the changed values as one undo
+  step, and the active cell moves down. When a value is not valid, the row stays open, and each
+  error shows with its column name.
+- Escape cancels all fields.
+
 ## Saves
 
 - Each edit runs an edit machine (Switchyard): `viewing`, `editing`, `validating`, `saving`,
@@ -66,6 +78,10 @@ A press on another cell while the editor is open saves the edit.
   rolls back, `lastError` has the message, and the edit has no undo step.
 - A paste, a cut and a fill are one undo step each. A value that the column schema refuses is
   not written.
+- `message` has the last result: `Saved Name`, `The save of Name failed: …`, or
+  `Pasted 3 cells. 1 value was refused.` The grid live region (`role="status"`) reads it.
+- The editor follows its cell when the grid scrolls. When the cell is out of the view, the editor
+  is clipped, and its control keeps the focus.
 
 ## Batch edit
 
@@ -80,6 +96,6 @@ It reads the table, so a template that calls it renders again when the ranges ch
 
 ## Not done yet
 
-- Full-row edit (a Formwright `Form @inline` over the row) and popup edit (a callout).
 - The `enum` (real-enums) and `money` editors.
-- An announcement of a saved or failed edit through `SwitchyardAnnouncer`.
+- The fill handle with a `@rowModel`.
+- A row edit that saves when the focus leaves the row.

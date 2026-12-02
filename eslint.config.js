@@ -16,6 +16,8 @@ const emberFiles = [
   'packages/ui/**',
   'packages/charts/**',
   'packages/sheet/**',
+  'packages/collab/**',
+  'docs-app/**',
   'test-app/**',
 ]
 
@@ -31,6 +33,8 @@ export default tseslint.config(
       'ruby/**',
       '.upstream/**',
       'test-app/config/**',
+      'docs-app/config/**',
+      'docs-app/tmp/**',
       'test-app/tmp/**',
       '**/*.cjs',
     ],

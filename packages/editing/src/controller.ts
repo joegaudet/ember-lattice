@@ -2,9 +2,11 @@
 // machine, validation through the column schema, the optimistic save, batch staging and undo.
 // The grid owns the keys, the focus, the overlay and the range geometry.
 import { tracked } from '@glimmer/tracking'
+import is from '@sindresorhus/is'
 import { runValidator } from '@ember-formwright/ember'
 import type { GridColumn, GridRow } from '@ember-lattice/ember'
 import CellEditor from './cell-editor.gts'
+import RowEditor from './row-editor.gts'
 import { EditMachine, EditState } from './machine.ts'
 import { fillSeries } from './series.ts'
 import { parseTsv } from './tsv.ts'
@@ -38,6 +40,8 @@ export interface EditControllerOptions {
   mutate?: (ops: UpdateOp[]) => Promise<UpdateResult>
   /** Stage the edits (`data-dirty`) until `commitAll()`. Default: false, each edit saves. */
   batch?: boolean
+  /** Full-row edit: Enter opens an editor for each editable column of the row. Default: false. */
+  rowEdit?: boolean
 }
 
 /** One cell write: the value before and after, so the inverse is the same change backwards. */
@@ -56,11 +60,16 @@ interface Pending {
 
 const keyOf = (rowId: string, columnId: string) => `${rowId}\u0000${columnId}`
 const metaOf = (column: GridColumn) => column.columnDef.meta?.lattice
+const headerOf = (column: GridColumn) => {
+  const header = column.columnDef.header
+  return is.string(header) ? header : column.id
+}
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
 /** Give it to `LatticeGrid` as `@editing`: it fits the grid `GridEditing` interface. */
 export class EditController {
   readonly Editor = CellEditor
+  readonly RowEditor = RowEditor
 
   @tracked active: EditCell | null = null
   @tracked draft: unknown = undefined
@@ -68,6 +77,13 @@ export class EditController {
   @tracked errors: readonly string[] = []
   /** The message of the last failed save, or null. */
   @tracked lastError: string | null = null
+  /** The last result for the grid live region: a save, a failed save, a paste. */
+  @tracked message = ''
+  /** The row in a full-row edit, or null. */
+  @tracked activeRow: GridRow | null = null
+  /** The values of a full-row edit, by column ID. Each change replaces the object. */
+  @tracked rowDraft: Readonly<Record<string, unknown>> = {}
+  private rowColumns: GridColumn[] = []
   /** The values that are staged or in a save, by cell. Each change replaces the map. */
   @tracked private pending: ReadonlyMap<string, Pending> = new Map()
 
@@ -81,6 +97,10 @@ export class EditController {
 
   get batch() {
     return this.options.batch ?? false
+  }
+
+  get mode(): 'cell' | 'row' {
+    return this.options.rowEdit ? 'row' : 'cell'
   }
 
   /** The number of staged values (batch edit). */
@@ -109,15 +129,20 @@ export class EditController {
 
   begin(cell: EditCell, text?: string) {
     if (!this.canEdit(cell)) return
+    this.newMachine().begin()
+    this.errors = []
+    this.draft = text === undefined ? this.valueOf(cell) : this.parse(cell, text)
+    this.active = cell
+  }
+
+  /** A new machine for each edit: a save in flight does not block the next edit. */
+  private newMachine() {
     const machine = new EditMachine()
     machine.subscribe(m => {
       if (this.machine === m && m.state.value !== this.state) this.state = m.state.value
     })
     this.machine = machine
-    machine.begin()
-    this.errors = []
-    this.draft = text === undefined ? this.valueOf(cell) : this.parse(cell, text)
-    this.active = cell
+    return machine
   }
 
   setDraft = (value: unknown) => {
@@ -127,7 +152,62 @@ export class EditController {
   cancel() {
     if (this.machine.can.cancel) this.machine.cancel()
     this.active = null
+    this.activeRow = null
     this.errors = []
+  }
+
+  /** Opens a full-row edit over the columns that it can edit. */
+  beginRow(row: GridRow, columns: ReadonlyArray<GridColumn>) {
+    this.rowColumns = columns.filter(column => this.canEdit({ row, column }))
+    if (this.rowColumns.length === 0) return
+    this.newMachine().begin()
+    this.errors = []
+    this.rowDraft = Object.fromEntries(
+      this.rowColumns.map(column => [column.id, this.valueOf({ row, column })]),
+    )
+    this.activeRow = row
+  }
+
+  setRowValue = (columnId: string, value: unknown) => {
+    this.rowDraft = { ...this.rowDraft, [columnId]: value }
+  }
+
+  /** Validates every field, then saves the changed values as one undo step. */
+  async commitRow(): Promise<boolean> {
+    const row = this.activeRow
+    if (!row) return true
+    const machine = this.machine
+    const draft = this.rowDraft
+    const cells = this.rowColumns.map(column => ({ row, column }))
+    machine.validate()
+    const results = await Promise.all(cells.map(c => this.validate(c, draft[c.column.id])))
+    // A cancel or a new edit while the validation ran: this edit is over.
+    if (machine !== this.machine || this.activeRow !== row) return false
+    const errors = results.flatMap((list, i) =>
+      list.map(error => `${headerOf(cells[i]!.column)}: ${error}`),
+    )
+    if (errors.length > 0) {
+      this.errors = errors
+      machine.invalid()
+      return false
+    }
+    machine.save()
+    this.activeRow = null
+    const changes = cells
+      .map(cell => ({ cell, before: this.valueOf(cell), after: draft[cell.column.id] }))
+      .filter(change => !Object.is(change.before, change.after))
+    if (changes.length === 0) {
+      machine.resolve()
+      return true
+    }
+    this.stack.push(changes)
+    void this.apply(changes, 'after').then(saved => {
+      if (saved) machine.resolve()
+      else machine.reject()
+      if (this.batch) return
+      this.message = saved ? 'Saved the row' : `The save of the row failed: ${this.lastError}`
+    })
+    return true
   }
 
   async commit(): Promise<boolean> {
@@ -153,9 +233,12 @@ export class EditController {
     }
     const op = [change]
     this.stack.push(op)
+    const name = headerOf(cell.column)
     void this.apply(op, 'after').then(saved => {
       if (saved) machine.resolve()
       else machine.reject()
+      if (this.batch) return
+      this.message = saved ? `Saved ${name}` : `The save of ${name} failed: ${this.lastError}`
     })
     return true
   }
@@ -187,7 +270,11 @@ export class EditController {
         }
       }),
     )
-    await this.write(changes)
+    const written = await this.write(changes)
+    const refused = changes.length - written
+    this.message =
+      `Pasted ${written} ${written === 1 ? 'cell' : 'cells'}.` +
+      (refused > 0 ? ` ${refused} ${refused === 1 ? 'value was' : 'values were'} refused.` : '')
   }
 
   async fill(lines: ReadonlyArray<{ source: EditCell[]; target: EditCell[] }>) {
@@ -224,14 +311,15 @@ export class EditController {
     this.drop([...this.pending.values()].filter(p => p.staged))
   }
 
-  /** Many changes as one undo step. */
-  private async write(all: Change[]) {
+  /** Many changes as one undo step. It gives the number of values that the schema let through. */
+  private async write(all: Change[]): Promise<number> {
     // The same path as a cell edit: a value that the column schema refuses is not written.
     const errors = await Promise.all(all.map(c => this.validate(c.cell, c.after)))
     const changes = all.filter((_, i) => errors[i]?.length === 0)
-    if (changes.length === 0) return
+    if (changes.length === 0) return 0
     this.stack.push(changes)
     await this.apply(changes, 'after')
+    return changes.length
   }
 
   /** Writes one side of the changes: staged in a batch, else an optimistic save. */

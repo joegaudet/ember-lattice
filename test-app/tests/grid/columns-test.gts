@@ -132,7 +132,11 @@ module('Grid | columns', function (hooks) {
         .hasAttribute('data-pinned', 'start')
         .hasAria('colindex', '2')
       await scrollTo(SCROLLER, sign * 1500, 0)
-      const box = rectOf(find(SCROLLER)!)
+      const scroller = find(SCROLLER) as HTMLElement
+      const box = rectOf(scroller)
+      // Sticky cells hold to the scrollport. A classic vertical scrollbar is on the inline end
+      // in LTR and on the left in RTL, so the scrollport ends that far inside the border box.
+      const bar = ((scroller.offsetWidth - scroller.clientWidth) * box.width) / scroller.offsetWidth
       for (const row of [find('.lt-header-row')!, find('.lt-row[aria-rowindex="5"]')!]) {
         const first = rectOf(row.querySelector('[aria-colindex="1"]')!)
         const second = rectOf(row.querySelector('[aria-colindex="2"]')!)
@@ -140,11 +144,16 @@ module('Grid | columns', function (hooks) {
         if (dir === 'ltr') {
           near(assert, first.left, box.left, 'pinned column 1 is at the inline-start edge')
           near(assert, second.left, first.right, 'pinned column 2 is next to column 1')
-          near(assert, last.right, box.right, 'the end-pinned column is at the inline-end edge')
+          near(
+            assert,
+            last.right,
+            box.right - bar,
+            'the end-pinned column is at the inline-end edge',
+          )
         } else {
           near(assert, first.right, box.right, 'pinned column 1 is at the inline-start edge')
           near(assert, second.right, first.left, 'pinned column 2 is next to column 1')
-          near(assert, last.left, box.left, 'the end-pinned column is at the inline-end edge')
+          near(assert, last.left, box.left + bar, 'the end-pinned column is at the inline-end edge')
         }
       }
       const middle = colIndexes(find('.lt-row[aria-rowindex="5"]')!)

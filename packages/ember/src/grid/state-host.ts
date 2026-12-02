@@ -21,6 +21,7 @@ export interface GridHostState {
 export interface GridStateTarget {
   readState(): Required<GridHostState>
   applyState(state: GridHostState): void
+  scrollToCell(rowId: string, columnId: string): boolean
 }
 
 /** The state of a grid that has not rendered, or that the user did not change. */
@@ -40,6 +41,14 @@ export class GridStateHandle {
   apply(state: GridHostState): void {
     if (this.grid) this.grid.applyState(state)
     else this.pending = { ...this.pending, ...state }
+  }
+
+  /**
+   * Makes a cell the active cell and scrolls it into view. The focus does not move. False: the
+   * grid has not rendered, or it has no such row (with a row model: no loaded row) or column.
+   */
+  scrollToCell(rowId: string, columnId: string): boolean {
+    return this.grid?.scrollToCell(rowId, columnId) ?? false
   }
 
   subscribe(listener: () => void): () => void {

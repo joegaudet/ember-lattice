@@ -4,9 +4,14 @@ export { CellState, CellStateStore } from './grid/cell-state.ts'
 export type {
   GridCell,
   GridColumn,
+  GridContextMenuApi,
+  GridContextTarget,
+  GridFind,
   GridEditCell,
   GridEditing,
   GridEditorSignature,
+  GridRowEditorField,
+  GridRowEditorSignature,
   GridRange,
   GridGroupInfo,
   GridRowModel,
@@ -16,6 +21,7 @@ export type {
   GridTable,
   LatticeCellSignature,
   LatticeColumnMeta,
+  LatticeHeaderSignature,
   PinSide,
 } from './grid/types.ts'
 export { GridStateHandle } from './grid/state-host.ts'

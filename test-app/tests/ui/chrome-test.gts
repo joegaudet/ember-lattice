@@ -5,17 +5,17 @@ import { click, fillIn, find, render, settled, triggerKeyEvent } from '@ember/te
 import { FindBar, FindModel, SideBar, StatusBar, Toolbar } from '@ember-lattice/ui'
 import ListStyles from 'test-app/list/list-styles'
 import { makeOrders } from 'test-app/ui/fixtures'
-import UiStyles from 'test-app/ui/ui-styles'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+import { setupPageSurface } from './page-surface.ts'
 
 module('UI | side bar', function (hooks) {
   setupRenderingTest(hooks)
+  setupPageSurface(hooks)
 
   test('the tabs open the columns panel and the filters panel', async function (assert) {
     const table = makeOrders(5)
     await render(
       <template>
-        <UiStyles />
         <ListStyles />
         <SideBar @table={{table}} />
       </template>,
@@ -36,12 +36,12 @@ module('UI | side bar', function (hooks) {
 
 module('UI | status bar', function (hooks) {
   setupRenderingTest(hooks)
+  setupPageSurface(hooks)
 
   test('it counts the total, filtered and selected rows, and yields a slot', async function (assert) {
     const table = makeOrders(20)
     await render(
       <template>
-        <UiStyles />
         <StatusBar @table={{table}}><span class="agg">Sum: 5</span></StatusBar>
       </template>,
     )
@@ -58,13 +58,13 @@ module('UI | status bar', function (hooks) {
 
 module('UI | toolbar', function (hooks) {
   setupRenderingTest(hooks)
+  setupPageSurface(hooks)
 
   test('a toolbar with the quick filter, the density switch and an export slot', async function (assert) {
     const table = makeOrders(20)
     const grid = () => document.querySelector<HTMLElement>('#ember-testing .lt-grid-root')
     await render(
       <template>
-        <UiStyles />
         <div class="lt-grid-root"><div class="lt-grid" data-lt-density="normal"></div></div>
         <Toolbar @table={{table}} @grid={{grid}}>
           <:export><button type="button">Export CSV</button></:export>
@@ -83,6 +83,7 @@ module('UI | toolbar', function (hooks) {
 
 module('UI | find', function (hooks) {
   setupRenderingTest(hooks)
+  setupPageSurface(hooks)
 
   test('the find model searches the cell text, with next and previous', function (assert) {
     const table = makeOrders(20)
@@ -106,7 +107,7 @@ module('UI | find', function (hooks) {
   test('the find bar shows the count, and Enter goes to the next match', async function (assert) {
     const table = makeOrders(20)
     const model = new FindModel(table)
-    await render(<template><UiStyles /><FindBar @model={{model}} /></template>)
+    await render(<template><FindBar @model={{model}} /></template>)
     assert.dom('[role="search"]').exists()
     await fillIn('input[aria-label="Find"]', 'lima')
     assert.dom('[role="status"]').hasText('1 of 5')

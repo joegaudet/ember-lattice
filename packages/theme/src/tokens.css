@@ -1,7 +1,17 @@
 /* Lattice grid tokens on top of the Joinery tokens. See docs/m2-grid-contract.md section 4. */
 @layer lattice {
-  /* One rule for the grid and the list, so both have the same tokens. */
-  :where(.lt-grid, .lt-list-root) {
+  /*
+   * One rule for the grid, the list and the board, so all have the same tokens. The grid root
+   * holds the overlay (the editor), outside .lt-grid. A list in a board lane takes the tokens of
+   * the board, so a token that the app sets on .lt-board reaches the lanes.
+   */
+  :where(
+    .lt-grid-root,
+    .lt-grid,
+    .lt-list-root:not(.lt-board .lt-list-root),
+    .lt-board,
+    .lt-chart
+  ) {
     --lt-row-height: 32px;
     --lt-header-height: var(--lt-row-height);
     --lt-cell-padding-inline: 0.5rem;
@@ -19,13 +29,27 @@
     --lt-focus-ring: color-mix(in oklch, var(--ring), var(--foreground) 35%);
     --lt-pinned-shadow:
       0 0 0 1px var(--lt-border-color), 0 0 8px 0 color-mix(in oklch, black 22%, transparent);
-    --lt-range-bg: color-mix(in oklch, var(--primary) 8%, transparent);
+    --lt-range-bg: color-mix(in oklch, var(--primary) 12%, transparent);
     --lt-range-border: var(--primary);
     --lt-resize-handle: var(--primary);
     --lt-skeleton-bg: color-mix(in oklch, var(--muted), var(--foreground) 10%);
     /* --destructive alone can be near 4.5:1. A little --foreground keeps the text 4.5:1 or more. */
     --lt-failed-fg: color-mix(in oklch, var(--destructive), var(--foreground) 25%);
     --lt-indent: 1rem;
+    /* Editing (contract section 8). The dirty mark and the fill handle are 3:1 graphics. */
+    --lt-dirty-mark: var(--lt-range-border);
+    --lt-fill-handle: var(--lt-range-border);
+    --lt-find-match-bg: color-mix(in oklch, var(--primary) 18%, transparent);
+    /*
+     * Chart series. The Joinery chart colors can be near the background (zinc --chart-1 on white
+     * is below 2:1). 50% --foreground makes each one 3:1 or more, in light and in dark, also on
+     * a selected row.
+     */
+    --lt-chart-1: color-mix(in oklch, var(--chart-1), var(--foreground) 50%);
+    --lt-chart-2: color-mix(in oklch, var(--chart-2), var(--foreground) 50%);
+    --lt-chart-3: color-mix(in oklch, var(--chart-3), var(--foreground) 50%);
+    --lt-chart-4: color-mix(in oklch, var(--chart-4), var(--foreground) 50%);
+    --lt-chart-5: color-mix(in oklch, var(--chart-5), var(--foreground) 50%);
 
     /* Internal: the line widths that the borders presets set. */
     --_lt-row-line: 1px;

@@ -10,6 +10,8 @@ export interface FindBarSignature {
     model: FindModel
     /** Called when the current match changes, so the app can scroll the grid to it. */
     onCurrentChange?: (match: FindMatch | undefined) => void
+    /** The grid handle (`LatticeGrid.stateHost()`): the grid scrolls to the current match. */
+    grid?: { scrollToCell(rowId: string, columnId: string): boolean }
   }
 }
 
@@ -20,7 +22,9 @@ export class FindBar extends Component<FindBarSignature> {
   }
 
   private changed() {
-    this.args.onCurrentChange?.(this.args.model.current)
+    const current = this.args.model.current
+    if (current) this.args.grid?.scrollToCell(current.rowId, current.columnId)
+    this.args.onCurrentChange?.(current)
   }
 
   onInput = (event: Event) => {

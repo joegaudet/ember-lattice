@@ -24,7 +24,7 @@ import {
   tableFeatures,
 } from '@ember-lattice/core'
 import type { ColumnDef, TableState } from '@ember-lattice/core'
-import { globalFilterFn, latticeFilterFns } from '@ember-lattice/ui'
+import { GridColumnMenu, globalFilterFn, latticeFilterFns } from '@ember-lattice/ui'
 
 export const features = tableFeatures({
   coreReactivityFeature: emberReactivityBindings(),
@@ -120,10 +120,22 @@ export const orderColumns = (): Array<OrderColumnDef> => [
   },
 ]
 
-export function makeOrders(rowCount: number, initialState?: Partial<TableState<typeof features>>) {
+/** Puts the column menu in the header slot of each leaf column. */
+const withHeaderMenus = (columns: ReadonlyArray<OrderColumnDef>): Array<OrderColumnDef> =>
+  columns.map(def =>
+    'columns' in def && def.columns
+      ? { ...def, columns: withHeaderMenus(def.columns) }
+      : { ...def, meta: { ...def.meta, lattice: { header: GridColumnMenu } } },
+  )
+
+export function makeOrders(
+  rowCount: number,
+  initialState?: Partial<TableState<typeof features>>,
+  options: { headerMenus?: boolean } = {},
+) {
   return constructTable({
     features,
-    columns: orderColumns(),
+    columns: options.headerMenus ? withHeaderMenus(orderColumns()) : orderColumns(),
     data: Array.from({ length: rowCount }, (_, i) => order(i)),
     getRowId: (row: Order) => `o${row.id}`,
     globalFilterFn,

@@ -1,0 +1,422 @@
+// The server copy of the sheet model. It applies the same `SheetOp` rules as `Workbook` in
+// `@ember-lattice/sheet` (the convergence test compares the two), and it keeps tombstones: the
+// full row and column order with the deleted IDs, so a late op can find where a deleted row was.
+import { createRefContext, shrinkDeleted } from '@ember-lattice/formula'
+import type {
+  CellChange,
+  CellStyle,
+  CellValue,
+  RangeRef,
+  RefContext,
+  SheetDoc,
+  SheetOp,
+} from '@ember-lattice/formula'
+import type { CollabArea, CollabCell, CollabDoc } from './wire'
+
+interface CellState {
+  value?: CellValue
+  formula?: string
+  computed?: CellValue
+  format?: string
+  style?: CellStyle
+}
+
+/** One axis: the live order, and the full order with the deleted IDs in their old places. */
+class Axis {
+  live: string[]
+  all: string[]
+  dead = new Set<string>()
+  #known: Set<string>
+  constructor(live: string[], all = live) {
+    this.live = [...live]
+    this.all = [...all]
+    this.#known = new Set(this.all)
+    const alive = new Set(live)
+    for (const id of this.all) if (!alive.has(id)) this.dead.add(id)
+  }
+  has(id: string) {
+    return this.#known.has(id) && !this.dead.has(id)
+  }
+  known(id: string) {
+    return this.#known.has(id)
+  }
+  /** The first live ID at or after `id` in the full order, or null for the end. */
+  nextLive(id: string): string | null {
+    const all = this.all
+    for (let i = all.indexOf(id); i < all.length; i++) if (!this.dead.has(all[i]!)) return all[i]!
+    return null
+  }
+  insert(ids: string[], before: string | null) {
+    const at = (list: string[]) => (before === null ? list.length : list.indexOf(before))
+    this.live.splice(at(this.live), 0, ...ids)
+    this.all.splice(at(this.all), 0, ...ids)
+    for (const id of ids) this.#known.add(id)
+  }
+  remove(ids: Set<string>) {
+    this.live = this.live.filter(id => !ids.has(id))
+    for (const id of ids) this.dead.add(id)
+  }
+}
+
+interface ModelSheet {
+  id: string
+  name: string
+  rows: Axis
+  cols: Axis
+  cells: Map<string, Map<string, CellState>>
+  merges: CollabArea[]
+}
+
+/** The full row and column order of each sheet, with the deleted IDs. */
+export type Axes = Record<string, { rows: string[]; cols: string[] }>
+
+const isEmpty = (cell: CellState) => Object.values(cell).every(v => v === undefined)
+const sameArea = (a: CollabArea, b: CollabArea) =>
+  a.start.row === b.start.row &&
+  a.start.col === b.start.col &&
+  a.end.row === b.end.row &&
+  a.end.col === b.end.col
+
+export class DocModel {
+  sheets: ModelSheet[] = []
+  names = new Map<string, string>()
+  #removedSheets = new Set<string>()
+
+  constructor(doc: CollabDoc, axes: Axes = {}) {
+    const styles = doc.styles ?? {}
+    for (const s of doc.sheets) {
+      const sheet: ModelSheet = {
+        id: s.id,
+        name: s.name,
+        rows: new Axis(s.rows, axes[s.id]?.rows),
+        cols: new Axis(s.cols, axes[s.id]?.cols),
+        cells: new Map(),
+        merges: (s.merges ?? []).map(m => structuredClone(m)),
+      }
+      for (const { row, col, style, ...rest } of s.cells) {
+        // As `Workbook.load`: a plain value is its own computed value.
+        const cell: CellState = { ...rest }
+        if (!cell.formula && cell.computed === undefined) cell.computed = cell.value
+        if (style !== undefined && styles[style]) cell.style = styles[style]
+        this.#put(sheet, row, col, cell)
+      }
+      this.sheets.push(sheet)
+    }
+    for (const { name, ref } of doc.names ?? []) this.names.set(name, ref)
+  }
+
+  sheet(id: string) {
+    return this.sheets.find(s => s.id === id)
+  }
+
+  cell(sheetId: string, row: string, col: string): Readonly<CellState> | undefined {
+    const sheet = this.sheet(sheetId)
+    return sheet && this.#cell(sheet, row, col)
+  }
+
+  #cell(sheet: ModelSheet, row: string, col: string) {
+    return sheet.cells.get(row)?.get(col)
+  }
+
+  #put(sheet: ModelSheet, row: string, col: string, cell: CellState) {
+    let cols = sheet.cells.get(row)
+    if (isEmpty(cell)) {
+      cols?.delete(col)
+      return
+    }
+    if (!cols) sheet.cells.set(row, (cols = new Map()))
+    cols.set(col, cell)
+  }
+
+  #update(sheet: ModelSheet, row: string, col: string, change: Partial<CellState>) {
+    this.#put(sheet, row, col, { ...this.#cell(sheet, row, col), ...change })
+  }
+
+  #ctx(full: boolean): RefContext {
+    return createRefContext({
+      sheets: this.sheets.map(s => ({
+        id: s.id,
+        name: s.name,
+        rows: full ? s.rows.all : s.rows.live,
+        cols: full ? s.cols.all : s.cols.live,
+      })),
+    })
+  }
+
+  /** Moves the range ends of a late formula off deleted rows and columns. */
+  #lateFormula(formula: string, sheetId: string): string {
+    const withDead = this.sheets.filter(s => s.rows.dead.size || s.cols.dead.size)
+    if (withDead.length === 0) return formula
+    const ctx = this.#ctx(true)
+    for (const s of withDead) {
+      formula = shrinkDeleted(formula, sheetId, ctx, {
+        sheet: s.id,
+        rows: [...s.rows.dead],
+        cols: [...s.cols.dead],
+      })
+    }
+    return formula
+  }
+
+  /** Moves dead range ends inward in the full order; null when no live row or column is left. */
+  #lateArea(sheet: ModelSheet, range: RangeRef): RangeRef | null {
+    const out = structuredClone(range)
+    for (const [key, axis] of [
+      ['row', sheet.rows],
+      ['col', sheet.cols],
+    ] as const) {
+      const from = axis.all.indexOf(range.start[key])
+      const to = axis.all.indexOf(range.end[key])
+      if (from < 0 || to < 0) return null
+      const live = axis.all.slice(from, to + 1).filter(id => !axis.dead.has(id))
+      if (live.length === 0) return null
+      if (axis.dead.has(range.start[key])) out.start[key] = live[0]!
+      if (axis.dead.has(range.end[key])) out.end[key] = live[live.length - 1]!
+    }
+    return out
+  }
+
+  #nameUsed(name: string, except?: string) {
+    const n = name.toLowerCase()
+    return this.sheets.some(s => s.id !== except && s.name.toLowerCase() === n)
+  }
+
+  /**
+   * The op as the server applies it now, or null when it must drop. This is the only
+   * transform: every op names IDs, so the server checks it against the current state.
+   */
+  normalize(op: SheetOp): SheetOp | null {
+    switch (op.type) {
+      case 'setCell': {
+        const sheet = this.sheet(op.sheet)
+        if (!sheet?.rows.has(op.row) || !sheet.cols.has(op.col)) return null
+        return op.formula ? { ...op, formula: this.#lateFormula(op.formula, op.sheet) } : op
+      }
+      case 'insertRows':
+      case 'insertCols': {
+        const sheet = this.sheet(op.sheet)
+        const axis = op.type === 'insertRows' ? sheet?.rows : sheet?.cols
+        if (!axis || new Set(op.ids).size !== op.ids.length) return null
+        if (op.ids.some(id => axis.known(id))) return null
+        if (op.before === null) return op
+        if (!axis.known(op.before)) return null
+        return { ...op, before: axis.nextLive(op.before) }
+      }
+      case 'deleteRows':
+      case 'deleteCols': {
+        const sheet = this.sheet(op.sheet)
+        const axis = op.type === 'deleteRows' ? sheet?.rows : sheet?.cols
+        const ids = [...new Set(op.ids)].filter(id => axis?.has(id))
+        if (ids.length === 0) return null
+        return ids.length === op.ids.length ? op : { ...op, ids }
+      }
+      case 'setFormat':
+      case 'setStyle':
+      case 'merge':
+      case 'unmerge': {
+        const sheet = this.sheet(op.range.sheet)
+        const range = sheet && this.#lateArea(sheet, op.range)
+        return range ? { ...op, range } : null
+      }
+      case 'setName':
+        return op
+      case 'addSheet': {
+        if (this.sheet(op.id) || this.#removedSheets.has(op.id) || this.#nameUsed(op.name)) {
+          return null
+        }
+        const unique = (ids: string[]) => new Set(ids).size === ids.length
+        return unique(op.rows) && unique(op.cols) ? op : null
+      }
+      case 'removeSheet':
+        return this.sheet(op.id) && this.sheets.length > 1 ? op : null
+      case 'renameSheet':
+        return this.sheet(op.id) && !this.#nameUsed(op.name, op.id) ? op : null
+    }
+  }
+
+  /** Applies a normalized op, with the same rules as `Workbook.apply`. */
+  apply(op: SheetOp): void {
+    switch (op.type) {
+      case 'setCell': {
+        const sheet = this.sheet(op.sheet)!
+        const cell = this.#cell(sheet, op.row, op.col)
+        this.#update(sheet, op.row, op.col, {
+          value: op.formula ? undefined : op.value,
+          formula: op.formula,
+          computed: op.formula ? cell?.computed : op.value,
+        })
+        return
+      }
+      case 'insertRows':
+      case 'insertCols': {
+        const sheet = this.sheet(op.sheet)!
+        ;(op.type === 'insertRows' ? sheet.rows : sheet.cols).insert(op.ids, op.before)
+        return
+      }
+      case 'deleteRows':
+      case 'deleteCols':
+        return this.#delete(op)
+      case 'setFormat':
+      case 'setStyle': {
+        const sheet = this.sheet(op.range.sheet)!
+        const change =
+          op.type === 'setFormat'
+            ? { format: op.format ?? undefined }
+            : { style: op.style ?? undefined }
+        for (const [row, col] of this.#cellsOf(sheet, op.range)) {
+          this.#update(sheet, row, col, change)
+        }
+        return
+      }
+      case 'merge': {
+        const sheet = this.sheet(op.range.sheet)!
+        sheet.merges = [...sheet.merges, { start: op.range.start, end: op.range.end }]
+        return
+      }
+      case 'unmerge': {
+        const sheet = this.sheet(op.range.sheet)!
+        sheet.merges = sheet.merges.filter(m => !sameArea(m, op.range))
+        return
+      }
+      case 'setName':
+        if (op.ref === null) this.names.delete(op.name)
+        else this.names.set(op.name, op.ref)
+        return
+      case 'addSheet':
+        this.sheets.push({
+          id: op.id,
+          name: op.name,
+          rows: new Axis(op.rows),
+          cols: new Axis(op.cols),
+          cells: new Map(),
+          merges: [],
+        })
+        return
+      case 'removeSheet':
+        this.sheets = this.sheets.filter(s => s.id !== op.id)
+        this.#removedSheets.add(op.id)
+        return
+      case 'renameSheet':
+        this.sheet(op.id)!.name = op.name
+    }
+  }
+
+  *#cellsOf(sheet: ModelSheet, area: CollabArea): Generator<[string, string]> {
+    const rows = sheet.rows.live
+    const cols = sheet.cols.live
+    const r0 = rows.indexOf(area.start.row)
+    const r1 = rows.indexOf(area.end.row)
+    const c0 = cols.indexOf(area.start.col)
+    const c1 = cols.indexOf(area.end.col)
+    if (r0 < 0 || r1 < 0 || c0 < 0 || c1 < 0) return
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) yield [rows[r]!, cols[c]!]
+  }
+
+  #delete(op: Extract<SheetOp, { type: 'deleteRows' | 'deleteCols' }>) {
+    const sheet = this.sheet(op.sheet)!
+    const rows = op.type === 'deleteRows'
+    const deletion = { sheet: op.sheet, [rows ? 'rows' : 'cols']: op.ids }
+    const ctx = this.#ctx(false)
+    for (const s of this.sheets) {
+      for (const cols of s.cells.values()) {
+        for (const [col, cell] of cols) {
+          if (!cell.formula) continue
+          const formula = shrinkDeleted(cell.formula, s.id, ctx, deletion)
+          if (formula !== cell.formula) cols.set(col, { ...cell, formula })
+        }
+      }
+    }
+    for (const [name, ref] of this.names) {
+      this.names.set(name, shrinkDeleted(ref, op.sheet, ctx, deletion))
+    }
+    const gone = new Set(op.ids)
+    const key = rows ? 'row' : 'col'
+    const ids = rows ? sheet.rows.live : sheet.cols.live
+    sheet.merges = sheet.merges.flatMap(area => {
+      const from = ids.indexOf(area.start[key])
+      const to = ids.indexOf(area.end[key])
+      const keep = ids.slice(from, to + 1).filter(id => !gone.has(id))
+      if (keep.length === 0) return []
+      return [
+        {
+          start: { ...area.start, [key]: keep[0] },
+          end: { ...area.end, [key]: keep[keep.length - 1] },
+        },
+      ]
+    })
+    if (rows) for (const id of gone) sheet.cells.delete(id)
+    else for (const cols of sheet.cells.values()) for (const id of gone) cols.delete(id)
+    ;(rows ? sheet.rows : sheet.cols).remove(gone)
+  }
+
+  /** Sets the computed values that the engine gives. A change for an empty cell is skipped. */
+  take(changes: CellChange[]): void {
+    for (const { sheet: id, row, col, value } of changes) {
+      const sheet = this.sheet(id)
+      const cell = sheet && this.#cell(sheet, row, col)
+      if (sheet && cell) this.#put(sheet, row, col, { ...cell, computed: value })
+    }
+  }
+
+  /** The doc for the engine. */
+  sheetDoc(): SheetDoc {
+    const doc = this.toDoc()
+    return {
+      sheets: doc.sheets.map(({ id, name, rows, cols, cells }) => ({
+        id,
+        name,
+        rows,
+        cols,
+        cells: cells.flatMap(({ row, col, value, formula }) =>
+          value === undefined && formula === undefined ? [] : [{ row, col, value, formula }],
+        ),
+      })),
+      names: doc.names ?? [],
+    }
+  }
+
+  /** The doc for the clients, with the computed values. Equal styles share one ID. */
+  toDoc(): CollabDoc {
+    const styles: Record<string, CellStyle> = {}
+    const styleIds = new Map<string, string>()
+    const styleId = (style: CellStyle) => {
+      const key = JSON.stringify(style)
+      let sid = styleIds.get(key)
+      if (!sid) {
+        sid = `st${styleIds.size + 1}`
+        styleIds.set(key, sid)
+        styles[sid] = style
+      }
+      return sid
+    }
+    const sheets = this.sheets.map(s => {
+      const cells: CollabCell[] = []
+      for (const [row, cols] of s.cells) {
+        for (const [col, { style, ...rest }] of cols) {
+          const cell: CollabCell = { row, col }
+          for (const [k, v] of Object.entries(rest)) {
+            if (v !== undefined) (cell as unknown as Record<string, unknown>)[k] = v
+          }
+          if (style) cell.style = styleId(style)
+          cells.push(cell)
+        }
+      }
+      return {
+        id: s.id,
+        name: s.name,
+        rows: [...s.rows.live],
+        cols: [...s.cols.live],
+        cells,
+        merges: s.merges.map(m => structuredClone(m)),
+      }
+    })
+    const names = [...this.names].map(([name, ref]) => ({ name, ref }))
+    return { sheets, names, styles }
+  }
+
+  axes(): Axes {
+    return Object.fromEntries(
+      this.sheets.map(s => [s.id, { rows: [...s.rows.all], cols: [...s.cols.all] }]),
+    )
+  }
+}

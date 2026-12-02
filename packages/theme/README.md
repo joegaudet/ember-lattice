@@ -1,6 +1,6 @@
 # @ember-lattice/theme
 
-The styles for the Lattice grid and list. They use the Joinery tokens, so all Joinery themes and the
+The styles for the Lattice grid, list, board, editing, UI components and charts. They use the Joinery tokens, so all Joinery themes and the
 dark mode of Joinery work with no more configuration. Part of
 [Lattice](https://joegaudet.com/ember-lattice/). Not released yet.
 
@@ -24,8 +24,12 @@ Load the Joinery tokens and a Joinery theme first. Then load `lattice.css`:
 
 ## Tokens
 
-Set a token on `.lt-grid`, on `.lt-list-root` or on a parent element, to change it. One rule
-defines the tokens on the grid and on the list.
+Set a token on `.lt-grid`, on `.lt-list-root` or on `.lt-board`, to change it. One rule defines
+the tokens on `.lt-grid-root`, `.lt-grid`, `.lt-list-root`, `.lt-board` and `.lt-chart`.
+
+- The editor is in `.lt-overlay`, outside `.lt-grid`. It gets the tokens of `.lt-grid-root`.
+- A list in a board lane does not define the tokens again. A token on `.lt-board` gets to the
+  lanes.
 
 | Token                      | Default                                               |
 | -------------------------- | ----------------------------------------------------- |
@@ -43,12 +47,16 @@ defines the tokens on the grid and on the list.
 | `--lt-zebra-bg`            | `--muted` with 50% `--background`                     |
 | `--lt-focus-ring`          | `--ring` with 35% `--foreground`                      |
 | `--lt-pinned-shadow`       | a 1px border line and an 8px shadow on the inner edge |
-| `--lt-range-bg`            | `--primary` at 8% (for cell ranges, M6)               |
-| `--lt-range-border`        | `var(--primary)` (for cell ranges, M6)                |
+| `--lt-range-bg`            | `--primary` at 12% (over the row background)          |
+| `--lt-range-border`        | `var(--primary)`                                      |
 | `--lt-resize-handle`       | `var(--primary)`                                      |
 | `--lt-skeleton-bg`         | `--muted` with 10% `--foreground`                     |
 | `--lt-failed-fg`           | `--destructive` with 25% `--foreground`               |
 | `--lt-indent`              | `1rem` (the indent for each treegrid level)           |
+| `--lt-dirty-mark`          | `var(--lt-range-border)`                              |
+| `--lt-fill-handle`         | `var(--lt-range-border)`                              |
+| `--lt-find-match-bg`       | `--primary` at 18%                                    |
+| `--lt-chart-1` to `-5`     | `--chart-1` to `--chart-5` with 50% `--foreground`    |
 
 All mixes use `color-mix(in oklch, …)`.
 
@@ -58,6 +66,8 @@ All mixes use `color-mix(in oklch, …)`.
   The mix gives 3:1 or more.
 - `--lt-failed-fg` is not `--destructive`. The mix gives 4.5:1 or more on the row (7.6:1 in
   light zinc, 9.0:1 in dark zinc).
+- `--lt-chart-N` is not `--chart-N`. In zinc, `--chart-1` on white is less than 2:1. The mix
+  gives 3:1 or more for all five colors, in light and in dark, also on a selected row.
 
 The grid root rule is `:where(.lt-grid-root)`. It has `position: relative` and
 `block-size: 100%`. The root needs a parent with a height. The `.lt-grid` inside it is a flex
@@ -77,7 +87,7 @@ Set the presets as data attributes on `.lt-grid`:
 | `data-lt-zebra`          | (no value)                         | A background on every second row.               |
 | `data-lt-preset="sheet"` | `sheet`                            | A1-style grid lines and numbers of equal width. |
 
-The default is `normal` density and `rows` borders. The `board` styles come later in M3.
+The default is `normal` density and `rows` borders.
 
 ## Server rows
 
@@ -114,13 +124,82 @@ the item states. Your app styles the content of each item.
 - `.lt-list-loading[data-edge="start"]` and `[data-edge="end"]` are on that edge of the root,
   over the list.
 
+## Editing
+
+The editing DOM is in `docs/m2-grid-contract.md` section 8.
+
+- A cell in a range (`.lt-cell[aria-selected="true"]`) shows `--lt-range-bg` over the row
+  background. Pinned cells stay opaque. With no range, the active cell is a range of one cell.
+- The range has no border yet. The Grid does not tell which edges of a range a cell is on. When
+  it sets them, the theme can add `--lt-range-border` lines on those edges.
+- `.lt-fill-handle` is an 8px square on the block-end, inline-end corner of its cell, with a
+  crosshair cursor. It is inside the cell border, because the cell clips its content.
+- A dirty cell (`.lt-cell[data-dirty]`) shows a 7px triangle in its block-start, inline-start
+  corner. The mark is a shape, not only a color.
+- `.lt-editor` covers its cell. The Grid sets its place, its width and its `min-height`. The
+  control fills the editor, with no border of its own. The editor shows a 2px ring in
+  `--lt-focus-ring` while it has the focus. `.lt-editor-error` shows under the control.
+- Non-pinned cells get `position: relative`, for the fill handle and the dirty mark.
+- The editor control is the Formwright control (`.fw-control`). The Formwright `theme.css` is
+  not in a cascade layer, so its rules win over the editor rules. Do not load it with the grid,
+  or load it in a layer before `lattice`.
+
+## Find matches
+
+The find bar of `@ember-lattice/ui` puts `data-find-match` on the cells. A match
+(`match` or `current`) shows `--lt-find-match-bg`. The current match also shows a 2px ring,
+so it is not only a color.
+
+## Board
+
+The board DOM is in `docs/m3-list-board-contract.md` sections 2 and 6.
+
+- `.lt-board` is a row of lanes, from the inline start. Each lane has the width
+  `--lt-board-lane-inline-size` (default `18rem`). A fixed width keeps the measured card
+  heights when the count text changes.
+- The list in each lane has the height `--lt-board-list-block-size` (default `24rem`). A fixed
+  height lets each lane virtualize, also in a container with no height.
+- `.lt-board-lane-title` shows the label and `.lt-board-lane-count` on one line.
+- `.lt-board-card` has `user-select: none` and a grab cursor.
+- `.lt-board-drop-line` is a 2px line in `--lt-focus-ring`. The board sets its block position.
+- `.lt-board-drag-preview` is opaque, with a shadow.
+- A picked-up card (`[data-picked-up]`) shows a dashed ring, in place of the focus ring.
+
+## UI components
+
+The theme gives the Lattice layout of the `@ember-lattice/ui` components. Joinery styles its
+own components (tabs, radio group, checkbox, menu, popover).
+
+- The native fields and buttons get a Joinery look: a `--input` border, `--radius` corners and
+  a 2px focus ring with 3:1 contrast.
+- `.lt-toolbar`: the search grows, and the density and the export come after it.
+- `.lt-status-bar`: the counts are on the inline end, with numbers of equal width.
+- `.lt-side-bar`: the vertical tabs are on the inline start, and the panel is next to them.
+  With a side bar, `.lt-grid` takes the space that `.lt-side-bar-region` leaves.
+- `.lt-columns-tree`: each `aria-level` after level 1 adds one `--lt-indent`.
+- `.lt-set-filter`: the values list has a height of 12rem, so it virtualizes.
+- `.lt-af-group`: each group has a 3px line on its inline start, so the nesting shows.
+- `.lt-header-slot` (for example the column menu) is on the inline end of the header cell.
+
+## Charts
+
+- `.lt-chart-caption` is semibold.
+- The sparkline sets `color: var(--chart-1, currentColor)` as an inline style. The theme sets
+  `--chart-1` to `--lt-chart-1` on `.lt-sparkline`, so a sparkline in a grid has 3:1 or more on
+  its cell, also on a selected row. Outside a grid, the sparkline uses `currentColor`.
+- The series of `LatticeChart` use `--chart-1` to `--chart-5` directly. The theme does not
+  change them yet.
+
 ## Light, dark and forced colors
 
 - Dark mode: add the Joinery `dark` class to a parent element, for example `<html>`. Joinery
   does not use `prefers-color-scheme`, so the grid does not use it either.
+- Joinery sets no `color-scheme`. In dark mode, the theme sets `color-scheme: dark` on the grid
+  root, the grid, the list, the board and the UI roots, so native controls are dark too.
 - Forced colors (for example, Windows high contrast): the focus ring, the selected row, the
-  selected list item, the borders, the pinned edge, the resize handle, the skeleton bar and the
-  group chevron use system colors.
+  selected list item, the borders, the pinned edge, the resize handle, the skeleton bar, the
+  group chevron, the range, the fill handle, the dirty mark, the find matches, the editor ring,
+  the drop line, the picked-up card and the drag preview use system colors.
 - The text contrast is 4.5:1 or more in all presets, in light and in dark.
 
 ## Performance
@@ -133,7 +212,8 @@ rules. This came from the Grid fix pass. An app that loads Joinery must measure 
 
 ## Tests
 
-The tests open `fixtures/grid.html` and `fixtures/list.html` in Chromium. The tests build the
+The tests open the files in `fixtures/` (grid, list, editing, board and ui) in Chromium. Each
+fixture has an axe color-contrast test in light and dark, LTR and RTL. The tests build the
 package first:
 
 ```sh
@@ -142,3 +222,16 @@ node --test packages/theme/tests-browser/*.test.mjs
 ```
 
 The tests write screenshots to `tests-browser/out/`.
+
+## Remove the stand-in styles in test-app
+
+The theme now has the rules of these stand-in files. Before you delete them, make sure that the
+tests load the Joinery tokens, a Joinery theme, `joinery.css` and `lattice.css`.
+`test-app/app/app.ts` imports all four now.
+
+- `test-app/app/board/board-styles.gts`: delete all of it. The stand-in has lanes of 200px and
+  lists of 300px. To keep the same geometry in the tests, set
+  `--lt-board-lane-inline-size: 200px` and `--lt-board-list-block-size: 300px` on `.lt-board`.
+- `test-app/app/ui/ui-styles.gts`: delete all of it. The `.lt-columns-item[aria-level="2"]`
+  indent and the text colors are in the theme.
+- `test-app/app/list/list-styles.gts`: the list rules are in the theme (from the last round).

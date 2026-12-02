@@ -9,7 +9,7 @@
   "license": "MIT",
   "scripts": {
     "build": "tsc --build --force && pnpm -r --filter './packages/*' run build",
-    "typecheck": "tsc --build && tsc -p tsconfig.tools.json && pnpm --filter @ember-lattice/core --filter @ember-lattice/virtual --filter @ember-lattice/ember --filter @ember-lattice/test-support --filter @ember-lattice/data --filter @ember-lattice/state --filter @ember-lattice/data-warp-drive --filter @ember-lattice/editing --filter @ember-lattice/ui --filter @ember-lattice/charts --filter @ember-lattice/sheet --filter test-app run typecheck && pnpm --filter @ember-lattice/core --filter @ember-lattice/virtual exec ember-tsc -p tests/tsconfig.typecheck.json",
+    "typecheck": "tsc --build && tsc -p tsconfig.tools.json && pnpm --filter @ember-lattice/core --filter @ember-lattice/virtual --filter @ember-lattice/ember --filter @ember-lattice/test-support --filter @ember-lattice/data --filter @ember-lattice/state --filter @ember-lattice/data-warp-drive --filter @ember-lattice/editing --filter @ember-lattice/ui --filter @ember-lattice/charts --filter @ember-lattice/sheet --filter @ember-lattice/collab --filter test-app run typecheck && pnpm --filter @ember-lattice/core --filter @ember-lattice/virtual exec ember-tsc -p tests/tsconfig.typecheck.json",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -21,7 +21,9 @@
     "upstream:diff": "node scripts/upstream-diff.mjs",
     "release": "pnpm build && node scripts/publish.mjs",
     "bench": "node bench/run.mjs",
-    "test:bench": "node --test bench/*.test.mjs"
+    "test:bench": "node --test bench/*.test.mjs",
+    "test:guide": "pnpm --filter docs-app test",
+    "guide:build": "pnpm --filter docs-app build"
   },
   "devDependencies": {
     "@babel/core": "^7.29.16",

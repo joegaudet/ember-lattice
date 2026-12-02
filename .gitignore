@@ -14,3 +14,8 @@ bench/results/
 # Copied into each package by its prepack (scripts/legal-files.mjs).
 packages/*/LICENSE.md
 packages/*/NOTICE
+
+# Built by the guide and demo builds.
+docs/site/guide/
+docs/site/demo/
+docs/site/404.html

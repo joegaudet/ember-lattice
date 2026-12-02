@@ -6,22 +6,21 @@ import { FILTER_OPS, parseRowsRequest } from '@ember-lattice/protocol'
 import type { FilterNode } from '@ember-lattice/protocol'
 import { AdvancedFilterBuilder, advancedFilter } from '@ember-lattice/ui'
 import { makeOrders } from 'test-app/ui/fixtures'
-import UiStyles from 'test-app/ui/ui-styles'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+import { setupPageSurface } from './page-surface.ts'
 
 const at = (path: string, part: string) => `[data-path="${path}"] > ${part}`
 
 module('UI | advanced filter builder', function (hooks) {
   setupRenderingTest(hooks)
+  setupPageSurface(hooks)
 
   test('it builds nested AND and OR groups into a FilterNode and applies it', async function (assert) {
     const table = makeOrders(40)
     let applied: FilterNode | null | undefined
     const onApply = (node: FilterNode | null) => (applied = node)
     await render(
-      <template>
-        <UiStyles /><AdvancedFilterBuilder @table={{table}} @onApply={{onApply}} />
-      </template>,
+      <template><AdvancedFilterBuilder @table={{table}} @onApply={{onApply}} /></template>,
     )
     assert.dom('[data-path="root"]').hasAttribute('role', 'group')
 

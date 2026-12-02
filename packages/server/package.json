@@ -55,6 +55,7 @@
     "node": ">=22.12.0"
   },
   "dependencies": {
+    "@ember-lattice/formula": "workspace:*",
     "@ember-lattice/protocol": "workspace:*",
     "kysely": "^0.28.20"
   }

@@ -24,6 +24,7 @@
     "@ember-joinery/ember": "^1.0.1",
     "@ember-joinery/primitives": "^1.0.1",
     "@ember-lattice/charts": "workspace:*",
+    "@ember-lattice/collab": "workspace:*",
     "@ember-lattice/core": "workspace:*",
     "@ember-lattice/data": "workspace:*",
     "@ember-lattice/data-fetch": "workspace:*",

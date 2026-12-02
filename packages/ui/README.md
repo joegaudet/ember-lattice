@@ -38,23 +38,26 @@ does not remove the other.
 
 Each component takes a table or a column as an argument. The app puts it where it must be.
 
-| Component               | Args                   | Pattern                    |
-| ----------------------- | ---------------------- | -------------------------- |
-| `TextFilter`            | `@column`              | Group of form controls     |
-| `NumberFilter`          | `@column`              | Group of form controls     |
-| `DateFilter`            | `@column`              | Group of form controls     |
-| `SetFilter`             | `@column`              | APG listbox (multi-select) |
-| `MultiFilter`           | `@column`, `@join`     | Group of form controls     |
-| `ColumnFilter`          | `@column`              | The filter from the meta   |
-| `FloatingFilter`        | `@column`              | One text input             |
-| `QuickFilter`           | `@table`, `@debounce`  | Search input               |
-| `AdvancedFilterBuilder` | `@table`, `@onApply`   | Form with nested groups    |
-| `ColumnMenu`            | `@column`              | APG menu button            |
-| `ColumnsPanel`          | `@table`               | APG tree                   |
-| `SideBar`               | `@table`               | APG tabs                   |
-| `StatusBar`             | `@table`, a block      | Plain text                 |
-| `Toolbar`               | `@table`, `@grid`      | Toolbar with a radio group |
-| `FindBar`               | `@model` (`FindModel`) | Search landmark            |
+| Component               | Args                  | Pattern                    |
+| ----------------------- | --------------------- | -------------------------- |
+| `TextFilter`            | `@column`             | Group of form controls     |
+| `NumberFilter`          | `@column`             | Group of form controls     |
+| `DateFilter`            | `@column`             | Group of form controls     |
+| `SetFilter`             | `@column`             | APG listbox (multi-select) |
+| `MultiFilter`           | `@column`, `@join`    | Group of form controls     |
+| `ColumnFilter`          | `@column`             | The filter from the meta   |
+| `FloatingFilter`        | `@column`             | One text input             |
+| `QuickFilter`           | `@table`, `@debounce` | Search input               |
+| `AdvancedFilterBuilder` | `@table`, `@onApply`  | Form with nested groups    |
+| `ColumnMenu`            | `@column`             | APG menu button            |
+| `ColumnsPanel`          | `@table`              | APG tree                   |
+| `SideBar`               | `@table`              | APG tabs                   |
+| `StatusBar`             | `@table`, a block     | Plain text                 |
+| `Toolbar`               | `@table`, `@grid`     | Toolbar with a radio group |
+| `FindBar`               | `@model`, `@grid`     | Search landmark            |
+| `GridColumnMenu`        | `@column` (a slot)    | APG menu button            |
+| `GridFloatingFilter`    | `@column` (a slot)    | One text input             |
+| `GridContextMenu`       | `@menu`, `<:export>`  | APG menu (context menu)    |
 
 The set filter shows the values in a `LatticeList`, so a long list is virtualized. The floating
 filter takes an op prefix for number and date columns: `>= 10`, `< 2024-01-31`.
@@ -62,8 +65,39 @@ filter takes an op prefix for number and date columns: `>= 10`, `< 2024-01-31`.
 ## Find
 
 `FindModel` searches the text of each visible cell in the row model. `matchAt(rowId, columnId)`
-gives `current`, `match` or nothing. The Grid must put this value on the cell as
-`data-find-match`. The Grid does not have this hook yet (see ADR 0013).
+gives `current`, `match` or nothing. Give the model to the grid as `@find`, and the cells get
+`data-find-match`. Give the grid handle to `FindBar @grid`, and the grid scrolls to the current
+match. The focus stays in the find input.
+
+## On the Grid
+
+The Grid has a slot for each part (contract section 9):
+
+```gts
+// Each column: meta: { lattice: { header: GridColumnMenu } }
+<LatticeGrid
+  @table={{table}}
+  @label="Orders"
+  @find={{findModel}}
+  @stateHost={{handle}}
+  @density={{density}}
+  @floatingFilter={{GridFloatingFilter}}
+>
+  <:sideBar><SideBar @table={{table}} /></:sideBar>
+  <:contextMenu as |menu|>
+    <GridContextMenu @menu={{menu}}>
+      <:export as |m|><m.Item @onSelect={{exportCsv}}>Export CSV</m.Item></:export>
+    </GridContextMenu>
+  </:contextMenu>
+</LatticeGrid>
+```
+
+- The column menu button in a header is not a tab stop. F2 on the header cell moves the focus to
+  it. Escape moves the focus back.
+- The context menu opens on a right click, Shift+F10 or the ContextMenu key. It has Copy, Copy
+  with headers, Paste, the export slot, the pin items and Group by. Copy and Paste use the async
+  Clipboard API.
+- Give the toolbar `@onDensityChange`, and give the value to the grid as `@density`.
 
 ## Limits
 

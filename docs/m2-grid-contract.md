@@ -237,10 +237,25 @@ ADR 0012 has the decisions. `@ember-lattice/editing` has the use.
   ```
 
 - Cells: with the engine cell selection, each body cell has `aria-selected` (`true` in a range,
-  else `false`), and the grid has `aria-multiselectable="true"`. A cell with a staged value has
-  `data-dirty`. The end corner cell of the last range has `div.lt-fill-handle`
+  else `false`), and the grid has `aria-multiselectable="true"`. A cell in a range has
+  `data-range-edge`: a list of the range edges that the cell is on, from `block-start`,
+  `block-end`, `inline-start` and `inline-end`, in that order. The theme draws the range borders
+  from it. A cell with a staged value has `data-dirty`. The end corner cell of the last range has `div.lt-fill-handle`
   (`aria-hidden="true"`) when `@editing` is given.
-- The edited row is held like the active row (`data-held` outside the range).
+- The edited row is held like the active row (`data-held` outside the range). The editor follows
+  its cell when the grid scrolls. When the cell is out of the view, the editor gets
+  `data-lt-offscreen` and a clip. The control keeps the focus, and the edit stays open.
+- Popup edit: a column with `meta.lattice.editMode: 'popup'` opens its editor under the cell, with
+  `data-lt-edit-mode="popup"`. Other editors have `data-lt-edit-mode="cell"`.
+- Full-row edit: with an `@editing` that has `mode: 'row'` (`new EditController({ rowEdit: true })`),
+  Enter or F2 opens `div.lt-row-editor` (`role="group"`, `aria-label="Edit row <n>"`) in the
+  overlay. It has one field (`.lt-row-editor-field`) over each editable cell. Tab moves between the
+  fields. Enter validates all fields and saves the changed values as one undo step. Escape cancels
+  all fields. Errors show as `role="alert"` items, with the column name first.
+- Server rows: with `@rowModel` and a table that has the cell selection feature, the Grid owns one
+  range (Shift+arrows, Ctrl+A). A copy takes the loaded rows of the range. A paste that reaches a
+  row that is not loaded is refused as a whole, and the live region says
+  "Paste refused: some rows are not loaded.".
 - Keys, added to section 3:
 
   | Key                          | Action                                                              |
@@ -248,10 +263,72 @@ ADR 0012 has the decisions. `@ember-lattice/editing` has the use.
   | Enter, F2, a printable key   | With `@editing` and a column `editor`: open the editor.             |
   | Enter, Tab, Escape (editor)  | Commit and move down, commit and move to the inline end, or cancel. |
   | Shift+arrows                 | Extend the last range (cell selection).                             |
-  | Ctrl+A                       | Select all cells (cell selection); else all rows.                   |
+  | Ctrl+A                       | Select all cells (cell selection); else all rows. See the rule.     |
   | Ctrl+C, Ctrl+X, Ctrl+V       | The `copy`, `cut` and `paste` events: TSV and HTML.                 |
   | Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y | Undo and redo (`@editing`).                                         |
 
+- Ctrl+A rule (2026-12-02): when the table has the cell selection feature, Ctrl+A selects all
+  cells and no rows, also when the table has row selection. When the table has row selection only
+  (and multi-select), Ctrl+A selects all rows.
 - The theme styles `.lt-cell[aria-selected='true']` with `--lt-range-bg` and
   `--lt-range-border`, and styles `.lt-editor`, `.lt-editor-error` and `.lt-fill-handle`.
 - Harness: `CellHarness.isInRange()` (the cell `aria-selected`) and `CellHarness.isDirty()`.
+
+## 9. Extension points (M7, 2026-12-02)
+
+ADR 0013 has the list of the hooks that `@ember-lattice/ui` needs. `@ember-lattice/ember` must not
+import `@ember-lattice/ui`, so each hook takes a component, a block or a plain object.
+
+```hbs
+<LatticeGrid
+  @table={{this.table}}
+  @label='Orders'
+  @density='compact'
+  {{! compact | normal (default) | comfortable: data-lt-density on .lt-grid }}
+  @find={{this.findModel}}
+  {{! an object with matchAt(rowId, columnId): a FindModel }}
+  @floatingFilter={{GridFloatingFilter}}
+  {{! a component with Args { column }: adds the floating filter row }}
+  @onCellContextMenu={{this.onMenu}}
+  {{! called with { row, column, x, y, keyboard } }}
+>
+  <:sideBar><SideBar @table={{this.table}} /></:sideBar>
+  <:contextMenu as |menu|><GridContextMenu @menu={{menu}} /></:contextMenu>
+</LatticeGrid>
+```
+
+- **Density.** `@density` sets `data-lt-density` on `.lt-grid`. The Grid reads the new row height
+  when the attribute changes.
+- **Header slot.** A column with `meta.lattice.header` (a component with `Args: { column }`) gets
+  `span.lt-header-slot` in its leaf header cell, after the label. A click or a press in the slot
+  does not sort and does not start a column drag. The controls in the slot must have
+  `tabindex="-1"`. F2 on the header cell moves the focus to the first control in the slot. Escape
+  in the slot moves the focus back to the header cell (a menu or a dialog in the slot handles its
+  own Escape).
+- **Floating filter row.** With `@floatingFilter`, the header has one more row,
+  `div.lt-row.lt-header-row.lt-floating-row`, after the leaf header row. Its cells are
+  `div.lt-header-cell.lt-floating-cell role="gridcell"`, with `aria-colindex`, `data-column-id`
+  and `tabindex` as in a body row, and each one holds the component. `aria-rowcount` and the
+  `aria-rowindex` of the body rows count this row. The arrow keys move through it. Enter or F2
+  on a floating cell moves the focus to its control; Escape moves it back to the cell.
+- **Find.** With `@find`, each body cell has `data-find-match="current|match"` from
+  `matchAt(row.id, column.id)`, or no attribute.
+- **Scroll to a cell.** `GridStateHandle.scrollToCell(rowId, columnId)` makes the cell the active
+  cell and scrolls it into view. The focus does not move. It returns false when the grid has not
+  rendered, or when it has no such row (with a row model: no loaded row) or column.
+  `FindBar @grid={{handle}}` calls it for the current match.
+- **Live region.** `div.lt-live role="status"` is in `.lt-grid-root`, outside `role=grid`, and is
+  visually hidden. It has three parts: `[data-live="message"]` (a sort change, a refused paste),
+  `[data-live="edit"]` (`@editing.message`: a save, a failed save, a paste result) and
+  `[data-live="count"]` (the row count, for example "12 rows", after a filter).
+- **Context menu.** A right click on a body cell, Shift+F10 or the ContextMenu key (APG) makes the
+  cell the active cell and opens a request. One key press opens one request: the `contextmenu`
+  event that the browser sends after the key is ignored. The Grid calls `@onCellContextMenu` and
+  renders the `contextMenu` block in `.lt-overlay` with `{ target, close, copyText, pasteText }`
+  (`GridContextMenuApi`). `copyText(withHeaders)` gives the selection as TSV. `pasteText(text)`
+  pastes through `@editing`. With no hook and no block, the browser menu opens.
+- **Side bar.** The `sideBar` block renders in `div.lt-side-bar-region`, after `.lt-grid` in
+  `.lt-grid-root`, outside `role=grid`. With the block, the root is a flex row and the grid takes
+  the free space, so the side bar is at the inline end.
+- Harness: `CellHarness.findMatch()` gives `current`, `match` or null. `GridHarness.rowCount()`
+  does not count the floating filter row.

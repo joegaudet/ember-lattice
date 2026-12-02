@@ -42,6 +42,7 @@ export default defineConfig({
           'packages/data/**',
           'packages/editing/**',
           'packages/sheet/**',
+          'packages/collab/**',
           'packages/state/**',
         ],
         plugins: [

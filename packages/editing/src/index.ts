@@ -9,6 +9,8 @@ export type {
   UpdateResult,
 } from './controller.ts'
 export { default as CellEditor } from './cell-editor.gts'
+export { default as RowEditor } from './row-editor.gts'
+export type { RowEditorSignature } from './row-editor.gts'
 export { EditMachine, EditState } from './machine.ts'
 export { fillSeries } from './series.ts'
 export { rangeSummary } from './summary.ts'

@@ -1,0 +1,294 @@
+<!doctype html>
+<!--
+  A static copy of the DOM of the @ember-lattice/ui components and of @ember-lattice/charts, for
+  the theme tests: the toolbar, the status bar, the side bar with the columns panel, a set filter
+  and a condition filter in a filter popover, the advanced filter builder with a nested group,
+  the find bar, and a chart caption with sparklines. The Joinery parts (tabs, radio group,
+  checkbox) have only their root markup here: Joinery styles them itself.
+  Query parameters: dark, dir=rtl.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lattice ui fixture</title>
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/tokens.css" />
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/themes/zinc.css" />
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/joinery.css" />
+    <link rel="stylesheet" href="../dist/lattice.css" />
+    <style>
+      body {
+        margin: 16px;
+        background: var(--background);
+        color: var(--foreground);
+        font-family: system-ui, sans-serif;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      /* Stands in for the Joinery utility classes on these buttons: no UA ButtonFace. */
+      .jn-tabs-trigger,
+      .lt-density > button {
+        border: 1px solid transparent;
+        color: inherit;
+        background: transparent;
+      }
+      #side {
+        block-size: 320px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div>
+        <div class="lt-toolbar" role="toolbar" aria-label="Grid tools">
+          <input
+            class="lt-quick-filter"
+            type="search"
+            aria-label="Search all columns"
+            placeholder="Search"
+          />
+          <div class="lt-density jn-radio-group" role="radiogroup" aria-label="Density">
+            <button type="button" role="radio" aria-checked="false" data-density="compact">
+              Compact
+            </button>
+            <button type="button" role="radio" aria-checked="true" data-density="normal">
+              Normal
+            </button>
+          </div>
+        </div>
+        <div class="lt-status-bar">
+          <span class="lt-status" data-stat="total">Total: 1,024</span>
+          <span class="lt-status" data-stat="filtered">Filtered: 96</span>
+          <span class="lt-status" data-stat="selected">Selected: 3</span>
+        </div>
+        <div class="lt-find" role="search" aria-label="Find in grid">
+          <input type="search" aria-label="Find" value="row" />
+          <span class="lt-find-count" role="status">2 of 14</span>
+          <button type="button" aria-label="Previous match">↑</button>
+          <button type="button" aria-label="Next match">↓</button>
+        </div>
+        <figure class="lt-chart">
+          <figcaption class="lt-chart-caption">Sales by region</figcaption>
+          <div class="series"></div>
+        </figure>
+      </div>
+
+      <div id="side">
+        <div class="lt-side-bar jn-tabs group/tabs" data-orientation="vertical">
+          <div
+            class="lt-side-bar-tabs jn-tabs-list"
+            role="tablist"
+            aria-label="Tool panels"
+            aria-orientation="vertical"
+          >
+            <button class="jn-tabs-trigger" role="tab" aria-selected="true" data-panel="columns">
+              Columns
+            </button>
+            <button
+              class="jn-tabs-trigger"
+              role="tab"
+              aria-selected="false"
+              data-panel="filters"
+              tabindex="-1"
+            >
+              Filters
+            </button>
+          </div>
+          <div class="lt-side-bar-panel jn-tabs-content" role="tabpanel" aria-label="Columns">
+            <div class="lt-columns-panel">
+              <div class="lt-columns-tree" role="tree" aria-label="Columns"></div>
+              <div class="lt-drop-zone" role="group" aria-label="Row groups" data-zone="group">
+                <span class="lt-drop-zone-title" aria-hidden="true">Row groups</span>
+                <span class="lt-drop-chip"
+                  >Region <button type="button" aria-label="Remove Region">✕</button></span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lt-filter-popover" role="dialog" aria-labelledby="filter-title">
+        <h2 class="lt-filter-title" id="filter-title">Filter Region</h2>
+        <div class="lt-filter lt-multi-filter" role="group" aria-label="Region filter">
+          <div class="lt-filter lt-condition-filter" role="group" aria-label="Region condition">
+            <select class="lt-filter-op" aria-label="Condition">
+              <option>Contains</option>
+              <option>Equals</option>
+            </select>
+            <input class="lt-filter-value" type="text" aria-label="Filter value" value="Eu" />
+          </div>
+          <div class="lt-filter lt-set-filter" role="group" aria-label="Region values">
+            <input
+              class="lt-filter-search"
+              type="search"
+              aria-label="Search values"
+              placeholder="Search"
+            />
+            <label class="lt-set-filter-all">
+              <input type="checkbox" aria-label="Select all" />
+              <span aria-hidden="true">Select all</span>
+            </label>
+            <div class="lt-list-root">
+              <div
+                class="lt-list lt-set-filter-list"
+                role="listbox"
+                aria-label="Values"
+                aria-multiselectable="true"
+                data-lt-layout="rows"
+              >
+                <div class="lt-list-scroller"><div class="lt-list-sizer" id="values"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form class="lt-advanced-filter" aria-label="Advanced filter">
+        <div class="lt-af-group" role="group" aria-label="All of" data-path="root">
+          <select aria-label="Join">
+            <option value="and" selected>All (AND)</option>
+            <option value="or">Any (OR)</option>
+          </select>
+          <div class="lt-af-condition" role="group" aria-label="Condition" data-path="root.0">
+            <select aria-label="Column">
+              <option>Region</option>
+            </select>
+            <select aria-label="Condition">
+              <option>Equals</option>
+            </select>
+            <input type="text" aria-label="Value" value="Europe" />
+            <button type="button" aria-label="Remove condition">✕</button>
+          </div>
+          <div class="lt-af-group" role="group" aria-label="Any of" data-path="root.1">
+            <select aria-label="Join">
+              <option value="and">All (AND)</option>
+              <option value="or" selected>Any (OR)</option>
+            </select>
+            <div class="lt-af-condition" role="group" aria-label="Condition" data-path="root.1.0">
+              <select aria-label="Column">
+                <option>Total</option>
+              </select>
+              <select aria-label="Condition">
+                <option>Between</option>
+              </select>
+              <input type="number" aria-label="Value" value="10" />
+              <input type="number" aria-label="Value to" value="99" />
+              <button type="button" aria-label="Remove condition">✕</button>
+            </div>
+            <div class="lt-af-actions">
+              <button type="button" data-action="add-condition">Add condition</button>
+              <button type="button" data-action="add-group" disabled>Add group</button>
+              <button type="button" data-action="remove">Remove group</button>
+            </div>
+          </div>
+          <div class="lt-af-actions">
+            <button type="button" data-action="add-condition">Add condition</button>
+            <button type="button" data-action="add-group">Add group</button>
+          </div>
+        </div>
+        <div class="lt-af-footer">
+          <button type="submit" data-action="apply">Apply</button>
+          <button type="button" data-action="clear">Clear</button>
+        </div>
+      </form>
+    </main>
+    <script>
+      const params = new URLSearchParams(location.search)
+      if (params.has('dark')) document.documentElement.classList.add('dark')
+      if (params.get('dir')) document.documentElement.setAttribute('dir', params.get('dir'))
+
+      const el = (tag, cls, attrs = {}, style = {}) => {
+        const node = document.createElement(tag)
+        if (cls) node.className = cls
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v)
+        Object.assign(node.style, style)
+        return node
+      }
+
+      // The columns tree: a group with two leaves, then a leaf at level 1.
+      const tree = document.querySelector('.lt-columns-tree')
+      const nodes = [
+        { id: 'place', label: 'Place', level: 1, checked: 'mixed', expanded: 'true' },
+        { id: 'region', label: 'Region', level: 2, checked: 'true' },
+        { id: 'city', label: 'City', level: 2, checked: 'false' },
+        { id: 'total', label: 'Total', level: 1, checked: 'true' },
+      ]
+      const marks = { true: '☑', false: '☐', mixed: '◩' }
+      nodes.forEach((n, i) => {
+        const item = el('div', 'lt-columns-item', {
+          role: 'treeitem',
+          'aria-level': String(n.level),
+          'aria-checked': n.checked,
+          ...(n.expanded ? { 'aria-expanded': n.expanded } : {}),
+          tabindex: i === 0 ? '0' : '-1',
+          draggable: 'true',
+          'data-column-id': n.id,
+        })
+        item.append(
+          Object.assign(el('span', 'lt-columns-check', { 'aria-hidden': 'true' }), {
+            textContent: marks[n.checked],
+          }),
+          Object.assign(el('span', 'lt-columns-label'), { textContent: n.label }),
+        )
+        tree.append(item)
+      })
+
+      // The set filter values, as LatticeList renders them (rows of 28px).
+      const values = document.querySelector('#values')
+      const regions = [
+        'Africa',
+        'Asia',
+        'Europe',
+        'North America',
+        'Oceania',
+        'South America',
+        'Antarctica',
+        'Arctic',
+        'Atlantic',
+        'Pacific',
+      ]
+      values.style.blockSize = `${regions.length * 28}px`
+      regions.forEach((label, i) => {
+        const item = el(
+          'div',
+          'lt-list-item',
+          {
+            role: 'option',
+            'aria-selected': String(i < 3),
+            tabindex: i === 0 ? '0' : '-1',
+            'data-index': String(i),
+          },
+          { transform: `translateY(${i * 28}px)` },
+        )
+        item.append(
+          Object.assign(el('span', 'lt-set-filter-value'), { textContent: label }),
+          Object.assign(el('span', 'lt-set-filter-count'), { textContent: `(${(i + 1) * 7})` }),
+        )
+        values.append(item)
+      })
+
+      // Sparklines, with the inline color that Sparkline sets, and one with each chart token.
+      const series = document.querySelector('.series')
+      const svg = (color, label) => {
+        const node = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+        node.setAttribute('class', 'lt-sparkline lt-sparkline-line')
+        node.setAttribute('role', 'img')
+        node.setAttribute('aria-label', label)
+        node.setAttribute('viewBox', '0 0 100 24')
+        node.setAttribute('preserveAspectRatio', 'none')
+        node.setAttribute('width', '100%')
+        node.setAttribute('height', '20')
+        node.setAttribute('style', `display:block;color:${color}`)
+        node.innerHTML =
+          '<path class="lt-sparkline-line" d="M2,20L26,8L50,14L74,4L98,10" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/>'
+        return node
+      }
+      for (let i = 1; i <= 5; i++) series.append(svg(`var(--lt-chart-${i})`, `Series ${i}`))
+      window.fixtureReady = true
+    </script>
+  </body>
+</html>

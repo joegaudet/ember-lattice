@@ -10,7 +10,11 @@ import { headerText } from './types.ts'
 import type { UiColumn } from './types.ts'
 
 export interface ColumnMenuSignature {
-  Args: { column: UiColumn }
+  Args: {
+    column: UiColumn
+    /** In a grid cell: the button is not a tab stop (the grid has one tab stop). */
+    inGrid?: boolean
+  }
 }
 
 export class ColumnMenu extends Component<ColumnMenuSignature> {
@@ -74,7 +78,11 @@ export class ColumnMenu extends Component<ColumnMenuSignature> {
     <Popover @open={{this.filterOpen}} @onOpenChange={{this.setFilterOpen}} as |p|>
       <p.Anchor class='lt-column-menu'>
         <DropdownMenu @modal={{false}} as |m|>
-          <m.Trigger class='lt-column-menu-trigger' aria-label='{{this.name}} column menu'>
+          <m.Trigger
+            class='lt-column-menu-trigger'
+            aria-label='{{this.name}} column menu'
+            tabindex={{if @inGrid '-1'}}
+          >
             ⋮
           </m.Trigger>
           <m.Content

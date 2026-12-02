@@ -12,18 +12,19 @@ import {
 } from '@ember-lattice/ui'
 import ListStyles from 'test-app/list/list-styles'
 import { makeOrders } from 'test-app/ui/fixtures'
-import UiStyles from 'test-app/ui/ui-styles'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+import { setupPageSurface } from './page-surface.ts'
 
 const ids = (table: ReturnType<typeof makeOrders>) => table.getRowModel().rows.map(r => r.id)
 
 module('UI | filters', function (hooks) {
   setupRenderingTest(hooks)
+  setupPageSurface(hooks)
 
   test('the text filter writes a contains node, and a not-contains node', async function (assert) {
     const table = makeOrders(10)
     const column = table.getColumn('customer')!
-    await render(<template><UiStyles /><TextFilter @column={{column}} /></template>)
+    await render(<template><TextFilter @column={{column}} /></template>)
     assert.dom('[role="group"]').hasAria('label', 'Filter Customer')
     await fillIn('input[aria-label="Filter value"]', 'b')
     assert.deepEqual(column.getFilterValue(), { column: 'customer', op: 'contains', value: 'b' })
@@ -42,7 +43,7 @@ module('UI | filters', function (hooks) {
   test('the number filter parses numbers and has a between range', async function (assert) {
     const table = makeOrders(10)
     const column = table.getColumn('amount')!
-    await render(<template><UiStyles /><NumberFilter @column={{column}} /></template>)
+    await render(<template><NumberFilter @column={{column}} /></template>)
     await select('select[aria-label="Condition"]', 'between')
     await fillIn('input[aria-label="Filter value"]', '20')
     await fillIn('input[aria-label="Filter value to"]', '40')
@@ -57,7 +58,7 @@ module('UI | filters', function (hooks) {
   test('the date filter writes ISO dates', async function (assert) {
     const table = makeOrders(28)
     const column = table.getColumn('placed')!
-    await render(<template><UiStyles /><DateFilter @column={{column}} /></template>)
+    await render(<template><DateFilter @column={{column}} /></template>)
     assert.dom('input[aria-label="Filter value"]').hasAttribute('type', 'date')
     await select('select[aria-label="Condition"]', 'gte')
     await fillIn('input[aria-label="Filter value"]', '2024-01-26')
@@ -71,7 +72,6 @@ module('UI | filters', function (hooks) {
     const column = table.getColumn('city')!
     await render(
       <template>
-        <UiStyles />
         <ListStyles />
         <SetFilter @column={{column}} />
       </template>,
@@ -104,7 +104,6 @@ module('UI | filters', function (hooks) {
     const column = table.getColumn('sku')!
     await render(
       <template>
-        <UiStyles />
         <ListStyles />
         <SetFilter @column={{column}} />
       </template>,
@@ -119,7 +118,6 @@ module('UI | filters', function (hooks) {
     const column = table.getColumn('city')!
     await render(
       <template>
-        <UiStyles />
         <ListStyles />
         <MultiFilter @column={{column}} />
       </template>,
@@ -147,7 +145,7 @@ module('UI | filters', function (hooks) {
   test('the floating filter edits a simple condition, and shows the current filter', async function (assert) {
     const table = makeOrders(10)
     const column = table.getColumn('amount')!
-    await render(<template><UiStyles /><FloatingFilter @column={{column}} /></template>)
+    await render(<template><FloatingFilter @column={{column}} /></template>)
     await fillIn('input', '>= 70')
     assert.deepEqual(column.getFilterValue(), { column: 'amount', op: 'gte', value: 70 })
     assert.deepEqual(ids(table), ['o7', 'o8', 'o9'])

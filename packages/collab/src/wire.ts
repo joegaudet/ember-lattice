@@ -1,0 +1,89 @@
+// The collab wire format, version 1: a copy of the types in
+// `@ember-lattice/server` (`src/collab/wire.ts`). Keep the two in step. The test harness
+// assigns each server message to these types, so a difference fails the type check.
+import type {
+  CellChange,
+  CellRef,
+  CellStyle,
+  CellValue,
+  RangeRef,
+  SheetOp,
+} from '@ember-lattice/formula'
+
+/** A cell, a selection or a cell in edit mode, as presence. */
+export interface Presence {
+  cursor: CellRef | null
+  selection: RangeRef | null
+  /** The cell that the user edits now: a soft lock hint for the other users. */
+  editing: CellRef | null
+}
+
+export type ClientMessage =
+  /** Opens a doc. `sinceSeq` null asks for a snapshot; a number asks for the ops after it. */
+  | {
+      v: 1
+      type: 'join'
+      docId: string
+      clientId: string
+      sinceSeq: number | null
+      name?: string
+    }
+  | {
+      v: 1
+      type: 'submit'
+      docId: string
+      clientId: string
+      opId: string
+      baseSeq: number
+      ops: SheetOp[]
+    }
+  | ({ v: 1; type: 'presence'; docId: string } & Presence)
+
+/** A doc as the server sends it: the `WorkbookDoc` form, with the computed values. */
+export interface CollabCell {
+  row: string
+  col: string
+  value?: CellValue
+  formula?: string
+  computed?: CellValue
+  format?: string
+  style?: string
+}
+
+export interface CollabArea {
+  start: { row: string; col: string }
+  end: { row: string; col: string }
+}
+
+export interface CollabDoc {
+  sheets: {
+    id: string
+    name: string
+    rows: string[]
+    cols: string[]
+    cells: CollabCell[]
+    merges?: CollabArea[]
+  }[]
+  names?: { name: string; ref: string }[]
+  styles?: Record<string, CellStyle>
+}
+
+export type ServerMessage =
+  | { v: 1; type: 'snapshot'; docId: string; seq: number; doc: CollabDoc }
+  /** The ops as the server applied them, to every client (the sender too). */
+  | {
+      v: 1
+      type: 'ops'
+      docId: string
+      seq: number
+      clientId: string
+      opId: string
+      ops: SheetOp[]
+      changes: CellChange[]
+    }
+  /** A submit that the server sequenced before (a resend after a reconnect). */
+  | { v: 1; type: 'ack'; docId: string; opId: string; seq: number }
+  /** The server applied no op of the submit. `opId` is null when the message did not parse. */
+  | { v: 1; type: 'reject'; docId: string; opId: string | null; reason: string }
+  | ({ v: 1; type: 'presence'; docId: string; clientId: string; name: string } & Presence)
+  | { v: 1; type: 'leave'; docId: string; clientId: string }

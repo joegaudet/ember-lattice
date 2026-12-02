@@ -1,0 +1,272 @@
+import is from '@sindresorhus/is'
+import type { CellChange, FormulaEngine, SheetOp } from '@ember-lattice/formula'
+import { DocModel } from './model'
+import type { CollabStore, LogEntry } from './store'
+import { parseClientMessage } from './wire'
+import type { ClientMessage, CollabDoc, Presence, ServerMessage } from './wire'
+
+export interface DocServerOptions {
+  store: CollabStore
+  /** Makes a new engine for each open doc, for example `createIronCalcEngine`. */
+  engine: () => Promise<FormulaEngine>
+  /** Saves a snapshot after each N sequenced submits. Default 100. */
+  snapshotEvery?: number
+}
+
+/** One client link. The transport calls `receive` for each message and `close` at the end. */
+export interface Connection {
+  /** Takes one parsed JSON message. It never throws; the promise ends after the server acts. */
+  receive(input: unknown): Promise<void>
+  close(): void
+}
+
+interface Conn {
+  send: (message: ServerMessage) => void
+  doc?: OpenDoc
+  clientId?: string
+  name?: string
+}
+
+interface OpenDoc {
+  id: string
+  seq: number
+  model: DocModel
+  engine: FormulaEngine
+  /** `clientId opId` to seq, so a resent submit is applied once. */
+  done: Map<string, number>
+  conns: Set<Conn>
+  presence: Map<string, { name: string; state: Presence; conn: Conn }>
+  queue: Promise<unknown>
+}
+
+export interface DocServer {
+  /** Makes a new doc at seq 0. */
+  create(docId: string, doc: CollabDoc): Promise<void>
+  connect(send: (message: ServerMessage) => void): Connection
+  /** The current doc, with the computed values. */
+  snapshot(docId: string): Promise<{ seq: number; doc: CollabDoc }>
+  /** The op log: the version history. */
+  history(docId: string): Promise<LogEntry[]>
+  /** The doc as it was after `seq`, from the nearest snapshot and the log. */
+  docAt(docId: string, seq: number): Promise<CollabDoc>
+}
+
+const key = (clientId: string, opId: string) => `${clientId} ${opId}`
+
+/**
+ * The op log server for sheet docs (plan 8.4). The server holds the truth: it orders the
+ * submits, applies each op that still fits the current state, recalcs with the engine and
+ * sends the applied ops and the changes to every client. It has no transport; see
+ * `attachSocket` for a WebSocket.
+ */
+export function createDocServer(options: DocServerOptions): DocServer {
+  const { store, snapshotEvery = 100 } = options
+  const docs = new Map<string, Promise<OpenDoc | undefined>>()
+
+  async function rebuild(docId: string, upTo?: number) {
+    const snap = await store.snapshot(docId, upTo)
+    if (!snap) return undefined
+    const model = new DocModel(snap.doc, snap.axes)
+    const entries = await store.entries(docId, snap.seq, upTo)
+    for (const entry of entries) {
+      for (const op of entry.ops) model.apply(op)
+      model.take(entry.changes)
+    }
+    return { model, seq: entries.at(-1)?.seq ?? snap.seq, entries }
+  }
+
+  async function open(docId: string): Promise<OpenDoc | undefined> {
+    const built = await rebuild(docId)
+    if (!built) return undefined
+    const engine = await options.engine()
+    await engine.load(built.model.sheetDoc())
+    if (engine.watch) built.model.take(await engine.watch(null))
+    // All entries, so a resend after a restart is applied once also when a snapshot holds it.
+    const all = await store.entries(docId, 0)
+    const done = new Map(all.map(e => [key(e.clientId, e.opId), e.seq]))
+    return {
+      id: docId,
+      seq: built.seq,
+      model: built.model,
+      engine,
+      done,
+      conns: new Set(),
+      presence: new Map(),
+      queue: Promise.resolve(),
+    }
+  }
+
+  function get(docId: string) {
+    let doc = docs.get(docId)
+    if (!doc) {
+      doc = open(docId)
+      docs.set(docId, doc)
+      // A doc that does not exist yet can be made later.
+      void doc.then(d => d ?? docs.delete(docId))
+    }
+    return doc
+  }
+
+  /** Runs `fn` after the earlier work on the doc, one at a time. */
+  function serial<T>(doc: OpenDoc, fn: () => Promise<T> | T): Promise<T> {
+    const next = doc.queue.then(fn)
+    doc.queue = next.catch(() => undefined)
+    return next
+  }
+
+  async function join(conn: Conn, doc: OpenDoc, m: Extract<ClientMessage, { type: 'join' }>) {
+    conn.doc = doc
+    conn.clientId = m.clientId
+    conn.name = m.name ?? m.clientId
+    doc.conns.add(conn)
+    const v = 1 as const
+    const since = m.sinceSeq
+    const missed = since === null || since > doc.seq ? [] : await store.entries(doc.id, since)
+    // A store can drop old entries: then the client loads a snapshot.
+    if (since === null || missed.length !== doc.seq - since) {
+      conn.send({ v, type: 'snapshot', docId: doc.id, seq: doc.seq, doc: doc.model.toDoc() })
+    } else {
+      for (const e of missed) conn.send({ v, type: 'ops', docId: doc.id, ...e })
+    }
+    for (const [clientId, p] of doc.presence) {
+      if (clientId !== m.clientId) {
+        conn.send({ v, type: 'presence', docId: doc.id, clientId, name: p.name, ...p.state })
+      }
+    }
+  }
+
+  async function submit(conn: Conn, doc: OpenDoc, m: Extract<ClientMessage, { type: 'submit' }>) {
+    const v = 1 as const
+    const seen = doc.done.get(key(m.clientId, m.opId))
+    if (seen !== undefined) {
+      conn.send({ v, type: 'ack', docId: doc.id, opId: m.opId, seq: seen })
+      return
+    }
+    const ops: SheetOp[] = []
+    // The computed value of each written cell before the batch: the last value the engine read.
+    const before = new Map<string, CellChange>()
+    for (const op of m.ops) {
+      const fit = doc.model.normalize(op)
+      if (!fit) continue
+      if (fit.type === 'setCell') {
+        const at = `${fit.sheet} ${fit.row} ${fit.col}`
+        const value = doc.model.cell(fit.sheet, fit.row, fit.col)?.computed ?? null
+        if (!before.has(at)) before.set(at, { sheet: fit.sheet, row: fit.row, col: fit.col, value })
+      }
+      doc.model.apply(fit)
+      ops.push(fit)
+    }
+    if (ops.length === 0) {
+      conn.send({ v, type: 'reject', docId: doc.id, opId: m.opId, reason: 'conflict' })
+      return
+    }
+    let changes
+    try {
+      changes = await doc.engine.apply(ops)
+    } catch {
+      // The engine refused an op. Go back to the state of the log, and reject the submit.
+      doc.model = (await rebuild(doc.id))!.model
+      await doc.engine.load(doc.model.sheetDoc())
+      if (doc.engine.watch) doc.model.take(await doc.engine.watch(null))
+      conn.send({ v, type: 'reject', docId: doc.id, opId: m.opId, reason: 'invalid' })
+      return
+    }
+    // A plain value earlier in the batch set `computed`, but the engine diff compares with its
+    // own last read and can report no change. Send the engine value of those formula cells.
+    const reported = new Set(changes.map(c => `${c.sheet} ${c.row} ${c.col}`))
+    for (const [at, change] of before) {
+      const cell = doc.model.cell(change.sheet, change.row, change.col)
+      if (!reported.has(at) && cell?.formula && cell.computed !== change.value) changes.push(change)
+    }
+    doc.model.take(changes)
+    const entry: LogEntry = { seq: ++doc.seq, clientId: m.clientId, opId: m.opId, ops, changes }
+    doc.done.set(key(m.clientId, m.opId), entry.seq)
+    await store.append(doc.id, entry)
+    for (const c of doc.conns) c.send({ v, type: 'ops', docId: doc.id, ...entry })
+    if (entry.seq % snapshotEvery === 0) {
+      await store.saveSnapshot(doc.id, {
+        seq: entry.seq,
+        doc: doc.model.toDoc(),
+        axes: doc.model.axes(),
+      })
+    }
+  }
+
+  function presence(conn: Conn, doc: OpenDoc, m: Extract<ClientMessage, { type: 'presence' }>) {
+    const clientId = conn.clientId!
+    const name = conn.name ?? clientId
+    const state: Presence = { cursor: m.cursor, selection: m.selection, editing: m.editing }
+    doc.presence.set(clientId, { name, state, conn })
+    for (const c of doc.conns) {
+      if (c.clientId !== clientId) {
+        c.send({ v: 1, type: 'presence', docId: doc.id, clientId, name, ...state })
+      }
+    }
+  }
+
+  return {
+    async create(docId, doc) {
+      const model = new DocModel(doc)
+      await store.saveSnapshot(docId, { seq: 0, doc: model.toDoc(), axes: model.axes() })
+    },
+
+    connect(send) {
+      const conn: Conn = { send }
+      const reject = (docId: string, opId: string | null, reason: string) =>
+        send({ v: 1, type: 'reject', docId, opId, reason })
+      async function handle(input: unknown): Promise<void> {
+        const parsed = parseClientMessage(input)
+        if (!parsed.ok) {
+          const docId = is.plainObject(input) && is.string(input['docId']) ? input['docId'] : ''
+          return reject(docId, null, 'bad_message')
+        }
+        const m = parsed.message
+        const opId = m.type === 'submit' ? m.opId : null
+        try {
+          const doc = await get(m.docId)
+          if (!doc) return reject(m.docId, opId, 'unknown_doc')
+          if (m.type === 'join') return await serial(doc, () => join(conn, doc, m))
+          const joined = conn.doc === doc
+          if (!joined || (m.type === 'submit' && m.clientId !== conn.clientId)) {
+            return reject(m.docId, opId, 'not_joined')
+          }
+          if (m.type === 'submit') return await serial(doc, () => submit(conn, doc, m))
+          return presence(conn, doc, m)
+        } catch {
+          return reject(m.docId, opId, 'server_error')
+        }
+      }
+      let chain = Promise.resolve()
+      return {
+        receive(input) {
+          // The messages of one link run in order, also when the transport does not wait.
+          const run = chain.then(() => handle(input))
+          chain = run
+          return run
+        },
+        close() {
+          const { doc, clientId } = conn
+          if (!doc || clientId === undefined) return
+          doc.conns.delete(conn)
+          conn.doc = undefined
+          if (doc.presence.get(clientId)?.conn === conn) doc.presence.delete(clientId)
+          for (const c of doc.conns) c.send({ v: 1, type: 'leave', docId: doc.id, clientId })
+        },
+      }
+    },
+
+    async snapshot(docId) {
+      const doc = await get(docId)
+      if (!doc) throw new Error(`Lattice: no doc "${docId}"`)
+      return serial(doc, () => ({ seq: doc.seq, doc: doc.model.toDoc() }))
+    },
+
+    history: docId => store.entries(docId, 0),
+
+    async docAt(docId, seq) {
+      const built = await rebuild(docId, seq)
+      if (!built) throw new Error(`Lattice: no doc "${docId}" at seq ${seq}`)
+      return built.model.toDoc()
+    },
+  }
+}

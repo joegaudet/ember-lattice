@@ -95,12 +95,20 @@ const columns: Array<ColumnDef<typeof editFeatures, Item>> = [
   { id: 'code', header: 'Code', accessorFn: (item: Item) => item.id.toUpperCase() },
 ]
 
+/** The columns, with popup edit for the given column IDs. */
+const withPopup = (popup: readonly string[]) =>
+  columns.map(def =>
+    def.id && popup.includes(def.id)
+      ? { ...def, meta: { lattice: { ...def.meta?.lattice, editMode: 'popup' as const } } }
+      : def,
+  )
+
 /** A table and its data. `onCellEdit` writes the value into the data. */
-export function makeEditTable(count = 5) {
+export function makeEditTable(count = 5, options: { popup?: readonly string[] } = {}) {
   let data = items(count)
   const table = constructTable({
     features: editFeatures,
-    columns,
+    columns: withPopup(options.popup ?? []),
     data,
     getRowId: (item: Item) => item.id,
     autoResetCellSelection: false,

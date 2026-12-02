@@ -5,18 +5,19 @@ import { setupRenderingTest } from 'ember-qunit'
 import { click, findAll, focus, render, triggerEvent, triggerKeyEvent } from '@ember/test-helpers'
 import { ColumnsPanel } from '@ember-lattice/ui'
 import { makeOrders } from 'test-app/ui/fixtures'
-import UiStyles from 'test-app/ui/ui-styles'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+import { setupPageSurface } from './page-surface.ts'
 
 const item = (id: string) => `[role="treeitem"][data-column-id="${id}"]`
 const leafOrder = (table: ReturnType<typeof makeOrders>) => table.getAllLeafColumns().map(c => c.id)
 
 module('UI | columns panel', function (hooks) {
   setupRenderingTest(hooks)
+  setupPageSurface(hooks)
 
   test('a tree of the columns: checking an item sets the visibility', async function (assert) {
     const table = makeOrders(5)
-    await render(<template><UiStyles /><ColumnsPanel @table={{table}} /></template>)
+    await render(<template><ColumnsPanel @table={{table}} /></template>)
     assert.dom('[role="tree"]').hasAria('label', 'Columns')
     assert.deepEqual(
       findAll('[role="treeitem"]').map(el => el.getAttribute('data-column-id')),
@@ -36,7 +37,7 @@ module('UI | columns panel', function (hooks) {
 
   test('the keyboard moves, toggles, collapses and reorders', async function (assert) {
     const table = makeOrders(5)
-    await render(<template><UiStyles /><ColumnsPanel @table={{table}} /></template>)
+    await render(<template><ColumnsPanel @table={{table}} /></template>)
     await focus(item('who'))
     await triggerKeyEvent(item('who'), 'keydown', 'ArrowDown')
     assert.dom(item('customer')).isFocused()
@@ -55,7 +56,7 @@ module('UI | columns panel', function (hooks) {
 
   test('drag to reorder, and drag to the row group zone', async function (assert) {
     const table = makeOrders(5)
-    await render(<template><UiStyles /><ColumnsPanel @table={{table}} /></template>)
+    await render(<template><ColumnsPanel @table={{table}} /></template>)
     const data = new DataTransfer()
     await triggerEvent(item('sku'), 'dragstart', { dataTransfer: data })
     await triggerEvent(item('amount'), 'dragover', { dataTransfer: data })

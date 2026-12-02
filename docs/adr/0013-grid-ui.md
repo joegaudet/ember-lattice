@@ -42,16 +42,27 @@ grouping. The protocol has one filter tree, `FilterNode`, that a server can read
    aggregation is a column def option. So the column menu has no auto-size item, and the columns
    panel has a row group zone only.
 
-## Grid extension points needed later
+## Grid extension points
 
-- A header cell slot: a component per column in the header cell, for the `ColumnMenu` button.
-- A floating filter row: a second header row with one cell per leaf column, for `FloatingFilter`.
-- A cell attribute hook: `data-find-match` on a cell from `FindModel.matchAt(rowId, columnId)`.
-- A scroll-to-cell API (`scrollToCell(rowId, columnId)`), for `FindBar @onCurrentChange`.
-- A `@density` argument on `LatticeGrid`. Now the toolbar sets `data-lt-density` on `.lt-grid`.
-  The Grid renders that attribute once, and watches it for the row height.
-- A cell context menu hook (`@onCellContextMenu` with the cell), for a Joinery `ContextMenu`.
-- A side bar region in `div.lt-grid-root`, beside `div.lt-grid`.
+Done in contract section 9 (2026-12-02): the header slot (`meta.lattice.header`, with
+`GridColumnMenu`), the floating filter row (`@floatingFilter`, with `GridFloatingFilter`),
+`data-find-match` (`@find`), `GridStateHandle.scrollToCell` (`FindBar @grid`), `@density`, the
+context menu hook (`@onCellContextMenu` and the `contextMenu` block, with `GridContextMenu`) and
+the side bar region (the `sideBar` block).
+
+The Grid gives a `GridColumn` to a slot. `asUiColumn` checks that it is an engine column, so the
+UI parts need no cast.
+
+## Remaining work
+
+- The toolbar still writes `data-lt-density` itself when it gets `@grid`. An app with `@density`
+  gives `@onDensityChange` to the toolbar and the value to the grid.
+- `GridContextMenu` uses the async Clipboard API. A page without clipboard permission does not
+  copy or paste from the menu; Ctrl+C and Ctrl+V still work.
+- The floating filter row has no cell for a column that is not in the column range, as in the
+  other rows.
+- A sort change is announced only when the user sorts from the Grid header, not from the column
+  menu.
 
 ## Consequences
 

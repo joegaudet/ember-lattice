@@ -95,7 +95,13 @@ module('List | lanes', function (hooks) {
     await waitUntil(() =>
       findAll('.lt-list-item').every(el => ['0', '1'].includes(el.getAttribute('data-lane') ?? '')),
     )
-    assert.strictEqual(item(0)!.offsetWidth, 200, '400 px: 2 lanes of 200 px')
+    // The lanes share the scrollport: a classic vertical scrollbar takes its width from the 400 px.
+    const scroller = find('.lt-list-scroller') as HTMLElement
+    assert.strictEqual(scroller.offsetWidth, 400, 'the scroller is 400 px')
+    assert.true(
+      Math.abs(item(0)!.offsetWidth - scroller.clientWidth / 2) <= 0.5,
+      `400 px: 2 lanes of half the scrollport (${item(0)!.offsetWidth} vs ${scroller.clientWidth / 2})`,
+    )
     await a11yAuditChecked()
   })
 })

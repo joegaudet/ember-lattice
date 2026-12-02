@@ -554,4 +554,47 @@ module('test-support | GridHarness on a treegrid', function (hooks) {
     assert.strictEqual(await grid.rowCount(), 3, 'three group rows, not the total row')
     await a11yAudit()
   })
+
+  test('findMatch reads data-find-match; rowCount does not count the floating filter row', async function (assert) {
+    const table = makeServerTable()
+    const FloatingInput: TOC<{ Args: { column: { id: string } } }> = <template>
+      <input type="text" tabindex="-1" aria-label="Filter {{@column.id}}" />
+    </template>
+    const rows = { rowCount: 3, displayCount: 3, setRange: () => {}, rowAt: () => undefined }
+    const findModel = { matchAt: () => undefined }
+    await render(
+      <template>
+        <LatticeGrid
+          @table={{table}}
+          @rowModel={{rows}}
+          @label="People"
+          @rowHeight={{32}}
+          @floatingFilter={{FloatingInput}}
+          @find={{findModel}}
+        />
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'People')
+    assert.strictEqual(await grid.rowCount(), 3, 'not the floating filter row')
+    await render(
+      <template>
+        <div role="grid" aria-label="Found" aria-rowcount="2">
+          <div role="rowgroup"><div role="row" aria-rowindex="1">
+              <div role="columnheader" aria-colindex="1" data-column-id="a">A</div>
+            </div></div>
+          <div role="rowgroup"><div role="row" aria-rowindex="2">
+              <div
+                role="gridcell"
+                aria-colindex="1"
+                data-column-id="a"
+                data-find-match="current"
+              >x</div>
+            </div></div>
+        </div>
+      </template>,
+    )
+    const found = GridHarness.named(ember(), 'Found')
+    assert.strictEqual(await found.cell(0, 'a').findMatch(), 'current')
+    await a11yAudit()
+  })
 })

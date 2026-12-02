@@ -8,5 +8,7 @@ export default class Router extends EmberRouter {
 
 Router.map(function () {
   this.route('grid')
+  this.route('editing')
+  this.route('ui')
   this.route('bench')
 })

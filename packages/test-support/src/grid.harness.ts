@@ -203,6 +203,12 @@ export class CellHarness extends ComponentHarness {
     return (await this.self.attribute('data-dirty')) !== null
   }
 
+  /** The find mark of the cell (`data-find-match`, contract section 9), or null. */
+  async findMatch(): Promise<'current' | 'match' | null> {
+    const value = await this.self.attribute('data-find-match')
+    return value === 'current' || value === 'match' ? value : null
+  }
+
   async click(): Promise<void> {
     await this.self.click()
   }

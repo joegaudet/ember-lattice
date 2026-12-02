@@ -1,6 +1,6 @@
 // The find model: it searches the text of every visible cell in the row model, and keeps the
 // current match. The Grid shows a match with `data-find-match` on the cell (a Grid hook).
-import { tracked } from '@glimmer/tracking'
+import { cached, tracked } from '@glimmer/tracking'
 import type { UiTable } from '../types.ts'
 
 export interface FindMatch {
@@ -28,7 +28,7 @@ export class FindModel {
   }
 
   /** The matches in row order, then in column order. */
-  get matches(): FindMatch[] {
+  @cached get matches(): FindMatch[] {
     const q = this._query.trim().toLowerCase()
     if (!q) return []
     const columns = this.table
@@ -70,8 +70,11 @@ export class FindModel {
   matchAt(rowId: string, columnId: string): 'current' | 'match' | undefined {
     const current = this.current
     if (current?.rowId === rowId && current.columnId === columnId) return 'current'
-    return this.matches.some(m => m.rowId === rowId && m.columnId === columnId)
-      ? 'match'
-      : undefined
+    return this.keys.has(`${rowId}\u0000${columnId}`) ? 'match' : undefined
+  }
+
+  /** The matches as keys: the grid asks for each rendered cell. */
+  @cached private get keys(): Set<string> {
+    return new Set(this.matches.map(m => `${m.rowId}\u0000${m.columnId}`))
   }
 }

@@ -90,4 +90,25 @@ module('Editing | range selection', function (hooks) {
     assert.dom('output').hasText('6 cells, sum 60, average 20', 'text cells count, not sum')
     await a11yAuditChecked()
   })
+
+  test('data-range-edge lists the logical edges of the range that a cell sits on', async function (assert) {
+    const { table } = makeEditTable()
+    await render(
+      <template><LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} /></template>,
+    )
+    await focus(cell(1, 'qty'))
+    await key(cell(1, 'qty'), 'ArrowDown', { shiftKey: true })
+    await key(cell(1, 'qty'), 'ArrowDown', { shiftKey: true })
+    await key(cell(1, 'qty'), 'ArrowRight', { shiftKey: true })
+    assert.dom(cell(1, 'qty')).hasAttribute('data-range-edge', 'block-start inline-start')
+    assert.dom(cell(1, 'due')).hasAttribute('data-range-edge', 'block-start inline-end')
+    assert.dom(cell(2, 'qty')).hasAttribute('data-range-edge', 'inline-start')
+    assert.dom(cell(3, 'due')).hasAttribute('data-range-edge', 'block-end inline-end')
+    assert.dom(cell(0, 'qty')).doesNotHaveAttribute('data-range-edge')
+    await key(cell(1, 'qty'), 'ArrowLeft')
+    assert
+      .dom(cell(1, 'name'))
+      .hasAttribute('data-range-edge', 'block-start block-end inline-start inline-end', 'one cell')
+    await a11yAuditChecked()
+  })
 })

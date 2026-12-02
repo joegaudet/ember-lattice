@@ -4,8 +4,8 @@ import { setupRenderingTest } from 'ember-qunit'
 import { click, fillIn, findAll, render, triggerKeyEvent } from '@ember/test-helpers'
 import { ColumnMenu } from '@ember-lattice/ui'
 import { makeOrders } from 'test-app/ui/fixtures'
-import UiStyles from 'test-app/ui/ui-styles'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+import { setupPageSurface } from './page-surface.ts'
 
 const trigger = 'button[aria-label="Amount column menu"]'
 
@@ -21,15 +21,14 @@ async function choose(label: string) {
 
 module('UI | column menu', function (hooks) {
   setupRenderingTest(hooks)
+  setupPageSurface(hooks)
 
   test('it opens a menu of column actions', async function (assert) {
     const table = makeOrders(10)
     const column = table.getColumn('amount')!
     await render(
       <template>
-        <UiStyles /><div class="lt-header-cell"><span>Amount</span><ColumnMenu
-            @column={{column}}
-          /></div>
+        <div class="lt-header-cell"><span>Amount</span><ColumnMenu @column={{column}} /></div>
       </template>,
     )
     assert.dom(trigger).hasAria('haspopup', 'menu')
@@ -57,9 +56,7 @@ module('UI | column menu', function (hooks) {
     const column = table.getColumn('amount')!
     await render(
       <template>
-        <UiStyles /><div class="lt-header-cell"><span>Amount</span><ColumnMenu
-            @column={{column}}
-          /></div>
+        <div class="lt-header-cell"><span>Amount</span><ColumnMenu @column={{column}} /></div>
       </template>,
     )
     await choose('Sort descending')
@@ -84,9 +81,7 @@ module('UI | column menu', function (hooks) {
     const column = table.getColumn('amount')!
     await render(
       <template>
-        <UiStyles /><div class="lt-header-cell"><span>Amount</span><ColumnMenu
-            @column={{column}}
-          /></div>
+        <div class="lt-header-cell"><span>Amount</span><ColumnMenu @column={{column}} /></div>
       </template>,
     )
     await choose('Filter…')

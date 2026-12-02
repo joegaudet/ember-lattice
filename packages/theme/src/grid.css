@@ -18,7 +18,8 @@
     color: var(--lt-fg);
     background: var(--lt-bg);
   }
-  :where(.dark .lt-grid) {
+  /* The root too: the editor in the overlay gets dark native controls. */
+  :where(.dark .lt-grid-root, .dark .lt-grid) {
     color-scheme: dark;
   }
 
