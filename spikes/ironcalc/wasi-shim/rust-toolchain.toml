@@ -1,0 +1,5 @@
+# Pinned here so the spike does not change the global default toolchain (1.78 is too old for rand 0.10).
+[toolchain]
+channel = "1.90.0"
+targets = ["wasm32-wasip1"]
+profile = "minimal"

@@ -1,0 +1,21 @@
+[package]
+name = "ironcalc-wasi-shim"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "Spike S6: a C-ABI shim over ironcalc_base 0.9.1 for wasm32-wasip1, run by Node, wasmtime-py and wasmtime-rb."
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+ironcalc_base = { path = "../vendor/IronCalc/base" }
+
+[profile.release]
+lto = true
+opt-level = "s"
+strip = true
+codegen-units = 1
+
+[workspace]

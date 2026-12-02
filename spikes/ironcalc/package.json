@@ -1,0 +1,21 @@
+{
+  "name": "lattice-spike-ironcalc",
+  "private": true,
+  "type": "module",
+  "description": "Spikes S5 and S6: IronCalc as the Lattice formula engine. Not part of the pnpm workspace.",
+  "scripts": {
+    "s5:test": "node --test s5/workbook.test.mjs s5/worker.test.mjs",
+    "s5:coverage": "node s5/coverage.mjs",
+    "s5:bench": "node s5/bench.mjs | tee results/bench-100k.txt",
+    "s5:xlsx": "node s5/xlsx.mjs | tee results/xlsx.txt",
+    "s6:build": "cd wasi-shim && cargo build --release --target wasm32-wasip1",
+    "s6:node": "node --no-warnings s6/node-run.mjs",
+    "s6:python": ".venv/bin/python -I s6/python_run.py",
+    "s6:ruby": "bundle exec ruby s6/ruby_run.rb",
+    "s6:test": "node --test s6/compare.test.mjs && node s6/client-build-compare.mjs"
+  },
+  "dependencies": {
+    "@ironcalc/wasm": "0.9.1",
+    "@ironcalc/wasm-xlsx": "0.9.1"
+  }
+}

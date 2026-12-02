@@ -1,0 +1,17 @@
+packages:
+  - 'packages/*'
+  - 'test-app'
+
+allowBuilds:
+  core-js: false
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - '@ember-joinery/ember@1.0.1'
+  - '@ember-joinery/primitives@1.0.1'
+
+# The Ember 6.12 run inserts `ember-source: ~6.12.0` directly under `overrides:`, so the
+# packages and the test app agree on one ember-source. Keep `overrides:` a top-level key with
+# nothing on its line.
+overrides:
+  '@glint/template': ^1.9.0

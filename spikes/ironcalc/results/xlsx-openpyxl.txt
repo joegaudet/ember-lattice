@@ -1,0 +1,8 @@
+PASS B4 formula
+PASS B5 formula (XLOOKUP is stored with _xlfn.)
+PASS A1 bold
+PASS B4 fill FFFF00
+PASS B2 num_fmt
+PASS merge A6:C6
+PASS B4 cached value 180
+B5 raw: =_xlfn.XLOOKUP("West",A2:A3,C2:C3)

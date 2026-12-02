@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+.idea/
+coverage/
+declarations/
+tmp/
+testem.log
+.eslintcache
+bench/results/
+.upstream/
+
+# Copied into each package by its prepack (scripts/legal-files.mjs).
+packages/*/LICENSE.md
+packages/*/NOTICE

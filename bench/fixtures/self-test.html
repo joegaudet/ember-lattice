@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lattice bench self-test</title>
+  </head>
+  <body>
+    <main>Lattice bench self-test</main>
+    <script>
+      // Two dummy scenarios for the tests of bench/run.mjs. `?scale=2` makes each scenario
+      // take two times longer, so a test can compare two URLs.
+      const scale = Number(new URLSearchParams(location.search).get('scale') ?? 1)
+      const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
+
+      const scenarios = {
+        // One long task: a busy loop of 60 ms (times the scale), with some garbage.
+        busy: async () => {
+          const end = performance.now() + 60 * scale
+          let junk = []
+          while (performance.now() < end) junk.push({ n: junk.length })
+          junk = null
+          await frame()
+        },
+        // Short work across 10 frames (times the scale).
+        frames: async () => {
+          for (let i = 0; i < 10 * scale; i++) await frame()
+        },
+      }
+
+      window.__latticeBench = {
+        scenarios: Object.keys(scenarios),
+        run: name => scenarios[name](),
+      }
+    </script>
+  </body>
+</html>

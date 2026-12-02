@@ -1,0 +1,52 @@
+{
+  "name": "@ember-lattice/protocol",
+  "version": "0.0.0",
+  "description": "The Lattice wire protocol: row requests and responses, the filter tree, JSON Schema and the AG Grid translator. No framework.",
+  "keywords": [
+    "data-grid",
+    "server-side-row-model",
+    "protocol"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet <joe@joegaudet.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/ember-lattice.git",
+    "directory": "packages/protocol"
+  },
+  "homepage": "https://joegaudet.com/ember-lattice/",
+  "bugs": "https://github.com/joegaudet/ember-lattice/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./conformance/cases.v1.json": "./conformance/cases.v1.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "conformance",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE.md",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "conformance:export": "cd ../.. && UPDATE_CONFORMANCE=1 vitest run packages/protocol/tests/conformance.test.ts && prettier --write packages/protocol/conformance",
+    "prepack": "node ../../scripts/legal-files.mjs . && tsup"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

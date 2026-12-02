@@ -1,0 +1,14 @@
+load {
+  pkg: '@ironcalc/wasm',
+  wasmBytes: 2090515,
+  wasmGzipBytes: 725318,
+  jsGlueBytes: 70311,
+  importAndReadMs: 6,
+  compileMs: 6.2,
+  instantiateMs: 0.4,
+  totalMs: 12.6
+}
+{"shape":"flat: B{r} = $A$1*2 + C{r}","N":100000,"newModelMs":108,"setInputsPausedMs":5779,"firstEvaluateMs":1097,"editDependentInput":{"medianMs":508.6,"minMs":100.9,"maxMs":919.1},"editUnrelatedCell":{"medianMs":582.1,"minMs":146.7,"maxMs":1074.5},"lastCell":"100024","snapshotBytes":1870661,"toBytes":{"medianMs":26.6,"minMs":23.1,"maxMs":59.9},"fromBytes":{"medianMs":18.2,"minMs":11.1,"maxMs":81.5},"tokenizeAllMs":691,"queueBytesAfterOneEdit":25}
+{"shape":"chain: B{r} = B{r-1} + C{r}","N":100000,"newModelMs":0.1,"setInputsPausedMs":8246,"firstEvaluateMs":1769,"editDependentInput":{"medianMs":1359.6,"minMs":733.2,"maxMs":1716.4},"editUnrelatedCell":{"medianMs":668.3,"minMs":236.6,"maxMs":1188.1},"lastCell":"5000050012","snapshotBytes":1870683,"toBytes":{"medianMs":285.9,"minMs":33.4,"maxMs":324.9},"fromBytes":{"medianMs":19.6,"minMs":15.3,"maxMs":608.5},"tokenizeAllMs":3286,"queueBytesAfterOneEdit":25}
+{"shape":"range: B{r} = SUM(C{r-9}:C{r})/$A$1 (10-cell window)","N":100000,"newModelMs":0.3,"setInputsPausedMs":6731,"firstEvaluateMs":249,"editDependentInput":{"medianMs":248.3,"minMs":130.6,"maxMs":526.4},"editUnrelatedCell":{"medianMs":275.8,"minMs":154.6,"maxMs":397},"lastCell":"83329.583333333","snapshotBytes":1908428,"toBytes":{"medianMs":85.4,"minMs":30.2,"maxMs":197.2},"fromBytes":{"medianMs":132.6,"minMs":38.9,"maxMs":184.3},"tokenizeAllMs":6225,"queueBytesAfterOneEdit":25}
+Recorded under load average 135 on a 10-core Apple M4 (other jobs on the host). Use min values as the best estimate.

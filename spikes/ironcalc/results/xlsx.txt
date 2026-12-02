@@ -1,0 +1,55 @@
+synthetic {
+ "xlsxBytes": 6686,
+ "cells": 14,
+ "cellDiffs": [],
+ "styleDiffs": [],
+ "mergeDiffs": [],
+ "merges": {
+  "Sheet1": "[{\"row\":6,\"column\":1,\"width\":3,\"height\":1}]"
+ },
+ "sample": {
+  "B4": [
+   "=SUM(B2:B3)",
+   "180.00"
+  ],
+  "B5": [
+   "=XLOOKUP(\"West\",A2:A3,C2:C3)",
+   "95"
+  ],
+  "A1style": {
+   "num_fmt": "general",
+   "fill": {},
+   "font": {
+    "b": true,
+    "sz": 12,
+    "name": "Inter",
+    "family": 2,
+    "scheme": "minor"
+   },
+   "border": {},
+   "quote_prefix": false
+  },
+  "B4style": {
+   "num_fmt": "#,##0.00",
+   "fill": {
+    "color": "#FFFF00"
+   },
+   "font": {
+    "sz": 12,
+    "name": "Inter",
+    "family": 2,
+    "scheme": "minor"
+   },
+   "border": {},
+   "quote_prefix": false
+  }
+ }
+}
+corpus {
+ "files": 221,
+ "loadErrors": [],
+ "formulaCellsCompared": 71661,
+ "mismatches": 136,
+ "matchPct": "99.81",
+ "roundTripFailures": 0
+}
