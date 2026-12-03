@@ -121,7 +121,7 @@ describe('docs/site links and files', () => {
     for (const url of [
       'guide/',
       'stories/',
-      'guide/demos/',
+      'guide/demos/index.md',
       'guide/reference/index.md',
       'llms.txt',
     ]) {
