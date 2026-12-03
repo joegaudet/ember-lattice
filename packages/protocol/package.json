@@ -36,7 +36,7 @@
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "tsup",
+    "build": "tsc --build --force && tsup",
     "conformance:export": "cd ../.. && UPDATE_CONFORMANCE=1 vitest run packages/protocol/tests/conformance.test.ts && prettier --write packages/protocol/conformance",
     "prepack": "node ../../scripts/legal-files.mjs . && tsup"
   },

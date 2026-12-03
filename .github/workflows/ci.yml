@@ -86,7 +86,7 @@ jobs:
           node-version: 24.11.1
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @ember-lattice/protocol build
+      - run: pnpm --filter '@ember-lattice/server^...' build
       - run: psql -c 'select 1'
       - run: pnpm vitest run packages/server
 
