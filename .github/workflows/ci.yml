@@ -28,10 +28,10 @@ jobs:
       - run: pnpm build
       - run: pnpm lint
       - run: pnpm typecheck
-      # Vitest, then the script tests (upstream diff, publish plan, these workflows).
-      - run: pnpm test
-      # The bench harness runs its self-test page in headless Chromium (ADR 0008).
+      # The theme browser tests (in pnpm test) and the bench harness (ADR 0008) use headless Chromium.
       - run: pnpm exec playwright install --with-deps chromium
+      # Vitest, then the script tests (upstream diff, publish plan, these workflows, the theme).
+      - run: pnpm test
       - run: node --test bench/*.test.mjs
 
   ember:

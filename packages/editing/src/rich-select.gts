@@ -2,6 +2,7 @@
 // popup). The text filters the list, and the first match is the value (typeahead). The arrow keys,
 // Home, End, PageUp and PageDown move the value. The grid owns Enter, Tab and Escape: Enter commits
 // the value. `@search` loads the list from a server. `@item` renders each option.
+import { fn as partial } from '@ember/helper'
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
@@ -214,7 +215,7 @@ export default class RichSelect extends Component<RichSelectSignature> {
               aria-posinset={{row.posinset}}
               data-active={{if row.active 'true'}}
               style={{row.style}}
-              {{on 'click' (fn this.pick row.posinset)}}
+              {{on 'click' (partial this.pick row.posinset)}}
             >
               {{#if @item}}
                 <@item @option={{row.option}} @active={{row.active}} />

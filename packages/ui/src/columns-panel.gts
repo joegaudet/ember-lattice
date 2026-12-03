@@ -3,6 +3,7 @@
 // Drop a column on a zone, or press Alt+G, Alt+V or Alt+P on it, to add it to the row groups, the
 // values or the pivot columns. Press Alt+ArrowUp and Alt+ArrowDown on a zone chip to move it in
 // its zone. The zone state has the shape of the wire request (`PivotState`).
+import { fn as partial } from '@ember/helper'
 import Component from '@glimmer/component'
 import { cached, tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
@@ -389,11 +390,11 @@ export class ColumnsPanel extends Component<ColumnsPanelSignature> {
             draggable='true'
             aria-keyshortcuts={{this.keyShortcuts}}
             data-column-id={{row.id}}
-            {{on 'click' (fn this.onClick row.node)}}
-            {{on 'keydown' (fn this.onKeyDown row.node)}}
-            {{on 'dragstart' (fn this.onDragStart row.node)}}
+            {{on 'click' (partial this.onClick row.node)}}
+            {{on 'keydown' (partial this.onKeyDown row.node)}}
+            {{on 'dragstart' (partial this.onDragStart row.node)}}
             {{on 'dragover' this.onDragOver}}
-            {{on 'drop' (fn this.onDrop row.node)}}
+            {{on 'drop' (partial this.onDrop row.node)}}
           >
             <Checkbox
               class='lt-columns-check'
@@ -423,7 +424,7 @@ export class ColumnsPanel extends Component<ColumnsPanelSignature> {
           aria-label={{zone.label}}
           data-zone={{zone.zone}}
           {{on 'dragover' this.onDragOver}}
-          {{on 'drop' (fn this.onDropZone zone.key)}}
+          {{on 'drop' (partial this.onDropZone zone.key)}}
         >
           <span class='lt-drop-zone-title' aria-hidden='true'>{{zone.label}}</span>
           {{#each zone.chips key='id' as |chip|}}
@@ -435,14 +436,14 @@ export class ColumnsPanel extends Component<ColumnsPanelSignature> {
               aria-keyshortcuts='Alt+ArrowUp Alt+ArrowDown'
               data-chip-id={{chip.id}}
               {{asBadge variant='secondary'}}
-              {{on 'keydown' (fn this.onChipKeyDown zone.key chip.vo)}}
+              {{on 'keydown' (partial this.onChipKeyDown zone.key chip.vo)}}
             >
               {{chip.vo.displayName}}
               {{#if zone.isValues}}
                 <NativeSelect
                   @size='sm'
                   @value={{chip.aggFunc}}
-                  @onValueChange={{fn this.setAggregate chip.vo}}
+                  @onValueChange={{partial this.setAggregate chip.vo}}
                   aria-label={{this.l.t 'ui.columnsPanel.aggregateOf' column=chip.vo.displayName}}
                   as |s|
                 >
@@ -453,7 +454,7 @@ export class ColumnsPanel extends Component<ColumnsPanelSignature> {
                 <NativeSelect
                   @size='sm'
                   @value={{chip.showAsValue}}
-                  @onValueChange={{fn this.setShowAs chip.vo}}
+                  @onValueChange={{partial this.setShowAs chip.vo}}
                   aria-label={{this.l.t 'ui.columnsPanel.showAs' column=chip.vo.displayName}}
                   as |s|
                 >
@@ -467,7 +468,7 @@ export class ColumnsPanel extends Component<ColumnsPanelSignature> {
                 @size='icon-xs'
                 type='button'
                 aria-label={{this.l.t 'ui.columnsPanel.remove' column=chip.vo.displayName}}
-                {{on 'click' (fn this.remove zone.key chip.vo)}}
+                {{on 'click' (partial this.remove zone.key chip.vo)}}
               ><Icon @icon={{X}} /></Button>
             </span>
           {{else}}

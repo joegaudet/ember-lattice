@@ -1,5 +1,6 @@
 // The side bar: Joinery Tabs (APG tabs) that open the columns panel and the filters panel.
 // A click on the open tab closes the panel, as in AG Grid.
+import { fn as partial } from '@ember/helper'
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
@@ -63,14 +64,14 @@ export class SideBar extends Component<SideBarSignature> {
         <t.Trigger
           @value='columns'
           data-panel='columns'
-          {{on 'mousedown' (fn this.remember 'columns') capture=true}}
-          {{on 'click' (fn this.toggle 'columns')}}
+          {{on 'mousedown' (partial this.remember 'columns') capture=true}}
+          {{on 'click' (partial this.toggle 'columns')}}
         >{{this.l.t 'ui.sideBar.columns'}}</t.Trigger>
         <t.Trigger
           @value='filters'
           data-panel='filters'
-          {{on 'mousedown' (fn this.remember 'filters') capture=true}}
-          {{on 'click' (fn this.toggle 'filters')}}
+          {{on 'mousedown' (partial this.remember 'filters') capture=true}}
+          {{on 'click' (partial this.toggle 'filters')}}
         >{{this.l.t 'ui.sideBar.filters'}}</t.Trigger>
       </t.List>
       <t.Content class='lt-side-bar-panel' @value='columns'>

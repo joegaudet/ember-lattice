@@ -1,5 +1,6 @@
 // The advanced filter builder: AND and OR groups of conditions, nested up to 3 deep. "Apply"
 // writes a protocol `FilterNode` to the table (`setAdvancedFilter`) and calls `@onApply`.
+import { fn as partial } from '@ember/helper'
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
@@ -253,7 +254,7 @@ class GroupEditor extends Component<GroupSignature> {
             @path={{row.path}}
             @depth={{inc @depth}}
             @columns={{@columns}}
-            @onRemove={{fn this.remove row.child}}
+            @onRemove={{partial this.remove row.child}}
             @localeText={{@localeText}}
             @locale={{@locale}}
           />
@@ -262,7 +263,7 @@ class GroupEditor extends Component<GroupSignature> {
             @condition={{asCondition row.child}}
             @path={{row.path}}
             @columns={{@columns}}
-            @onRemove={{fn this.remove row.child}}
+            @onRemove={{partial this.remove row.child}}
             @localeText={{@localeText}}
             @locale={{@locale}}
           />

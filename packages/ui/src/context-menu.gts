@@ -6,6 +6,7 @@
 // ContextMenu of `@ember-joinery/ember` yields no root, and the Grid must open the menu at a
 // point (`openAt`). The `jn-context-menu-*` classes and the `data-slot`s are the ones the styled
 // parts render, so `joinery.css` styles the menu.
+import { hash as record } from '@ember/helper'
 import Component from '@glimmer/component'
 import type { TOC } from '@ember/component/template-only'
 import { waitForPromise } from '@ember/test-waiters'
@@ -136,7 +137,7 @@ export class GridContextMenu extends Component<GridContextMenuSignature> {
           }}</MenuItem>
         {{#if (has-block 'export')}}
           <c.Separator class='jn-context-menu-separator' data-slot='context-menu-separator' />
-          {{yield (hash Item=(component MenuItem part=c.Item)) to='export'}}
+          {{yield (record Item=(component MenuItem part=c.Item)) to='export'}}
         {{/if}}
         {{#if this.canPin}}
           <c.Separator class='jn-context-menu-separator' data-slot='context-menu-separator' />
