@@ -145,6 +145,8 @@ jobs:
           path: wasm/ironcalc-wasi/target/wasm32-wasip1/release
       - uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
         with:
+          # The newest 3.3 patch: the runner image has no build of the older patch in .ruby-version.
+          ruby-version: '3.3'
           working-directory: ruby/lattice-grid
           bundler-cache: true
       - run: psql -c 'select 1'
