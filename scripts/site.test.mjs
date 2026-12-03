@@ -268,6 +268,8 @@ const axeSource = readFileSync(
   'utf8',
 )
 const FONT_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com'])
+// The shared Ember Workbench footer loads its gems and the photo of the holder from here.
+const WORKBENCH_IMAGES = 'https://joegaudet.com/ember-workbench/images/'
 
 describe('docs/site in a browser', () => {
   let browser
@@ -295,7 +297,7 @@ describe('docs/site in a browser', () => {
     await page.route('**/*', route => {
       const url = new URL(route.request().url())
       if (url.hostname === '127.0.0.1') return route.continue()
-      external.push(url.hostname)
+      if (!url.href.startsWith(WORKBENCH_IMAGES)) external.push(url.hostname)
       return route.abort()
     })
     await page.goto(`${served.url}ember-lattice/`)

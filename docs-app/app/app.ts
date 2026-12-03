@@ -13,6 +13,8 @@ import 'virtual:joinery-styles.css'
 import '@ember-lattice/theme/lattice.css'
 // The examples' own layout.
 import './styles/examples.css'
+// The shared Ember Workbench footer (scripts/workbench-footer/footer.mjs writes this copy).
+import './styles/workbench-footer.css'
 
 export default class App extends Application {
   modulePrefix = config.modulePrefix
