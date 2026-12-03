@@ -20,11 +20,7 @@ module('Example | surfaces-sheet', function (hooks) {
       },
     )
     assert.strictEqual(await sheet.grid.self.attribute('data-lt-preset'), 'sheet')
-    // The center headers show after the grid measures its columns.
-    const headerTexts = async () =>
-      (await sheet.grid.headers().self.texts()).map(label => label.trim())
-    await waitUntil(async () => (await headerTexts()).length > 4, { timeout: 5000 })
-    const labels = await headerTexts()
+    const labels = (await sheet.grid.headers().self.texts()).map(label => label.trim())
     assert.deepEqual(labels.slice(1, 5), ['A', 'B', 'C', 'D'])
     assert.strictEqual(await sheet.text('D2'), '120.00', 'D2 is B2 times C2')
 

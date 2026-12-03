@@ -423,8 +423,7 @@ export interface TableFeature {
   getDefaultColumnDef?: <
     TFeatures extends TableFeatures,
     TData extends RowData,
-    TValue extends CellData = CellData,
-  >() => ColumnDefBase_All<TFeatures, TData, TValue>
+  >() => ColumnDefBase_All<TFeatures, TData, unknown>
   /**
    * Returns default table options contributed by this feature.
    *

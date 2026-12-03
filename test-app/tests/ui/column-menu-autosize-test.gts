@@ -1,6 +1,6 @@
 // The auto-size items of the column menu (AG Grid "Autosize this column" and "Autosize all
-// columns"): they size the columns to their rendered content, as a double click on the separator
-// does.
+// columns"): they size the columns to their rendered content through the grid API of the header
+// slot (`@grid.autoSizeColumns`).
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { render, waitUntil } from '@ember/test-helpers'
@@ -78,9 +78,9 @@ module('UI | column menu auto-size', function (hooks) {
       </template>,
     )
     const grid = GridHarness.named(ember(), 'Notes')
-    // The header text has the menu button too, so find the headers by their place.
-    const name = () => grid.headers().nth(0).width()
-    const note = () => grid.headers().nth(1).width()
+    // The header name is its label: the menu button has its own name.
+    const name = () => grid.header('Name').width()
+    const note = () => grid.header('Note').width()
 
     const items = await (await ColumnMenuHarness.named(ember(), 'Note', grid).open()).items()
     assert.true(items.includes('Autosize this column'), items.join(', '))

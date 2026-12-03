@@ -1,30 +1,48 @@
 import { createQuery, Harness, label, role } from '@harnessed-ts/core'
 import type { BoundingBox, Query } from '@harnessed-ts/core'
-import { CellEditorHarness } from '../editing.harness.ts'
+import { LazyQuery } from '../lazy-query.ts'
 import { GridHarness } from '../grid.harness.ts'
 import type { Modifiers } from '../grid.harness.ts'
-import { byLabel, dragFillHandle, PREFIX, pageDocument, sendClipboard } from '../in-page.ts'
+import {
+  byLabel,
+  dragFillHandle,
+  headerNameOf,
+  PREFIX,
+  pageDocument,
+  sendClipboard,
+  sendKey,
+} from '../in-page.ts'
 import type { ClipboardResult } from '../in-page.ts'
 
 /**
  * A Lattice grid with `@editing` (an `EditController` from `@ember-lattice/editing`). Use
  * `GridEditHarness.named(env, label)`. It has all of `GridHarness`, and the edit actions: an edit
- * of one cell, the clipboard, the fill handle, undo and redo, and the edit announcements. The
- * open editor control is found by its accessible name: the label of its column header.
+ * of one cell, the open editor (`div.lt-editor` in the grid overlay, contract section 8), the
+ * clipboard, the fill handle and the fill keys, undo and redo, and the edit announcements.
  *
- * The clipboard, the fill handle and the editor box need an in-page driver
+ * - `editor(column)` is the editor control of a column, found by its accessible name: the label
+ *   of its column header. Use it for a plain input.
+ * - The `…InEditor` actions work on the element in the editor that has the focus, and
+ *   `clickInEditor` on a control by its name. Use them for a composite editor (a combobox, a
+ *   calendar) whose controls do not have the column name.
+ *
+ * The clipboard, the fill handle, the keys and the editor box need an in-page driver
  * (`@harnessed-ts/ember`, `@harnessed-ts/dom`).
  */
 @Harness({ host: role('grid') })
 export class GridEditHarness extends GridHarness {
-  /** The `CellEditorHarness` of this grid: the state, the errors and the keys of the open editor. */
-  cellEditor(): CellEditorHarness {
-    return CellEditorHarness.named(this._env, this.#name(), this._parentScope)
-  }
-
-  /** The open editor control of a column: the control whose name is the column header label. */
+  /**
+   * The open editor control of a column: the control whose name is the column header label. The
+   * header has the same name, so the query skips it.
+   */
   editor(column: string): Query {
-    return createQuery(this._env, this._parentScope, label(this.#headerLabel(column)))
+    const selector = label(this.#headerLabel(column))
+    return new LazyQuery(this._parentScope, selector, async () => {
+      const found = await createQuery(this._env, this._parentScope, selector).filter(
+        async control => (await control.attribute('role')) !== 'columnheader',
+      )
+      return found[0]
+    })
   }
 
   /** Moves the focus to the cell and presses a key: `Enter` or `F2` opens the editor. */
@@ -46,9 +64,21 @@ export class GridEditHarness extends GridHarness {
     return this.#editorBox() !== null
   }
 
-  /** The edit mode of the open editor: `inline` (over the cell) or `popup` (under the cell). */
-  async editorMode(): Promise<string | null> {
-    return this.#openEditor().getAttribute('data-lt-edit-mode')
+  /** The edit mode of the open editor: `cell` (over the cell) or `popup` (under the cell). Null when closed. */
+  async editorMode(): Promise<'cell' | 'popup' | null> {
+    const mode = this.#editorBox()?.getAttribute('data-lt-edit-mode')
+    return mode === 'cell' || mode === 'popup' ? mode : null
+  }
+
+  /** The state of the edit machine (`data-lt-edit-state`), or null when no cell is in edit. */
+  async editorState(): Promise<string | null> {
+    return this.#editorBox()?.getAttribute('data-lt-edit-state') ?? null
+  }
+
+  /** The text of each validation error of the open editor (`.lt-editor-error`). */
+  async editorErrors(): Promise<string[]> {
+    const errors = this.#editorBox()?.querySelectorAll('.lt-editor-error') ?? []
+    return [...errors].map(error => error.textContent?.trim() ?? '')
   }
 
   /** The box of the open editor, in the viewport. */
@@ -99,9 +129,58 @@ export class GridEditHarness extends GridHarness {
     return row?.hasAttribute('data-held') ?? false
   }
 
-  /** True when the open editor control of the column has the focus. */
-  async isEditorFocused(column: string): Promise<boolean> {
-    return pageDocument().activeElement?.getAttribute('aria-label') === this.#headerLabel(column)
+  /**
+   * True when the focus is in the open editor. With a column: when the editor control of that
+   * column (named by its header label) has the focus.
+   */
+  async isEditorFocused(column?: string): Promise<boolean> {
+    const active = pageDocument().activeElement
+    if (column !== undefined)
+      return active?.getAttribute('aria-label') === this.#headerLabel(column)
+    return this.#editorBox()?.contains(active) ?? false
+  }
+
+  /** Presses a key on the element in the editor that has the focus. */
+  async pressInEditor(key: string, modifiers: Modifiers = {}): Promise<void> {
+    sendKey(this.#focusInEditor(), key, modifiers)
+    await this.self.waitFor('visible')
+  }
+
+  /**
+   * Types the text into the input in the editor that has the focus: an `input` event with the
+   * `insertText` input type, as a key press gives, then `change`.
+   */
+  async typeInEditor(text: string): Promise<void> {
+    const target = this.#focusInEditor()
+    if (!(target instanceof HTMLInputElement)) {
+      throw new Error(`${PREFIX} no input in the cell editor has the focus.`)
+    }
+    target.value = text
+    target.dispatchEvent(
+      new InputEvent('input', { bubbles: true, inputType: 'insertText', data: text }),
+    )
+    target.dispatchEvent(new Event('change', { bubbles: true }))
+    await this.self.waitFor('visible')
+  }
+
+  /**
+   * Focuses and clicks the one button, option or input in the editor whose accessible name
+   * (`aria-label`, else its text) matches: for example a calendar day, a list item or a star.
+   */
+  async clickInEditor(name: string | RegExp): Promise<void> {
+    const controls = this.#editorBox()?.querySelectorAll<HTMLElement>(
+      'button, input, [role="option"]',
+    )
+    const found = [...(controls ?? [])].filter(control => {
+      const text = control.getAttribute('aria-label') ?? control.textContent?.trim() ?? ''
+      return name instanceof RegExp ? name.test(text) : text === name
+    })
+    if (found.length !== 1) {
+      throw new Error(`${PREFIX} expected 1 control named ${String(name)}, found ${found.length}.`)
+    }
+    found[0]!.focus()
+    found[0]!.click()
+    await this.self.waitFor('visible')
   }
 
   /** The text of the edit announcement in the grid live region. */
@@ -163,6 +242,16 @@ export class GridEditHarness extends GridHarness {
     await this.press(key, { shiftKey: true })
   }
 
+  /** Ctrl+D on the active cell: the top row of the range fills the rows under it. */
+  async fillDown(modifiers: Modifiers = { ctrlKey: true }): Promise<void> {
+    await this.press('d', modifiers)
+  }
+
+  /** Ctrl+R on the active cell: the first column of the range fills the columns after it. */
+  async fillRight(modifiers: Modifiers = { ctrlKey: true }): Promise<void> {
+    await this.press('r', modifiers)
+  }
+
   /** Ctrl+Z on the active cell. */
   async undo(): Promise<void> {
     await this.press('z', { ctrlKey: true })
@@ -196,7 +285,7 @@ export class GridEditHarness extends GridHarness {
       headers
         .find(el => el.getAttribute('data-column-id') === column)
         ?.getAttribute('data-column-id') ??
-      headers.find(el => el.textContent?.trim() === column)?.getAttribute('data-column-id')
+      headers.find(el => headerNameOf(el) === column)?.getAttribute('data-column-id')
     const row = this.#grid().querySelector(
       `.lt-body [role="row"][aria-rowindex="${rowIndex + this.#headerRows() + 1}"]`,
     )
@@ -215,8 +304,13 @@ export class GridEditHarness extends GridHarness {
     return name
   }
 
+  /** The grid, or the treegrid of a grid with groups or tree rows. */
   #grid(): HTMLElement {
-    return byLabel('grid', this.#name())
+    const name = this.#name()
+    const tree = [...pageDocument().querySelectorAll('[role="treegrid"]')].some(
+      el => el.getAttribute('aria-label') === name,
+    )
+    return byLabel(tree ? 'treegrid' : 'grid', name)
   }
 
   /** The label text of a column header, from its `data-column-id` or its label. */
@@ -224,16 +318,26 @@ export class GridEditHarness extends GridHarness {
     const headers = [...this.#grid().querySelectorAll('[role="columnheader"]')]
     const header =
       headers.find(el => el.getAttribute('data-column-id') === column) ??
-      headers.find(el => el.textContent?.trim() === column)
+      headers.find(el => headerNameOf(el) === column)
     if (header === undefined) throw new Error(`${PREFIX} the grid has no column "${column}".`)
-    return header.textContent?.trim() ?? ''
+    return headerNameOf(header)
   }
 
   #editorBox(): HTMLElement | null {
     return (
-      this.#grid().closest('.lt-grid-root')?.querySelector<HTMLElement>('.lt-overlay .lt-editor') ??
-      null
+      this.#grid()
+        .closest('.lt-grid-root')
+        ?.querySelector<HTMLElement>(':scope > .lt-overlay > .lt-editor') ?? null
     )
+  }
+
+  /** The element in the open editor that has the focus. */
+  #focusInEditor(): Element {
+    const target = pageDocument().activeElement
+    if (!target || !this.#editorBox()?.contains(target)) {
+      throw new Error(`${PREFIX} the focus is not in the cell editor.`)
+    }
+    return target
   }
 
   /**

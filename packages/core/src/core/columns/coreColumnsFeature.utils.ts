@@ -6,7 +6,12 @@ import { constructColumn } from './constructColumn.ts'
 import type { Table_Internal } from '../../types/Table.ts'
 import type { CellData, RowData } from '../../types/type-utils.ts'
 import type { TableFeatures } from '../../types/TableFeatures.ts'
-import type { ColumnDef, ColumnDefResolved, GroupColumnDef } from '../../types/ColumnDef.ts'
+import type {
+  AnyValue,
+  ColumnDef,
+  ColumnDefResolved,
+  GroupColumnDef,
+} from '../../types/ColumnDef.ts'
 import type { Column } from '../../types/Column.ts'
 
 /**
@@ -98,7 +103,10 @@ export function table_getDefaultColumnDef<TFeatures extends TableFeatures, TData
 
 function constructColumns<TFeatures extends TableFeatures, TData extends RowData>(
   table: Table_Internal<TFeatures, TData>,
-  columnDefs: ReadonlyArray<ColumnDef<TFeatures, TData, unknown>>,
+  // The option and a group def accept a def of each value type (`AnyValue`). A column reads
+  // its values as `unknown`, so the core sees each def as `ColumnDef<…, unknown>`, as TanStack
+  // does with `any`.
+  columnDefs: ReadonlyArray<ColumnDef<TFeatures, TData, AnyValue>>,
   parent?: Column<TFeatures, TData, unknown>,
   depth = 0,
 ): Array<Column<TFeatures, TData, unknown>> {
@@ -109,7 +117,7 @@ function constructColumns<TFeatures extends TableFeatures, TData extends RowData
       continue
     }
 
-    const columnDef = columnDefs[i]!
+    const columnDef = columnDefs[i] as ColumnDef<TFeatures, TData, unknown>
     const column = constructColumn(table, columnDef, depth, parent)
     const groupingColumnDef = columnDef as GroupColumnDef<TFeatures, TData, unknown>
 

@@ -1,4 +1,4 @@
-// CellEditorHarness drives a static fixture that follows docs/m2-grid-contract.md section 8:
+// The editor reads and actions of GridEditHarness drive a static fixture that follows docs/m2-grid-contract.md section 8:
 // `div.lt-editor` in the `.lt-overlay` of `.lt-grid-root`, beside the grid. The Grid component
 // is not used here: these tests pin the harness, not the Grid.
 import { module, test } from 'qunit'
@@ -8,7 +8,7 @@ import { on } from '@ember/modifier'
 import { tracked } from '@glimmer/tracking'
 import type { TOC } from '@ember/component/template-only'
 import { ember } from '@harnessed-ts/ember'
-import { CellEditorHarness } from '@ember-lattice/test-support'
+import { GridEditHarness } from '@ember-lattice/test-support'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 
 class Log {
@@ -51,37 +51,37 @@ const Fixture: TOC<{ Args: { log: Log; open: boolean } }> = <template>
   </div>
 </template>
 
-module('test-support | CellEditorHarness', function (hooks) {
+module('test-support | GridEditHarness editor', function (hooks) {
   setupRenderingTest(hooks)
 
   test('it reads the editor: open, mode, state, errors and focus', async function (assert) {
     const events = new Log()
-    const editor = CellEditorHarness.named(ember(), 'Tasks')
+    const editor = GridEditHarness.named(ember(), 'Tasks')
     await render(<template><Fixture @log={{events}} @open={{true}} /></template>)
-    assert.true(await editor.isOpen())
-    assert.strictEqual(await editor.mode(), 'popup')
-    assert.strictEqual(await editor.state(), 'editing')
-    assert.deepEqual(await editor.errors(), ['A title is required'])
-    assert.false(await editor.hasFocus())
+    assert.true(await editor.isEditorOpen())
+    assert.strictEqual(await editor.editorMode(), 'popup')
+    assert.strictEqual(await editor.editorState(), 'editing')
+    assert.deepEqual(await editor.editorErrors(), ['A title is required'])
+    assert.false(await editor.isEditorFocused())
     await focus('#editor')
-    assert.true(await editor.hasFocus())
+    assert.true(await editor.isEditorFocused())
     await a11yAuditChecked()
   })
 
   test('it types, presses keys and clicks a control by its name', async function (assert) {
     const events = new Log()
-    const editor = CellEditorHarness.named(ember(), 'Tasks')
+    const editor = GridEditHarness.named(ember(), 'Tasks')
     await render(<template><Fixture @log={{events}} @open={{true}} /></template>)
     await focus('#editor')
-    await editor.fill('Ship')
+    await editor.typeInEditor('Ship')
     assert.strictEqual(events.text, 'Ship')
-    await editor.press('Enter')
-    await editor.press('Tab', { shiftKey: true })
+    await editor.pressInEditor('Enter')
+    await editor.pressInEditor('Tab', { shiftKey: true })
     assert.deepEqual(events.keys, ['Enter', 'Shift+Tab'])
-    await editor.clickControl(/24/)
+    await editor.clickInEditor(/24/)
     assert.strictEqual(events.clicked, '24')
     try {
-      await editor.clickControl(/December/)
+      await editor.clickInEditor(/December/)
       assert.ok(false, 'two matches throw')
     } catch (error) {
       assert.true(String(error).includes('found 2'), 'two matches throw')
@@ -91,13 +91,13 @@ module('test-support | CellEditorHarness', function (hooks) {
 
   test('with no editor it is closed, and a key press throws', async function (assert) {
     const events = new Log()
-    const editor = CellEditorHarness.named(ember(), 'Tasks')
+    const editor = GridEditHarness.named(ember(), 'Tasks')
     await render(<template><Fixture @log={{events}} @open={{false}} /></template>)
-    assert.false(await editor.isOpen())
-    assert.strictEqual(await editor.mode(), null)
-    assert.deepEqual(await editor.errors(), [])
+    assert.false(await editor.isEditorOpen())
+    assert.strictEqual(await editor.editorMode(), null)
+    assert.deepEqual(await editor.editorErrors(), [])
     try {
-      await editor.press('Enter')
+      await editor.pressInEditor('Enter')
       assert.ok(false, 'it throws')
     } catch (error) {
       assert.true(String(error).includes('not in the cell editor'), 'it throws')

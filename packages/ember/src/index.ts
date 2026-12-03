@@ -28,6 +28,7 @@ export type {
   LatticeCellSignature,
   LatticeColumnMeta,
   LatticeHeaderLabelSignature,
+  GridHeaderApi,
   LatticeHeaderSignature,
   PinSide,
 } from './grid/types.ts'

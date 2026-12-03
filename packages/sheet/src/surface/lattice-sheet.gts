@@ -13,7 +13,7 @@ import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridEditing, GridNotes } from '@ember-lattice/ember'
 import type { FunctionInfo } from '@ember-lattice/formula'
 import type { SheetBook, SheetModel } from './model.ts'
-import { ROW_COLUMN, SheetSurface } from './surface.ts'
+import { SheetSurface } from './surface.ts'
 import type { SheetCollab, SheetPeer } from './surface.ts'
 
 export interface LatticeSheetSignature {
@@ -276,69 +276,17 @@ export default class LatticeSheet extends Component<LatticeSheetSignature> {
     }
   }
 
-  /** The keys of the grid panel: undo and redo with `@collab`, and the keyboard fill. */
+  /** The keys of the grid panel: undo and redo with `@collab`. The grid owns Ctrl+D and Ctrl+R. */
   onPanelKey = (event: KeyboardEvent) => {
     if (!(event.ctrlKey || event.metaKey) || event.altKey) return
     const target = event.target
     if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement) return
     const key = event.key.toLowerCase()
-    if (key === 'd' || key === 'r') {
-      if (event.shiftKey || !this.args.editing) return
-      // The browser binds these keys to a bookmark and a reload.
-      event.preventDefault()
-      event.stopPropagation()
-      void this.fillKey(this.args.editing, key === 'd' ? 'down' : 'right')
-      return
-    }
     // With `@collab`, Ctrl+Z and Ctrl+Y (or Ctrl+Shift+Z) go to the session, not the editor stack.
     if (!this.args.collab || (key !== 'z' && key !== 'y')) return
     event.preventDefault()
     event.stopPropagation()
     void (key === 'y' || event.shiftKey ? this.surface.redo() : this.surface.undo())
-  }
-
-  /**
-   * Ctrl+D copies the top row of the selection into the rows below it, and Ctrl+R copies the
-   * first column into the columns to its right, as spreadsheets do. With one row (or column),
-   * the source is the row above (or the column to the left).
-   */
-  fillKey = async (editing: GridEditing, way: 'down' | 'right') => {
-    const table = this.surface.table
-    const range = table.getCellSelectionBounds().at(-1)
-    const rows = table.getRowModel().rows
-    const cols = table.getAllLeafColumns()
-    const active = this.active
-    const r = active ? rows.findIndex(row => row.id === active.rowId) : -1
-    const c = active ? cols.findIndex(col => col.id === active.columnId) : -1
-    const b = range ?? { minRowIndex: r, maxRowIndex: r, minColumnIndex: c, maxColumnIndex: c }
-    if (b.minRowIndex < 0 || b.minColumnIndex < 0) return
-    const span = (from: number, to: number) =>
-      Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i)
-    const cell = (ri: number, ci: number) => {
-      const row = rows[ri]
-      const column = cols[ci]
-      return row && column && column.id !== ROW_COLUMN ? { row, column } : undefined
-    }
-    const real = <T,>(list: Array<T | undefined>) => list.filter((x): x is T => x !== undefined)
-    const lines =
-      way === 'down'
-        ? span(b.minColumnIndex, b.maxColumnIndex).map(ci => {
-            const from = b.minRowIndex === b.maxRowIndex ? b.minRowIndex - 1 : b.minRowIndex
-            return {
-              source: real([cell(from, ci)]),
-              target: real(span(from + 1, b.maxRowIndex).map(ri => cell(ri, ci))),
-            }
-          })
-        : span(b.minRowIndex, b.maxRowIndex).map(ri => {
-            const from =
-              b.minColumnIndex === b.maxColumnIndex ? b.minColumnIndex - 1 : b.minColumnIndex
-            return {
-              source: real([cell(ri, from)]),
-              target: real(span(from + 1, b.maxColumnIndex).map(ci => cell(ri, ci))),
-            }
-          })
-    const filled = lines.filter(line => line.source.length > 0 && line.target.length > 0)
-    if (filled.length) await editing.fill(filled)
   }
 
   select = (sheet: SheetModel) => {

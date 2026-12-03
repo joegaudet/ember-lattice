@@ -4,6 +4,7 @@ import type { TableFeatures } from '../../types/TableFeatures.ts'
 import type { Table } from '../../types/Table.ts'
 import type { Row } from '../../types/Row.ts'
 import type { Column } from '../../types/Column.ts'
+import type { ValueMember } from '../../types/ColumnDef.ts'
 
 /**
  * The table's cell span index for the rows that are currently rendered.
@@ -100,7 +101,11 @@ export interface ColumnDef_CellSpanning<
    * { accessorKey: 'label', spanColumns: ({ row }) => row.original.isSummary ? Infinity : 1 }
    * ```
    */
-  spanColumns?: number | ((context: ColSpanContext<TFeatures, TData, TValue>) => number)
+  spanColumns?: ValueMember<
+    TValue,
+    number | ((context: ColSpanContext<TFeatures, TData, TValue>) => number),
+    number | ((context: ColSpanContext<TFeatures, TData, unknown>) => number) | CallableFunction
+  >
   /**
    * Merges adjacent rows in this column into a single vertically spanning
    * cell.
@@ -124,7 +129,11 @@ export interface ColumnDef_CellSpanning<
    * { accessorKey: 'department', spanRows: true }
    * ```
    */
-  spanRows?: boolean | ((context: RowSpanContext<TFeatures, TData, TValue>) => boolean)
+  spanRows?: ValueMember<
+    TValue,
+    boolean | ((context: RowSpanContext<TFeatures, TData, TValue>) => boolean),
+    boolean | ((context: RowSpanContext<TFeatures, TData, unknown>) => boolean) | CallableFunction
+  >
 }
 
 export interface TableOptions_CellSpanning {

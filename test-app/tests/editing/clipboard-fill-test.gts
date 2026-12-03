@@ -150,4 +150,37 @@ module('Editing | clipboard and fill', function (hooks) {
     await assert.harness(g.cell(1, 'status')).readsAs('open')
     await a11yAuditChecked()
   })
+
+  test('Ctrl+D fills down and Cmd+R fills right over the range, each as one undo step', async function (assert) {
+    const { table, onCellEdit, write } = makeEditTable(4)
+    write('i0', 'qty', 5)
+    write('i0', 'name', 7)
+    const editing = new EditController({ onCellEdit })
+    await render(
+      <template>
+        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+      </template>,
+    )
+    const g = grid()
+    await g.cell(0, 'qty').focus()
+    await g.extend('ArrowDown')
+    await g.extend('ArrowDown')
+    await g.fillDown()
+    const qty = async () => [0, 1, 2, 3].map(async r => g.cell(r, 'qty').text())
+    assert.deepEqual(
+      await Promise.all(await qty()),
+      ['5', '5', '5', '40'],
+      'the top row fills the range',
+    )
+    await g.undo()
+    assert.deepEqual(await Promise.all(await qty()), ['5', '20', '30', '40'], 'one undo step')
+
+    // One cell: the source is the cell to the inline start (spreadsheet Ctrl+R).
+    await g.cell(0, 'qty').click()
+    await g.fillRight({ metaKey: true })
+    await assert.harness(g.cell(0, 'qty')).readsAs('7', 'Cmd+R takes the value at the inline start')
+    await g.undo()
+    await assert.harness(g.cell(0, 'qty')).readsAs('5')
+    await a11yAuditChecked()
+  })
 })

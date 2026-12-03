@@ -81,6 +81,11 @@ async function only(
   return found[0]
 }
 
+/** The name of a header: its `aria-label` (the label, without the slot controls), else its text. */
+async function headerName(header: Query): Promise<string> {
+  return (await header.attribute('aria-label')) ?? (await header.text())
+}
+
 /**
  * A column header. From `GridHarness.headers()` it is a list (`count`, `nth`, `map`); from
  * `GridHarness.header(name)` it is the one header with that label.
@@ -398,15 +403,19 @@ export class GridHarness extends ComponentHarness {
     return this.headerList
   }
 
-  /** The column header with this label text. */
+  /** The column header with this name: its label, without the controls of a header slot. */
   header(name: string): HeaderCellHarness {
     return new HeaderCellHarness(this._env, this._scope, () =>
-      only(this.headerCells, async header => (await header.text()) === name, `header "${name}"`),
+      only(
+        this.headerCells,
+        async header => (await headerName(header)) === name,
+        `header "${name}"`,
+      ),
     )
   }
 
   /**
-   * The body cell at a 0-based data row. `column` is a `data-column-id` or a header label.
+   * The body cell at a 0-based data row. `column` is a `data-column-id` or a header name.
    * The cell is absent when its row is not rendered.
    */
   cell(rowIndex: number, column: string): CellHarness {
@@ -521,7 +530,7 @@ export class GridHarness extends ComponentHarness {
     if (byId.length > 0) return column
     const byText = await only(
       this.headerCells,
-      async header => (await header.text()) === column,
+      async header => (await headerName(header)) === column,
       `column "${column}"`,
     )
     return (await byText?.attribute('data-column-id')) ?? undefined

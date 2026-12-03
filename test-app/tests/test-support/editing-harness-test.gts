@@ -58,11 +58,8 @@ module('Test support | GridEditHarness', function (hooks) {
     const grid = GridEditHarness.named(ember(), 'Items')
     await grid.openEditor(1, 'name')
     assert.strictEqual(await grid.editorMode(), 'popup')
-    assert.strictEqual(
-      await grid.cellEditor().mode(),
-      'popup',
-      'it composes with CellEditorHarness',
-    )
+    assert.strictEqual(await grid.editorState(), 'editing')
+    assert.true(await grid.isEditorFocused(), 'the focus is in the editor')
     const editor = await grid.editorBounds()
     const cell = await grid.cell(1, 'name').self.boundingBox()
     assert.true(Math.abs(editor.y - (cell.y + cell.height)) < 1, 'under the cell')
@@ -101,6 +98,25 @@ module('Test support | GridEditHarness', function (hooks) {
     assert.deepEqual(await grid.fillHandle(), { rowIndex: 1, column: 'qty', hidden: true })
     await grid.dragFill(2, 'qty')
     await assert.harness(grid.cell(2, 'qty')).readsAs('9')
+    await a11yAuditChecked()
+  })
+
+  test('fillDown and fillRight press Ctrl+D and Ctrl+R on the active cell', async function (assert) {
+    const { table, onCellEdit, write } = makeEditTable(3)
+    write('i0', 'qty', 5)
+    write('i1', 'name', 8)
+    const editing = new EditController({ onCellEdit })
+    await render(
+      <template>
+        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{32}} @editing={{editing}} />
+      </template>,
+    )
+    const grid = GridEditHarness.named(ember(), 'Items')
+    await grid.cell(1, 'qty').click()
+    await grid.fillDown()
+    await assert.harness(grid.cell(1, 'qty')).readsAs('5', 'one cell takes the row above')
+    await grid.fillRight()
+    await assert.harness(grid.cell(1, 'qty')).readsAs('8', 'one cell takes the inline start')
     await a11yAuditChecked()
   })
 })

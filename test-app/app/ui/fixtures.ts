@@ -24,7 +24,7 @@ import {
   sortFn_basic,
   tableFeatures,
 } from '@ember-lattice/core'
-import type { ColumnDef, TableState } from '@ember-lattice/core'
+import type { AnyValue, ColumnDef, TableState } from '@ember-lattice/core'
 import { GridColumnMenu, globalFilterFn, latticeFilterFns } from '@ember-lattice/ui'
 
 export const features = tableFeatures({
@@ -122,7 +122,10 @@ export const orderColumns = (): Array<OrderColumnDef> => [
 ]
 
 /** Puts the column menu in the header slot of each leaf column. */
-const withHeaderMenus = (columns: ReadonlyArray<OrderColumnDef>): Array<OrderColumnDef> =>
+// The `columns` of a group def are `ColumnDef<…, AnyValue>`, so the walk uses that type.
+const withHeaderMenus = (
+  columns: ReadonlyArray<ColumnDef<typeof features, Order, AnyValue>>,
+): Array<ColumnDef<typeof features, Order, AnyValue>> =>
   columns.map(def =>
     'columns' in def && def.columns
       ? { ...def, columns: withHeaderMenus(def.columns) }

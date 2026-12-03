@@ -2,7 +2,7 @@
 // group, aggregate and pivot, the grand total and transactions by route (group path).
 import { cached, tracked } from '@glimmer/tracking'
 import is from '@sindresorhus/is'
-import type { ColumnDef, ExpandedState, TableFeatures } from '@ember-lattice/core'
+import type { AnyValue, ColumnDef, ExpandedState, TableFeatures } from '@ember-lattice/core'
 import {
   GROUP_COUNT_KEY,
   type Aggregate,
@@ -106,7 +106,7 @@ export class ServerRowModel<
    * The column defs of the table before the pivot columns.
    * shortcut: read once; an app `setOptions` that changes the columns is lost at the next pivot change. Read them per change if apps do that.
    */
-  private baseColumns: ReadonlyArray<ColumnDef<TFeatures, Row>>
+  private baseColumns: ReadonlyArray<ColumnDef<TFeatures, Row, AnyValue>>
 
   constructor(options: ServerRowModelOptions<TFeatures, Row>) {
     super(options)

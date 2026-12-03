@@ -3,7 +3,6 @@ export type { CellPosition, GridRole, Modifiers, SortDirection } from './grid.ha
 export { ListHarness } from './list.harness.ts'
 export { BoardHarness } from './board.harness.ts'
 export * from './ui/index.ts'
-export { CellEditorHarness } from './editing.harness.ts'
 export { SheetHarness } from './sheet/sheet.harness.ts'
 export type { SheetText } from './sheet/sheet.harness.ts'
 export { ChartHarness } from './charts/chart.harness.ts'

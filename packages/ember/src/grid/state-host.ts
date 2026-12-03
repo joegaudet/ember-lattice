@@ -23,6 +23,7 @@ export interface GridStateTarget {
   applyState(state: GridHostState): void
   scrollToCell(rowId: string, columnId: string): boolean
   autoSizeColumns(columnIds?: ReadonlyArray<string>): void
+  startEditing(rowId: string, columnId: string): boolean
 }
 
 /** The state of a grid that has not rendered, or that the user did not change. */
@@ -58,6 +59,16 @@ export class GridStateHandle {
    */
   autoSizeColumns(columnIds?: ReadonlyArray<string>): void {
     this.grid?.autoSizeColumns(columnIds)
+  }
+
+  /**
+   * Opens the editor of a cell, as F2 does: the cell becomes the active cell, scrolls into view,
+   * and the editor gets the focus. It works with any `editTrigger`, also `none`. False: the grid
+   * has not rendered, has no `@editing`, or has no such loaded row or column, or the cell cannot
+   * be edited.
+   */
+  startEditing(rowId: string, columnId: string): boolean {
+    return this.grid?.startEditing(rowId, columnId) ?? false
   }
 
   subscribe(listener: () => void): () => void {

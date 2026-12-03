@@ -12,7 +12,9 @@ import type {
   AggregationContext,
   AggregationFnDef,
   AggregationFnRef,
+  AggregationValueContext,
   AggregationValueOptions,
+  AggregationValueResult,
   ColumnAggregationValue,
   ResolvedAggregationFn,
 } from './rowAggregationFeature.types.ts'
@@ -387,7 +389,14 @@ export function column_getAggregationValue<
   const resolvedMaxDepth = resolveMaxAggregationDepth(
     options?.maxDepth ?? column.columnDef.maxAggregationDepth,
   )
-  const providedResult = column.columnDef.getAggregationValue?.({
+  // `ValueMember` stays deferred for a generic `TValue`. Only `AnyValue` selects the erased
+  // callback, and `table_getAllColumns` gives `unknown` for that def.
+  const getAggregationValue = column.columnDef.getAggregationValue as
+    | ((
+        context: AggregationValueContext<TFeatures, TData, TValue>,
+      ) => AggregationValueResult | undefined)
+    | undefined
+  const providedResult = getAggregationValue?.({
     column: column as unknown as Column<TFeatures, TData, TValue>,
     maxDepth: resolvedMaxDepth,
     rows,

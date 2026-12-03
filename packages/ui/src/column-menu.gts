@@ -4,7 +4,6 @@
 // the columns to their rendered content, with the grid's own auto-size.
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { guidFor } from '@ember/object/internals'
 import { EllipsisVertical } from 'lucide'
 import { asButton } from '@ember-joinery/ember/components/button'
 import DropdownMenu from '@ember-joinery/ember/components/dropdown-menu'
@@ -15,12 +14,15 @@ import { headerText } from './types.ts'
 import type { UiColumn } from './types.ts'
 import { localeOf } from './locale.ts'
 import type { LocaleArgs } from './locale.ts'
+import type { GridHeaderApi } from '@ember-lattice/ember'
 
 export interface ColumnMenuSignature {
   Args: LocaleArgs & {
     column: UiColumn
     /** In a grid cell: the button is not a tab stop (the grid has one tab stop). */
     inGrid?: boolean
+    /** The grid API of the header slot: with it, the menu has the auto-size items. */
+    grid?: GridHeaderApi
   }
 }
 
@@ -51,10 +53,10 @@ export class ColumnMenu extends Component<ColumnMenuSignature> {
     return this.args.column.getCanHide?.() ?? false
   }
 
-  /** A column that can resize. In a grid, its header has a separator. */
+  /** A column that can resize, in a grid that gives its API. */
   get canAutoSize() {
     const column = this.args.column as UiColumn & { getCanResize?(): boolean }
-    return (this.args.inGrid ?? false) && (column.getCanResize?.() ?? false)
+    return this.args.grid !== undefined && (column.getCanResize?.() ?? false)
   }
 
   get canFilter() {
@@ -78,27 +80,8 @@ export class ColumnMenu extends Component<ColumnMenuSignature> {
   toggleGroup = () => this.args.column.toggleGrouping?.()
   hide = () => this.args.column.toggleVisibility?.(false)
 
-  /** Marks the button, so the menu can find its header cell and its grid. */
-  readonly menuId = guidFor(this)
-
-  // shortcut: the grid gives its header slot only the column, so the menu sizes a column with a
-  // double click on the separator, which calls `autoSizeColumns([id])` of the grid. Give the slot
-  // the grid handle (`GridStateHandle.autoSizeColumns`) to call it directly, in one pass.
-  private separators(all: boolean): Element[] {
-    const button = document.querySelector(`[data-lt-column-menu="${this.menuId}"]`)
-    const scope = all ? button?.closest('.lt-grid') : button?.closest('.lt-header-cell')
-    if (!scope) return []
-    return [...scope.querySelectorAll('.lt-header-cell:not(.lt-group-header) .lt-resize-handle')]
-  }
-
-  private autoSize(all: boolean) {
-    for (const separator of this.separators(all)) {
-      separator.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
-    }
-  }
-
-  autoSizeThis = () => this.autoSize(false)
-  autoSizeAll = () => this.autoSize(true)
+  autoSizeThis = () => this.args.grid?.autoSizeColumns([this.args.column.id])
+  autoSizeAll = () => this.args.grid?.autoSizeColumns()
   private filterNext = false
 
   // The menu gives the focus back to its button as it closes; a popover opened before that
@@ -121,7 +104,6 @@ export class ColumnMenu extends Component<ColumnMenuSignature> {
             class='lt-column-menu-trigger'
             aria-label={{this.l.t 'ui.columnMenu.trigger' column=this.name}}
             tabindex={{if @inGrid '-1'}}
-            data-lt-column-menu={{this.menuId}}
             {{asButton variant='ghost' size='icon-xs'}}
           ><Icon @icon={{EllipsisVertical}} /></m.Trigger>
           <m.Content

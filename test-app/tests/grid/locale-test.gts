@@ -35,6 +35,19 @@ module('Grid | locale', function (hooks) {
     await a11yAuditChecked()
   })
 
+  test('the live regions have names from the locale text', async function (assert) {
+    setLatticeLocale(this.owner, {
+      text: { 'grid.messages': 'Tabellenmeldungen', 'grid.status': 'Tabellenstatus' },
+    })
+    const table = makeTable({ rowCount: 0, colCount: 2 })
+    await render(
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+    )
+    assert.dom('.lt-grid-root > .lt-live').hasAria('label', 'Tabellenmeldungen')
+    assert.dom('.lt-overlay-message').hasText('No rows').hasAria('label', 'Tabellenstatus')
+    await a11yAuditChecked()
+  })
+
   test('the @localeText arg replaces the owner text, and an RTL grid keeps its direction', async function (assert) {
     setLatticeLocale(this.owner, { text: { 'grid.resizeColumn': 'Owner {column}' } })
     const table = makeTable({ rowCount: 3, colCount: 2 })

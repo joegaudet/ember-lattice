@@ -1,6 +1,7 @@
 // Ported from TanStack Table (MIT, Copyright (c) 2016 Tanner Linsley), packages/table-core/tests/unit/helpers/columnHelper.test.ts @ 9.3.1.
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { constructTable, createColumnHelper } from '../../../src/index.ts'
+import type { ColumnDef } from '../../../src/index.ts'
 import { testFeatures } from '../../fixtures/features.ts'
 
 type Person = {
@@ -74,6 +75,34 @@ describe('createColumnHelper', () => {
     expect(row.getValue('firstName')).toBe('Tanner')
     expect(row.getValue('shouty')).toBe('LINSLEY')
     expect(row.getValue('actions')).toBeUndefined()
+  })
+
+  it('columns should keep the value type of each column in a mixed list', () => {
+    type Payment = { status: string; amount: number }
+    const paymentHelper = createColumnHelper<typeof features, Payment>()
+    const columns = paymentHelper.columns([
+      paymentHelper.display({ id: 'select', header: 'Select' }),
+      paymentHelper.accessor('status', { header: 'Status' }),
+      paymentHelper.accessor('amount', {
+        header: 'Amount',
+        cell: info => info.getValue<number>().toFixed(2),
+      }),
+    ])
+    expectTypeOf(columns[2]).toEqualTypeOf<ColumnDef<typeof features, Payment, number>>()
+    const table = constructTable<typeof features, Payment>({
+      features,
+      columns,
+      data: [{ status: 'success', amount: 316 }],
+    })
+    const row = table.getRowModel().rows[0]!
+
+    expect(table.getAllLeafColumns().map(column => column.id)).toEqual([
+      'select',
+      'status',
+      'amount',
+    ])
+    expect(row.getValue('amount')).toBe(316)
+    expect(row.getAllCells()[2]!.renderValue()).toBe(316)
   })
 
   it('should resolve numeric accessor keys for tuple rows', () => {

@@ -33,7 +33,7 @@ const doc = (): WorkbookDoc => ({
         { row: 'r1', col: 'c2', formula: '={{c1,r1}}*2' },
         { row: 'r1', col: 'c3', value: 7, note: 'Check this' },
         { row: 'r1', col: 'c4', value: 'open' },
-        { row: 'r2', col: 'c4', value: 'bogus' },
+        { row: 'r2', col: 'c4', value: 'bogus', note: 'Ask Ann' },
         { row: 'r1', col: 'c5', value: 'Merged' },
       ],
       merges: [{ start: { row: 'r1', col: 'c5' }, end: { row: 'r2', col: 'c5' } }],
@@ -306,6 +306,13 @@ module('Test support | SheetHarness', function (hooks) {
     assert.strictEqual(await sheet.cell('D2').self.attribute('aria-invalid'), 'true')
     assert.strictEqual(await sheet.description('D2'), 'The value must be one of: open, closed')
     assert.strictEqual(await sheet.cell('D1').self.attribute('aria-invalid'), null)
+    await sheet.select('D2')
+    assert.strictEqual(await sheet.note(), 'Ask Ann')
+    assert.strictEqual(
+      await sheet.description('D2'),
+      'The value must be one of: open, closed Ask Ann',
+      'an open note keeps the validation message',
+    )
 
     collab.receive({
       v: 1,

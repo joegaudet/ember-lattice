@@ -59,6 +59,8 @@ import type {
   GridTable,
   LatticeCellSignature,
   LatticeHeaderLabelSignature,
+  GridHeaderApi,
+  LatticeColumnMeta,
   LatticeHeaderSignature,
   PinSide,
 } from './types.ts'
@@ -175,6 +177,9 @@ interface ColumnSlot {
   rowNumber: boolean
   /** The cell has a row drag handle. */
   rowDrag: boolean
+  /** `meta.lattice.cellDescription` and `cellInvalid`. */
+  describe: LatticeColumnMeta['cellDescription'] | null
+  invalid: LatticeColumnMeta['cellInvalid'] | null
 }
 
 /** The cells of a row and the spacer after the center range when no column is end-pinned. */
@@ -325,6 +330,32 @@ const selectedOf = (row: GridRow) => {
 
 const isPinned = (pin: PinSide) => (pin ? pin : undefined)
 
+/**
+ * The width of the view before the grid measures its scroller: the window. With no width, the
+ * first render had no center columns, and the next render came a frame later. The row
+ * virtualizer does not get it: more rows in the first render made the first render 50% slower
+ * in the bench.
+ */
+const viewRect = () => ({ width: globalThis.innerWidth ?? 0, height: globalThis.innerHeight ?? 0 })
+
+/** The options of the column virtualizer: the center column sizes and the pinned widths. */
+const colOptions = (
+  sizes: ReadonlyArray<number>,
+  startWidth: number,
+  endWidth: number,
+  rtl: boolean,
+) => ({
+  horizontal: true,
+  count: sizes.length,
+  estimateSize: (i: number) => sizes[i] ?? DEFAULT_COLUMN_SIZE,
+  overscan: 1,
+  paddingStart: startWidth,
+  paddingEnd: endWidth,
+  scrollPaddingStart: startWidth,
+  scrollPaddingEnd: endWidth,
+  isRtl: rtl,
+})
+
 /** A full cell is keyed by row ID (ADR 0002): a new component for each new row. */
 const isFull = (column: GridColumn) => {
   const lattice = column.columnDef.meta?.lattice
@@ -343,6 +374,8 @@ const HIDDEN = {
   headerLabel: null,
   rowNumber: false,
   rowDrag: false,
+  describe: null,
+  invalid: null,
 } as const
 
 /** The elements that a header slot or a floating filter can focus. */
@@ -473,7 +506,8 @@ class LatticeRow extends Component<{
                   data-dirty={{if (@grid.isDirty @view.row slot.column) ''}}
                   data-find-match={{@grid.findMatch @view.row slot.column}}
                   data-note={{if (@grid.hasNote @view.row slot.column) ''}}
-                  aria-describedby={{@grid.describedBy @view.index slot.aria}}
+                  aria-describedby={{@grid.describedBy @view.index slot @view.row}}
+                  aria-invalid={{@grid.invalidFor @view.row slot}}
                   tabindex={{@grid.tabIndexFor this.ariaRow slot.aria}}
                   style={{if merge merge.style slot.style}}
                 >
@@ -698,10 +732,8 @@ export default class LatticeGrid
   })
 
   colState = new VirtualizerState({
-    horizontal: true,
-    count: 0,
-    estimateSize: () => DEFAULT_COLUMN_SIZE,
-    overscan: 1,
+    ...colOptions(this.columns.centerSizes, this.columns.startWidth, this.columns.endWidth, false),
+    initialRect: viewRect(),
   })
 
   /** The computed `--lt-row-height`, for the density presets when `@rowHeight` is not given. */
@@ -1140,6 +1172,8 @@ export default class LatticeGrid
         headerLabel: lattice?.headerLabel ?? null,
         rowNumber: lattice?.rowNumber === true,
         rowDrag: lattice?.rowDrag === true,
+        describe: lattice?.cellDescription ?? null,
+        invalid: lattice?.cellInvalid ?? null,
       }
     }
 
@@ -1559,15 +1593,8 @@ export default class LatticeGrid
       [sizes, startWidth, endWidth, rtl]: [ReadonlyArray<number>, number, number, boolean],
     ) => {
       this.colState.setOptions({
-        horizontal: true,
-        count: sizes.length,
-        estimateSize: i => sizes[i] ?? DEFAULT_COLUMN_SIZE,
-        overscan: 1,
-        paddingStart: startWidth,
-        paddingEnd: endWidth,
-        scrollPaddingStart: startWidth,
-        scrollPaddingEnd: endWidth,
-        isRtl: rtl,
+        ...colOptions(sizes, startWidth, endWidth, rtl),
+        initialRect: viewRect(),
       })
       this.colState.virtualizer.measure()
       // A new size, visibility or order of a column changes the free width of the flex columns.
@@ -1842,6 +1869,17 @@ export default class LatticeGrid
     const index = col < 0 ? -1 : this.indexOfRow(rowId)
     if (index < 0) return false
     this.activate({ row: this.headerRowCount + index + 1, col: col + 1 }, false)
+    return true
+  }
+
+  /** Opens the editor of a cell, as F2 does (`GridStateHandle.startEditing`). */
+  startEditing(rowId: string, columnId: string): boolean {
+    const editing = this.args.editing
+    const col = this.columns.all.findIndex(c => c.id === columnId)
+    const index = col < 0 ? -1 : this.indexOfRow(rowId)
+    const cell = index < 0 ? undefined : this.cellRefAt(index, col)
+    if (!editing || !cell || this.isToggleRow(index) || !editing.canEdit(cell)) return false
+    this.startEdit({ row: this.headerRowCount + index + 1, col: col + 1 }, cell)
     return true
   }
 
@@ -2130,16 +2168,44 @@ export default class LatticeGrid
   /** The cell of the tooltip, its text and its place in the viewport. */
   @tracked tooltip: { row: number; col: number; text: string; style: SafeString } | null = null
 
-  /** The cell of the open tooltip or note has `aria-describedby`. */
-  describedBy = (index: number, ariaCol: number) => {
+  /**
+   * The `aria-describedby` of a cell: its own description (`meta.lattice.cellDescription`), then
+   * the open tooltip and the open note.
+   */
+  describedBy = (index: number, slot: ColumnSlot, row: GridRow) => {
+    const own = slot.describe?.(row, slot.column) ? this.descriptionId(index, slot.aria) : false
     const tip = this.tooltip
     const note = this.note
     // Each cell calls this on each render: no work when nothing is open.
-    if (!tip && !note) return undefined
-    const row = this.headerRowCount + index + 1
-    const on = (open: CellPosition | null) => open?.row === row && open.col === ariaCol
-    const ids = [on(tip) && this.tooltipId, on(note) && this.noteId].filter(Boolean)
+    if (!tip && !note) return own || undefined
+    const at = this.headerRowCount + index + 1
+    const on = (open: CellPosition | null) => open?.row === at && open.col === slot.aria
+    const ids = [own, on(tip) && this.tooltipId, on(note) && this.noteId].filter(Boolean)
     return ids.length > 0 ? ids.join(' ') : undefined
+  }
+
+  /** `aria-invalid` of a cell, from `meta.lattice.cellInvalid`. */
+  invalidFor = (row: GridRow, slot: ColumnSlot) =>
+    slot.invalid?.(row, slot.column) ? 'true' : undefined
+
+  private descriptionId = (index: number, ariaCol: number) =>
+    `${guidFor(this)}-description-${index}-${ariaCol}`
+
+  /** The descriptions of the rendered cells, in a hidden list outside `role=grid`. */
+  @cached get cellDescriptions(): Array<{ id: string; text: string }> {
+    const described = this.layout.slots.filter(slot => slot.rendered && slot.describe)
+    if (described.length === 0) return []
+    const list: Array<{ id: string; text: string }> = []
+    for (const slot of this.slots) {
+      const view = slot ? asRowView(slot) : undefined
+      const row = view?.row
+      if (!view || !row) continue
+      for (const slot of described) {
+        const text = slot.describe?.(row, slot.column)
+        if (text) list.push({ id: this.descriptionId(view.index, slot.aria), text })
+      }
+    }
+    return list
   }
 
   // Notes (contract section 11) -----------------------------------------------------------------
@@ -2376,6 +2442,41 @@ export default class LatticeGrid
     }
   }
 
+  /**
+   * Ctrl+D copies the top row of the range into the rows under it, and Ctrl+R copies the first
+   * column into the columns at its inline end, as spreadsheets do. In one row (or one column),
+   * the source is the row above (or the column at the inline start). It is one undo step, through
+   * the same `fill` as the fill handle. A row number cell is never a source or a target.
+   */
+  private async fillKey(editing: GridEditing, range: GridRange, way: 'down' | 'right') {
+    const { minRowIndex, maxRowIndex, minColumnIndex, maxColumnIndex } = range
+    const span = (from: number, to: number) =>
+      Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i)
+    const at = (r: number, c: number) => {
+      const cell = this.cellRefAt(r, c)
+      return cell?.column.columnDef.meta?.lattice?.rowNumber === true ? undefined : cell
+    }
+    const real = (cells: Array<GridEditCell | undefined>) => cells.filter(c => c !== undefined)
+    const lines =
+      way === 'down'
+        ? span(minColumnIndex, maxColumnIndex).map(c => {
+            const from = minRowIndex === maxRowIndex ? minRowIndex - 1 : minRowIndex
+            return {
+              source: real([at(from, c)]),
+              target: real(span(from + 1, maxRowIndex).map(r => at(r, c))),
+            }
+          })
+        : span(minRowIndex, maxRowIndex).map(r => {
+            const from = minColumnIndex === maxColumnIndex ? minColumnIndex - 1 : minColumnIndex
+            return {
+              source: real([at(r, from)]),
+              target: real(span(from + 1, maxColumnIndex).map(c => at(r, c))),
+            }
+          })
+    const filled = lines.filter(line => line.source.length > 0 && line.target.length > 0)
+    if (filled.length > 0) await editing.fill(filled)
+  }
+
   // Cell edit (`@editing`) --------------------------------------------------------------------
 
   editorId = `${guidFor(this)}-editor`
@@ -2425,6 +2526,15 @@ export default class LatticeGrid
     if (ctrl && (key === 'z' || key === 'y')) {
       event.preventDefault()
       void waitForPromise(key === 'y' || event.shiftKey ? editing.redo() : editing.undo())
+      return true
+    }
+    if (ctrl && !event.shiftKey && !event.altKey && (key === 'd' || key === 'r')) {
+      const range = this.selection[this.selection.length - 1]
+      // shortcut: no keyboard fill with `@rowModel`, as no fill handle; the fill reads loaded rows.
+      if (!this.engineRanges || !range) return false
+      // The browser binds these keys to a bookmark and a reload.
+      event.preventDefault()
+      void waitForPromise(this.fillKey(editing, range, key === 'd' ? 'down' : 'right'))
       return true
     }
     const index = position.row - this.headerRowCount - 1
@@ -2852,6 +2962,17 @@ export default class LatticeGrid
     applyFlexWidths(this.sizingTable, width)
   }
 
+  /**
+   * The grid API of the header slots and the floating filters (`@grid`). With no IDs, it sizes
+   * the columns that have a separator: a column that cannot resize keeps its size.
+   */
+  headerApi: GridHeaderApi = {
+    autoSizeColumns: columnIds =>
+      this.autoSizeColumns(
+        columnIds ?? this.columns.all.filter(c => this.canResize(c)).map(c => c.id),
+      ),
+  }
+
   /** Sizes columns to their widest rendered content (`GridStateHandle.autoSizeColumns`). */
   autoSizeColumns(columnIds?: ReadonlyArray<string>) {
     if (!this.args.table.setColumnSizing) return
@@ -3175,6 +3296,7 @@ export default class LatticeGrid
                       aria-sort={{sortOf slot.column}}
                       data-column-id={{slot.column.id}}
                       data-pinned={{isPinned slot.pin}}
+                      aria-label={{if slot.headerSlot (this.headerLabelFor slot.column)}}
                       tabindex={{this.tabIndexFor this.leafHeaderRow slot.aria}}
                       style={{slot.style}}
                       {{on 'click' (fn this.onHeaderClick slot.column)}}
@@ -3193,6 +3315,7 @@ export default class LatticeGrid
                       {{#if slot.headerSlot}}
                         <span class='lt-header-slot'><slot.headerSlot
                             @column={{slot.column}}
+                            @grid={{this.headerApi}}
                           /></span>
                       {{/if}}
                       {{#if (this.canResize slot.column)}}
@@ -3242,7 +3365,7 @@ export default class LatticeGrid
                         tabindex={{this.tabIndexFor this.floatingRow slot.aria}}
                         style={{slot.style}}
                       >
-                        <@floatingFilter @column={{slot.column}} />
+                        <@floatingFilter @column={{slot.column}} @grid={{this.headerApi}} />
                       </div>
                     {{/if}}
                   {{/each}}
@@ -3306,7 +3429,11 @@ export default class LatticeGrid
         <div class='lt-side-bar-region'>{{yield to='sideBar'}}</div>
       {{/if}}
       {{#if this.overlayMessage}}
-        <div class='lt-overlay-message' role='status'>{{this.overlayMessage}}</div>
+        <div
+          class='lt-overlay-message'
+          role='status'
+          aria-label={{this.l.t 'grid.status'}}
+        >{{this.overlayMessage}}</div>
       {{/if}}
       {{#if this.tooltip}}
         <div
@@ -3324,7 +3451,19 @@ export default class LatticeGrid
           {{this.placeNote this.note this.tooltip}}
         >{{this.note.text}}</div>
       {{/if}}
-      <div class='lt-live' role='status' style={{LIVE_STYLE}}>
+      {{#if this.cellDescriptions.length}}
+        <div class='lt-cell-descriptions' hidden>
+          {{#each this.cellDescriptions as |description|}}
+            <span id={{description.id}}>{{description.text}}</span>
+          {{/each}}
+        </div>
+      {{/if}}
+      <div
+        class='lt-live'
+        role='status'
+        aria-label={{this.l.t 'grid.messages'}}
+        style={{LIVE_STYLE}}
+      >
         <span data-live='message'>{{this.liveMessage}}</span>
         <span data-live='edit'>{{@editing.message}}</span>
         <span data-live='count'>{{this.countMessage}}</span>

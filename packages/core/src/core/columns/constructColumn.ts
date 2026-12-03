@@ -57,7 +57,9 @@ export function constructColumn<
   let accessorFn: AccessorFn<TData, TValue> | undefined
 
   if (resolvedColumnDef.accessorFn) {
-    accessorFn = resolvedColumnDef.accessorFn
+    // `ValueMember` stays deferred for a generic `TValue`. Only `AnyValue` selects the
+    // `unknown` accessor, and `table_getAllColumns` gives `unknown` for that def.
+    accessorFn = resolvedColumnDef.accessorFn as AccessorFn<TData, TValue>
   } else if (accessorKey !== undefined) {
     // Support deep accessor keys
     if (typeof accessorKey === 'string' && accessorKey.includes('.')) {

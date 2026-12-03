@@ -4,6 +4,7 @@ import { GridHarness } from '../grid.harness.ts'
 import type { CellHarness } from '../grid.harness.ts'
 import {
   byLabel,
+  headerNameOf,
   pageDocument,
   PREFIX,
   readText,
@@ -475,7 +476,7 @@ export class SheetHarness extends ComponentHarness {
     const { column, rowIndex } = parseRef(ref)
     const grid = byLabel('grid', this.#label)
     const header = [...grid.querySelectorAll<HTMLElement>('[role="columnheader"]')].find(
-      el => el.textContent?.trim() === column,
+      el => headerNameOf(el) === column,
     )
     const id = header?.getAttribute('data-column-id')
     const headerRows = grid.querySelectorAll('[role="rowgroup"]:first-of-type [role="row"]').length

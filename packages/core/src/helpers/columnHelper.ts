@@ -1,5 +1,5 @@
 // Ported from TanStack Table (MIT, Copyright (c) 2016 Tanner Linsley), packages/table-core/src/helpers/columnHelper.ts @ 9.3.1.
-import type { DeepKeys, DeepValue, RowData } from '../types/type-utils.ts'
+import type { CellData, DeepKeys, DeepValue, RowData } from '../types/type-utils.ts'
 import type { TableFeatures } from '../types/TableFeatures.ts'
 import type {
   AccessorFn,
@@ -17,6 +17,16 @@ type AccessorValue<TData extends RowData, TAccessor> =
     : TAccessor extends DeepKeys<TData>
       ? DeepValue<TData, TAccessor>
       : never
+
+// One column def for each value type, so each def is checked against its own value type. A
+// constraint of `ColumnDef<…, unknown>` makes TypeScript compare `ColumnDef<…, V>` with
+// `ColumnDef<…, unknown>`. That result depends on the order in which TypeScript measures the
+// variance of the `ColumnDef`, `Column` and `HeaderContext` cycle, and can be wrong in an app.
+type ColumnDefsOf<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+  TValues extends ReadonlyArray<CellData>,
+> = { [K in keyof TValues]: ColumnDef<TFeatures, TData, TValues[K]> }
 
 type AccessorInput<TFeatures extends TableFeatures, TData extends RowData, TAccessor, TValue> =
   TAccessor extends AccessorFn<TData>
@@ -55,9 +65,9 @@ export interface ColumnHelper<
    * helper.columns([helper.accessor('firstName', {}), helper.accessor('age', {})])
    * ```
    */
-  columns: <TColumns extends ReadonlyArray<ColumnDef<TFeatures, TData, unknown>>>(
-    columns: [...TColumns],
-  ) => Array<ColumnDef<TFeatures, TData, unknown>> & [...TColumns]
+  columns: <TValues extends ReadonlyArray<CellData>>(
+    columns: [...ColumnDefsOf<TFeatures, TData, TValues>],
+  ) => Array<ColumnDef<TFeatures, TData, unknown>> & [...ColumnDefsOf<TFeatures, TData, TValues>]
   /**
    * Creates a display column definition for non-data columns like actions or row selection.
    * @example
@@ -131,10 +141,12 @@ export function createColumnHelper<
             }
       ) as AccessorOutput<TFeatures, TData, TAccessor, TValue>
     },
-    columns: <TColumns extends ReadonlyArray<ColumnDef<TFeatures, TData, unknown>>>(
-      columns: [...TColumns],
-    ): Array<ColumnDef<TFeatures, TData, unknown>> & [...TColumns] =>
-      columns as Array<ColumnDef<TFeatures, TData, unknown>> & [...TColumns],
+    columns: <TValues extends ReadonlyArray<CellData>>(
+      columns: [...ColumnDefsOf<TFeatures, TData, TValues>],
+    ): Array<ColumnDef<TFeatures, TData, unknown>> & [...ColumnDefsOf<TFeatures, TData, TValues>] =>
+      // The cast forgets each column's own value type, as the table reads every column as `unknown`.
+      columns as Array<ColumnDef<TFeatures, TData, unknown>> &
+        [...ColumnDefsOf<TFeatures, TData, TValues>],
     display: column => column,
     group: column => column,
   }

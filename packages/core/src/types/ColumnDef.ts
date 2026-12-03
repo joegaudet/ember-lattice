@@ -64,11 +64,35 @@ export type ColumnDefTemplate<TProps extends object> =
   // Method syntax makes `props` bivariant, so a def with a narrow `TValue` fits a list of defs.
   | { bivarianceHack(props: TProps): unknown }['bivarianceHack']
 
+/**
+ * The `TValue` of a def in the table `columns` option. TanStack uses `any` there.
+ *
+ * Through the built declarations, TypeScript measures `TValue` of `Column` and `HeaderContext`
+ * as invariant, so `ColumnDef<…, string>` does not fit `ColumnDef<…, unknown>`. With
+ * `AnyValue`, each member that uses the value type gets a supertype for all value types (see
+ * `ValueMember`). Thus a def of each value type fits, also in a mixed list without the helper.
+ */
+export interface AnyValue {
+  readonly '~latticeAnyValue': true
+}
+
+/**
+ * Selects the type of a def member that uses `TValue`: `TErased` for `AnyValue`, else
+ * `TMember`. `TErased` is the member for `unknown`; a callback also accepts
+ * `CallableFunction`. Each function fits `CallableFunction`, and it has no call signature, so
+ * an inline callback keeps its contextual type. `any` also selects `TErased`.
+ */
+export type ValueMember<TValue, TMember, TErased> = [TValue] extends [AnyValue] ? TErased : TMember
+
 export type StringOrTemplateHeader<
   TFeatures extends TableFeatures,
   TData extends RowData,
   TValue extends CellData = CellData,
-> = string | ColumnDefTemplate<HeaderContext<TFeatures, TData, TValue>>
+> = ValueMember<
+  TValue,
+  string | ColumnDefTemplate<HeaderContext<TFeatures, TData, TValue>>,
+  string | ColumnDefTemplate<HeaderContext<TFeatures, TData, unknown>> | CallableFunction
+>
 
 export interface StringHeaderIdentifier {
   /**
@@ -115,18 +139,30 @@ interface ColumnDefBase_Core<
   /**
    * Footer template rendered with header context.
    */
-  footer?: ColumnDefTemplate<HeaderContext<TFeatures, TData, TValue>>
+  footer?: ValueMember<
+    TValue,
+    ColumnDefTemplate<HeaderContext<TFeatures, TData, TValue>>,
+    ColumnDefTemplate<HeaderContext<TFeatures, TData, unknown>> | CallableFunction
+  >
   /**
    * Cell template rendered with cell context.
    */
-  cell?: ColumnDefTemplate<CellContext<TFeatures, TData, TValue>>
+  cell?: ValueMember<
+    TValue,
+    ColumnDefTemplate<CellContext<TFeatures, TData, TValue>>,
+    ColumnDefTemplate<CellContext<TFeatures, TData, unknown>> | CallableFunction
+  >
   /**
    * User-defined metadata available on the resolved column definition.
    *
    * Declare its type per-table via the `columnMeta` type-only slot on the
    * `features` option, or globally via declaration merging on `ColumnMeta`.
    */
-  meta?: ExtractColumnMeta<TFeatures, TData, TValue>
+  meta?: ValueMember<
+    TValue,
+    ExtractColumnMeta<TFeatures, TData, TValue>,
+    ExtractColumnMeta<TFeatures, TData, unknown>
+  >
 }
 
 export interface ColumnDef_FeatureMap<
@@ -194,7 +230,7 @@ type GroupColumnDefBase<
   TData extends RowData,
   TValue extends CellData = CellData,
 > = ColumnDefBase<TFeatures, TData, TValue> & {
-  columns?: ReadonlyArray<ColumnDef<TFeatures, TData, unknown>>
+  columns?: ReadonlyArray<ColumnDef<TFeatures, TData, AnyValue>>
 }
 
 export type GroupColumnDef<
@@ -208,7 +244,7 @@ export type AccessorFnColumnDefBase<
   TData extends RowData,
   TValue extends CellData = CellData,
 > = ColumnDefBase<TFeatures, TData, TValue> & {
-  accessorFn: AccessorFn<TData, TValue>
+  accessorFn: ValueMember<TValue, AccessorFn<TData, TValue>, AccessorFn<TData, unknown>>
 }
 
 export type AccessorFnColumnDef<

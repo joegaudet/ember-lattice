@@ -180,6 +180,8 @@ export const DEFAULT_LOCALE_TEXT = {
   'grid.selectRow': 'Select row',
   'grid.selectedHeader': 'Selected',
   'grid.rowNumberHeader': 'Row',
+  'grid.messages': 'Grid messages',
+  'grid.status': 'Grid status',
 
   // @ember-lattice/ember: the list.
   'list.loading': 'Loading…',

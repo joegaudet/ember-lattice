@@ -26,6 +26,11 @@ export function byLabel(kind: string, label: string): HTMLElement {
   return found[0]!
 }
 
+/** The name of a column header: its `aria-label` (the label only), else its text. */
+export function headerNameOf(header: Element): string {
+  return header.getAttribute('aria-label') ?? header.textContent?.trim() ?? ''
+}
+
 /** The text of an element without its `aria-hidden` parts: the text that a reader gets. */
 export function readText(el: Element): string {
   let text = ''

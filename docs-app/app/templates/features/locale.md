@@ -245,6 +245,8 @@ map agree.
 | `grid.selectRow`                       | `Select row`                                                               |
 | `grid.selectedHeader`                  | `Selected`                                                                 |
 | `grid.rowNumberHeader`                 | `Row`                                                                      |
+| `grid.messages`                        | `Grid messages`                                                            |
+| `grid.status`                          | `Grid status`                                                              |
 | `list.loading`                         | `Loading…`                                                                 |
 | `board.dropped`                        | `Dropped {card} in {lane}, position {position} of {total}.`                |
 | `board.moveFailed`                     | `Could not move {card}. It is back in {lane}.`                             |

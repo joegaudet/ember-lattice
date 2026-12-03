@@ -132,3 +132,51 @@ separate held layer, the row moved to a new element, and the cell lost its focus
 state. The M2 Grid tests (`test-app/tests/grid/`) cover the sticky slots. The edited row in M3
 uses the same sticky slot. Decision 4 (focus goes back to the cell in a new element) no longer
 applies to the active row.
+
+## Amendment 2 (2026-12-02): the cost tests and the testem heartbeat
+
+### Problem
+
+In the full `pnpm test:ember` run, the cost test `[keyed]` took 9.3 to 9.5 s. The run often
+stopped at about test 275 with "Browser timeout exceeded: 10s".
+
+### Cause
+
+- `rerender()` is `renderSettled()`. It settles in microtasks only. One cost test was thus
+  one main-thread task. A Chrome long-task observer showed tasks of 11.3 s (`keyed`), 3.2 s
+  (`slots`) and 2.9 s (`hybrid`).
+- Testem sets the socket.io `pingTimeout` to 5 s (`socket_heartbeat_timeout`) when
+  `browser_disconnect_timeout` has its default of 10 s. A task longer than 5 s that overlaps a
+  ping stops the pong, and the server drops the socket.
+- After a disconnect, testem waits 10 s, and it attaches the browser again only 3 times
+  (`browser_reconnect_limit`). The error "Browser timeout exceeded" comes from that 10 s timer.
+  The cause is the long task, not the 10 s limit.
+
+### Change
+
+The fix is option (b): the cost tests stay in the Ember suite. No limit changed.
+
+1. `measure()` waits for one timer task (`setTimeout(0)`) at the start of each run, before the
+   clock starts. The timed loop is the same, so the numbers are the same. The longest task is
+   now one run (1.9 s for `[keyed] jumps` in the same observer).
+2. Each cost test is now one renderer and one scenario: `[mode] idle`, `[mode] jumps` and
+   `[mode] rows`, 9 tests. The renderers still run in the order A, B, hybrid.
+3. The assertions are the same: A creates no elements on jumps and on rows, B and the hybrid
+   create elements on jumps, and each median is a finite number. The idle tests also check
+   that no element is created. Each test ends in an axe audit.
+
+### Where the evidence is, and how to reproduce it
+
+The cost numbers are in the browser console of the Ember suite, one line for each test:
+`S2 cost {"mode":…,"scenario":…,"medianMs":…,"created":…,"textUpdates":…}`. The testem TAP
+output shows these lines. To run only the S2 tests:
+
+```sh
+cd test-app
+NODE_ENV=development volta run --node 24.11.1 pnpm exec vite build --mode development
+volta run --node 24.11.1 pnpm exec testem ci --port 0 \
+  --test_page 'tests/index.html?hidepassed&filter=S2%20row%20recycling'
+```
+
+The element counts and text counts are the same as in the table above. The times change with
+the machine and its load.

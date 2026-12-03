@@ -26,12 +26,22 @@ column has no `parse` of its own.
 | Escape (in the editor) | Cancel. The focus goes back to the cell.       |
 | Shift+arrows           | Extend the range.                              |
 | Ctrl+C, Ctrl+X, Ctrl+V | Copy, cut and paste the ranges as TSV.         |
+| Ctrl+D                 | Fill down: the top row fills the range.        |
+| Ctrl+R                 | Fill right: the first column fills the range.  |
 | Ctrl+Z                 | Undo.                                          |
 | Ctrl+Shift+Z or Ctrl+Y | Redo.                                          |
+
+On macOS, Cmd does the same as Ctrl. Ctrl+D and Ctrl+R are the keyboard path of the fill
+handle: the same edit, and one undo step. In a range of one row, Ctrl+D copies the row above;
+in a range of one column, Ctrl+R copies the column at the inline start.
 
 - `@editTrigger` on the grid is the pointer action that opens an editor: `doubleClick` (the
   default), `singleClick` or `none` (only the keys). `editTrigger` in `meta.lattice` changes it
   for one column.
+- To open an editor from app code, give the grid a `@stateHost` (`LatticeGrid.stateHost()`) and
+  call `startEditing(rowId, columnId)` on it. The cell becomes the active cell, scrolls into
+  view, and the editor gets the focus, with any `@editTrigger`. It gives false when the cell
+  cannot be edited.
 - With `@stopEditingWhenCellsLoseFocus`, the edit saves when the focus leaves the editor.
 - A component as `editor` gets `@id`, `@label`, `@value`, `@onChange` and `@invalid`. Put `@id`
   on its input. The [custom editors demo](/demos/custom-editors.md) has Joinery editors.
@@ -92,7 +102,9 @@ live region of the grid reads it.
 
 `@ember-lattice/test-support` has `GridEditHarness` and `RowEditorHarness`. `GridEditHarness` is
 a `GridHarness` with the edit actions: `edit`, `openEditor`, `copy`, `cut`, `paste`,
-`dragFill`, `undo` and `redo`. The editor control has the column header label as its name.
+`dragFill`, `fillDown`, `fillRight`, `undo` and `redo`. The editor control has the column header
+label as its name. For a composite editor, `pressInEditor`, `typeInEditor` and `clickInEditor`
+work in the open editor, and `editorState` and `editorErrors` read it.
 `RowEditorHarness` is the group of a full-row edit, named `Edit row N`.
 
 ```ts

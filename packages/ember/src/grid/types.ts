@@ -32,6 +32,13 @@ export interface LatticeColumnMeta {
   rowNumber?: boolean
   /** A component in place of the header label text: an editable header, for example. */
   headerLabel?: ComponentLike<LatticeHeaderLabelSignature>
+  /**
+   * The accessible description of a cell, for example a validation message. The cell gets
+   * `aria-describedby`, also with an open note or tooltip. No text: no description.
+   */
+  cellDescription?: (row: GridRow, column: GridColumn) => string | undefined
+  /** True: the cell gets `aria-invalid="true"`. */
+  cellInvalid?: (row: GridRow, column: GridColumn) => boolean
 }
 
 /** The pointer action that opens a cell editor (`@editTrigger`, `meta.lattice.editTrigger`). */
@@ -58,9 +65,15 @@ export interface GridNotes {
   noteAt(rowId: string, columnId: string): string | undefined
 }
 
+/** The part of the grid API that a header slot and a floating filter get (`@grid`). */
+export interface GridHeaderApi {
+  /** Sizes the columns to their widest rendered content: all columns, or the given columns. */
+  autoSizeColumns(columnIds?: ReadonlyArray<string>): void
+}
+
 /** The args of a header slot (`meta.lattice.header`) and of a floating filter (`@floatingFilter`). */
 export interface LatticeHeaderSignature {
-  Args: { column: GridColumn }
+  Args: { column: GridColumn; grid: GridHeaderApi }
 }
 
 /** The find hook (`@find`): a `FindModel` from `@ember-lattice/ui` fits it. */

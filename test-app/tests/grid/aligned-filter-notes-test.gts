@@ -14,7 +14,7 @@ import {
 import { tracked } from '@glimmer/tracking'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
-import type { GridRow } from '@ember-lattice/ember'
+import type { GridColumn, GridRow } from '@ember-lattice/ember'
 import { makeTable } from 'test-app/grid/fixtures'
 
 const main = '[aria-label="Main"]'
@@ -189,6 +189,44 @@ module('Grid | notes', function (hooks) {
     )
     const ids = find(body(3, 2))!.getAttribute('aria-describedby')!.split(' ')
     assert.strictEqual(ids.length, 2, 'the cell names both')
+    await a11yAuditChecked()
+  })
+
+  test('meta.lattice.cellDescription and cellInvalid: the grid merges the description with the note', async function (assert) {
+    const describe = (row: GridRow, column: GridColumn) =>
+      row.id === 'r1' ? `Out of stock (${column.id})` : undefined
+    const invalid = (row: GridRow) => row.id === 'r1'
+    const table = makeTable({
+      rowCount: 5,
+      colCount: 3,
+      lattice: { 1: { cellDescription: describe, cellInvalid: invalid } },
+    })
+    const notes = {
+      noteAt: (rowId: string, columnId: string) =>
+        rowId === 'r1' && columnId === 'c1' ? 'The note' : undefined,
+    }
+    await render(
+      <template>
+        <LatticeGrid @table={{table}} @label="Described" @rowHeight={{32}} @notes={{notes}} />
+      </template>,
+    )
+    const description = (selector: string) =>
+      (find(selector)!.getAttribute('aria-describedby') ?? '')
+        .split(' ')
+        .filter(Boolean)
+        .map(id => document.getElementById(id)?.textContent?.trim())
+    assert.dom(body(3, 2)).hasAria('invalid', 'true')
+    assert.dom(body(2, 2)).doesNotHaveAria('invalid')
+    assert.dom(body(3, 1)).doesNotHaveAria('invalid', 'only the column with the hook')
+    assert.deepEqual(description(body(3, 2)), ['Out of stock (c1)'])
+    assert.dom(body(3, 2)).hasText('1:1', 'the description is not in the cell text')
+    assert.dom(body(2, 2)).doesNotHaveAttribute('aria-describedby')
+    await triggerEvent(body(3, 2), 'mouseover')
+    assert.deepEqual(
+      description(body(3, 2)),
+      ['Out of stock (c1)', 'The note'],
+      'an open note keeps the description',
+    )
     await a11yAuditChecked()
   })
 })

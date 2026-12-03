@@ -38,18 +38,18 @@ The package is compiled. Your app does not need a decorator plugin for it.
 
 `GridHarness`:
 
-| Member                          | Result                                                                                        |
-| ------------------------------- | --------------------------------------------------------------------------------------------- |
-| `GridHarness.named(env, label)` | The grid with this `aria-label`.                                                              |
-| `rowCount()`                    | The number of data rows: `aria-rowcount` minus the header rows.                               |
-| `columnCount()`                 | `aria-colcount`.                                                                              |
-| `renderedRowIndexes()`          | The `aria-rowindex` of each rendered body row, in ascending order.                            |
-| `headers()`                     | All column headers, also group headers, in DOM order. Use `count`, `nth`, `map`.              |
-| `header(name)`                  | The column header with this label text.                                                       |
-| `cell(rowIndex, column)`        | The body cell. `rowIndex` is the 0-based data row. `column` is a column ID or a header label. |
-| `activeCell()`                  | `{ rowIndex, column }` of the cell with `tabindex=0`, or `null`.                              |
-| `scrollToRow(rowIndex)`         | Scrolls the row to the top and waits until it renders.                                        |
-| `press(key, modifiers?)`        | Presses a key on the active cell. `modifiers` is `{ ctrlKey, shiftKey, altKey, metaKey }`.    |
+| Member                          | Result                                                                                       |
+| ------------------------------- | -------------------------------------------------------------------------------------------- |
+| `GridHarness.named(env, label)` | The grid with this `aria-label`.                                                             |
+| `rowCount()`                    | The number of data rows: `aria-rowcount` minus the header rows.                              |
+| `columnCount()`                 | `aria-colcount`.                                                                             |
+| `renderedRowIndexes()`          | The `aria-rowindex` of each rendered body row, in ascending order.                           |
+| `headers()`                     | All column headers, also group headers, in DOM order. Use `count`, `nth`, `map`.             |
+| `header(name)`                  | The column header with this name: its label, without the controls of a header slot.          |
+| `cell(rowIndex, column)`        | The body cell. `rowIndex` is the 0-based data row. `column` is a column ID or a header name. |
+| `activeCell()`                  | `{ rowIndex, column }` of the cell with `tabindex=0`, or `null`.                             |
+| `scrollToRow(rowIndex)`         | Scrolls the row to the top and waits until it renders.                                       |
+| `press(key, modifiers?)`        | Presses a key on the active cell. `modifiers` is `{ ctrlKey, shiftKey, altKey, metaKey }`.   |
 
 `HeaderCellHarness`: `text()`, `sort()`, `toggleSort()`, `width()`, `resizeBy(dx)`,
 `isPinned()`.
@@ -150,22 +150,28 @@ A cell is an A1 ref: `B3` is the cell under the header `B` in the row number 3.
 ## Editing
 
 `GridEditHarness.named(env, label)` is a `GridHarness` with the edit actions of an
-`EditController`. The open editor control has the column header label as its name.
+`EditController`. It is the one harness for the cell editor. The editor control of a column has
+the column header label as its name: use `editor(column)` for a plain input. A composite editor
+(a combobox, a calendar) has controls with other names: use the `…InEditor` actions. They work
+on the element in the editor that has the focus.
 
-| Member                                              | Result                                                          |
-| --------------------------------------------------- | --------------------------------------------------------------- |
-| `cellEditor()`                                      | The `CellEditorHarness` of the grid.                            |
-| `editor(column)`, `openEditor(row, column, key?)`   | The editor control, and a key on the cell that opens it.        |
-| `edit(row, column, value)`                          | Opens the editor, types the value and presses Enter.            |
-| `isEditorOpen()`, `editorMode()`, `editorBounds()`  | The open editor: open or not, `inline` or `popup`, its box.     |
-| `isEditorOffscreen()`, `isEditorFocused(column)`    | The editor out of the view, and the focus on its control.       |
-| `isFocused(row, column)`, `isRowHeld(row)`          | The focus on a cell, and a row held for its editor.             |
-| `copy()`, `cut()`, `paste(text, at?)`               | The clipboard. `copy` and `cut` give `{ text, html, handled }`. |
-| `dragFill(row, column)`, `fillHandle()`             | The fill handle.                                                |
-| `extend(key)`, `mouseDown(row, column, modifiers?)` | Extend the range, or press a cell with Shift or Ctrl.           |
-| `rangeCells()`, `cellStyle(row, column)`            | The cells in a range as `row:column`, and a cell style.         |
-| `undo()`, `redo({ shift? })`                        | Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z.                             |
-| `editMessage()`, `liveMessage()`                    | The edit and the grid messages of the live region.              |
+| Member                                                 | Result                                                           |
+| ------------------------------------------------------ | ---------------------------------------------------------------- |
+| `editor(column)`, `openEditor(row, column, key?)`      | The editor control, and a key on the cell that opens it.         |
+| `edit(row, column, value)`                             | Opens the editor, types the value and presses Enter.             |
+| `isEditorOpen()`, `editorMode()`, `editorBounds()`     | The open editor: open or not, `cell` or `popup` (or null), box.  |
+| `editorState()`, `editorErrors()`                      | The edit state (`data-lt-edit-state`) and the validation errors. |
+| `isEditorOffscreen()`, `isEditorFocused(column?)`      | The editor out of the view, and the focus in the editor.         |
+| `pressInEditor(key, modifiers?)`, `typeInEditor(text)` | A key, or typed text, on the focused element in the editor.      |
+| `clickInEditor(name)`                                  | Focuses and clicks the one control in the editor with this name. |
+| `fillDown(modifiers?)`, `fillRight(modifiers?)`        | Ctrl+D and Ctrl+R on the active cell: the keyboard fill.         |
+| `isFocused(row, column)`, `isRowHeld(row)`             | The focus on a cell, and a row held for its editor.              |
+| `copy()`, `cut()`, `paste(text, at?)`                  | The clipboard. `copy` and `cut` give `{ text, html, handled }`.  |
+| `dragFill(row, column)`, `fillHandle()`                | The fill handle.                                                 |
+| `extend(key)`, `mouseDown(row, column, modifiers?)`    | Extend the range, or press a cell with Shift or Ctrl.            |
+| `rangeCells()`, `cellStyle(row, column)`               | The cells in a range as `row:column`, and a cell style.          |
+| `undo()`, `redo({ shift? })`                           | Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z.                              |
+| `editMessage()`, `liveMessage()`                       | The edit and the grid messages of the live region.               |
 
 `RowEditorHarness.named(env, 'Edit row 1')` (or `RowEditorHarness.any(env)`) is the group of a
 full-row edit: `field(name)`, `fieldNames()`, `focusedField()`, `fill(name, value)`,

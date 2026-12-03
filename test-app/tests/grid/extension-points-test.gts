@@ -1,6 +1,8 @@
 // LatticeGrid extension points (contract section 9): density, find, scroll to a cell, the side
 // bar, the header slot, the floating filter row, the live region and the context menu hook.
 import { module, test } from 'qunit'
+import * as QUnit from 'qunit'
+import { install } from '@harnessed-ts/qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import {
   click,
@@ -17,7 +19,12 @@ import { tracked } from '@glimmer/tracking'
 import type { TOC } from '@ember/component/template-only'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
-import type { GridColumn, GridContextTarget } from '@ember-lattice/ember'
+import type { GridColumn, GridContextTarget, GridHeaderApi } from '@ember-lattice/ember'
+import { on } from '@ember/modifier'
+import { fn, array } from '@ember/helper'
+import { createQuery, role } from '@harnessed-ts/core'
+import { ember } from '@harnessed-ts/ember'
+import { GridHarness } from '@ember-lattice/test-support'
 import { makeTable } from 'test-app/grid/fixtures'
 import {
   cellSelectionFeature,
@@ -44,6 +51,8 @@ function bothSelections() {
     getRowId: (row: { i: number }) => `r${row.i}`,
   })
 }
+
+install(QUnit)
 
 const body = (ariaRow: number, col: number) =>
   `.lt-body .lt-row[aria-rowindex="${ariaRow}"] > [aria-colindex="${col}"]`
@@ -145,6 +154,43 @@ module('Grid | extension points', function (hooks) {
     await triggerKeyEvent('.slot', 'keydown', 'Escape')
     assert.dom('.lt-header-cell[data-column-id="c0"]').isFocused()
     assert.strictEqual(findAll('[tabindex="0"]').length, 1, 'one tab stop')
+    await a11yAuditChecked()
+  })
+
+  test('a header with a slot has the label as its name; the slot gets the grid API', async function (assert) {
+    const Slot: TOC<{ Args: { column: GridColumn; grid: GridHeaderApi } }> = <template>
+      <button
+        type="button"
+        class="slot"
+        tabindex="-1"
+        {{on "click" (fn @grid.autoSizeColumns (array @column.id))}}
+      >{{@column.id}} menu</button>
+    </template>
+    const table = makeTable({
+      rowCount: 5,
+      colCount: 2,
+      colWidth: 400,
+      lattice: { 0: { header: Slot } },
+    })
+    await render(<template><LatticeGrid @table={{table}} @label="Slot" /></template>)
+    const grid = GridHarness.named(ember(), 'Slot')
+    // The slot button has its own name; the header name is the label only.
+    await assert.harness(grid.header('Column 0')).isPresent()
+    assert.strictEqual(
+      await createQuery(ember(), [], role('columnheader', { name: 'Column 0' })).count(),
+      1,
+      'the accessible name of the header is its label',
+    )
+    await click('.slot')
+    assert.true(
+      (await grid.header('Column 0').width()) < 400,
+      'the slot sizes its column through the grid API',
+    )
+    assert.strictEqual(
+      await grid.header('Column 1').width(),
+      400,
+      'the other column keeps its size',
+    )
     await a11yAuditChecked()
   })
 

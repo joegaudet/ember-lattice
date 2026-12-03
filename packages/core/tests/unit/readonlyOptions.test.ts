@@ -2,7 +2,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { constructTable } from '../../src/index.ts'
 import { testFeatures } from '../fixtures/features.ts'
-import type { ColumnDef, ColumnDefBase_All, TableOptions } from '../../src/index.ts'
+import type { AnyValue, ColumnDef, ColumnDefBase_All, TableOptions } from '../../src/index.ts'
 
 interface Person {
   firstName: string
@@ -88,7 +88,7 @@ describe('readonly table options', () => {
 
     expectTypeOf<Options['data']>().toEqualTypeOf<ReadonlyArray<Person>>()
     expectTypeOf<Options['columns']>().toEqualTypeOf<
-      ReadonlyArray<ColumnDef<typeof features, Person>>
+      ReadonlyArray<ColumnDef<typeof features, Person, AnyValue>>
     >()
     expectTypeOf<
       NonNullable<ColumnDefBase_All<typeof features, Person>['getUniqueValues']>

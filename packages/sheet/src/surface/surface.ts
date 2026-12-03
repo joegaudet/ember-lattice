@@ -18,11 +18,12 @@ import { GridStateHandle, rowNumberColumn } from '@ember-lattice/ember'
 import type { GridCellRef, GridRow, LatticeColumnMeta } from '@ember-lattice/ember'
 import { columnLabel, fromR1C1, toR1C1, toStored } from '@ember-lattice/formula'
 import type { CellRef, CellValue, RangeRef } from '@ember-lattice/formula'
-import type { Area, WorkbookOp } from '../types.ts'
+import type { Area, InputResult, WorkbookOp } from '../types.ts'
 import type { SheetBook, SheetModel } from './model.ts'
 import SheetCell from './sheet-cell.gts'
 import { editorFor } from './sheet-editor.gts'
 import { SheetCellValue, SheetRowRef } from './refs.ts'
+import { Later } from './later.ts'
 
 export { SheetCellValue, SheetRowRef }
 
@@ -225,6 +226,62 @@ export class SheetSurface {
     return `${columnLabel(this.colIndex.get(col) ?? 0)}${(this.rowIndex.get(row) ?? 0) + 1}`
   }
 
+  /** The validation of each cell, with the value, the rules and the locale that it checked. */
+  #validity = new Map<
+    string,
+    { value: unknown; rules: unknown; locale: string; result: Later<InputResult> }
+  >()
+
+  /**
+   * The validation result of the cell value. Undefined while the check runs, and for a cell with
+   * no value or no validation. A check runs again when the value, the rules or the locale change.
+   */
+  validity(row: string, col: string): InputResult | undefined {
+    const sheet = this.sheet
+    const data = sheet.cell(row, col)
+    const value = data?.computed ?? data?.value
+    if (is.nullOrUndefined(value)) return undefined
+    if (!sheet.validations.some(v => this.contains(v.range, row, col))) return undefined
+    const l = this.locale()
+    const locale = [
+      l.locale,
+      l.t('sheet.validation.oneOf'),
+      l.t('sheet.validation.range'),
+      l.t('sheet.validation.invalid'),
+    ].join('\n')
+    const key = `${sheet.id}\n${row}\n${col}`
+    let entry = this.#validity.get(key)
+    if (
+      !entry ||
+      entry.value !== value ||
+      entry.rules !== sheet.validations ||
+      entry.locale !== locale
+    ) {
+      const result = new Later(this.workbook.validate(sheet.id, row, col, value, l))
+      entry = { value, rules: sheet.validations, locale, result }
+      this.#validity.set(key, entry)
+    }
+    return entry.result.value
+  }
+
+  /** True when the cell value breaks a validation of the cell. */
+  cellInvalid(row: string, col: string): boolean {
+    return this.validity(row, col)?.ok === false
+  }
+
+  /** The text that a reader gets for the cell: the validation message and the marks of others. */
+  cellDescription(row: string, col: string): string {
+    const parts: string[] = []
+    const result = this.validity(row, col)
+    if (result && !result.ok) parts.push(result.message)
+    const peers = this.peersAt(row, col)
+    const l = this.locale()
+    if (peers.lock) parts.push(l.t('sheet.peerLock', { name: peers.lock.name }))
+    else if (peers.cursor) parts.push(l.t('sheet.peerCursor', { name: peers.cursor.name }))
+    else if (peers.selection) parts.push(l.t('sheet.peerSelection', { name: peers.selection.name }))
+    return parts.join(' ')
+  }
+
   /** The values of the list validation of a cell, if it has one. */
   listOptions(row: string, col: string): string[] | undefined {
     for (const v of this.sheet.validations) {
@@ -263,6 +320,9 @@ export class SheetSurface {
       cell: SheetCell,
       cellKind: 'full',
       editor: this.Editor,
+      cellDescription: (row: GridRow, column: { id: string }) =>
+        this.cellDescription(row.id, column.id),
+      cellInvalid: (row: GridRow, column: { id: string }) => this.cellInvalid(row.id, column.id),
       format: (value: unknown) =>
         value instanceof SheetCellValue
           ? this.workbook.display(value.sheet, value.row, value.col).text

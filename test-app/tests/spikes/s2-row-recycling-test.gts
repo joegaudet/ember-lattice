@@ -176,6 +176,9 @@ module('Spike | S2 row recycling', function (hooks) {
       let created = 0
       let textUpdates = 0
       for (let run = 0; run < RUNS; run++) {
+        // rerender() settles in microtasks only. Without a timer task between runs, the test is
+        // one long main-thread task, and testem's socket heartbeat (5 s) can fail (ADR 0002).
+        await new Promise(done => setTimeout(done, 0))
         await step(scroller, 0)
         const records: MutationRecord[] = []
         const observer = new MutationObserver(rs => records.push(...rs))
@@ -197,27 +200,35 @@ module('Spike | S2 row recycling', function (hooks) {
       return { medianMs: Number(median(times).toFixed(1)), created, textUpdates }
     }
 
-    for (const mode of ['slots', 'keyed', 'hybrid'] as const) {
-      test(`[${mode}] scroll through 50 viewports and 200 single rows`, async function (assert) {
-        await render(<template><SpikeGrid @mode={{mode}} /></template>)
-        const scroller = find(SCROLLER) as HTMLElement
-        const grid = find('[role="grid"]')!
-        // The baseline: the same steps with no scroll change, so only the test-helper cost.
-        const idle = await measure(scroller, grid, 0, 200)
-        const jumps = await measure(scroller, grid, VIEW_H, 50)
-        const rows = await measure(scroller, grid, ROW_H, 200)
-        const result = { mode, idle, jumps, rows }
-        console.log(`S2 cost ${JSON.stringify(result)}`)
+    // One test for each renderer and scenario, so each test is short. The order of the
+    // renderers stays A, B, hybrid. Idle is the baseline: no scroll change, only the
+    // test-helper cost.
+    const scenarios = {
+      idle: { stepPx: 0, steps: 200, title: '200 steps with no scroll change' },
+      jumps: { stepPx: VIEW_H, steps: 50, title: 'scroll through 50 viewports' },
+      rows: { stepPx: ROW_H, steps: 200, title: 'scroll through 200 single rows' },
+    } as const
 
-        if (mode === 'slots') {
-          assert.strictEqual(jumps.created, 0, 'slot recycling creates no elements on scroll')
-          assert.strictEqual(rows.created, 0, 'slot recycling creates no elements on scroll')
-        } else {
-          assert.true(jumps.created > 0, `${mode} creates elements on scroll`)
-        }
-        assert.true(Number.isFinite(jumps.medianMs) && Number.isFinite(rows.medianMs))
-        await a11yAudit()
-      })
+    for (const mode of ['slots', 'keyed', 'hybrid'] as const) {
+      for (const [scenario, { stepPx, steps, title }] of Object.entries(scenarios)) {
+        test(`[${mode}] ${scenario}: ${title}`, async function (assert) {
+          await render(<template><SpikeGrid @mode={{mode}} /></template>)
+          const scroller = find(SCROLLER) as HTMLElement
+          const grid = find('[role="grid"]')!
+          const result = await measure(scroller, grid, stepPx, steps)
+          console.log(`S2 cost ${JSON.stringify({ mode, scenario, ...result })}`)
+
+          if (scenario === 'idle') {
+            assert.strictEqual(result.created, 0, 'no scroll change creates no elements')
+          } else if (mode === 'slots') {
+            assert.strictEqual(result.created, 0, 'slot recycling creates no elements on scroll')
+          } else if (scenario === 'jumps') {
+            assert.true(result.created > 0, `${mode} creates elements on scroll`)
+          }
+          assert.true(Number.isFinite(result.medianMs))
+          await a11yAudit()
+        })
+      }
     }
   })
 })

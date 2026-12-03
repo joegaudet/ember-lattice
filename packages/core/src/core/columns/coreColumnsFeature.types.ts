@@ -2,7 +2,7 @@
 import type { Table_Internal } from '../../types/Table.ts'
 import type { CellData, RowData } from '../../types/type-utils.ts'
 import type { TableFeatures } from '../../types/TableFeatures.ts'
-import type { AccessorFn, ColumnDef } from '../../types/ColumnDef.ts'
+import type { AccessorFn, AnyValue, ColumnDef } from '../../types/ColumnDef.ts'
 import type { Column } from '../../types/Column.ts'
 
 export interface Column_CoreProperties<
@@ -67,7 +67,7 @@ export interface TableOptions_Columns<
   /**
    * The array of column defs to use for the table.
    */
-  columns: ReadonlyArray<ColumnDef<TFeatures, TData, TValue>>
+  columns: ReadonlyArray<ColumnDef<TFeatures, TData, AnyValue>>
   /**
    * Default column options to use for all column defs supplied to the table.
    */

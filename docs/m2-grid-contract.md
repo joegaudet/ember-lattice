@@ -323,8 +323,12 @@ import `@ember-lattice/ui`, so each hook takes a component, a block or a plain o
 
 - **Density.** `@density` sets `data-lt-density` on `.lt-grid`. The Grid reads the new row height
   when the attribute changes.
-- **Header slot.** A column with `meta.lattice.header` (a component with `Args: { column }`) gets
-  `span.lt-header-slot` in its leaf header cell, after the label. A click or a press in the slot
+- **Header slot.** A column with `meta.lattice.header` (a component with
+  `Args: { column, grid }`) gets `span.lt-header-slot` in its leaf header cell, after the label.
+  `grid` is a `GridHeaderApi` with `autoSizeColumns(columnIds?)`. With no IDs, it sizes the
+  columns that can resize. A floating filter gets the same args. A leaf header cell with a slot has
+  `aria-label` with the label text, so its name does not include the names of the slot controls
+  (ADR 0026). A click or a press in the slot
   does not sort and does not start a column drag. The controls in the slot must have
   `tabindex="-1"`. F2 on the header cell moves the focus to the first control in the slot. Escape
   in the slot moves the focus back to the header cell (a menu or a dialog in the slot handles its
@@ -342,7 +346,7 @@ import `@ember-lattice/ui`, so each hook takes a component, a block or a plain o
   rendered, or when it has no such row (with a row model: no loaded row) or column.
   `FindBar @grid={{handle}}` calls it for the current match.
 - **Live region.** `div.lt-live role="status"` is in `.lt-grid-root`, outside `role=grid`, and is
-  visually hidden. It has three parts: `[data-live="message"]` (a sort change, a refused paste),
+  visually hidden. Its name is the locale text `grid.messages`. It has three parts: `[data-live="message"]` (a sort change, a refused paste),
   `[data-live="edit"]` (`@editing.message`: a save, a failed save, a paste result) and
   `[data-live="count"]` (the row count, for example "12 rows", after a filter).
 - **Context menu.** A right click on a body cell, Shift+F10 or the ContextMenu key (APG) makes the
@@ -410,7 +414,7 @@ ADR 0018 has the decisions.
   `aria-colspan`. A covered cell is not rendered. A row span leaves an `aria-hidden` spacer.
 - **Overlays.** `div.lt-overlay-message role="status"` is in `.lt-grid-root`, outside
   `role=grid`: "Loading…" while `@loading` (the grid then has `aria-busy="true"`), else
-  "No rows" when the grid has no rows.
+  "No rows" when the grid has no rows. Its name is the locale text `grid.status`.
 - **Tooltips.** A column `meta.lattice.tooltip(value, row)` gives `div.lt-tooltip role="tooltip"`
   in `.lt-grid-root` on hover or focus of a cell. The cell then has `aria-describedby`.
 - **Touch.** A touch press of 500 ms on a body cell opens the context menu (section 9).
@@ -480,3 +484,32 @@ ADR 0023 has the decisions.
   active cell when there is no range.
 - **Row slot attribute.** The recycle slot of a body row is `data-lt-slot`, not `data-slot`.
   Joinery and shadcn use `data-slot` as a component marker (research S13).
+
+## 12. Grid hooks, round 2 (2026-12-02)
+
+ADR 0026 has the decisions.
+
+- **Cell description.** `meta.lattice.cellDescription(row, column)` gives the accessible
+  description of a cell, or undefined. The text is in a hidden `div.lt-cell-descriptions` in
+  `.lt-grid-root`, outside `role=grid`, so it is not in the cell text. The cell
+  `aria-describedby` has the ID of the description first, then the open tooltip and the open
+  note. `meta.lattice.cellInvalid(row, column)` true gives the cell `aria-invalid="true"`.
+- **Start an edit.** `GridStateHandle.startEditing(rowId, columnId)` opens the editor of the
+  cell, as F2 does: the cell becomes the active cell, scrolls into view, and the editor gets the
+  focus. It works with each `editTrigger`, also `none`. It gives false when the grid has not
+  rendered, has no `@editing`, has no such loaded row or column, or cannot edit the cell.
+- **First render.** The column virtualizer starts with the size of the window and the center
+  columns. So the first render has the headers in view, before the grid measures its scroller.
+  The body rows come in the render after the measure.
+- Keys, added to section 3 (with `@editing` and the cell selection feature, not with
+  `@rowModel`):
+
+  | Key            | Action                                                                |
+  | -------------- | --------------------------------------------------------------------- |
+  | Ctrl+D (Cmd+D) | Fill down: the top row of the range fills the rows under it.          |
+  | Ctrl+R (Cmd+R) | Fill right: the first column of the range fills the columns after it. |
+
+  In one row, Ctrl+D copies the row above. In one column, Ctrl+R copies the column at the inline
+  start. The fill is the same edit as the fill handle (`@editing.fill`), one undo step. A row
+  number cell is not a source and not a target. The fill handle stays `aria-hidden`: these keys
+  are its keyboard path.

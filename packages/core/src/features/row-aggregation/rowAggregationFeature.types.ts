@@ -3,7 +3,7 @@ import type { BuiltInAggregationFn } from './aggregationFns.ts'
 import type { aggregateColumnValue } from './rowAggregationFeature.utils.ts'
 import type { Cell } from '../../types/Cell.ts'
 import type { Column } from '../../types/Column.ts'
-import type { ColumnDefTemplate } from '../../types/ColumnDef.ts'
+import type { ColumnDefTemplate, ValueMember } from '../../types/ColumnDef.ts'
 import type { IsAny, TableFeatures } from '../../types/TableFeatures.ts'
 import type { Row } from '../../types/Row.ts'
 import type { Table } from '../../types/Table.ts'
@@ -217,12 +217,20 @@ export interface ColumnDef_RowAggregation<
   TValue extends CellData = CellData,
 > {
   /** Renderer used for a grouped row's aggregated cell. */
-  aggregatedCell?: ColumnDefTemplate<ReturnType<Cell<TFeatures, TData, TValue>['getContext']>>
+  aggregatedCell?: ValueMember<
+    TValue,
+    ColumnDefTemplate<ReturnType<Cell<TFeatures, TData, TValue>['getContext']>>,
+    ColumnDefTemplate<ReturnType<Cell<TFeatures, TData, unknown>['getContext']>> | CallableFunction
+  >
   /**
    * One aggregation reference for a scalar result, or an array for a keyed
    * result object. Inline definitions in an array require an explicit `id`.
    */
-  aggregationFn?: AggregationFnOption<TFeatures, TData, TValue>
+  aggregationFn?: ValueMember<
+    TValue,
+    AggregationFnOption<TFeatures, TData, TValue>,
+    AggregationFnOption<TFeatures, TData, unknown>
+  >
   /**
    * Maximum relative sub-row depth used for grouped aggregation and cached
    * default totals. `0` selects the supplied root rows, `1` their direct
@@ -234,9 +242,16 @@ export interface ColumnDef_RowAggregation<
    * Return `{ value }` to handle the request, including `{ value: undefined }`;
    * return `undefined` to use the local aggregation fallback.
    */
-  getAggregationValue?: (
-    context: AggregationValueContext<TFeatures, TData, TValue>,
-  ) => AggregationValueResult | undefined
+  getAggregationValue?: ValueMember<
+    TValue,
+    (
+      context: AggregationValueContext<TFeatures, TData, TValue>,
+    ) => AggregationValueResult | undefined,
+    | ((
+        context: AggregationValueContext<TFeatures, TData, unknown>,
+      ) => AggregationValueResult | undefined)
+    | CallableFunction
+  >
 }
 
 /** Column instance APIs installed by `rowAggregationFeature`. */

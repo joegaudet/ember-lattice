@@ -1,26 +1,16 @@
 // The cell of a `LatticeSheet`: the formatted value, the cell style, conditional formats, the
-// invalid marker, and the marks of other users (ADR 0017). A merge is a grid span; the grid draws notes.
+// invalid marker, and the marks of other users (ADR 0017). A merge is a grid span; the grid draws
+// notes. The grid also puts `aria-invalid` and the description on the gridcell, through the
+// `cellInvalid` and `cellDescription` hooks of the surface columns.
 import Component from '@glimmer/component'
-import { cached, tracked } from '@glimmer/tracking'
-import { guidFor } from '@ember/object/internals'
+import { cached } from '@glimmer/tracking'
 import { htmlSafe } from '@ember/template'
 import is from '@sindresorhus/is'
-import { modifier } from 'ember-modifier'
 import type { CellStyle } from '@ember-lattice/formula'
 import type { LatticeCellSignature } from '@ember-lattice/ember'
-import type { ConditionalResult, InputResult } from '../types.ts'
+import type { ConditionalResult } from '../types.ts'
+import { Later } from './later.ts'
 import { SheetRowRef } from './refs.ts'
-
-/** A promise result as tracked state: `value` is undefined until the promise ends. */
-class Later<T> {
-  @tracked value: T | undefined
-  constructor(promise: Promise<T>) {
-    promise.then(
-      v => (this.value = v),
-      () => {},
-    )
-  }
-}
 
 /**
  * Only plain color values go into the style attribute: a hex color, a color name, or a theme
@@ -57,33 +47,7 @@ function css(style: CellStyle | undefined): string[] {
   return out
 }
 
-/**
- * Puts the cell state on the gridcell: `aria-invalid`, and the ID of the description in its
- * `aria-describedby`. shortcut: the grid also writes `aria-describedby` (an open note or tooltip)
- * and then replaces this ID until the next change of the cell; give the grid a cell description
- * hook when that matters.
- */
-const cellState = modifier(
-  (element: Element, [invalid, descriptionId]: [boolean, string | undefined]) => {
-    const cell = element.closest('[role="gridcell"]')
-    if (!cell) return
-    const ids = () => (cell.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)
-    const setIds = (list: string[]) =>
-      list.length
-        ? cell.setAttribute('aria-describedby', list.join(' '))
-        : cell.removeAttribute('aria-describedby')
-    if (invalid) cell.setAttribute('aria-invalid', 'true')
-    if (descriptionId && !ids().includes(descriptionId)) setIds([...ids(), descriptionId])
-    return () => {
-      if (invalid) cell.removeAttribute('aria-invalid')
-      if (descriptionId) setIds(ids().filter(id => id !== descriptionId))
-    }
-  },
-)
-
 export default class SheetCell extends Component<LatticeCellSignature> {
-  readonly descriptionId = `${guidFor(this)}-description`
-
   get ref(): SheetRowRef | undefined {
     const ref = this.args.row.original
     return ref instanceof SheetRowRef ? ref : undefined
@@ -122,37 +86,8 @@ export default class SheetCell extends Component<LatticeCellSignature> {
     return new Later(s.workbook.conditionalFormat(s.sheetId, this.row, this.col))
   }
 
-  @cached get validity(): Later<InputResult> | undefined {
-    const s = this.surface
-    const value = this.data?.computed ?? this.data?.value
-    if (!s || is.nullOrUndefined(value)) return undefined
-    if (!s.sheet.validations.some(v => s.contains(v.range, this.row, this.col))) return undefined
-    return new Later(s.workbook.validate(s.sheetId, this.row, this.col, value, s.locale()))
-  }
-
   get invalid() {
-    return this.validity?.value?.ok === false
-  }
-
-  /** The text that a screen reader gets for the cell: the validation note and the peer marks. */
-  get description(): string {
-    const parts: string[] = []
-    const result = this.validity?.value
-    if (result && !result.ok) parts.push(result.message)
-    const peers = this.peers
-    const l = this.surface?.locale()
-    if (l && peers) {
-      if (peers.lock) parts.push(l.t('sheet.peerLock', { name: peers.lock.name }))
-      else if (peers.cursor) parts.push(l.t('sheet.peerCursor', { name: peers.cursor.name }))
-      else if (peers.selection) {
-        parts.push(l.t('sheet.peerSelection', { name: peers.selection.name }))
-      }
-    }
-    return parts.join(' ')
-  }
-
-  get describedBy() {
-    return this.description ? this.descriptionId : undefined
+    return this.surface?.cellInvalid(this.row, this.col) ?? false
   }
 
   get peers() {
@@ -207,12 +142,8 @@ export default class SheetCell extends Component<LatticeCellSignature> {
       data-peer-cursor={{if this.peers.cursor 'true'}}
       data-peer-selection={{if this.peers.selection 'true'}}
       data-locked={{if this.peers.lock 'true'}}
-      {{cellState this.invalid this.describedBy}}
     >
       {{this.text}}
-      {{#if this.description}}
-        <span id={{this.descriptionId}} hidden aria-hidden='true'>{{this.description}}</span>
-      {{/if}}
       {{#if this.peers.cursor}}
         <span class='lt-sheet-peer-label' aria-hidden='true' style={{this.peerLabelStyle}}>
           {{this.peers.cursor.name}}
