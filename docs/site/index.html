@@ -251,9 +251,14 @@
               role="tabpanel"
               id="view-table"
               aria-labelledby="view-tab-table"
-              tabindex="0"
             >
-              <div class="jn-table-container" data-slot="table-container">
+              <div
+                class="jn-table-container"
+                data-slot="table-container"
+                role="region"
+                aria-label="The grid as a table"
+                tabindex="0"
+              >
                 <table class="jn-table" data-slot="table">
                   <thead class="jn-table-header" data-slot="table-header">
                     <tr class="jn-table-row" data-slot="table-row">
