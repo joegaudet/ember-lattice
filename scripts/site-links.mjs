@@ -34,10 +34,9 @@ export function guidePages(templates) {
   const pages = new Set()
   const walk = (dir, prefix) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      if (entry.isDirectory()) {
-        pages.add(`${prefix}${entry.name}/`)
-        walk(join(dir, entry.name), `${prefix}${entry.name}/`)
-      } else if (entry.name.endsWith('.md')) pages.add(`${prefix}${entry.name}`)
+      // A folder is not a page: the guide shows only the .md files, so a link to a folder is a 404.
+      if (entry.isDirectory()) walk(join(dir, entry.name), `${prefix}${entry.name}/`)
+      else if (entry.name.endsWith('.md')) pages.add(`${prefix}${entry.name}`)
     }
   }
   walk(templates, '')
