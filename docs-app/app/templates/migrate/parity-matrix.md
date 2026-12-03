@@ -12,8 +12,8 @@ This matrix compares the features of AG Grid 36.3.0 with Lattice. **C** is AG Gr
 
 | Status  | Features |
 | ------- | -------- |
-| done    | 81       |
-| partial | 0        |
+| done    | 80       |
+| partial | 1        |
 | planned | 0        |
 | all     | 81       |
 
@@ -59,7 +59,7 @@ applicable to Lattice.
 | BigInt filter (C)                 | done    | `test-app/tests/ui/typed-filters-test.gts`           | The `bigint` filter UI: number ops, integer text only, an exact compare. Engine: `packages/core/tests/unit/fns/bigintFns.test.ts`; type: `bigintType`.                                                                        |
 | Custom filters (C)                | done    | `packages/core/tests/unit/features/column-filtering` | A filter function by name, as in TanStack.                                                                                                                                                                                    |
 | Floating filters (C)              | done    | `test-app/tests/ui/grid-wiring-test.gts`             | —                                                                                                                                                                                                                             |
-| External filter (C)               | done    | `test-app/tests/grid/aligned-filter-notes-test.gts`  | `@externalFilter`: a function of a row. It runs after the engine groups the rows.                                                                                                                                             |
+| External filter (C)               | partial | `test-app/tests/grid/aligned-filter-notes-test.gts`  | `@externalFilter`: a function of a row. It runs after the engine groups the rows, so group rows still count the rows that it removes. AG Grid filters before it groups.                                                       |
 | Quick filter (C)                  | done    | `test-app/tests/ui/quick-filter-test.gts`            | —                                                                                                                                                                                                                             |
 | Set and multi filters (E)         | done    | `test-app/tests/ui/filters-test.gts`                 | —                                                                                                                                                                                                                             |
 | Group filter (E)                  | done    | `test-app/tests/ui/group-filter-test.gts`            | `GroupFilter` shows the filter of a source column. `groupKeysFilter` writes the group key paths to `filterFn_groupKeys` (`packages/core/tests/unit/fns/groupFilter.test.ts`). The UI is the source column filter, not a tree. |
