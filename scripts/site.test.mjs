@@ -28,8 +28,11 @@ const section = id => sections.find(([, name]) => name === id)?.[2] ?? ''
 const templates = join(root, 'docs-app', 'app', 'templates')
 
 describe('docs/site page', () => {
-  it('leads with decision 29, and is not the old redirect', () => {
-    assert.match(html, /<h1>[\s\S]*One grid for[\s\S]*every collection[\s\S]*<\/h1>/)
+  it('leads with what Lattice shows, and is not the old redirect', () => {
+    assert.match(
+      html,
+      /<h1>[\s\S]*Lists, tables, boards and sheets[\s\S]*from one engine[\s\S]*<\/h1>/,
+    )
     assert.doesNotMatch(html, /http-equiv="refresh"/)
   })
 
