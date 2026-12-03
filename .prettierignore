@@ -34,3 +34,8 @@ test-app/dist-jig/
 wasm/*/target/
 # Built by `pnpm site:build`: the Jig stories of the landing page.
 docs/site/stories/
+# The shared Ember Workbench footer: copies of the kit, written by scripts/workbench-footer/footer.mjs.
+scripts/workbench-footer/
+docs/site/workbench-footer.css
+docs-app/app/styles/workbench-footer.css
+docs-app/app/components/workbench-footer.gts
