@@ -1,0 +1,22 @@
+import { module, test } from 'qunit'
+import { setupRenderingTest } from 'docs-app/tests/helpers'
+import { render } from '@ember/test-helpers'
+import { a11yAuditChecked } from 'docs-app/tests/helpers/a11y-audit-checked'
+import { ember } from '@harnessed-ts/ember'
+import { ChartHarness } from '@ember-lattice/test-support'
+import ChartsChart from 'docs-app/examples/charts-chart'
+
+module('Example | charts-chart', function (hooks) {
+  setupRenderingTest(hooks)
+
+  test('a bar chart of the rows, with a caption and the customers on the x-axis', async function (assert) {
+    await render(<template><ChartsChart /></template>)
+    // `named` finds the chart by its name: the `@label` of the chart.
+    const chart = ChartHarness.named(ember(), 'Total by order')
+    await assert.harness(chart).isPresent()
+    assert.strictEqual(await chart.caption(), 'Total by order')
+    assert.deepEqual((await chart.xTicks()).slice(0, 2), ['Ada Lovelace', 'Grace Hopper'])
+    assert.strictEqual(await chart.title(), 'Total by order')
+    await a11yAuditChecked()
+  })
+})

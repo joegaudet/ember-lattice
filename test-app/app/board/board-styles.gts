@@ -1,0 +1,61 @@
+// The layout rules of the board DOM (docs/m3-list-board-contract.md, sections 2 and 3), for the
+// tests. Load it after `ListStyles`. shortcut: a copy of the structural rules until
+// @ember-lattice/theme ships them; then load the theme here and delete this file.
+const BoardStyles = <template>
+  <style>
+    @layer lattice {
+      :where(.lt-board) {
+        position: relative;
+        display: flex;
+        gap: 0.5rem;
+        align-items: flex-start;
+        font: 14px/1.2 sans-serif;
+        color: var(--lt-fg, CanvasText);
+        background: var(--lt-bg, Canvas);
+      }
+      /* A fixed width: a change of the count text must not resize the measured cards. */
+      :where(.lt-board-lane) {
+        position: relative;
+        flex: 0 0 auto;
+        inline-size: 200px;
+        border: 1px solid var(--lt-border-color, GrayText);
+      }
+      :where(.lt-board-lane-title) {
+        margin: 0;
+        padding: 0.25rem 0.5rem;
+        font-size: 1em;
+        background: var(--lt-header-bg, Canvas);
+        color: var(--lt-header-fg, CanvasText);
+      }
+      :where(.lt-board-lane .lt-list-root) {
+        inline-size: auto;
+      }
+      :where(.lt-board-lane .lt-list) {
+        block-size: 300px;
+      }
+      /* A mouse drag must not select the text of the cards. */
+      :where(.lt-board-card) {
+        user-select: none;
+      }
+      :where(.lt-board-drop-line) {
+        position: absolute;
+        inset-inline: 0;
+        block-size: 2px;
+        margin-block-start: -1px;
+        background: var(--lt-focus-ring, Highlight);
+        pointer-events: none;
+      }
+      :where(.lt-board-drag-preview) {
+        opacity: 0.8;
+        box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
+        background: var(--lt-bg, Canvas);
+      }
+      :where(.lt-list-item[data-picked-up]) {
+        outline: 2px dashed var(--lt-focus-ring, Highlight);
+        outline-offset: -2px;
+      }
+    }
+  </style>
+</template>
+
+export default BoardStyles

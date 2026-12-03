@@ -1,0 +1,103 @@
+// LatticeGrid: column resize by a pointer drag on the separator, and by the keyboard.
+import { module, test } from 'qunit'
+import { setupRenderingTest } from 'ember-qunit'
+import { click, find, focus, render, triggerEvent, triggerKeyEvent } from '@ember/test-helpers'
+import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+import {
+  columnSizingFeature,
+  constructTable,
+  emberReactivityBindings,
+  tableFeatures,
+} from '@ember-lattice/core'
+import { LatticeGrid, selectionColumn } from '@ember-lattice/ember'
+import { makeTable } from 'test-app/grid/fixtures'
+
+const HANDLE = '.lt-header-cell[data-column-id="c1"] .lt-resize-handle'
+const HEADER = '.lt-header-cell[data-column-id="c1"]'
+
+module('Grid | column resize', function (hooks) {
+  setupRenderingTest(hooks)
+
+  for (const dir of ['ltr', 'rtl'] as const) {
+    test(`[${dir}] a pointer drag on the separator resizes the column`, async function (assert) {
+      const table = makeTable({ rowCount: 10, colCount: 3 })
+      await render(
+        <template>
+          <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} dir={{dir}} />
+        </template>,
+      )
+      assert
+        .dom(HANDLE)
+        .hasAttribute('role', 'separator')
+        .hasAria('orientation', 'vertical')
+        .hasAria('valuenow', '100')
+        .hasAria('label', 'Resize Column 1')
+      // The test container is scaled: a CSS px is this many pointer px.
+      const ratio = find(HEADER)!.getBoundingClientRect().width / 100
+      const outward = dir === 'ltr' ? 1 : -1
+      const x = find(HANDLE)!.getBoundingClientRect().left
+      await triggerEvent(HANDLE, 'pointerdown', { pointerId: 1, button: 0, clientX: x })
+      await triggerEvent(document, 'pointermove', {
+        pointerId: 1,
+        clientX: x + outward * 30 * ratio,
+      })
+      await triggerEvent(document, 'pointerup', { pointerId: 1, clientX: x + outward * 30 * ratio })
+      assert.strictEqual(table.atoms.columnSizing.get()['c1'], 130, 'the column is 30 px wider')
+      assert.dom(HEADER).hasStyle({ width: '130px' })
+      assert.dom('.lt-row[aria-rowindex="2"] [data-column-id="c1"]').hasStyle({ width: '130px' })
+      assert.dom(HANDLE).hasAria('valuenow', '130')
+      assert.deepEqual(table.atoms.sorting.get(), [], 'the drag does not sort')
+      await a11yAuditChecked()
+    })
+  }
+
+  test('ArrowRight and ArrowLeft on the separator resize by 10 px', async function (assert) {
+    const table = makeTable({ rowCount: 10, colCount: 3 })
+    await render(
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+    )
+    await focus(HANDLE)
+    await triggerKeyEvent(HANDLE, 'keydown', 'ArrowRight')
+    await triggerKeyEvent(HANDLE, 'keydown', 'ArrowRight')
+    assert.dom(HANDLE).hasAria('valuenow', '120')
+    await triggerKeyEvent(HANDLE, 'keydown', 'ArrowLeft')
+    assert.dom(HANDLE).hasAria('valuenow', '110')
+    assert.dom(HEADER).hasStyle({ width: '110px' })
+    assert.strictEqual(document.activeElement, find(HANDLE), 'the separator keeps the focus')
+    await click(HANDLE)
+    assert.deepEqual(table.atoms.sorting.get(), [], 'a click on the separator does not sort')
+    await a11yAuditChecked()
+  })
+
+  test('a column with enableResizing: false has no separator', async function (assert) {
+    const table = makeTable({ rowCount: 10, colCount: 2, before: [selectionColumn()] })
+    await render(
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+    )
+    assert
+      .dom('.lt-header-cell[data-column-id="__lattice_select"] .lt-resize-handle')
+      .doesNotExist()
+    assert.dom(HANDLE).exists('the other columns have one')
+    await a11yAuditChecked()
+  })
+
+  test('a table without the column resizing feature has no separators', async function (assert) {
+    const table = constructTable({
+      features: tableFeatures({
+        coreReactivityFeature: emberReactivityBindings(),
+        columnSizingFeature,
+      }),
+      columns: [
+        { id: 'a', accessorKey: 'a', header: 'A' },
+        { id: 'b', accessorKey: 'b', header: 'B' },
+      ],
+      data: [{ a: 'one', b: 'two' }],
+    })
+    await render(
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+    )
+    assert.dom('.lt-header-cell').exists({ count: 2 })
+    assert.dom('.lt-resize-handle').doesNotExist()
+    await a11yAuditChecked()
+  })
+})

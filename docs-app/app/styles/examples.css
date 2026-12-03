@@ -1,0 +1,142 @@
+/*
+ * The layout of the guide's own example parts: the controls around a grid and the output
+ * panels. The grids, lists and boards use only the Joinery tokens and
+ * @ember-lattice/theme/lattice.css, as in an app.
+ */
+@layer guide {
+  .demo {
+    display: grid;
+    gap: 1rem;
+    width: 100%;
+  }
+
+  .demo-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* A grid, a list and a board need a parent with a height, or they cannot virtualize. */
+  .demo-frame {
+    block-size: 18rem;
+    inline-size: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .demo-frame-tall {
+    block-size: 24rem;
+  }
+
+  .demo-output {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--muted);
+    color: var(--foreground);
+    font: 0.8rem/1.5 var(--font-mono, monospace);
+    white-space: pre-wrap;
+  }
+
+  .demo-card {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card, var(--background));
+    color: var(--card-foreground, var(--foreground));
+  }
+
+  .demo-card strong {
+    font-weight: 600;
+  }
+
+  .demo-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.75rem;
+  }
+}
+
+/*
+ * Outside the layers: the `lattice` layer wins over `guide`. The board sets its own lane size
+ * tokens on `.lt-board`, so the guide sets them there too, to fit the example frame.
+ */
+.demo-board .lt-board {
+  --lt-board-lane-inline-size: 13rem;
+  --lt-board-list-block-size: 14rem;
+  padding: 0.5rem;
+  block-size: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+}
+
+/* The demos (guide/demos): a Joinery card around each surface. */
+@layer guide {
+  .demo-shell {
+    inline-size: 100%;
+  }
+
+  .demo-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .demo-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .demo-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    block-size: 100%;
+    color: var(--muted-foreground);
+  }
+
+  .demo-post {
+    margin-block-end: 0.5rem;
+  }
+}
+
+@layer guide {
+  .demo-tile {
+    background: var(--card, var(--background));
+  }
+}
+
+/*
+ * Phone width: the demos keep their card, with less spacing and a shorter surface. Outside the
+ * layers, because the `joinery` layer sets `--card-spacing` on the card.
+ */
+@media (max-width: 480px) {
+  .demo-shell {
+    --card-spacing: 0.75rem;
+  }
+
+  .demo-frame-tall {
+    block-size: 20rem;
+  }
+
+  /* The header actions go under the title, so the description keeps its width. */
+  .demo-shell [data-slot='card-header'] {
+    grid-template-columns: 1fr;
+  }
+
+  .demo-shell [data-slot='card-action'] {
+    grid-column-start: 1;
+    grid-row: auto;
+    justify-self: start;
+  }
+}

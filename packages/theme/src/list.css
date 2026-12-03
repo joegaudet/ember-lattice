@@ -1,0 +1,101 @@
+/*
+ * The list DOM in docs/m3-list-board-contract.md section 1. The list styles the frame and the
+ * item states only. The app styles the content of each item. Only logical properties.
+ */
+@layer lattice {
+  /* The root fills its container and holds the loading rows. */
+  :where(.lt-list-root) {
+    position: relative;
+    block-size: 100%;
+    font-size: var(--lt-font-size);
+    color: var(--lt-fg);
+    background: var(--lt-bg);
+  }
+  :where(.dark .lt-list-root) {
+    color-scheme: dark;
+  }
+  :where(.lt-list) {
+    block-size: 100%;
+  }
+
+  /* The one scroll container. The list keeps the view still itself, so no scroll anchoring. */
+  :where(.lt-list-scroller) {
+    block-size: 100%;
+    inline-size: 100%;
+    overflow: auto;
+    overflow-anchor: none;
+  }
+  /* The component sets the sizer block-size to the total height. */
+  :where(.lt-list-sizer) {
+    position: relative;
+    inline-size: 100%;
+  }
+
+  /*
+   * Items move with a transform. With lanes, the component sets the inline-size and the
+   * inset-inline-start of each item as an inline style.
+   */
+  :where(.lt-list-item) {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 100%;
+    box-sizing: border-box;
+  }
+  :where(.lt-list[data-lt-layout='rows'] .lt-list-item) {
+    border-block-end: 1px solid var(--lt-border-color);
+  }
+  /* The gap between cards. */
+  :where(.lt-list[data-lt-layout='cards'] .lt-list-item) {
+    padding: 0.25rem;
+  }
+
+  /* Item states, in order of priority: hover (listbox only), selected. */
+  :where(.lt-list-item[role='option']) {
+    cursor: default;
+  }
+  :where(.lt-list-item[role='option']:hover) {
+    background: var(--lt-row-hover-bg);
+  }
+  :where(.lt-list-item[aria-selected='true']) {
+    background: var(--lt-row-selected-bg);
+  }
+  /* The ring is inside the item, so the next item does not hide it. */
+  :where(.lt-list-item:focus-visible) {
+    outline: 2px solid var(--lt-focus-ring);
+    outline-offset: -2px;
+  }
+
+  /* The loading rows, on the start or the end edge of the root, over the list. */
+  :where(.lt-list-loading) {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 1;
+    padding: 0.5rem;
+    text-align: center;
+    color: var(--lt-header-fg);
+    background: var(--lt-header-bg);
+  }
+  :where(.lt-list-loading[data-edge='start']) {
+    inset-block-start: 0;
+    border-block-end: 1px solid var(--lt-border-color);
+  }
+  :where(.lt-list-loading[data-edge='end']) {
+    inset-block-end: 0;
+    border-block-start: 1px solid var(--lt-border-color);
+  }
+
+  @media (forced-colors: active) {
+    :where(.lt-list-item:focus-visible) {
+      outline: 2px solid CanvasText;
+    }
+    :where(.lt-list-item[aria-selected='true']) {
+      forced-color-adjust: none;
+      background: linear-gradient(Highlight, Highlight) Canvas;
+      color: HighlightText;
+    }
+    :where(.lt-list-item[aria-selected='true']:focus-visible) {
+      outline-color: HighlightText;
+    }
+  }
+}

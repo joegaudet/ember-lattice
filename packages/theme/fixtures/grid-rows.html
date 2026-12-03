@@ -1,0 +1,384 @@
+<!doctype html>
+<!--
+  A static copy of the row features of docs/m2-grid-contract.md sections 10 and 11, for the theme
+  tests: a sticky group row, pinned rows, a detail row, a full-width row, a drag handle, cell
+  spans, the overlay message, a tooltip and a cell note.
+  Query parameters: dark, dir=rtl.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lattice row features fixture</title>
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/tokens.css" />
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/themes/zinc.css" />
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/joinery.css" />
+    <link rel="stylesheet" href="../dist/lattice.css" />
+    <style>
+      body {
+        margin: 16px;
+        background: var(--background);
+        color: var(--foreground);
+        font-family: system-ui, sans-serif;
+      }
+      main {
+        inline-size: 520px;
+        block-size: 420px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="lt-grid-root">
+        <div
+          class="lt-grid"
+          role="treegrid"
+          aria-label="Rows"
+          aria-rowcount="10"
+          aria-colcount="3"
+          data-lt-density="normal"
+          data-lt-borders="rows"
+        >
+          <div class="lt-scroller">
+            <div class="lt-sizer" style="block-size: 288px; inline-size: 480px">
+              <div class="lt-header" role="rowgroup">
+                <div
+                  class="lt-row lt-header-row"
+                  role="row"
+                  aria-rowindex="1"
+                  style="inline-size: 480px"
+                >
+                  <div
+                    class="lt-header-cell"
+                    role="columnheader"
+                    aria-colindex="1"
+                    data-column-id="a"
+                    style="inline-size: 160px"
+                  >
+                    <span class="lt-header-label">Region</span>
+                  </div>
+                  <div
+                    class="lt-header-cell"
+                    role="columnheader"
+                    aria-colindex="2"
+                    data-column-id="b"
+                    style="inline-size: 160px"
+                  >
+                    <span class="lt-header-label">City</span>
+                  </div>
+                  <div
+                    class="lt-header-cell"
+                    role="columnheader"
+                    aria-colindex="3"
+                    data-column-id="c"
+                    style="inline-size: 160px"
+                  >
+                    <span class="lt-header-label">Total</span>
+                  </div>
+                </div>
+              </div>
+              <div class="lt-body" role="rowgroup" style="block-size: 288px; inline-size: 480px">
+                <div
+                  class="lt-row"
+                  id="pinned"
+                  role="row"
+                  aria-rowindex="2"
+                  aria-level="1"
+                  data-lt-slot="0"
+                  data-row-pinned="top"
+                  style="transform: translateY(0px); inline-size: 480px"
+                >
+                  <div
+                    class="lt-cell"
+                    role="gridcell"
+                    aria-colindex="1"
+                    tabindex="-1"
+                    style="inline-size: 160px"
+                  >
+                    Pinned
+                  </div>
+                  <div
+                    class="lt-cell"
+                    role="gridcell"
+                    aria-colindex="2"
+                    tabindex="-1"
+                    style="inline-size: 160px"
+                  >
+                    Top row
+                  </div>
+                  <div
+                    class="lt-cell"
+                    role="gridcell"
+                    aria-colindex="3"
+                    tabindex="-1"
+                    style="inline-size: 160px"
+                  >
+                    100
+                  </div>
+                </div>
+                <div
+                  class="lt-row"
+                  id="sticky"
+                  role="row"
+                  aria-rowindex="3"
+                  aria-level="1"
+                  aria-expanded="true"
+                  data-lt-slot="1"
+                  data-sticky
+                  style="transform: translateY(32px); z-index: 1; inline-size: 480px"
+                >
+                  <div
+                    class="lt-cell"
+                    role="gridcell"
+                    aria-colindex="1"
+                    tabindex="-1"
+                    style="inline-size: 160px"
+                  >
+                    <button
+                      type="button"
+                      class="lt-group-toggle"
+                      tabindex="-1"
+                      aria-label="Collapse"
+                    ></button>
+                    <span class="lt-group-label">East (2)</span>
+                  </div>
+                  <div
+                    class="lt-cell"
+                    role="gridcell"
+                    aria-colindex="2"
+                    tabindex="-1"
+                    style="inline-size: 160px"
+                  ></div>
+                  <div
+                    class="lt-cell"
+                    role="gridcell"
+                    aria-colindex="3"
+                    tabindex="-1"
+                    style="inline-size: 160px"
+                  >
+                    70
+                  </div>
+                </div>
+                <div
+                  class="lt-row"
+                  id="master"
+                  role="row"
+                  aria-rowindex="4"
+                  aria-level="2"
+                  data-lt-slot="2"
+                  style="transform: translateY(64px); inline-size: 480px"
+                >
+                  <div
+                    class="lt-cell"
+                    role="gridcell"
+                    aria-colindex="1"
+                    tabindex="0"
+                    style="inline-size: 160px"
+                  >
+                    <button
+                      type="button"
+                      class="lt-group-toggle lt-detail-toggle"
+                      id="detail-toggle"
+                      tabindex="-1"
+                      aria-label="Details"
+                      aria-expanded="true"
+                    ></button>
+                    <span class="lt-row-drag-handle" aria-hidden="true"></span>
+                    Boston
+                  </div>
+                  <div
+                    class="lt-cell"
+                    id="noted"
+                    role="gridcell"
+                    aria-colindex="2"
+                    tabindex="-1"
+                    data-note
+                    aria-describedby="note tip"
+                    style="inline-size: 160px"
+                  >
+                    Has a note
+                  </div>
+                  <div
+                    class="lt-cell"
+                    role="gridcell"
+                    aria-colindex="3"
+                    tabindex="-1"
+                    style="inline-size: 160px"
+                  >
+                    40
+                  </div>
+                </div>
+                <div
+                  class="lt-row lt-detail-row"
+                  id="detail"
+                  role="row"
+                  aria-rowindex="5"
+                  data-lt-slot="3"
+                  style="
+                    transform: translateY(96px);
+                    inline-size: 480px;
+                    block-size: auto;
+                    min-block-size: 32px;
+                  "
+                >
+                  <div
+                    class="lt-cell lt-full-width-cell"
+                    role="gridcell"
+                    aria-colindex="1"
+                    aria-colspan="3"
+                    tabindex="-1"
+                    style="inline-size: 480px"
+                  >
+                    The detail of Boston: two lines of text that wrap in the detail row of the grid.
+                  </div>
+                </div>
+                <div
+                  class="lt-row"
+                  id="span"
+                  role="row"
+                  aria-rowindex="6"
+                  aria-level="2"
+                  data-lt-slot="4"
+                  style="transform: translateY(160px); z-index: 1; inline-size: 480px"
+                >
+                  <div
+                    class="lt-cell"
+                    id="span-cell"
+                    role="gridcell"
+                    aria-colindex="1"
+                    aria-rowspan="2"
+                    tabindex="-1"
+                    style="inline-size: 160px; block-size: 64px; align-self: flex-start"
+                  >
+                    Spans two rows
+                  </div>
+                  <div
+                    class="lt-cell"
+                    role="gridcell"
+                    aria-colindex="2"
+                    aria-colspan="2"
+                    tabindex="-1"
+                    style="inline-size: 320px"
+                  >
+                    Spans two columns
+                  </div>
+                </div>
+                <div
+                  class="lt-row"
+                  id="covered"
+                  role="row"
+                  aria-rowindex="7"
+                  aria-level="2"
+                  data-lt-slot="5"
+                  style="transform: translateY(192px); inline-size: 480px"
+                >
+                  <div class="lt-spacer" aria-hidden="true" style="inline-size: 160px"></div>
+                  <div
+                    class="lt-cell"
+                    role="gridcell"
+                    aria-colindex="2"
+                    tabindex="-1"
+                    style="inline-size: 160px"
+                  >
+                    Under a span
+                  </div>
+                  <div
+                    class="lt-cell"
+                    role="gridcell"
+                    aria-colindex="3"
+                    tabindex="-1"
+                    style="inline-size: 160px"
+                  >
+                    10
+                  </div>
+                </div>
+                <div
+                  class="lt-row"
+                  id="full"
+                  role="row"
+                  aria-rowindex="8"
+                  aria-level="1"
+                  data-lt-slot="6"
+                  style="transform: translateY(224px); inline-size: 480px"
+                >
+                  <div
+                    class="lt-cell lt-full-width-cell"
+                    role="gridcell"
+                    aria-colindex="1"
+                    aria-colspan="3"
+                    tabindex="-1"
+                    style="inline-size: 480px"
+                  >
+                    A full-width banner row
+                  </div>
+                </div>
+                <div
+                  class="lt-row"
+                  id="pinned-bottom"
+                  role="row"
+                  aria-rowindex="9"
+                  aria-level="1"
+                  data-lt-slot="7"
+                  data-row-pinned="bottom"
+                  style="transform: translateY(256px); z-index: 2; inline-size: 480px"
+                >
+                  <div
+                    class="lt-cell"
+                    role="gridcell"
+                    aria-colindex="1"
+                    tabindex="-1"
+                    style="inline-size: 160px"
+                  >
+                    Pinned
+                  </div>
+                  <div
+                    class="lt-cell"
+                    role="gridcell"
+                    aria-colindex="2"
+                    tabindex="-1"
+                    style="inline-size: 160px"
+                  >
+                    Bottom row
+                  </div>
+                  <div
+                    class="lt-cell"
+                    role="gridcell"
+                    aria-colindex="3"
+                    tabindex="-1"
+                    style="inline-size: 160px"
+                  >
+                    5
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="lt-overlay-message" role="status">No rows</div>
+        <div
+          class="lt-tooltip"
+          id="tip"
+          role="tooltip"
+          style="position: fixed; top: 120px; left: 200px; z-index: 10"
+        >
+          A tooltip
+        </div>
+        <div
+          class="lt-note"
+          id="note"
+          role="note"
+          style="position: fixed; top: 150px; left: 200px; z-index: 10"
+        >
+          A cell note
+        </div>
+        <div class="lt-overlay"></div>
+      </div>
+    </main>
+    <script>
+      const params = new URLSearchParams(location.search)
+      if (params.has('dark')) document.documentElement.classList.add('dark')
+      if (params.get('dir'))
+        document.querySelector('.lt-grid').setAttribute('dir', params.get('dir'))
+      window.fixtureReady = true
+    </script>
+  </body>
+</html>

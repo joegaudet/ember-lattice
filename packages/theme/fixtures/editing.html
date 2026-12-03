@@ -1,0 +1,188 @@
+<!doctype html>
+<!--
+  A static copy of the editing DOM in docs/m2-grid-contract.md section 8, for the theme tests: a
+  grid with cell selection (aria-selected on each body cell), one range over a pinned column and
+  two center columns, the fill handle on its end corner, two dirty cells, two find matches and
+  the overlay editor on one cell.
+  Query parameters: dark, dir=rtl, density=, error (an editor error), noeditor.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lattice editing fixture</title>
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/tokens.css" />
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/themes/zinc.css" />
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/joinery.css" />
+    <link rel="stylesheet" href="../dist/lattice.css" />
+    <style>
+      body {
+        margin: 16px;
+        background: var(--background);
+        color: var(--foreground);
+        font-family: system-ui, sans-serif;
+      }
+      main {
+        inline-size: 700px;
+        block-size: 340px;
+      }
+    </style>
+  </head>
+  <body>
+    <main></main>
+    <script>
+      const params = new URLSearchParams(location.search)
+      if (params.has('dark')) document.documentElement.classList.add('dark')
+      if (params.get('dir')) document.documentElement.setAttribute('dir', params.get('dir'))
+
+      const columns = [
+        { id: 'id', label: 'ID', width: 80, pinned: 'start' },
+        ...Array.from({ length: 5 }, (_, i) => ({ id: `c${i}`, label: `Column ${i}`, width: 120 })),
+      ]
+      const rowCount = 8
+      // The range: rows 1 to 3, columns 0 to 2 (the pinned ID column and c0, c1).
+      const range = { minRow: 1, maxRow: 3, minCol: 0, maxCol: 2 }
+      const inRange = (r, c) =>
+        r >= range.minRow && r <= range.maxRow && c >= range.minCol && c <= range.maxCol
+      const active = { row: 1, col: 1 }
+      const dirty = new Set(['2:1', '5:4'])
+      const find = { '7:2': 'current', '7:3': 'match' }
+      const edited = { row: 5, col: 2 }
+      const totalWidth = columns.reduce((sum, c) => sum + c.width, 0)
+
+      const el = (tag, cls, attrs = {}, style = {}) => {
+        const node = document.createElement(tag)
+        if (cls) node.className = cls
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v)
+        Object.assign(node.style, style)
+        return node
+      }
+
+      const grid = el('div', 'lt-grid', {
+        role: 'grid',
+        'aria-label': 'Orders',
+        'aria-rowcount': String(rowCount + 1),
+        'aria-colcount': String(columns.length),
+        'aria-multiselectable': 'true',
+        'data-lt-density': params.get('density') ?? 'normal',
+        'data-lt-borders': 'cells',
+      })
+      const gridRoot = el('div', 'lt-grid-root')
+      const overlay = el('div', 'lt-overlay')
+      gridRoot.append(grid, overlay)
+      document.querySelector('main').append(gridRoot)
+
+      const scroller = el('div', 'lt-scroller')
+      const sizer = el('div', 'lt-sizer')
+      const header = el('div', 'lt-header', { role: 'rowgroup' })
+      const body = el('div', 'lt-body', { role: 'rowgroup' })
+      grid.append(scroller)
+      scroller.append(sizer)
+      sizer.append(header, body)
+
+      const cellStyle = col =>
+        col.pinned
+          ? { inlineSize: `${col.width}px`, insetInlineStart: '0px' }
+          : { inlineSize: `${col.width}px` }
+      const pinAttr = col => (col.pinned ? { 'data-pinned': col.pinned } : {})
+
+      const headerRow = el(
+        'div',
+        'lt-row lt-header-row',
+        { role: 'row', 'aria-rowindex': '1' },
+        { inlineSize: `${totalWidth}px` },
+      )
+      columns.forEach((col, i) => {
+        const cell = el(
+          'div',
+          'lt-header-cell',
+          {
+            role: 'columnheader',
+            'aria-colindex': String(i + 1),
+            'data-column-id': col.id,
+            ...pinAttr(col),
+          },
+          cellStyle(col),
+        )
+        cell.append(Object.assign(el('span', 'lt-header-label'), { textContent: col.label }))
+        headerRow.append(cell)
+      })
+      header.append(headerRow)
+
+      const rowHeight = parseFloat(getComputedStyle(grid).getPropertyValue('--lt-row-height')) || 32
+      sizer.style.blockSize = `${rowCount * rowHeight}px`
+      for (let r = 0; r < rowCount; r++) {
+        const row = el(
+          'div',
+          'lt-row',
+          {
+            role: 'row',
+            'aria-rowindex': String(r + 2),
+            'data-row-id': `r${r}`,
+            'data-lt-slot': String(r),
+          },
+          { inlineSize: `${totalWidth}px`, transform: `translateY(${r * rowHeight}px)` },
+        )
+        columns.forEach((col, c) => {
+          const key = `${r}:${c}`
+          const cell = el(
+            'div',
+            'lt-cell',
+            {
+              role: 'gridcell',
+              'aria-colindex': String(c + 1),
+              'aria-selected': String(inRange(r, c)),
+              'data-column-id': col.id,
+              tabindex: r === active.row && c === active.col ? '0' : '-1',
+              ...pinAttr(col),
+              ...(dirty.has(key) ? { 'data-dirty': '' } : {}),
+              ...(find[key] ? { 'data-find-match': find[key] } : {}),
+            },
+            cellStyle(col),
+          )
+          cell.textContent = col.id === 'id' ? `#${1000 + r}` : `Row ${r + 1}, ${col.label}`
+          if (r === range.maxRow && c === range.maxCol)
+            cell.append(el('div', 'lt-fill-handle', { 'aria-hidden': 'true' }))
+          row.append(cell)
+        })
+        body.append(row)
+      }
+
+      // The editor, as LatticeGrid renders it, at the place that its placeEditor modifier gives.
+      if (!params.has('noeditor')) {
+        const cell = body.children[edited.row].children[edited.col]
+        const editor = el('div', 'lt-editor', { 'data-lt-edit-state': 'editing' })
+        // The Formwright input control, as CellEditor renders it (no wrapper).
+        const input = el('input', 'fw-control fw-input', {
+          id: 'lt-editor-1',
+          name: 'lt-editor-1',
+          'data-test-fw-control': 'text',
+          type: 'text',
+          'aria-label': columns[edited.col].label,
+          value: cell.textContent,
+          ...(params.has('error') ? { 'aria-invalid': 'true' } : {}),
+        })
+        editor.append(input)
+        if (params.has('error'))
+          editor.append(
+            Object.assign(el('div', 'lt-editor-error', { role: 'alert' }), {
+              textContent: 'Enter a number.',
+            }),
+          )
+        overlay.append(editor)
+        Object.assign(editor.style, {
+          position: 'absolute',
+          top: '0px',
+          left: '0px',
+          width: `${cell.offsetWidth}px`,
+          minHeight: `${cell.offsetHeight}px`,
+        })
+        const box = cell.getBoundingClientRect()
+        const at = editor.getBoundingClientRect()
+        editor.style.top = `${box.top - at.top}px`
+        editor.style.left = `${box.left - at.left}px`
+        window.editedCell = cell
+      }
+      window.fixtureReady = true
+    </script>
+  </body>
+</html>

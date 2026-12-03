@@ -1,0 +1,5 @@
+/* The test page has a gradient background, and axe cannot check text contrast on it. */
+#ember-testing .solid {
+  background: var(--background);
+  color: var(--foreground);
+}

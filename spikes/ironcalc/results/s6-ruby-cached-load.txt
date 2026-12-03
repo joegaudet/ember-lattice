@@ -1,0 +1,1 @@
+{:compileMs=>11944.8, :serializeMs=>114.0, :serializedBytes=>6118480, :deserializeMs=>5.4}

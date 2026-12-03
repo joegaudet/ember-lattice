@@ -1,0 +1,23 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    wasmtime (50.0.0-aarch64-linux)
+    wasmtime (50.0.0-aarch64-linux-musl)
+    wasmtime (50.0.0-arm64-darwin)
+    wasmtime (50.0.0-x86_64-darwin)
+    wasmtime (50.0.0-x86_64-linux)
+    wasmtime (50.0.0-x86_64-linux-musl)
+
+PLATFORMS
+  aarch64-linux
+  aarch64-linux-musl
+  arm64-darwin
+  x86_64-darwin
+  x86_64-linux
+  x86_64-linux-musl
+
+DEPENDENCIES
+  wasmtime
+
+BUNDLED WITH
+   2.5.16

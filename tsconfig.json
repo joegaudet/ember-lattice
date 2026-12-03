@@ -1,0 +1,32 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/protocol"
+    },
+    {
+      "path": "./packages/server"
+    },
+    {
+      "path": "./packages/data-fetch"
+    },
+    {
+      "path": "./packages/data-graphql"
+    },
+    {
+      "path": "./packages/data-ag-grid"
+    },
+    {
+      "path": "./packages/export"
+    },
+    {
+      "path": "./packages/formula"
+    },
+    {
+      "path": "./packages/formula-ironcalc"
+    },
+    {
+      "path": "./packages/column-types"
+    }
+  ]
+}

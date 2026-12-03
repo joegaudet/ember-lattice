@@ -1,0 +1,150 @@
+/*
+ * Editing: the DOM in docs/m2-grid-contract.md section 8 (ranges, the fill handle, dirty cells,
+ * the overlay editor) and the find matches of @ember-lattice/ui. Only logical properties.
+ */
+@layer lattice {
+  /*
+   * The position context of the fill handle and the dirty mark. Pinned cells are sticky, and
+   * sticky is a position context too, so they keep it. A full-width cell is sticky too.
+   */
+  :where(.lt-cell:not([data-pinned], .lt-full-width-cell)) {
+    position: relative;
+  }
+
+  /*
+   * A cell in a range. The tint is translucent: it goes over the row background, so pinned
+   * cells stay opaque. The active cell is a range of one cell when there is no range.
+   */
+  :where(.lt-cell[aria-selected='true']) {
+    background: linear-gradient(var(--lt-range-bg), var(--lt-range-bg)) var(--_lt-row-bg);
+  }
+
+  /* The fill handle: a square on the end corner of the last range. Drag it to fill. */
+  :where(.lt-fill-handle) {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    box-sizing: border-box;
+    inline-size: 8px;
+    block-size: 8px;
+    border: 1px solid var(--lt-bg);
+    background: var(--lt-fill-handle);
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  /* A staged value: a triangle in the start corner. It is a shape, not only a color. */
+  :where(.lt-cell[data-dirty])::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    border-block-start: 7px solid var(--lt-dirty-mark);
+    border-inline-end: 7px solid transparent;
+    pointer-events: none;
+  }
+
+  /* Find matches: a tint on each match, and a ring on the current match. */
+  :where(.lt-cell[data-find-match]) {
+    background: linear-gradient(var(--lt-find-match-bg), var(--lt-find-match-bg)) var(--_lt-row-bg);
+  }
+  :where(.lt-cell[data-find-match='current']) {
+    outline: 2px solid var(--lt-focus-ring);
+    outline-offset: -2px;
+  }
+
+  /*
+   * The editor. The Grid sets its place, its width and its min-height (the cell height) as an
+   * inline style, so it covers the cell. It is in the overlay, so the grid layout does not move.
+   */
+  :where(.lt-editor) {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    font-size: var(--lt-font-size);
+    color: var(--lt-fg);
+    background: var(--lt-bg);
+    box-shadow: 0 2px 8px color-mix(in oklch, black 22%, transparent);
+  }
+  :where(.lt-editor:focus-within) {
+    outline: 2px solid var(--lt-focus-ring);
+  }
+  /*
+   * The control fills the cell: its min-block-size is the cell height, which the Grid sets as
+   * `--lt-editor-block-size` on the editor. A custom property reaches a control in any wrapper.
+   * Without it, the control inherits the min-height of its parent.
+   */
+  :where(.lt-editor > :not(.lt-editor-error), .lt-editor :is(input, select, textarea)) {
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 0;
+    min-block-size: var(--lt-editor-block-size, inherit);
+    margin: 0;
+  }
+  /*
+   * A popup editor can be larger than the cell (a calendar, a tag input): its control keeps its
+   * own size, border and padding.
+   */
+  :where(.lt-editor[data-lt-edit-mode='popup'] > :not(.lt-editor-error)) {
+    block-size: auto;
+  }
+  :where(.lt-editor[data-lt-edit-mode='popup']) {
+    padding: 0.25rem;
+    border-radius: 6px;
+  }
+  /* The editor ring shows the focus, so the control has no border and no ring of its own. */
+  :where(.lt-editor :is(input, select, textarea)) {
+    padding-block: 0;
+    padding-inline: var(--lt-cell-padding-inline);
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    box-shadow: none;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+  }
+  :where(.lt-editor-error) {
+    padding: 0.25rem var(--lt-cell-padding-inline);
+    font-size: 0.8125rem;
+    color: var(--lt-failed-fg);
+    border-block-start: 1px solid var(--lt-border-color);
+  }
+  :where(.lt-editor[data-lt-edit-state='saving']) {
+    cursor: progress;
+  }
+
+  @media (forced-colors: active) {
+    :where(.lt-cell[aria-selected='true']) {
+      forced-color-adjust: none;
+      background: linear-gradient(Highlight, Highlight) Canvas;
+      color: HighlightText;
+    }
+    :where(.lt-cell[aria-selected='true']):focus-visible {
+      outline-color: HighlightText;
+    }
+    :where(.lt-fill-handle) {
+      forced-color-adjust: none;
+      background: CanvasText;
+      border-color: Canvas;
+    }
+    :where(.lt-cell[data-dirty])::before {
+      forced-color-adjust: none;
+      border-block-start-color: CanvasText;
+    }
+    :where(.lt-cell[aria-selected='true'][data-dirty])::before {
+      border-block-start-color: HighlightText;
+    }
+    :where(.lt-cell[data-find-match]) {
+      forced-color-adjust: none;
+      background: linear-gradient(Mark, Mark) Canvas;
+      color: MarkText;
+    }
+    :where(.lt-cell[data-find-match='current']) {
+      outline-color: CanvasText;
+    }
+    :where(.lt-editor:focus-within) {
+      outline-color: CanvasText;
+    }
+  }
+}

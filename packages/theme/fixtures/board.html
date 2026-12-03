@@ -1,0 +1,125 @@
+<!doctype html>
+<!--
+  A static copy of the board DOM in docs/m3-list-board-contract.md sections 2 and 6, for the
+  theme tests: three lanes (each a listbox of cards), a picked-up card with the focus, a drop
+  line in the second lane and the drag preview under the pointer.
+  Query parameters: dark, dir=rtl.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lattice board fixture</title>
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/tokens.css" />
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/themes/zinc.css" />
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/joinery.css" />
+    <link rel="stylesheet" href="../dist/lattice.css" />
+    <style>
+      body {
+        margin: 16px;
+        background: var(--background);
+        color: var(--foreground);
+        font-family: system-ui, sans-serif;
+      }
+      /* App content: the theme does not style the inside of a card. */
+      .issue {
+        padding: 0.5rem 0.75rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main></main>
+    <script>
+      const params = new URLSearchParams(location.search)
+      if (params.has('dark')) document.documentElement.classList.add('dark')
+      if (params.get('dir')) document.documentElement.setAttribute('dir', params.get('dir'))
+
+      const el = (tag, cls, attrs = {}, style = {}) => {
+        const node = document.createElement(tag)
+        if (cls) node.className = cls
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v)
+        Object.assign(node.style, style)
+        return node
+      }
+      const card = text => {
+        const node = el('div', 'lt-board-card', {}, { touchAction: 'none' })
+        node.append(Object.assign(el('div', 'issue'), { textContent: text }))
+        return node
+      }
+
+      const lanes = [
+        { key: 'todo', label: 'To do', count: 12 },
+        { key: 'doing', label: 'Doing', count: 3 },
+        { key: 'done', label: 'Done', count: 0 },
+      ]
+      const height = 44
+      const board = el('div', 'lt-board', { role: 'region', 'aria-label': 'Issues by status' })
+      for (const lane of lanes) {
+        const titleId = `lane-${lane.key}`
+        const group = el('div', 'lt-board-lane', {
+          role: 'group',
+          'aria-labelledby': titleId,
+          'data-lane': lane.key,
+        })
+        const title = el('h3', 'lt-board-lane-title', { id: titleId })
+        title.append(
+          lane.label,
+          ' ',
+          Object.assign(el('span', 'lt-board-lane-count'), { textContent: String(lane.count) }),
+        )
+        const root = el('div', 'lt-list-root')
+        const list = el('div', 'lt-list', {
+          role: 'listbox',
+          'aria-label': lane.label,
+          'data-lt-layout': 'rows',
+        })
+        const scroller = el('div', 'lt-list-scroller')
+        const sizer = el('div', 'lt-list-sizer', {}, { blockSize: `${lane.count * height}px` })
+        for (let i = 0; i < lane.count; i++) {
+          const picked = lane.key === 'todo' && i === 1
+          const item = el(
+            'div',
+            'lt-list-item',
+            {
+              role: 'option',
+              'aria-selected': 'false',
+              'data-item-id': `${lane.key}-${i}`,
+              'data-index': String(i),
+              tabindex: picked ? '0' : '-1',
+              ...(picked ? { 'data-picked-up': '' } : {}),
+            },
+            { transform: `translateY(${i * height}px)` },
+          )
+          item.append(card(`Issue ${lane.key}-${i + 1}`))
+          sizer.append(item)
+        }
+        scroller.append(sizer)
+        list.append(scroller)
+        root.append(list)
+        group.append(title, root)
+        if (lane.key === 'doing')
+          group.append(el('div', 'lt-board-drop-line', {}, { insetBlockStart: '120px' }))
+        board.append(group)
+      }
+      const live = el('div', 'lt-board-live', { 'aria-live': 'assertive' })
+      Object.assign(live.style, {
+        position: 'absolute',
+        width: '1px',
+        height: '1px',
+        overflow: 'hidden',
+        clipPath: 'inset(50%)',
+      })
+      board.append(live)
+      // The preview, with the inline style that LatticeBoard sets during a drag.
+      const preview = el('div', 'lt-board-drag-preview', { 'aria-hidden': 'true' })
+      preview.setAttribute(
+        'style',
+        'position: absolute; left: 0; top: 0; pointer-events: none; inline-size: 240px; transform: translate(320px, 140px)',
+      )
+      preview.append(card('Issue todo-3'))
+      board.append(preview)
+      document.querySelector('main').append(board)
+      document.querySelector('[data-picked-up]').focus({ focusVisible: true })
+      window.fixtureReady = true
+    </script>
+  </body>
+</html>

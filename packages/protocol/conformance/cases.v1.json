@@ -1,0 +1,7433 @@
+{
+  "version": 1,
+  "datasets": {
+    "people": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "number",
+          "key": true,
+          "filter": ["eq", "ne", "in", "notIn", "lt", "gt", "between"],
+          "sort": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "filter": ["eq", "ne", "in", "contains", "startsWith", "endsWith", "blank", "notBlank"],
+          "sort": true,
+          "search": true,
+          "aggregate": ["count", "first", "last", "min", "max"]
+        },
+        {
+          "name": "dept",
+          "type": "string",
+          "filter": ["eq", "in", "notIn", "blank", "notBlank"],
+          "sort": true,
+          "group": true,
+          "search": true,
+          "aggregate": ["count"]
+        },
+        {
+          "name": "region",
+          "type": "string",
+          "filter": ["eq", "in"],
+          "sort": true,
+          "group": true
+        },
+        {
+          "name": "salary",
+          "type": "number",
+          "filter": ["eq", "ne", "lt", "lte", "gt", "gte", "in", "notIn", "between", "blank"],
+          "sort": true,
+          "aggregate": ["sum", "avg", "min", "max", "count", "first", "last"]
+        },
+        {
+          "name": "hired",
+          "type": "date",
+          "filter": ["lt", "gt", "gte", "between", "inRange", "blank"],
+          "sort": true,
+          "aggregate": ["min", "max"]
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "filter": ["eq", "ne", "blank"],
+          "sort": true,
+          "group": true
+        }
+      ],
+      "rows": [
+        {
+          "id": 1,
+          "name": "Ann",
+          "dept": "eng",
+          "region": "west",
+          "salary": 120,
+          "hired": "2019-01-15",
+          "active": true
+        },
+        {
+          "id": 2,
+          "name": "bob",
+          "dept": "eng",
+          "region": "east",
+          "salary": 95,
+          "hired": "2020-03-01",
+          "active": false
+        },
+        {
+          "id": 3,
+          "name": "Cid",
+          "dept": "eng",
+          "region": "west",
+          "salary": null,
+          "hired": "2018-07-20",
+          "active": true
+        },
+        {
+          "id": 4,
+          "name": "Dee",
+          "dept": "ops",
+          "region": "east",
+          "salary": 80,
+          "hired": null,
+          "active": true
+        },
+        {
+          "id": 5,
+          "name": null,
+          "dept": "ops",
+          "region": "east",
+          "salary": 60,
+          "hired": "2021-11-30",
+          "active": false
+        },
+        {
+          "id": 6,
+          "name": "",
+          "dept": "ops",
+          "region": "west",
+          "salary": 75,
+          "hired": "2017-05-05",
+          "active": null
+        },
+        {
+          "id": 7,
+          "name": "Eve",
+          "dept": "sales",
+          "region": "west",
+          "salary": 110,
+          "hired": "2020-03-01",
+          "active": true
+        },
+        {
+          "id": 8,
+          "name": "fay",
+          "dept": "sales",
+          "region": null,
+          "salary": 50,
+          "hired": "2022-02-14",
+          "active": false
+        },
+        {
+          "id": 9,
+          "name": "Gus",
+          "dept": null,
+          "region": "east",
+          "salary": 65,
+          "hired": "2016-09-09",
+          "active": true
+        },
+        {
+          "id": 10,
+          "name": "hal",
+          "dept": "sales",
+          "region": "east",
+          "salary": null,
+          "hired": "2019-12-31",
+          "active": null
+        },
+        {
+          "id": 11,
+          "name": "Ivy",
+          "dept": "eng",
+          "region": null,
+          "salary": 130,
+          "hired": "2023-06-01",
+          "active": true
+        },
+        {
+          "id": 12,
+          "name": "Jon",
+          "dept": "ops",
+          "region": "west",
+          "salary": 85,
+          "hired": "2018-01-01",
+          "active": false
+        }
+      ]
+    },
+    "wide": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "number",
+          "key": true,
+          "sort": true,
+          "aggregate": ["count"]
+        },
+        {
+          "name": "bucket",
+          "type": "number",
+          "group": true
+        }
+      ],
+      "rows": [
+        {
+          "id": 1,
+          "bucket": 1
+        },
+        {
+          "id": 2,
+          "bucket": 2
+        },
+        {
+          "id": 3,
+          "bucket": 3
+        },
+        {
+          "id": 4,
+          "bucket": 4
+        },
+        {
+          "id": 5,
+          "bucket": 5
+        },
+        {
+          "id": 6,
+          "bucket": 6
+        },
+        {
+          "id": 7,
+          "bucket": 7
+        },
+        {
+          "id": 8,
+          "bucket": 8
+        },
+        {
+          "id": 9,
+          "bucket": 9
+        },
+        {
+          "id": 10,
+          "bucket": 10
+        },
+        {
+          "id": 11,
+          "bucket": 11
+        },
+        {
+          "id": 12,
+          "bucket": 12
+        },
+        {
+          "id": 13,
+          "bucket": 13
+        },
+        {
+          "id": 14,
+          "bucket": 14
+        },
+        {
+          "id": 15,
+          "bucket": 15
+        },
+        {
+          "id": 16,
+          "bucket": 16
+        },
+        {
+          "id": 17,
+          "bucket": 17
+        },
+        {
+          "id": 18,
+          "bucket": 18
+        },
+        {
+          "id": 19,
+          "bucket": 19
+        },
+        {
+          "id": 20,
+          "bucket": 20
+        },
+        {
+          "id": 21,
+          "bucket": 21
+        },
+        {
+          "id": 22,
+          "bucket": 22
+        },
+        {
+          "id": 23,
+          "bucket": 23
+        },
+        {
+          "id": 24,
+          "bucket": 24
+        },
+        {
+          "id": 25,
+          "bucket": 25
+        },
+        {
+          "id": 26,
+          "bucket": 26
+        },
+        {
+          "id": 27,
+          "bucket": 27
+        },
+        {
+          "id": 28,
+          "bucket": 28
+        },
+        {
+          "id": 29,
+          "bucket": 29
+        },
+        {
+          "id": 30,
+          "bucket": 30
+        },
+        {
+          "id": 31,
+          "bucket": 31
+        },
+        {
+          "id": 32,
+          "bucket": 32
+        },
+        {
+          "id": 33,
+          "bucket": 33
+        },
+        {
+          "id": 34,
+          "bucket": 34
+        },
+        {
+          "id": 35,
+          "bucket": 35
+        },
+        {
+          "id": 36,
+          "bucket": 36
+        },
+        {
+          "id": 37,
+          "bucket": 37
+        },
+        {
+          "id": 38,
+          "bucket": 38
+        },
+        {
+          "id": 39,
+          "bucket": 39
+        },
+        {
+          "id": 40,
+          "bucket": 40
+        },
+        {
+          "id": 41,
+          "bucket": 41
+        },
+        {
+          "id": 42,
+          "bucket": 42
+        },
+        {
+          "id": 43,
+          "bucket": 43
+        },
+        {
+          "id": 44,
+          "bucket": 44
+        },
+        {
+          "id": 45,
+          "bucket": 45
+        },
+        {
+          "id": 46,
+          "bucket": 46
+        },
+        {
+          "id": 47,
+          "bucket": 47
+        },
+        {
+          "id": 48,
+          "bucket": 48
+        },
+        {
+          "id": 49,
+          "bucket": 49
+        },
+        {
+          "id": 50,
+          "bucket": 50
+        },
+        {
+          "id": 51,
+          "bucket": 51
+        },
+        {
+          "id": 52,
+          "bucket": 52
+        },
+        {
+          "id": 53,
+          "bucket": 53
+        },
+        {
+          "id": 54,
+          "bucket": 54
+        },
+        {
+          "id": 55,
+          "bucket": 55
+        },
+        {
+          "id": 56,
+          "bucket": 56
+        },
+        {
+          "id": 57,
+          "bucket": 57
+        },
+        {
+          "id": 58,
+          "bucket": 58
+        },
+        {
+          "id": 59,
+          "bucket": 59
+        },
+        {
+          "id": 60,
+          "bucket": 60
+        },
+        {
+          "id": 61,
+          "bucket": 61
+        },
+        {
+          "id": 62,
+          "bucket": 62
+        },
+        {
+          "id": 63,
+          "bucket": 63
+        },
+        {
+          "id": 64,
+          "bucket": 64
+        },
+        {
+          "id": 65,
+          "bucket": 65
+        },
+        {
+          "id": 66,
+          "bucket": 66
+        },
+        {
+          "id": 67,
+          "bucket": 67
+        },
+        {
+          "id": 68,
+          "bucket": 68
+        },
+        {
+          "id": 69,
+          "bucket": 69
+        },
+        {
+          "id": 70,
+          "bucket": 70
+        },
+        {
+          "id": 71,
+          "bucket": 71
+        },
+        {
+          "id": 72,
+          "bucket": 72
+        },
+        {
+          "id": 73,
+          "bucket": 73
+        },
+        {
+          "id": 74,
+          "bucket": 74
+        },
+        {
+          "id": 75,
+          "bucket": 75
+        },
+        {
+          "id": 76,
+          "bucket": 76
+        },
+        {
+          "id": 77,
+          "bucket": 77
+        },
+        {
+          "id": 78,
+          "bucket": 78
+        },
+        {
+          "id": 79,
+          "bucket": 79
+        },
+        {
+          "id": 80,
+          "bucket": 80
+        },
+        {
+          "id": 81,
+          "bucket": 81
+        },
+        {
+          "id": 82,
+          "bucket": 82
+        },
+        {
+          "id": 83,
+          "bucket": 83
+        },
+        {
+          "id": 84,
+          "bucket": 84
+        },
+        {
+          "id": 85,
+          "bucket": 85
+        },
+        {
+          "id": 86,
+          "bucket": 86
+        },
+        {
+          "id": 87,
+          "bucket": 87
+        },
+        {
+          "id": 88,
+          "bucket": 88
+        },
+        {
+          "id": 89,
+          "bucket": 89
+        },
+        {
+          "id": 90,
+          "bucket": 90
+        },
+        {
+          "id": 91,
+          "bucket": 91
+        },
+        {
+          "id": 92,
+          "bucket": 92
+        },
+        {
+          "id": 93,
+          "bucket": 93
+        },
+        {
+          "id": 94,
+          "bucket": 94
+        },
+        {
+          "id": 95,
+          "bucket": 95
+        },
+        {
+          "id": 96,
+          "bucket": 96
+        },
+        {
+          "id": 97,
+          "bucket": 97
+        },
+        {
+          "id": 98,
+          "bucket": 98
+        },
+        {
+          "id": 99,
+          "bucket": 99
+        },
+        {
+          "id": 100,
+          "bucket": 100
+        },
+        {
+          "id": 101,
+          "bucket": 101
+        },
+        {
+          "id": 102,
+          "bucket": 102
+        },
+        {
+          "id": 103,
+          "bucket": 103
+        },
+        {
+          "id": 104,
+          "bucket": 104
+        },
+        {
+          "id": 105,
+          "bucket": 105
+        },
+        {
+          "id": 106,
+          "bucket": 106
+        },
+        {
+          "id": 107,
+          "bucket": 107
+        },
+        {
+          "id": 108,
+          "bucket": 108
+        },
+        {
+          "id": 109,
+          "bucket": 109
+        },
+        {
+          "id": 110,
+          "bucket": 110
+        },
+        {
+          "id": 111,
+          "bucket": 111
+        },
+        {
+          "id": 112,
+          "bucket": 112
+        },
+        {
+          "id": 113,
+          "bucket": 113
+        },
+        {
+          "id": 114,
+          "bucket": 114
+        },
+        {
+          "id": 115,
+          "bucket": 115
+        },
+        {
+          "id": 116,
+          "bucket": 116
+        },
+        {
+          "id": 117,
+          "bucket": 117
+        },
+        {
+          "id": 118,
+          "bucket": 118
+        },
+        {
+          "id": 119,
+          "bucket": 119
+        },
+        {
+          "id": 120,
+          "bucket": 120
+        },
+        {
+          "id": 121,
+          "bucket": 121
+        },
+        {
+          "id": 122,
+          "bucket": 122
+        },
+        {
+          "id": 123,
+          "bucket": 123
+        },
+        {
+          "id": 124,
+          "bucket": 124
+        },
+        {
+          "id": 125,
+          "bucket": 125
+        },
+        {
+          "id": 126,
+          "bucket": 126
+        },
+        {
+          "id": 127,
+          "bucket": 127
+        },
+        {
+          "id": 128,
+          "bucket": 128
+        },
+        {
+          "id": 129,
+          "bucket": 129
+        },
+        {
+          "id": 130,
+          "bucket": 130
+        },
+        {
+          "id": 131,
+          "bucket": 131
+        },
+        {
+          "id": 132,
+          "bucket": 132
+        },
+        {
+          "id": 133,
+          "bucket": 133
+        },
+        {
+          "id": 134,
+          "bucket": 134
+        },
+        {
+          "id": 135,
+          "bucket": 135
+        },
+        {
+          "id": 136,
+          "bucket": 136
+        },
+        {
+          "id": 137,
+          "bucket": 137
+        },
+        {
+          "id": 138,
+          "bucket": 138
+        },
+        {
+          "id": 139,
+          "bucket": 139
+        },
+        {
+          "id": 140,
+          "bucket": 140
+        },
+        {
+          "id": 141,
+          "bucket": 141
+        },
+        {
+          "id": 142,
+          "bucket": 142
+        },
+        {
+          "id": 143,
+          "bucket": 143
+        },
+        {
+          "id": 144,
+          "bucket": 144
+        },
+        {
+          "id": 145,
+          "bucket": 145
+        },
+        {
+          "id": 146,
+          "bucket": 146
+        },
+        {
+          "id": 147,
+          "bucket": 147
+        },
+        {
+          "id": 148,
+          "bucket": 148
+        },
+        {
+          "id": 149,
+          "bucket": 149
+        },
+        {
+          "id": 150,
+          "bucket": 150
+        },
+        {
+          "id": 151,
+          "bucket": 151
+        },
+        {
+          "id": 152,
+          "bucket": 152
+        },
+        {
+          "id": 153,
+          "bucket": 153
+        },
+        {
+          "id": 154,
+          "bucket": 154
+        },
+        {
+          "id": 155,
+          "bucket": 155
+        },
+        {
+          "id": 156,
+          "bucket": 156
+        },
+        {
+          "id": 157,
+          "bucket": 157
+        },
+        {
+          "id": 158,
+          "bucket": 158
+        },
+        {
+          "id": 159,
+          "bucket": 159
+        },
+        {
+          "id": 160,
+          "bucket": 160
+        },
+        {
+          "id": 161,
+          "bucket": 161
+        },
+        {
+          "id": 162,
+          "bucket": 162
+        },
+        {
+          "id": 163,
+          "bucket": 163
+        },
+        {
+          "id": 164,
+          "bucket": 164
+        },
+        {
+          "id": 165,
+          "bucket": 165
+        },
+        {
+          "id": 166,
+          "bucket": 166
+        },
+        {
+          "id": 167,
+          "bucket": 167
+        },
+        {
+          "id": 168,
+          "bucket": 168
+        },
+        {
+          "id": 169,
+          "bucket": 169
+        },
+        {
+          "id": 170,
+          "bucket": 170
+        },
+        {
+          "id": 171,
+          "bucket": 171
+        },
+        {
+          "id": 172,
+          "bucket": 172
+        },
+        {
+          "id": 173,
+          "bucket": 173
+        },
+        {
+          "id": 174,
+          "bucket": 174
+        },
+        {
+          "id": 175,
+          "bucket": 175
+        },
+        {
+          "id": 176,
+          "bucket": 176
+        },
+        {
+          "id": 177,
+          "bucket": 177
+        },
+        {
+          "id": 178,
+          "bucket": 178
+        },
+        {
+          "id": 179,
+          "bucket": 179
+        },
+        {
+          "id": 180,
+          "bucket": 180
+        },
+        {
+          "id": 181,
+          "bucket": 181
+        },
+        {
+          "id": 182,
+          "bucket": 182
+        },
+        {
+          "id": 183,
+          "bucket": 183
+        },
+        {
+          "id": 184,
+          "bucket": 184
+        },
+        {
+          "id": 185,
+          "bucket": 185
+        },
+        {
+          "id": 186,
+          "bucket": 186
+        },
+        {
+          "id": 187,
+          "bucket": 187
+        },
+        {
+          "id": 188,
+          "bucket": 188
+        },
+        {
+          "id": 189,
+          "bucket": 189
+        },
+        {
+          "id": 190,
+          "bucket": 190
+        },
+        {
+          "id": 191,
+          "bucket": 191
+        },
+        {
+          "id": 192,
+          "bucket": 192
+        },
+        {
+          "id": 193,
+          "bucket": 193
+        },
+        {
+          "id": 194,
+          "bucket": 194
+        },
+        {
+          "id": 195,
+          "bucket": 195
+        },
+        {
+          "id": 196,
+          "bucket": 196
+        },
+        {
+          "id": 197,
+          "bucket": 197
+        },
+        {
+          "id": 198,
+          "bucket": 198
+        },
+        {
+          "id": 199,
+          "bucket": 199
+        },
+        {
+          "id": 200,
+          "bucket": 200
+        },
+        {
+          "id": 201,
+          "bucket": 201
+        }
+      ]
+    },
+    "tree_parent": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "number",
+          "key": true,
+          "filter": ["eq", "in"],
+          "sort": true
+        },
+        {
+          "name": "parent_id",
+          "type": "number",
+          "parent": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "filter": ["eq", "contains"],
+          "sort": true,
+          "search": true
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "filter": ["gt", "blank"],
+          "sort": true,
+          "aggregate": ["sum"]
+        }
+      ],
+      "rows": [
+        {
+          "id": 1,
+          "parent_id": null,
+          "name": "docs",
+          "size": 10
+        },
+        {
+          "id": 2,
+          "parent_id": null,
+          "name": "src",
+          "size": 20
+        },
+        {
+          "id": 3,
+          "parent_id": null,
+          "name": "empty",
+          "size": 5
+        },
+        {
+          "id": 4,
+          "parent_id": 2,
+          "name": "api",
+          "size": 7
+        },
+        {
+          "id": 5,
+          "parent_id": 2,
+          "name": "ui",
+          "size": 3
+        },
+        {
+          "id": 6,
+          "parent_id": 1,
+          "name": "readme",
+          "size": 1
+        },
+        {
+          "id": 7,
+          "parent_id": 1,
+          "name": "guide",
+          "size": 4
+        },
+        {
+          "id": 8,
+          "parent_id": 4,
+          "name": "v1",
+          "size": 2
+        },
+        {
+          "id": 9,
+          "parent_id": 4,
+          "name": "v2",
+          "size": 6
+        },
+        {
+          "id": 10,
+          "parent_id": 7,
+          "name": "Notes",
+          "size": null
+        },
+        {
+          "id": 11,
+          "parent_id": 4,
+          "name": "old",
+          "size": null
+        }
+      ]
+    },
+    "tree_path": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "number",
+          "key": true,
+          "filter": ["eq", "in"],
+          "sort": true
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "path": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "filter": ["eq", "contains"],
+          "sort": true,
+          "search": true
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "filter": ["gt", "blank"],
+          "sort": true,
+          "aggregate": ["sum"]
+        }
+      ],
+      "rows": [
+        {
+          "id": 1,
+          "path": "",
+          "name": "docs",
+          "size": 10
+        },
+        {
+          "id": 2,
+          "path": "",
+          "name": "src",
+          "size": 20
+        },
+        {
+          "id": 3,
+          "path": "",
+          "name": "empty",
+          "size": 5
+        },
+        {
+          "id": 4,
+          "path": "2",
+          "name": "api",
+          "size": 7
+        },
+        {
+          "id": 5,
+          "path": "2",
+          "name": "ui",
+          "size": 3
+        },
+        {
+          "id": 6,
+          "path": "1",
+          "name": "readme",
+          "size": 1
+        },
+        {
+          "id": 7,
+          "path": "1",
+          "name": "guide",
+          "size": 4
+        },
+        {
+          "id": 8,
+          "path": "2/4",
+          "name": "v1",
+          "size": 2
+        },
+        {
+          "id": 9,
+          "path": "2/4",
+          "name": "v2",
+          "size": 6
+        },
+        {
+          "id": 10,
+          "path": "1/7",
+          "name": "Notes",
+          "size": null
+        },
+        {
+          "id": 11,
+          "path": "2/4",
+          "name": "old",
+          "size": null
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "all rows, key order",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          },
+          {
+            "id": 3,
+            "name": "Cid",
+            "dept": "eng",
+            "region": "west",
+            "salary": null,
+            "hired": "2018-07-20",
+            "active": true
+          },
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          },
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          },
+          {
+            "id": 10,
+            "name": "hal",
+            "dept": "sales",
+            "region": "east",
+            "salary": null,
+            "hired": "2019-12-31",
+            "active": null
+          },
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          }
+        ],
+        "count": 12
+      }
+    },
+    {
+      "name": "filter eq string is case-sensitive",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "name",
+          "op": "eq",
+          "value": "ann"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "filter eq number",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "salary",
+          "op": "eq",
+          "value": 95
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          }
+        ],
+        "count": 1
+      }
+    },
+    {
+      "name": "filter ne excludes null",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "salary",
+          "op": "ne",
+          "value": 95
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          },
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          },
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          }
+        ],
+        "count": 9
+      }
+    },
+    {
+      "name": "filter lt",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "salary",
+          "op": "lt",
+          "value": 75
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          },
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "filter lte",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "salary",
+          "op": "lte",
+          "value": 75
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          },
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          }
+        ],
+        "count": 4
+      }
+    },
+    {
+      "name": "filter gt",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "salary",
+          "op": "gt",
+          "value": 100
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "filter gte",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "salary",
+          "op": "gte",
+          "value": 110
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "filter in",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "id",
+          "op": "in",
+          "value": [2, 4, 99]
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          },
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "filter notIn excludes null",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "salary",
+          "op": "notIn",
+          "value": [50, 60]
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          },
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          },
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          }
+        ],
+        "count": 8
+      }
+    },
+    {
+      "name": "filter contains ignores case",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "name",
+          "op": "contains",
+          "value": "E"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "filter startsWith ignores case",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "name",
+          "op": "startsWith",
+          "value": "f"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          }
+        ],
+        "count": 1
+      }
+    },
+    {
+      "name": "filter endsWith ignores case",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "name",
+          "op": "endsWith",
+          "value": "N"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "filter blank matches null and empty string",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "name",
+          "op": "blank"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "filter notBlank",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "name",
+          "op": "notBlank"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          },
+          {
+            "id": 3,
+            "name": "Cid",
+            "dept": "eng",
+            "region": "west",
+            "salary": null,
+            "hired": "2018-07-20",
+            "active": true
+          },
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          },
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          },
+          {
+            "id": 10,
+            "name": "hal",
+            "dept": "sales",
+            "region": "east",
+            "salary": null,
+            "hired": "2019-12-31",
+            "active": null
+          },
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          }
+        ],
+        "count": 10
+      }
+    },
+    {
+      "name": "filter blank on a number",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "salary",
+          "op": "blank"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 3,
+            "name": "Cid",
+            "dept": "eng",
+            "region": "west",
+            "salary": null,
+            "hired": "2018-07-20",
+            "active": true
+          },
+          {
+            "id": 10,
+            "name": "hal",
+            "dept": "sales",
+            "region": "east",
+            "salary": null,
+            "hired": "2019-12-31",
+            "active": null
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "filter blank on a boolean is null only",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "active",
+          "op": "blank"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          },
+          {
+            "id": 10,
+            "name": "hal",
+            "dept": "sales",
+            "region": "east",
+            "salary": null,
+            "hired": "2019-12-31",
+            "active": null
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "filter contains a literal _",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "name",
+          "op": "contains",
+          "value": "_"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "filter startsWith a literal %",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "name",
+          "op": "startsWith",
+          "value": "%"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "quick search with a literal %",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "search": "%"
+      },
+      "expected": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "filter between is inclusive",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "salary",
+          "op": "between",
+          "value": [60, 85]
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          },
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          }
+        ],
+        "count": 5
+      }
+    },
+    {
+      "name": "filter inRange is half-open",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "hired",
+          "op": "inRange",
+          "value": ["2019-01-15", "2020-03-01"]
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 10,
+            "name": "hal",
+            "dept": "sales",
+            "region": "east",
+            "salary": null,
+            "hired": "2019-12-31",
+            "active": null
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "filter between dates",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "hired",
+          "op": "between",
+          "value": ["2019-01-15", "2020-03-01"]
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 10,
+            "name": "hal",
+            "dept": "sales",
+            "region": "east",
+            "salary": null,
+            "hired": "2019-12-31",
+            "active": null
+          }
+        ],
+        "count": 4
+      }
+    },
+    {
+      "name": "filter date-time is UTC",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "hired",
+          "op": "gte",
+          "value": "2021-11-30T00:00:00Z"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          },
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "filter boolean eq",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "active",
+          "op": "eq",
+          "value": false
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          },
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          }
+        ],
+        "count": 4
+      }
+    },
+    {
+      "name": "filter boolean ne excludes null",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "active",
+          "op": "ne",
+          "value": true
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          },
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          }
+        ],
+        "count": 4
+      }
+    },
+    {
+      "name": "filter not over null is unknown",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "op": "not",
+          "node": {
+            "column": "salary",
+            "op": "gt",
+            "value": 90
+          }
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          },
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          }
+        ],
+        "count": 6
+      }
+    },
+    {
+      "name": "filter or over null is unknown",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "op": "not",
+          "node": {
+            "op": "or",
+            "nodes": [
+              {
+                "column": "salary",
+                "op": "lt",
+                "value": 70
+              },
+              {
+                "column": "salary",
+                "op": "gte",
+                "value": 70
+              }
+            ]
+          }
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "filter and, or, not",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "op": "and",
+          "nodes": [
+            {
+              "op": "or",
+              "nodes": [
+                {
+                  "column": "dept",
+                  "op": "eq",
+                  "value": "eng"
+                },
+                {
+                  "column": "dept",
+                  "op": "blank"
+                }
+              ]
+            },
+            {
+              "op": "not",
+              "node": {
+                "column": "active",
+                "op": "eq",
+                "value": false
+              }
+            }
+          ]
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 3,
+            "name": "Cid",
+            "dept": "eng",
+            "region": "west",
+            "salary": null,
+            "hired": "2018-07-20",
+            "active": true
+          },
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          },
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          }
+        ],
+        "count": 4
+      }
+    },
+    {
+      "name": "quick search ignores case, search columns only",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "search": "S"
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          },
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          },
+          {
+            "id": 10,
+            "name": "hal",
+            "dept": "sales",
+            "region": "east",
+            "salary": null,
+            "hired": "2019-12-31",
+            "active": null
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          }
+        ],
+        "count": 8
+      }
+    },
+    {
+      "name": "quick search with filter",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "salary",
+          "op": "gt",
+          "value": 80
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "search": "e"
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          }
+        ],
+        "count": 4
+      }
+    },
+    {
+      "name": "sort asc puts nulls last",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [
+          {
+            "column": "salary",
+            "dir": "asc"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          },
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          },
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          },
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          },
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          },
+          {
+            "id": 3,
+            "name": "Cid",
+            "dept": "eng",
+            "region": "west",
+            "salary": null,
+            "hired": "2018-07-20",
+            "active": true
+          },
+          {
+            "id": 10,
+            "name": "hal",
+            "dept": "sales",
+            "region": "east",
+            "salary": null,
+            "hired": "2019-12-31",
+            "active": null
+          }
+        ],
+        "count": 12
+      }
+    },
+    {
+      "name": "sort desc puts nulls last",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [
+          {
+            "column": "salary",
+            "dir": "desc"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          },
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          },
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          },
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          },
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          },
+          {
+            "id": 3,
+            "name": "Cid",
+            "dept": "eng",
+            "region": "west",
+            "salary": null,
+            "hired": "2018-07-20",
+            "active": true
+          },
+          {
+            "id": 10,
+            "name": "hal",
+            "dept": "sales",
+            "region": "east",
+            "salary": null,
+            "hired": "2019-12-31",
+            "active": null
+          }
+        ],
+        "count": 12
+      }
+    },
+    {
+      "name": "sort asc nulls first",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [
+          {
+            "column": "salary",
+            "dir": "asc",
+            "nulls": "first"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 3,
+            "name": "Cid",
+            "dept": "eng",
+            "region": "west",
+            "salary": null,
+            "hired": "2018-07-20",
+            "active": true
+          },
+          {
+            "id": 10,
+            "name": "hal",
+            "dept": "sales",
+            "region": "east",
+            "salary": null,
+            "hired": "2019-12-31",
+            "active": null
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          },
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          },
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          },
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          },
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          }
+        ],
+        "count": 12
+      }
+    },
+    {
+      "name": "sort desc nulls first",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [
+          {
+            "column": "hired",
+            "dir": "desc",
+            "nulls": "first"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          },
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 10,
+            "name": "hal",
+            "dept": "sales",
+            "region": "east",
+            "salary": null,
+            "hired": "2019-12-31",
+            "active": null
+          },
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 3,
+            "name": "Cid",
+            "dept": "eng",
+            "region": "west",
+            "salary": null,
+            "hired": "2018-07-20",
+            "active": true
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          },
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          },
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          }
+        ],
+        "count": 12
+      }
+    },
+    {
+      "name": "sort strings by code unit",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [
+          {
+            "column": "name",
+            "dir": "asc"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          },
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 3,
+            "name": "Cid",
+            "dept": "eng",
+            "region": "west",
+            "salary": null,
+            "hired": "2018-07-20",
+            "active": true
+          },
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          },
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          },
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          },
+          {
+            "id": 10,
+            "name": "hal",
+            "dept": "sales",
+            "region": "east",
+            "salary": null,
+            "hired": "2019-12-31",
+            "active": null
+          },
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          }
+        ],
+        "count": 12
+      }
+    },
+    {
+      "name": "sort booleans",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [
+          {
+            "column": "active",
+            "dir": "desc"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 3,
+            "name": "Cid",
+            "dept": "eng",
+            "region": "west",
+            "salary": null,
+            "hired": "2018-07-20",
+            "active": true
+          },
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          },
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          },
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          },
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          },
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          },
+          {
+            "id": 10,
+            "name": "hal",
+            "dept": "sales",
+            "region": "east",
+            "salary": null,
+            "hired": "2019-12-31",
+            "active": null
+          }
+        ],
+        "count": 12
+      }
+    },
+    {
+      "name": "sort two columns, then the key",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [
+          {
+            "column": "dept",
+            "dir": "asc",
+            "nulls": "first"
+          },
+          {
+            "column": "region",
+            "dir": "desc"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          },
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 3,
+            "name": "Cid",
+            "dept": "eng",
+            "region": "west",
+            "salary": null,
+            "hired": "2018-07-20",
+            "active": true
+          },
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          },
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          },
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          },
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 10,
+            "name": "hal",
+            "dept": "sales",
+            "region": "east",
+            "salary": null,
+            "hired": "2019-12-31",
+            "active": null
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          }
+        ],
+        "count": 12
+      }
+    },
+    {
+      "name": "projection keeps the key",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "columns": ["name", "salary"]
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 1,
+            "name": "Ann",
+            "salary": 120
+          },
+          {
+            "id": 2,
+            "name": "bob",
+            "salary": 95
+          },
+          {
+            "id": 3,
+            "name": "Cid",
+            "salary": null
+          },
+          {
+            "id": 4,
+            "name": "Dee",
+            "salary": 80
+          },
+          {
+            "id": 5,
+            "name": null,
+            "salary": 60
+          },
+          {
+            "id": 6,
+            "name": "",
+            "salary": 75
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "salary": 110
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "salary": 50
+          },
+          {
+            "id": 9,
+            "name": "Gus",
+            "salary": 65
+          },
+          {
+            "id": 10,
+            "name": "hal",
+            "salary": null
+          },
+          {
+            "id": 11,
+            "name": "Ivy",
+            "salary": 130
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "salary": 85
+          }
+        ],
+        "count": 12
+      }
+    },
+    {
+      "name": "offset middle page has no count",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 3,
+          "end": 6
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "offset page with count",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 3,
+          "end": 6
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "count": true
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          }
+        ],
+        "count": 12
+      }
+    },
+    {
+      "name": "offset last page has count",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 10,
+          "end": 20
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          }
+        ],
+        "count": 12
+      }
+    },
+    {
+      "name": "offset past the end",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 50,
+          "end": 60
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [],
+        "count": 12
+      }
+    },
+    {
+      "name": "cursor first page",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "limit": 4
+        },
+        "sort": [
+          {
+            "column": "name",
+            "dir": "desc"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 10,
+            "name": "hal",
+            "dept": "sales",
+            "region": "east",
+            "salary": null,
+            "hired": "2019-12-31",
+            "active": null
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          },
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          }
+        ],
+        "cursor": {
+          "next": "[\"Jon\",12]"
+        }
+      }
+    },
+    {
+      "name": "group level 0 with every aggregate",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": ["dept"],
+          "keys": []
+        },
+        "aggregate": [
+          {
+            "column": "salary",
+            "fn": "sum"
+          },
+          {
+            "column": "salary",
+            "fn": "avg"
+          },
+          {
+            "column": "salary",
+            "fn": "min"
+          },
+          {
+            "column": "salary",
+            "fn": "max"
+          },
+          {
+            "column": "salary",
+            "fn": "count"
+          },
+          {
+            "column": "name",
+            "fn": "first"
+          },
+          {
+            "column": "name",
+            "fn": "last",
+            "as": "lastName"
+          },
+          {
+            "column": "hired",
+            "fn": "min"
+          }
+        ]
+      },
+      "expected": {
+        "rows": [
+          {
+            "dept": "eng",
+            "sum(salary)": 345,
+            "avg(salary)": 115,
+            "min(salary)": 95,
+            "max(salary)": 130,
+            "count(salary)": 3,
+            "first(name)": "Ann",
+            "lastName": "Ivy",
+            "min(hired)": "2018-07-20",
+            "$count": 4
+          },
+          {
+            "dept": "ops",
+            "sum(salary)": 300,
+            "avg(salary)": 75,
+            "min(salary)": 60,
+            "max(salary)": 85,
+            "count(salary)": 4,
+            "first(name)": "Dee",
+            "lastName": "Jon",
+            "min(hired)": "2017-05-05",
+            "$count": 4
+          },
+          {
+            "dept": "sales",
+            "sum(salary)": 160,
+            "avg(salary)": 80,
+            "min(salary)": 50,
+            "max(salary)": 110,
+            "count(salary)": 2,
+            "first(name)": "Eve",
+            "lastName": "hal",
+            "min(hired)": "2019-12-31",
+            "$count": 3
+          },
+          {
+            "dept": null,
+            "sum(salary)": 65,
+            "avg(salary)": 65,
+            "min(salary)": 65,
+            "max(salary)": 65,
+            "count(salary)": 1,
+            "first(name)": "Gus",
+            "lastName": "Gus",
+            "min(hired)": "2016-09-09",
+            "$count": 1
+          }
+        ],
+        "count": 4,
+        "total": {
+          "sum(salary)": 870,
+          "avg(salary)": 87,
+          "min(salary)": 50,
+          "max(salary)": 130,
+          "count(salary)": 10,
+          "first(name)": "Ann",
+          "lastName": "Jon",
+          "min(hired)": "2016-09-09"
+        }
+      }
+    },
+    {
+      "name": "group rows sorted desc nulls first",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [
+          {
+            "column": "dept",
+            "dir": "desc",
+            "nulls": "first"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": ["dept"],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "dept": null,
+            "$count": 1
+          },
+          {
+            "dept": "sales",
+            "$count": 3
+          },
+          {
+            "dept": "ops",
+            "$count": 4
+          },
+          {
+            "dept": "eng",
+            "$count": 4
+          }
+        ],
+        "count": 4
+      }
+    },
+    {
+      "name": "group level 1 under a key",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": ["dept", "region"],
+          "keys": ["eng"]
+        },
+        "aggregate": [
+          {
+            "column": "salary",
+            "fn": "sum"
+          }
+        ]
+      },
+      "expected": {
+        "rows": [
+          {
+            "region": "east",
+            "sum(salary)": 95,
+            "$count": 1
+          },
+          {
+            "region": "west",
+            "sum(salary)": 120,
+            "$count": 2
+          },
+          {
+            "region": null,
+            "sum(salary)": 130,
+            "$count": 1
+          }
+        ],
+        "count": 3,
+        "total": {
+          "sum(salary)": 345
+        }
+      }
+    },
+    {
+      "name": "leaf rows under two keys",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": ["dept", "region"],
+          "keys": ["ops", "west"]
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "leaf rows under a null key",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": ["dept"],
+          "keys": [null]
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          }
+        ],
+        "count": 1
+      }
+    },
+    {
+      "name": "group by boolean",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": ["active"],
+          "keys": []
+        },
+        "aggregate": [
+          {
+            "column": "salary",
+            "fn": "avg"
+          }
+        ]
+      },
+      "expected": {
+        "rows": [
+          {
+            "active": false,
+            "avg(salary)": 72.5,
+            "$count": 4
+          },
+          {
+            "active": true,
+            "avg(salary)": 101,
+            "$count": 6
+          },
+          {
+            "active": null,
+            "avg(salary)": 75,
+            "$count": 2
+          }
+        ],
+        "count": 3,
+        "total": {
+          "avg(salary)": 87
+        }
+      }
+    },
+    {
+      "name": "group with filter and paging",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 2
+        },
+        "sort": [],
+        "filter": {
+          "column": "salary",
+          "op": "gt",
+          "value": 60
+        },
+        "group": {
+          "by": ["region"],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "expected": {
+        "rows": [
+          {
+            "region": "east",
+            "$count": 3
+          },
+          {
+            "region": "west",
+            "$count": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "first and last follow the sort",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 2
+        },
+        "sort": [
+          {
+            "column": "salary",
+            "dir": "desc",
+            "nulls": "first"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [
+          {
+            "column": "salary",
+            "fn": "first"
+          },
+          {
+            "column": "salary",
+            "fn": "last"
+          }
+        ]
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 3,
+            "name": "Cid",
+            "dept": "eng",
+            "region": "west",
+            "salary": null,
+            "hired": "2018-07-20",
+            "active": true
+          },
+          {
+            "id": 10,
+            "name": "hal",
+            "dept": "sales",
+            "region": "east",
+            "salary": null,
+            "hired": "2019-12-31",
+            "active": null
+          }
+        ],
+        "total": {
+          "first(salary)": null,
+          "last(salary)": 50
+        }
+      }
+    },
+    {
+      "name": "aggregates over no values",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "id",
+          "op": "eq",
+          "value": 3
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [
+          {
+            "column": "salary",
+            "fn": "sum"
+          },
+          {
+            "column": "salary",
+            "fn": "avg"
+          },
+          {
+            "column": "salary",
+            "fn": "min"
+          },
+          {
+            "column": "salary",
+            "fn": "count"
+          }
+        ]
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 3,
+            "name": "Cid",
+            "dept": "eng",
+            "region": "west",
+            "salary": null,
+            "hired": "2018-07-20",
+            "active": true
+          }
+        ],
+        "count": 1,
+        "total": {
+          "sum(salary)": null,
+          "avg(salary)": null,
+          "min(salary)": null,
+          "count(salary)": 0
+        }
+      }
+    },
+    {
+      "name": "pivot by region under dept groups",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": ["dept"],
+          "keys": []
+        },
+        "aggregate": [
+          {
+            "column": "salary",
+            "fn": "sum"
+          }
+        ],
+        "pivot": {
+          "by": ["region"],
+          "values": [
+            {
+              "column": "salary",
+              "fn": "sum"
+            },
+            {
+              "column": "salary",
+              "fn": "count"
+            }
+          ]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "dept": "eng",
+            "sum(salary)": 345,
+            "$count": 4,
+            "[\"east\",\"sum(salary)\"]": 95,
+            "[\"east\",\"count(salary)\"]": 1,
+            "[\"west\",\"sum(salary)\"]": 120,
+            "[\"west\",\"count(salary)\"]": 1,
+            "[null,\"sum(salary)\"]": 130,
+            "[null,\"count(salary)\"]": 1
+          },
+          {
+            "dept": "ops",
+            "sum(salary)": 300,
+            "$count": 4,
+            "[\"east\",\"sum(salary)\"]": 140,
+            "[\"east\",\"count(salary)\"]": 2,
+            "[\"west\",\"sum(salary)\"]": 160,
+            "[\"west\",\"count(salary)\"]": 2,
+            "[null,\"sum(salary)\"]": null,
+            "[null,\"count(salary)\"]": 0
+          },
+          {
+            "dept": "sales",
+            "sum(salary)": 160,
+            "$count": 3,
+            "[\"east\",\"sum(salary)\"]": null,
+            "[\"east\",\"count(salary)\"]": 0,
+            "[\"west\",\"sum(salary)\"]": 110,
+            "[\"west\",\"count(salary)\"]": 1,
+            "[null,\"sum(salary)\"]": 50,
+            "[null,\"count(salary)\"]": 1
+          },
+          {
+            "dept": null,
+            "sum(salary)": 65,
+            "$count": 1,
+            "[\"east\",\"sum(salary)\"]": 65,
+            "[\"east\",\"count(salary)\"]": 1,
+            "[\"west\",\"sum(salary)\"]": null,
+            "[\"west\",\"count(salary)\"]": 0,
+            "[null,\"sum(salary)\"]": null,
+            "[null,\"count(salary)\"]": 0
+          }
+        ],
+        "count": 4,
+        "pivotColumns": [
+          {
+            "field": "[\"east\",\"sum(salary)\"]",
+            "keys": ["east"],
+            "value": "sum(salary)"
+          },
+          {
+            "field": "[\"east\",\"count(salary)\"]",
+            "keys": ["east"],
+            "value": "count(salary)"
+          },
+          {
+            "field": "[\"west\",\"sum(salary)\"]",
+            "keys": ["west"],
+            "value": "sum(salary)"
+          },
+          {
+            "field": "[\"west\",\"count(salary)\"]",
+            "keys": ["west"],
+            "value": "count(salary)"
+          },
+          {
+            "field": "[null,\"sum(salary)\"]",
+            "keys": [null],
+            "value": "sum(salary)"
+          },
+          {
+            "field": "[null,\"count(salary)\"]",
+            "keys": [null],
+            "value": "count(salary)"
+          }
+        ],
+        "total": {
+          "sum(salary)": 870
+        }
+      }
+    },
+    {
+      "name": "pivot at the leaf level gives one row",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "pivot": {
+          "by": ["active"],
+          "values": [
+            {
+              "column": "salary",
+              "fn": "max"
+            }
+          ]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "$count": 12,
+            "[false,\"max(salary)\"]": 95,
+            "[true,\"max(salary)\"]": 130,
+            "[null,\"max(salary)\"]": 75
+          }
+        ],
+        "count": 1,
+        "pivotColumns": [
+          {
+            "field": "[false,\"max(salary)\"]",
+            "keys": [false],
+            "value": "max(salary)"
+          },
+          {
+            "field": "[true,\"max(salary)\"]",
+            "keys": [true],
+            "value": "max(salary)"
+          },
+          {
+            "field": "[null,\"max(salary)\"]",
+            "keys": [null],
+            "value": "max(salary)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "cursor walk by key",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "limit": 5
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "pages": [
+        [
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          },
+          {
+            "id": 3,
+            "name": "Cid",
+            "dept": "eng",
+            "region": "west",
+            "salary": null,
+            "hired": "2018-07-20",
+            "active": true
+          },
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          }
+        ],
+        [
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          },
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          },
+          {
+            "id": 10,
+            "name": "hal",
+            "dept": "sales",
+            "region": "east",
+            "salary": null,
+            "hired": "2019-12-31",
+            "active": null
+          }
+        ],
+        [
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          },
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          }
+        ]
+      ],
+      "count": 12
+    },
+    {
+      "name": "cursor walk with nulls and ties",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "limit": 3
+        },
+        "sort": [
+          {
+            "column": "salary",
+            "dir": "desc",
+            "nulls": "first"
+          },
+          {
+            "column": "dept",
+            "dir": "asc"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "pages": [
+        [
+          {
+            "id": 3,
+            "name": "Cid",
+            "dept": "eng",
+            "region": "west",
+            "salary": null,
+            "hired": "2018-07-20",
+            "active": true
+          },
+          {
+            "id": 10,
+            "name": "hal",
+            "dept": "sales",
+            "region": "east",
+            "salary": null,
+            "hired": "2019-12-31",
+            "active": null
+          },
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          }
+        ],
+        [
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          }
+        ],
+        [
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          },
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          }
+        ],
+        [
+          {
+            "id": 9,
+            "name": "Gus",
+            "dept": null,
+            "region": "east",
+            "salary": 65,
+            "hired": "2016-09-09",
+            "active": true
+          },
+          {
+            "id": 5,
+            "name": null,
+            "dept": "ops",
+            "region": "east",
+            "salary": 60,
+            "hired": "2021-11-30",
+            "active": false
+          },
+          {
+            "id": 8,
+            "name": "fay",
+            "dept": "sales",
+            "region": null,
+            "salary": 50,
+            "hired": "2022-02-14",
+            "active": false
+          }
+        ]
+      ],
+      "count": 12
+    },
+    {
+      "name": "cursor walk over group rows",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "limit": 2
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": ["dept"],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "pages": [
+        [
+          {
+            "dept": "eng",
+            "$count": 4
+          },
+          {
+            "dept": "ops",
+            "$count": 4
+          }
+        ],
+        [
+          {
+            "dept": "sales",
+            "$count": 3
+          },
+          {
+            "dept": null,
+            "$count": 1
+          }
+        ]
+      ],
+      "count": 4
+    },
+    {
+      "name": "cursor walk with filter",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "limit": 2
+        },
+        "sort": [],
+        "filter": {
+          "column": "salary",
+          "op": "gte",
+          "value": 75
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "pages": [
+        [
+          {
+            "id": 1,
+            "name": "Ann",
+            "dept": "eng",
+            "region": "west",
+            "salary": 120,
+            "hired": "2019-01-15",
+            "active": true
+          },
+          {
+            "id": 2,
+            "name": "bob",
+            "dept": "eng",
+            "region": "east",
+            "salary": 95,
+            "hired": "2020-03-01",
+            "active": false
+          }
+        ],
+        [
+          {
+            "id": 4,
+            "name": "Dee",
+            "dept": "ops",
+            "region": "east",
+            "salary": 80,
+            "hired": null,
+            "active": true
+          },
+          {
+            "id": 6,
+            "name": "",
+            "dept": "ops",
+            "region": "west",
+            "salary": 75,
+            "hired": "2017-05-05",
+            "active": null
+          }
+        ],
+        [
+          {
+            "id": 7,
+            "name": "Eve",
+            "dept": "sales",
+            "region": "west",
+            "salary": 110,
+            "hired": "2020-03-01",
+            "active": true
+          },
+          {
+            "id": 11,
+            "name": "Ivy",
+            "dept": "eng",
+            "region": null,
+            "salary": 130,
+            "hired": "2023-06-01",
+            "active": true
+          }
+        ],
+        [
+          {
+            "id": 12,
+            "name": "Jon",
+            "dept": "ops",
+            "region": "west",
+            "salary": 85,
+            "hired": "2018-01-01",
+            "active": false
+          }
+        ]
+      ],
+      "count": 7
+    },
+    {
+      "name": "cursor walk with a projection that leaves out a sort column",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "limit": 3
+        },
+        "sort": [
+          {
+            "column": "salary",
+            "dir": "desc"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "columns": ["id", "name"]
+      },
+      "pages": [
+        [
+          {
+            "id": 11,
+            "name": "Ivy"
+          },
+          {
+            "id": 1,
+            "name": "Ann"
+          },
+          {
+            "id": 7,
+            "name": "Eve"
+          }
+        ],
+        [
+          {
+            "id": 2,
+            "name": "bob"
+          },
+          {
+            "id": 12,
+            "name": "Jon"
+          },
+          {
+            "id": 4,
+            "name": "Dee"
+          }
+        ],
+        [
+          {
+            "id": 6,
+            "name": ""
+          },
+          {
+            "id": 9,
+            "name": "Gus"
+          },
+          {
+            "id": 5,
+            "name": null
+          }
+        ],
+        [
+          {
+            "id": 8,
+            "name": "fay"
+          },
+          {
+            "id": 3,
+            "name": "Cid"
+          },
+          {
+            "id": 10,
+            "name": "hal"
+          }
+        ]
+      ],
+      "count": 12
+    },
+    {
+      "name": "cursor walk with a projection that leaves out the key",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "limit": 4
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "columns": ["name"]
+      },
+      "pages": [
+        [
+          {
+            "id": 1,
+            "name": "Ann"
+          },
+          {
+            "id": 2,
+            "name": "bob"
+          },
+          {
+            "id": 3,
+            "name": "Cid"
+          },
+          {
+            "id": 4,
+            "name": "Dee"
+          }
+        ],
+        [
+          {
+            "id": 5,
+            "name": null
+          },
+          {
+            "id": 6,
+            "name": ""
+          },
+          {
+            "id": 7,
+            "name": "Eve"
+          },
+          {
+            "id": 8,
+            "name": "fay"
+          }
+        ],
+        [
+          {
+            "id": 9,
+            "name": "Gus"
+          },
+          {
+            "id": 10,
+            "name": "hal"
+          },
+          {
+            "id": 11,
+            "name": "Ivy"
+          },
+          {
+            "id": 12,
+            "name": "Jon"
+          }
+        ]
+      ],
+      "count": 12
+    },
+    {
+      "name": "reject unknown column",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "password",
+          "op": "eq",
+          "value": "x"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "unknown_column"
+    },
+    {
+      "name": "reject op not allowed",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "region",
+          "op": "contains",
+          "value": "x"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "op_not_allowed"
+    },
+    {
+      "name": "reject value of wrong type",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "salary",
+          "op": "gt",
+          "value": "100"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject aggregate not allowed",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [
+          {
+            "column": "dept",
+            "fn": "max"
+          }
+        ]
+      },
+      "error": "aggregate_not_allowed"
+    },
+    {
+      "name": "reject sum on a string",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [
+          {
+            "column": "name",
+            "fn": "sum"
+          }
+        ]
+      },
+      "error": "aggregate_not_allowed"
+    },
+    {
+      "name": "reject sort on an unknown column",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [
+          {
+            "column": "nope",
+            "dir": "asc"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "unknown_column"
+    },
+    {
+      "name": "reject group not allowed",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": ["name"],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "not_groupable"
+    },
+    {
+      "name": "reject too many keys",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": ["dept"],
+          "keys": ["eng", "west"]
+        },
+        "aggregate": []
+      },
+      "error": "too_many_keys"
+    },
+    {
+      "name": "reject end before start",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 5,
+          "end": 1
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "bad_range"
+    },
+    {
+      "name": "reject a page too big",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 10001
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "bad_range"
+    },
+    {
+      "name": "reject a filter too deep",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "op": "not",
+          "node": {
+            "op": "not",
+            "node": {
+              "op": "not",
+              "node": {
+                "op": "not",
+                "node": {
+                  "op": "not",
+                  "node": {
+                    "op": "not",
+                    "node": {
+                      "op": "not",
+                      "node": {
+                        "op": "not",
+                        "node": {
+                          "op": "not",
+                          "node": {
+                            "op": "not",
+                            "node": {
+                              "op": "not",
+                              "node": {
+                                "op": "not",
+                                "node": {
+                                  "op": "not",
+                                  "node": {
+                                    "op": "not",
+                                    "node": {
+                                      "op": "not",
+                                      "node": {
+                                        "op": "not",
+                                        "node": {
+                                          "column": "name",
+                                          "op": "blank"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "too_deep"
+    },
+    {
+      "name": "reject a list too long",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "id",
+          "op": "in",
+          "value": [
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+            24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45,
+            46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67,
+            68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89,
+            90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108,
+            109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125,
+            126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142,
+            143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159,
+            160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176,
+            177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193,
+            194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210,
+            211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227,
+            228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244,
+            245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261,
+            262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278,
+            279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295,
+            296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312,
+            313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329,
+            330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346,
+            347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363,
+            364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380,
+            381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397,
+            398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414,
+            415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431,
+            432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448,
+            449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 464, 465,
+            466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482,
+            483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499,
+            500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516,
+            517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533,
+            534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550,
+            551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567,
+            568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584,
+            585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601,
+            602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614, 615, 616, 617, 618,
+            619, 620, 621, 622, 623, 624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635,
+            636, 637, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652,
+            653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669,
+            670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
+            687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703,
+            704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716, 717, 718, 719, 720,
+            721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 734, 735, 736, 737,
+            738, 739, 740, 741, 742, 743, 744, 745, 746, 747, 748, 749, 750, 751, 752, 753, 754,
+            755, 756, 757, 758, 759, 760, 761, 762, 763, 764, 765, 766, 767, 768, 769, 770, 771,
+            772, 773, 774, 775, 776, 777, 778, 779, 780, 781, 782, 783, 784, 785, 786, 787, 788,
+            789, 790, 791, 792, 793, 794, 795, 796, 797, 798, 799, 800, 801, 802, 803, 804, 805,
+            806, 807, 808, 809, 810, 811, 812, 813, 814, 815, 816, 817, 818, 819, 820, 821, 822,
+            823, 824, 825, 826, 827, 828, 829, 830, 831, 832, 833, 834, 835, 836, 837, 838, 839,
+            840, 841, 842, 843, 844, 845, 846, 847, 848, 849, 850, 851, 852, 853, 854, 855, 856,
+            857, 858, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873,
+            874, 875, 876, 877, 878, 879, 880, 881, 882, 883, 884, 885, 886, 887, 888, 889, 890,
+            891, 892, 893, 894, 895, 896, 897, 898, 899, 900, 901, 902, 903, 904, 905, 906, 907,
+            908, 909, 910, 911, 912, 913, 914, 915, 916, 917, 918, 919, 920, 921, 922, 923, 924,
+            925, 926, 927, 928, 929, 930, 931, 932, 933, 934, 935, 936, 937, 938, 939, 940, 941,
+            942, 943, 944, 945, 946, 947, 948, 949, 950, 951, 952, 953, 954, 955, 956, 957, 958,
+            959, 960, 961, 962, 963, 964, 965, 966, 967, 968, 969, 970, 971, 972, 973, 974, 975,
+            976, 977, 978, 979, 980, 981, 982, 983, 984, 985, 986, 987, 988, 989, 990, 991, 992,
+            993, 994, 995, 996, 997, 998, 999, 1000
+          ]
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "too_long"
+    },
+    {
+      "name": "reject an unknown key",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "sql": "DROP TABLE people"
+      },
+      "error": "unknown_key"
+    },
+    {
+      "name": "reject a __proto__ key",
+      "dataset": "people",
+      "request": {
+        "__proto__": {
+          "admin": true
+        },
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "unknown_key"
+    },
+    {
+      "name": "reject a bad cursor",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "after": "%%%",
+          "limit": 2
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "bad_cursor"
+    },
+    {
+      "name": "reject a NUL character in a string",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "name",
+          "op": "eq",
+          "value": "a\u0000b"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "bad_string"
+    },
+    {
+      "name": "reject a date with year 0000",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "hired",
+          "op": "gt",
+          "value": "0000-01-01"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a lone surrogate",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "name",
+          "op": "eq",
+          "value": "a\ud800b"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "bad_string"
+    },
+    {
+      "name": "reject a date that does not exist",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "hired",
+          "op": "gt",
+          "value": "2021-02-29"
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": []
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a pivot with too many distinct values",
+      "dataset": "wide",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "pivot": {
+          "by": ["bucket"],
+          "values": [
+            {
+              "column": "id",
+              "fn": "count"
+            }
+          ]
+        }
+      },
+      "error": "pivot_too_wide"
+    },
+    {
+      "name": "reject tree data on a table with no tree column",
+      "dataset": "people",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": []
+        }
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "tree roots with child counts (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": []
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 1,
+            "parent_id": null,
+            "name": "docs",
+            "size": 10,
+            "$count": 2
+          },
+          {
+            "id": 2,
+            "parent_id": null,
+            "name": "src",
+            "size": 20,
+            "$count": 2
+          },
+          {
+            "id": 3,
+            "parent_id": null,
+            "name": "empty",
+            "size": 5,
+            "$count": 0
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "tree children of a root (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "parent_id": 2,
+            "name": "api",
+            "size": 7,
+            "$count": 3
+          },
+          {
+            "id": 5,
+            "parent_id": 2,
+            "name": "ui",
+            "size": 3,
+            "$count": 0
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "tree children two levels down (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 4]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 8,
+            "parent_id": 4,
+            "name": "v1",
+            "size": 2,
+            "$count": 0
+          },
+          {
+            "id": 9,
+            "parent_id": 4,
+            "name": "v2",
+            "size": 6,
+            "$count": 0
+          },
+          {
+            "id": 11,
+            "parent_id": 4,
+            "name": "old",
+            "size": null,
+            "$count": 0
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "tree children of a row with no children (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 5]
+        }
+      },
+      "expected": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "tree path that is not a real chain is empty (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [1, 4]
+        }
+      },
+      "expected": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "tree path to a row that does not exist is empty (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [99]
+        }
+      },
+      "expected": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "tree filter applies to the level and to the child counts (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "size",
+          "op": "gt",
+          "value": 2
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "parent_id": 2,
+            "name": "api",
+            "size": 7,
+            "$count": 1
+          },
+          {
+            "id": 5,
+            "parent_id": 2,
+            "name": "ui",
+            "size": 3,
+            "$count": 0
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "tree quick search ignores case (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [1, 7]
+        },
+        "search": "n"
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 10,
+            "parent_id": 7,
+            "name": "Notes",
+            "size": null,
+            "$count": 0
+          }
+        ],
+        "count": 1
+      }
+    },
+    {
+      "name": "tree sort desc puts nulls last (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [
+          {
+            "column": "size",
+            "dir": "desc"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 4]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 9,
+            "parent_id": 4,
+            "name": "v2",
+            "size": 6,
+            "$count": 0
+          },
+          {
+            "id": 8,
+            "parent_id": 4,
+            "name": "v1",
+            "size": 2,
+            "$count": 0
+          },
+          {
+            "id": 11,
+            "parent_id": 4,
+            "name": "old",
+            "size": null,
+            "$count": 0
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "tree projection keeps the key and the child count (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2]
+        },
+        "columns": ["name"]
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "name": "api",
+            "$count": 3
+          },
+          {
+            "id": 5,
+            "name": "ui",
+            "$count": 0
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "tree offset page with count (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 1,
+          "end": 2
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": []
+        },
+        "count": true
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 2,
+            "parent_id": null,
+            "name": "src",
+            "size": 20,
+            "$count": 2
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "tree cursor first page (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "limit": 2
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 4]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 8,
+            "parent_id": 4,
+            "name": "v1",
+            "size": 2,
+            "$count": 0
+          },
+          {
+            "id": 9,
+            "parent_id": 4,
+            "name": "v2",
+            "size": 6,
+            "$count": 0
+          }
+        ],
+        "cursor": {
+          "next": "[9]"
+        }
+      }
+    },
+    {
+      "name": "tree cursor walk by name (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "limit": 2
+        },
+        "sort": [
+          {
+            "column": "name",
+            "dir": "asc"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 4]
+        }
+      },
+      "pages": [
+        [
+          {
+            "id": 11,
+            "parent_id": 4,
+            "name": "old",
+            "size": null,
+            "$count": 0
+          },
+          {
+            "id": 8,
+            "parent_id": 4,
+            "name": "v1",
+            "size": 2,
+            "$count": 0
+          }
+        ],
+        [
+          {
+            "id": 9,
+            "parent_id": 4,
+            "name": "v2",
+            "size": 6,
+            "$count": 0
+          }
+        ]
+      ],
+      "count": 3
+    },
+    {
+      "name": "reject tree with group by (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": ["size"],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": []
+        }
+      },
+      "error": "not_groupable"
+    },
+    {
+      "name": "reject tree with an aggregate (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [
+          {
+            "column": "size",
+            "fn": "sum"
+          }
+        ],
+        "tree": {
+          "keys": []
+        }
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a tree key of the wrong type (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": ["2"]
+        }
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a null tree key (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [null]
+        }
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a tree key that is not an integer (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [1.5]
+        }
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a tree too deep (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+        }
+      },
+      "error": "too_deep"
+    },
+    {
+      "name": "reject an unknown key in tree (tree_parent)",
+      "dataset": "tree_parent",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [],
+          "depth": 2
+        }
+      },
+      "error": "unknown_key"
+    },
+    {
+      "name": "tree roots with child counts (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": []
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 1,
+            "path": "",
+            "name": "docs",
+            "size": 10,
+            "$count": 2
+          },
+          {
+            "id": 2,
+            "path": "",
+            "name": "src",
+            "size": 20,
+            "$count": 2
+          },
+          {
+            "id": 3,
+            "path": "",
+            "name": "empty",
+            "size": 5,
+            "$count": 0
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "tree children of a root (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "path": "2",
+            "name": "api",
+            "size": 7,
+            "$count": 3
+          },
+          {
+            "id": 5,
+            "path": "2",
+            "name": "ui",
+            "size": 3,
+            "$count": 0
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "tree children two levels down (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 4]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 8,
+            "path": "2/4",
+            "name": "v1",
+            "size": 2,
+            "$count": 0
+          },
+          {
+            "id": 9,
+            "path": "2/4",
+            "name": "v2",
+            "size": 6,
+            "$count": 0
+          },
+          {
+            "id": 11,
+            "path": "2/4",
+            "name": "old",
+            "size": null,
+            "$count": 0
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "tree children of a row with no children (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 5]
+        }
+      },
+      "expected": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "tree path that is not a real chain is empty (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [1, 4]
+        }
+      },
+      "expected": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "tree path to a row that does not exist is empty (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [99]
+        }
+      },
+      "expected": {
+        "rows": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "tree filter applies to the level and to the child counts (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": {
+          "column": "size",
+          "op": "gt",
+          "value": 2
+        },
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "path": "2",
+            "name": "api",
+            "size": 7,
+            "$count": 1
+          },
+          {
+            "id": 5,
+            "path": "2",
+            "name": "ui",
+            "size": 3,
+            "$count": 0
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "tree quick search ignores case (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [1, 7]
+        },
+        "search": "n"
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 10,
+            "path": "1/7",
+            "name": "Notes",
+            "size": null,
+            "$count": 0
+          }
+        ],
+        "count": 1
+      }
+    },
+    {
+      "name": "tree sort desc puts nulls last (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [
+          {
+            "column": "size",
+            "dir": "desc"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 4]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 9,
+            "path": "2/4",
+            "name": "v2",
+            "size": 6,
+            "$count": 0
+          },
+          {
+            "id": 8,
+            "path": "2/4",
+            "name": "v1",
+            "size": 2,
+            "$count": 0
+          },
+          {
+            "id": 11,
+            "path": "2/4",
+            "name": "old",
+            "size": null,
+            "$count": 0
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "tree projection keeps the key and the child count (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2]
+        },
+        "columns": ["name"]
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 4,
+            "name": "api",
+            "$count": 3
+          },
+          {
+            "id": 5,
+            "name": "ui",
+            "$count": 0
+          }
+        ],
+        "count": 2
+      }
+    },
+    {
+      "name": "tree offset page with count (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 1,
+          "end": 2
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": []
+        },
+        "count": true
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 2,
+            "path": "",
+            "name": "src",
+            "size": 20,
+            "$count": 2
+          }
+        ],
+        "count": 3
+      }
+    },
+    {
+      "name": "tree cursor first page (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "limit": 2
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 4]
+        }
+      },
+      "expected": {
+        "rows": [
+          {
+            "id": 8,
+            "path": "2/4",
+            "name": "v1",
+            "size": 2,
+            "$count": 0
+          },
+          {
+            "id": 9,
+            "path": "2/4",
+            "name": "v2",
+            "size": 6,
+            "$count": 0
+          }
+        ],
+        "cursor": {
+          "next": "[9]"
+        }
+      }
+    },
+    {
+      "name": "tree cursor walk by name (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "limit": 2
+        },
+        "sort": [
+          {
+            "column": "name",
+            "dir": "asc"
+          }
+        ],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [2, 4]
+        }
+      },
+      "pages": [
+        [
+          {
+            "id": 11,
+            "path": "2/4",
+            "name": "old",
+            "size": null,
+            "$count": 0
+          },
+          {
+            "id": 8,
+            "path": "2/4",
+            "name": "v1",
+            "size": 2,
+            "$count": 0
+          }
+        ],
+        [
+          {
+            "id": 9,
+            "path": "2/4",
+            "name": "v2",
+            "size": 6,
+            "$count": 0
+          }
+        ]
+      ],
+      "count": 3
+    },
+    {
+      "name": "reject tree with group by (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": ["size"],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": []
+        }
+      },
+      "error": "not_groupable"
+    },
+    {
+      "name": "reject tree with an aggregate (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [
+          {
+            "column": "size",
+            "fn": "sum"
+          }
+        ],
+        "tree": {
+          "keys": []
+        }
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a tree key of the wrong type (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": ["2"]
+        }
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a null tree key (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [null]
+        }
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a tree key that is not an integer (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [1.5]
+        }
+      },
+      "error": "invalid"
+    },
+    {
+      "name": "reject a tree too deep (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+        }
+      },
+      "error": "too_deep"
+    },
+    {
+      "name": "reject an unknown key in tree (tree_path)",
+      "dataset": "tree_path",
+      "request": {
+        "v": 1,
+        "range": {
+          "start": 0,
+          "end": 100
+        },
+        "sort": [],
+        "filter": null,
+        "group": {
+          "by": [],
+          "keys": []
+        },
+        "aggregate": [],
+        "tree": {
+          "keys": [],
+          "depth": 2
+        }
+      },
+      "error": "unknown_key"
+    }
+  ]
+}

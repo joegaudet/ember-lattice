@@ -1,0 +1,92 @@
+// ListHarness drives a real LatticeList. It reads only the DOM and the ARIA of
+// docs/m3-list-board-contract.md, section 1.
+import { module, test } from 'qunit'
+import * as QUnit from 'qunit'
+import { setupRenderingTest } from 'ember-qunit'
+import { render, waitUntil } from '@ember/test-helpers'
+import { tracked } from '@glimmer/tracking'
+import { ember } from '@harnessed-ts/ember'
+import { install } from '@harnessed-ts/qunit'
+import { LatticeList } from '@ember-lattice/ember'
+import { ListHarness } from '@ember-lattice/test-support'
+import ListStyles from 'test-app/list/list-styles'
+import { MessageCard, MessageText, makeMessages, messageId } from 'test-app/list/fixtures'
+import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+
+install(QUnit)
+
+class Source {
+  @tracked selected = new Set(['m1', 'm3'])
+  resolve: (() => void) | null = null
+  more = () => new Promise<void>(resolve => (this.resolve = resolve))
+}
+
+module('Test support | ListHarness', function (hooks) {
+  setupRenderingTest(hooks)
+
+  test('finds a list by its role and name; reads the items', async function (assert) {
+    const items = makeMessages(500)
+    await render(
+      <template>
+        <ListStyles />
+        <LatticeList
+          @items={{items}}
+          @label="Messages"
+          @getItemId={{messageId}}
+          @estimateSize={{50}}
+          as |item|
+        >
+          <MessageCard @message={{item}} />
+        </LatticeList>
+      </template>,
+    )
+    await assert.harness(ListHarness.named(ember(), 'Messages')).isPresent()
+    await assert.harness(ListHarness.named(ember(), 'Other')).isAbsent()
+    const list = ListHarness.named(ember(), 'Messages')
+    assert.strictEqual(await list.itemCount(), 500)
+    const ids = await list.renderedItemIds()
+    assert.deepEqual(ids.slice(0, 3), ['m0', 'm1', 'm2'], 'in the order of aria-posinset')
+    assert.true(ids.length < 500)
+    assert.strictEqual(await list.item('m2').text(), 'Message 2')
+    assert.false(await list.isBusy())
+
+    await list.scrollToItem('m120')
+    assert.true((await list.renderedItemIds()).includes('m120'), 'scrollToItem renders the item')
+    assert.true(await list.item('m120').isVisible())
+    await list.scrollToEnd()
+    assert.true((await list.renderedItemIds()).includes('m499'), 'scrollToEnd renders the last')
+    await a11yAuditChecked()
+  })
+
+  test('reads the selection of a listbox and the busy state', async function (assert) {
+    const source = new Source()
+    const items = makeMessages(30)
+    await render(
+      <template>
+        <ListStyles />
+        <LatticeList
+          @items={{items}}
+          @label="Pick"
+          @role="listbox"
+          @multiselect={{true}}
+          @getItemId={{messageId}}
+          @estimateSize={{50}}
+          @selection={{source.selected}}
+          @onLoadMore={{source.more}}
+          as |item|
+        >
+          <MessageText @message={{item}} />
+        </LatticeList>
+      </template>,
+    )
+    const list = ListHarness.named(ember(), 'Pick', 'listbox')
+    assert.deepEqual(await list.selectedIds(), ['m1', 'm3'])
+    await list.scrollToEnd()
+    await waitUntil(() => source.resolve !== null)
+    assert.true(await list.isBusy())
+    source.resolve?.()
+    await waitUntil(async () => !(await list.isBusy()))
+    assert.false(await list.isBusy())
+    await a11yAuditChecked()
+  })
+})

@@ -1,0 +1,1006 @@
+{
+  "synthetic": {
+    "xlsxBytes": 6686,
+    "cells": 14,
+    "cellDiffs": [],
+    "styleDiffs": [],
+    "mergeDiffs": [],
+    "merges": {
+      "Sheet1": "[{\"row\":6,\"column\":1,\"width\":3,\"height\":1}]"
+    },
+    "sample": {
+      "B4": ["=SUM(B2:B3)", "180.00"],
+      "B5": ["=XLOOKUP(\"West\",A2:A3,C2:C3)", "95"],
+      "A1style": {
+        "num_fmt": "general",
+        "fill": {},
+        "font": {
+          "b": true,
+          "sz": 12,
+          "name": "Inter",
+          "family": 2,
+          "scheme": "minor"
+        },
+        "border": {},
+        "quote_prefix": false
+      },
+      "B4style": {
+        "num_fmt": "#,##0.00",
+        "fill": {
+          "color": "#FFFF00"
+        },
+        "font": {
+          "sz": 12,
+          "name": "Inter",
+          "family": 2,
+          "scheme": "minor"
+        },
+        "border": {},
+        "quote_prefix": false
+      }
+    }
+  },
+  "corpus": {
+    "files": 221,
+    "loadErrors": [],
+    "formulaCellsCompared": 71661,
+    "mismatches": 136,
+    "matchPct": "99.81",
+    "roundTripFailures": 0
+  },
+  "mismatches": [
+    {
+      "file": "DATABASE/DVAR_DVARP_DSTDEV_DSTDEVP.xlsx",
+      "cell": "DVAR_DVARP_DSTDEV_DSTDEVP!3,31",
+      "formula": "=DVARP(A1:G11,F1,F14:F15)",
+      "excel": "68364081.632653058",
+      "ironcalc": "68364081.632653028"
+    },
+    {
+      "file": "DATABASE/DVAR_DVARP_DSTDEV_DSTDEVP.xlsx",
+      "cell": "DVAR_DVARP_DSTDEV_DSTDEVP!3,40",
+      "formula": "=DVARP(A1:H11,F1,A19:A20)",
+      "excel": "34155555.555555552",
+      "ironcalc": "34155555.555555582"
+    },
+    {
+      "file": "DATABASE/DVAR_DVARP_DSTDEV_DSTDEVP.xlsx",
+      "cell": "DVAR_DVARP_DSTDEV_DSTDEVP!3,57",
+      "formula": "=DVARP(A1:K11,F1,J24:J25)",
+      "excel": "100595555.555555552",
+      "ironcalc": "100595555.555555582"
+    },
+    {
+      "file": "DATABASE/DVAR_DVARP_DSTDEV_DSTDEVP.xlsx",
+      "cell": "DVAR_DVARP_DSTDEV_DSTDEVP!3,59",
+      "formula": "=DVARP(A1:O11,F1,L24:L25)",
+      "excel": "171742222.222222209",
+      "ironcalc": "171742222.222222239"
+    },
+    {
+      "file": "DATABASE/DVAR_DVARP_DSTDEV_DSTDEVP.xlsx",
+      "cell": "DVAR_DVARP_DSTDEV_DSTDEVP!3,68",
+      "formula": "=DVARP($A$1:$G$11,$F$1,P24:P25)",
+      "excel": "117355555.555555552",
+      "ironcalc": "117355555.555555582"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!2,3",
+      "formula": "=BESSELY(A3,0)",
+      "excel": "-1.08110533",
+      "ironcalc": "-1.081105322"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!2,4",
+      "formula": "=BESSELY(A4,0)",
+      "excel": "-0.606024571",
+      "ironcalc": "-0.606024568"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!2,5",
+      "formula": "=BESSELY(A5,0)",
+      "excel": "-0.086802274",
+      "ironcalc": "-0.08680228"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!2,6",
+      "formula": "=BESSELY(A6,0)",
+      "excel": "0.088256971",
+      "ironcalc": "0.088256964"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!2,7",
+      "formula": "=BESSELY(A7,0)",
+      "excel": "0.228083509",
+      "ironcalc": "0.228083503"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!2,8",
+      "formula": "=BESSELY(A8,0)",
+      "excel": "0.337895133",
+      "ironcalc": "0.33789513"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!2,9",
+      "formula": "=BESSELY(A9,0)",
+      "excel": "0.420426895",
+      "ironcalc": "0.420426896"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!2,10",
+      "formula": "=BESSELY(A10,0)",
+      "excel": "0.510375667",
+      "ironcalc": "0.510375673"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!2,11",
+      "formula": "=BESSELY(A11,0)",
+      "excel": "0.510414746",
+      "ironcalc": "0.510414749"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!2,12",
+      "formula": "=BESSELY(A12,0)",
+      "excel": "0.407911774",
+      "ironcalc": "0.407911769"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!2,13",
+      "formula": "=BESSELY(A13,0)",
+      "excel": "0.189021945",
+      "ironcalc": "0.189021944"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!3,3",
+      "formula": "=BESSELY(A3,1)",
+      "excel": "-3.323824986",
+      "ironcalc": "-3.323824988"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!3,4",
+      "formula": "=BESSELY(A4,1)",
+      "excel": "-1.780872043",
+      "ironcalc": "-1.780872044"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!3,5",
+      "formula": "=BESSELY(A5,1)",
+      "excel": "-0.978144176",
+      "ironcalc": "-0.978144177"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!3,12",
+      "formula": "=BESSELY(A12,1)",
+      "excel": "0.295940054",
+      "ironcalc": "0.295940055"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!3,13",
+      "formula": "=BESSELY(A13,1)",
+      "excel": "0.410188417",
+      "ironcalc": "0.410188418"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!3,15",
+      "formula": "=BESSELY(A15,1)",
+      "excel": "-0.138544831",
+      "ironcalc": "-0.138544832"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!5,3",
+      "formula": "=BESSELY(A3,7)",
+      "excel": "-2295654720.157330036",
+      "ironcalc": "-2295654722.061886311"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!5,4",
+      "formula": "=BESSELY(A4,7)",
+      "excel": "-18024776.349889357",
+      "ironcalc": "-18024776.366862386"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!5,5",
+      "formula": "=BESSELY(A5,7)",
+      "excel": "-143672.958155277",
+      "ironcalc": "-143672.957843904"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!5,6",
+      "formula": "=BESSELY(A6,7)",
+      "excel": "-30588.957191217",
+      "ironcalc": "-30588.957052124"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!5,7",
+      "formula": "=BESSELY(A7,7)",
+      "excel": "-8696.432602227",
+      "ironcalc": "-8696.432555439"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!5,8",
+      "formula": "=BESSELY(A8,7)",
+      "excel": "-3021.771959896",
+      "ironcalc": "-3021.771949872"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!5,9",
+      "formula": "=BESSELY(A9,7)",
+      "excel": "-1217.279848111",
+      "ironcalc": "-1217.279849907"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!5,10",
+      "formula": "=BESSELY(A10,7)",
+      "excel": "-271.548022479",
+      "ironcalc": "-271.548025368"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!5,11",
+      "formula": "=BESSELY(A11,7)",
+      "excel": "-81.824814545",
+      "ironcalc": "-81.824814999"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!5,12",
+      "formula": "=BESSELY(A12,7)",
+      "excel": "-24.487502169",
+      "ironcalc": "-24.487501999"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!5,13",
+      "formula": "=BESSELY(A13,7)",
+      "excel": "-7.848865603",
+      "ironcalc": "-7.84886562"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!6,5",
+      "formula": "=BESSELY(A5,10)",
+      "excel": "-1121353767.430906534",
+      "ironcalc": "-1121353765.000664711"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!6,6",
+      "formula": "=BESSELY(A6,10)",
+      "excel": "-121618014.831704289",
+      "ironcalc": "-121618014.278689176"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!6,7",
+      "formula": "=BESSELY(A7,10)",
+      "excel": "-19884569.931821812",
+      "ironcalc": "-19884569.824841812"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!6,8",
+      "formula": "=BESSELY(A8,10)",
+      "excel": "-4318759.203642794",
+      "ironcalc": "-4318759.189316145"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!6,9",
+      "formula": "=BESSELY(A9,10)",
+      "excel": "-1155408.64308365",
+      "ironcalc": "-1155408.644788374"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!6,10",
+      "formula": "=BESSELY(A10,10)",
+      "excel": "-129184.540833831",
+      "ironcalc": "-129184.542208039"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!6,11",
+      "formula": "=BESSELY(A11,10)",
+      "excel": "-21928.300351015",
+      "ironcalc": "-21928.300472653"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!6,12",
+      "formula": "=BESSELY(A12,10)",
+      "excel": "-3564.032241224",
+      "ironcalc": "-3564.032216595"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELY!6,13",
+      "formula": "=BESSELY(A13,10)",
+      "excel": "-607.274377014",
+      "ironcalc": "-607.274378341"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELJ!2,2",
+      "formula": "=BESSELJ(A2,0)",
+      "excel": "1.000000003",
+      "ironcalc": "1"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELJ!2,3",
+      "formula": "=BESSELJ(A3,0)",
+      "excel": "0.990024975",
+      "ironcalc": "0.990024972"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELJ!2,4",
+      "formula": "=BESSELJ(A4,0)",
+      "excel": "0.960398228",
+      "ironcalc": "0.960398227"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELJ!2,5",
+      "formula": "=BESSELJ(A5,0)",
+      "excel": "0.846287351",
+      "ironcalc": "0.846287353"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELJ!2,6",
+      "formula": "=BESSELJ(A6,0)",
+      "excel": "0.765197684",
+      "ironcalc": "0.765197687"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELJ!2,7",
+      "formula": "=BESSELJ(A7,0)",
+      "excel": "0.671132742",
+      "ironcalc": "0.671132744"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELJ!2,8",
+      "formula": "=BESSELJ(A8,0)",
+      "excel": "0.566855119",
+      "ironcalc": "0.56685512"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELJ!2,10",
+      "formula": "=BESSELJ(A10,0)",
+      "excel": "0.223890782",
+      "ironcalc": "0.223890779"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELJ!2,11",
+      "formula": "=BESSELJ(A11,0)",
+      "excel": "0.002507685",
+      "ironcalc": "0.002507683"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELJ!2,12",
+      "formula": "=BESSELJ(A12,0)",
+      "excel": "-0.224311548",
+      "ironcalc": "-0.224311546"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELJ!2,13",
+      "formula": "=BESSELJ(A13,0)",
+      "excel": "-0.380127741",
+      "ironcalc": "-0.38012774"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELJ!2,17",
+      "formula": "=BESSELJ(A17,0)",
+      "excel": "0.881200887",
+      "ironcalc": "0.881200889"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELJ!2,18",
+      "formula": "=BESSELJ(A18,0)",
+      "excel": "0.002507685",
+      "ironcalc": "0.002507683"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELJ!3,7",
+      "formula": "=BESSELJ(A7,1)",
+      "excel": "0.498289057",
+      "ironcalc": "0.498289058"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELJ!3,14",
+      "formula": "=BESSELJ(A14,1)",
+      "excel": "0.04347225",
+      "ironcalc": "0.043472746"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELJ!3,19",
+      "formula": "=BESSELJ(A19,1)",
+      "excel": "-0.04347225",
+      "ironcalc": "-0.043472746"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELJ!5,14",
+      "formula": "=BESSELJ(A14,7)",
+      "excel": "0.216710438",
+      "ironcalc": "0.216710918"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "BESSELJ!5,19",
+      "formula": "=BESSELJ(A19,7)",
+      "excel": "-0.216710438",
+      "ironcalc": "-0.216710918"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "All!4,2",
+      "formula": "=BESSELJ(A2,B2)",
+      "excel": "1.000000003",
+      "ironcalc": "1"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "All!4,15",
+      "formula": "=BESSELJ(A15,B15)",
+      "excel": "1.000000003",
+      "ironcalc": "1"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "All!6,15",
+      "formula": "=BESSELY(A15,B15)",
+      "excel": "-14.732516313",
+      "ironcalc": "-14.732516273"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "All!6,16",
+      "formula": "=BESSELY(A16,B16)",
+      "excel": "-6366197720",
+      "ironcalc": "-6366197723.675813675"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "All!6,20",
+      "formula": "=BESSELY(A20,B20)",
+      "excel": "-1.650682613",
+      "ironcalc": "-1.650682607"
+    },
+    {
+      "file": "ENGINEERING/BESSEL.xlsx",
+      "cell": "All!6,25",
+      "formula": "=BESSELY(A25,B25)",
+      "excel": "-422217415.934502423",
+      "ironcalc": "-422217415.437339187"
+    },
+    {
+      "file": "ENGINEERING/COMPLEXs.xlsx",
+      "cell": "Sheet1!14,15",
+      "formula": "=IMREAL(IMTAN(D15))",
+      "excel": "2.25274E-11",
+      "ironcalc": "2.25273E-11"
+    },
+    {
+      "file": "ENGINEERING/COMPLEXs.xlsx",
+      "cell": "Sheet1!14,23",
+      "formula": "=IMREAL(IMTAN(D23))",
+      "excel": "-2.08701E-40",
+      "ironcalc": "0"
+    },
+    {
+      "file": "ENGINEERING/COMPLEXs.xlsx",
+      "cell": "Sheet1!20,15",
+      "formula": "=IMREAL(IMCOT(D15))",
+      "excel": "2.25274E-11",
+      "ironcalc": "2.25273E-11"
+    },
+    {
+      "file": "ENGINEERING/COMPLEXs.xlsx",
+      "cell": "Sheet1!20,23",
+      "formula": "=IMREAL(IMCOT(D23))",
+      "excel": "-2.08701E-40",
+      "ironcalc": "0"
+    },
+    {
+      "file": "ENGINEERING/CONVERT.xlsx",
+      "cell": "Volume!3,29",
+      "formula": "=CONVERT(1,B29,$B$27)",
+      "excel": "4168181825.440579414",
+      "ironcalc": "4168181825.440579891"
+    },
+    {
+      "file": "ENGINEERING/CONVERT.xlsx",
+      "cell": "Volume!3,30",
+      "formula": "=CONVERT(1,B30,$B$27)",
+      "excel": "4168181825.440579414",
+      "ironcalc": "4168181825.440579891"
+    },
+    {
+      "file": "ENGINEERING/CONVERT.xlsx",
+      "cell": "Energy!3,8",
+      "formula": "=CONVERT(1,B8,$B$2)",
+      "excel": "2684519.537696173",
+      "ironcalc": "2684519.53769617"
+    },
+    {
+      "file": "ENGINEERING/CONVERT.xlsx",
+      "cell": "Energy!3,9",
+      "formula": "=CONVERT(1,B9,$B$2)",
+      "excel": "2684519.537696173",
+      "ironcalc": "2684519.53769617"
+    },
+    {
+      "file": "ENGINEERING/CONVERT.xlsx",
+      "cell": "Energy!7,8",
+      "formula": "=CONVERT($G$1,B8,$B$2)",
+      "excel": "13422597.688480865",
+      "ironcalc": "13422597.68848085"
+    },
+    {
+      "file": "ENGINEERING/CONVERT.xlsx",
+      "cell": "Energy!7,9",
+      "formula": "=CONVERT($G$1,B9,$B$2)",
+      "excel": "13422597.688480865",
+      "ironcalc": "13422597.68848085"
+    },
+    {
+      "file": "FINANCIAL/CUMPRINC_CUMIPMT.xlsx",
+      "cell": "Sheet1!8,26",
+      "formula": "=CUMPRINC(A26,B26,C26,D26,E26,F26)",
+      "excel": "-0.00 €",
+      "ironcalc": "0.00 €"
+    },
+    {
+      "file": "FINANCIAL/IRR.xlsx",
+      "cell": "General!13,2",
+      "formula": "=NPV(L2,A2:F2)",
+      "excel": "0.00 €",
+      "ironcalc": "-0.00 €"
+    },
+    {
+      "file": "FINANCIAL/IRR.xlsx",
+      "cell": "General!13,12",
+      "formula": "=NPV(L12,A12:F12)",
+      "excel": "0.00 €",
+      "ironcalc": "-0.00 €"
+    },
+    {
+      "file": "FINANCIAL/IRR.xlsx",
+      "cell": "General!13,13",
+      "formula": "=NPV(L13,A13:F13)",
+      "excel": "0.00 €",
+      "ironcalc": "-0.00 €"
+    },
+    {
+      "file": "FINANCIAL/IRR.xlsx",
+      "cell": "General!13,16",
+      "formula": "=NPV(L16,A16:F16)",
+      "excel": "-0.00 €",
+      "ironcalc": "0.00 €"
+    },
+    {
+      "file": "FINANCIAL/IRR.xlsx",
+      "cell": "General!13,17",
+      "formula": "=NPV(L17,A17:F17)",
+      "excel": "-0.00 €",
+      "ironcalc": "0.00 €"
+    },
+    {
+      "file": "FINANCIAL/IRR.xlsx",
+      "cell": "Three Parameters!5,3",
+      "formula": "=NPV(D3,A3:C3)",
+      "excel": "0.00 €",
+      "ironcalc": "-0.00 €"
+    },
+    {
+      "file": "FINANCIAL/IRR.xlsx",
+      "cell": "Three Parameters!5,4",
+      "formula": "=NPV(D4,A4:C4)",
+      "excel": "0.00 €",
+      "ironcalc": "-0.00 €"
+    },
+    {
+      "file": "FINANCIAL/XIRR.xlsx",
+      "cell": "Sheet1!18,2",
+      "formula": "=XIRR(A2:F2,H2:M2)",
+      "excel": "1.185916197",
+      "ironcalc": "1.185916208"
+    },
+    {
+      "file": "FINANCIAL/XIRR.xlsx",
+      "cell": "Sheet1!18,4",
+      "formula": "=XIRR(A4:F4,H4:M4)",
+      "excel": "-0.927199664",
+      "ironcalc": "-0.927199665"
+    },
+    {
+      "file": "FINANCIAL/XIRR.xlsx",
+      "cell": "Sheet1!18,5",
+      "formula": "=XIRR(A5:F5,H5:M5)",
+      "excel": "-0.486795696",
+      "ironcalc": "-0.48679569"
+    },
+    {
+      "file": "FINANCIAL/XIRR.xlsx",
+      "cell": "Sheet1!18,12",
+      "formula": "=XIRR(A12:F12,H12:M12)",
+      "excel": "3.131423545",
+      "ironcalc": "3.131423542"
+    },
+    {
+      "file": "FINANCIAL/XIRR.xlsx",
+      "cell": "Sheet1!18,13",
+      "formula": "=XIRR(A13:F13,H13:M13)",
+      "excel": "-0.997753355",
+      "ironcalc": "-0.99775336"
+    },
+    {
+      "file": "FINANCIAL/XIRR.xlsx",
+      "cell": "Sheet1!18,14",
+      "formula": "=XIRR(A14:F14,H14:M14)",
+      "excel": "-0.413523405",
+      "ironcalc": "-0.413523409"
+    },
+    {
+      "file": "FINANCIAL/XIRR.xlsx",
+      "cell": "Sheet1!18,15",
+      "formula": "=XIRR(A15:F15,H15:M15)",
+      "excel": "-0.560838277",
+      "ironcalc": "-0.560838281"
+    },
+    {
+      "file": "FINANCIAL/XIRR.xlsx",
+      "cell": "Sheet1!18,16",
+      "formula": "=XIRR(A16:F16,H16:M16)",
+      "excel": "-0.358963089",
+      "ironcalc": "-0.358963083"
+    },
+    {
+      "file": "FINANCIAL/XIRR.xlsx",
+      "cell": "Sheet1!18,17",
+      "formula": "=XIRR(A17:F17,H17:M17)",
+      "excel": "-0.912184366",
+      "ironcalc": "-0.91218437"
+    },
+    {
+      "file": "FINANCIAL/XIRR.xlsx",
+      "cell": "Sheet1!18,18",
+      "formula": "=XIRR(A18:F18,H18:M18)",
+      "excel": "-0.269300289",
+      "ironcalc": "-0.269300287"
+    },
+    {
+      "file": "FINANCIAL/XIRR.xlsx",
+      "cell": "Sheet1!18,19",
+      "formula": "=XIRR(A19:F19,H19:M19)",
+      "excel": "0.982532489",
+      "ironcalc": "0.982532491"
+    },
+    {
+      "file": "FINANCIAL/XIRR.xlsx",
+      "cell": "Sheet1!18,20",
+      "formula": "=XIRR(A20:F20,H20:M20)",
+      "excel": "-0.23713151",
+      "ironcalc": "-0.237131505"
+    },
+    {
+      "file": "FINANCIAL/XIRR.xlsx",
+      "cell": "Sheet1!18,21",
+      "formula": "=XIRR(A21:F21,H21:M21)",
+      "excel": "-0.23713151",
+      "ironcalc": "-0.237131505"
+    },
+    {
+      "file": "FINANCIAL/XNPV.xlsx",
+      "cell": "Sheet1!18,2",
+      "formula": "=XIRR(A2:F2,H2:M2)",
+      "excel": "1.185916197",
+      "ironcalc": "1.185916208"
+    },
+    {
+      "file": "FINANCIAL/XNPV.xlsx",
+      "cell": "Sheet1!18,4",
+      "formula": "=XIRR(A4:F4,H4:M4)",
+      "excel": "-0.927199664",
+      "ironcalc": "-0.927199665"
+    },
+    {
+      "file": "FINANCIAL/XNPV.xlsx",
+      "cell": "Sheet1!18,5",
+      "formula": "=XIRR(A5:F5,H5:M5)",
+      "excel": "-0.486795696",
+      "ironcalc": "-0.48679569"
+    },
+    {
+      "file": "FINANCIAL/XNPV.xlsx",
+      "cell": "Sheet1!18,12",
+      "formula": "=XIRR(A12:F12,H12:M12)",
+      "excel": "3.131423545",
+      "ironcalc": "3.131423542"
+    },
+    {
+      "file": "MATH_AND_TRIGONOMETRY/MOD_QUOTIENT.xlsx",
+      "cell": "DATEVALUE!3,25",
+      "formula": "=MOD(A25,B25)",
+      "excel": "1.00E-10",
+      "ironcalc": "0.00E+00"
+    },
+    {
+      "file": "MATH_AND_TRIGONOMETRY/TRIGONOMETRIC.xlsx",
+      "cell": "SIN_COS_TAN!2,47",
+      "formula": "=SIN(A47)",
+      "excel": "1.23E-16",
+      "ironcalc": "1.22E-16"
+    },
+    {
+      "file": "MATH_AND_TRIGONOMETRY/TRIGONOMETRIC.xlsx",
+      "cell": "SIN_COS_TAN!3,48",
+      "formula": "=COS(A48)",
+      "excel": "6.13E-17",
+      "ironcalc": "6.12E-17"
+    },
+    {
+      "file": "MATH_AND_TRIGONOMETRY/TRIGONOMETRIC.xlsx",
+      "cell": "SIN_COS_TAN!4,47",
+      "formula": "=TAN(A47)",
+      "excel": "-1.23E-16",
+      "ironcalc": "-1.22E-16"
+    },
+    {
+      "file": "STATISTICAL/BETADIST_BETAINV.xlsx",
+      "cell": "Sheet1!8,5",
+      "formula": "=BETA.INV(G5,B5,C5,E5,F5)",
+      "excel": "33587",
+      "ironcalc": "33586.999999994"
+    },
+    {
+      "file": "STATISTICAL/BETADIST_BETAINV.xlsx",
+      "cell": "Sheet1!8,16",
+      "formula": "=BETA.INV(G16,B16,C16,E16,F16)",
+      "excel": "-2.22045E-16",
+      "ironcalc": "-1.11022E-16"
+    },
+    {
+      "file": "STATISTICAL/BETA_GAMMA.xlsx",
+      "cell": "Sheet1!3,8",
+      "formula": "=GAMMALN(A8)",
+      "excel": "0",
+      "ironcalc": "-4.44089E-16"
+    },
+    {
+      "file": "STATISTICAL/BETA_GAMMA.xlsx",
+      "cell": "Sheet1!4,8",
+      "formula": "=GAMMALN.PRECISE(A8)",
+      "excel": "0",
+      "ironcalc": "-4.44089E-16"
+    },
+    {
+      "file": "STATISTICAL/BINOM.xlsx",
+      "cell": "BINOM.DIST.RANGE!5,41",
+      "formula": "=BINOM.DIST.RANGE(B41,C41,A41,D41)",
+      "excel": "0.500302372",
+      "ironcalc": "0.500302373"
+    },
+    {
+      "file": "STATISTICAL/BINOM.xlsx",
+      "cell": "BINOM.DIST.RANGE!5,42",
+      "formula": "=BINOM.DIST.RANGE(B42,C42,A42,D42)",
+      "excel": "0.500302372",
+      "ironcalc": "0.500302373"
+    },
+    {
+      "file": "STATISTICAL/BINOM.xlsx",
+      "cell": "BINOM.DIST.RANGE!5,46",
+      "formula": "=BINOM.DIST.RANGE(B46,@G:G,A46,D46)",
+      "excel": "0.612304688",
+      "ironcalc": "0.612304687"
+    },
+    {
+      "file": "STATISTICAL/CHISQ.xlsx",
+      "cell": "Sheet1!9,2",
+      "formula": "=CHISQ.INV(E2,B2)",
+      "excel": "12.3",
+      "ironcalc": "12.299999999"
+    },
+    {
+      "file": "STATISTICAL/CHISQ.xlsx",
+      "cell": "Sheet1!10,2",
+      "formula": "=CHISQ.INV.RT(G2,B2)",
+      "excel": "12.3",
+      "ironcalc": "12.299999999"
+    },
+    {
+      "file": "STATISTICAL/CONFIDENCE.xlsx",
+      "cell": "CONFIDENCE.NORM CONFIDENCE.T!4,17",
+      "formula": "=CONFIDENCE.NORM(A17,B17,C17)",
+      "excel": "2771807648.699355125",
+      "ironcalc": "2771807648.699355602"
+    },
+    {
+      "file": "STATISTICAL/CONFIDENCE.xlsx",
+      "cell": "CONFIDENCE.NORM CONFIDENCE.T!5,17",
+      "formula": "=CONFIDENCE.T(A17,B17,C17)",
+      "excel": "2841968554.957297802",
+      "ironcalc": "2841968554.95664835"
+    },
+    {
+      "file": "STATISTICAL/CONFIDENCE.xlsx",
+      "cell": "CONFIDENCE.NORM CONFIDENCE.T!5,48",
+      "formula": "=CONFIDENCE.T(A48,B48,C48)",
+      "excel": "13079.59188048",
+      "ironcalc": "13079.591880477"
+    },
+    {
+      "file": "STATISTICAL/EXPONDIST.xlsx",
+      "cell": "EXPON.DIST!4,16",
+      "formula": "=EXPON.DIST(A16,B16,C16)",
+      "excel": "10E-11",
+      "ironcalc": "1E-10"
+    },
+    {
+      "file": "STATISTICAL/GAMMA.xlsx",
+      "cell": "GAMMA!2,16",
+      "formula": "=GAMMA(A16)",
+      "excel": "9999999999.422786713",
+      "ironcalc": "9999999999.422784805"
+    },
+    {
+      "file": "STATISTICAL/GAMMA.xlsx",
+      "cell": "GAMMA.DIST GAMMA.INV!6,22",
+      "formula": "=GAMMA.INV(E22,B22,C22)",
+      "excel": "10",
+      "ironcalc": "9.999999999"
+    },
+    {
+      "file": "STATISTICAL/GAMMA.xlsx",
+      "cell": "GAMMA.DIST GAMMA.INV!6,38",
+      "formula": "=GAMMA.INV(E38,B38,C38)",
+      "excel": "1",
+      "ironcalc": "1.000000001"
+    },
+    {
+      "file": "STATISTICAL/GAMMA.xlsx",
+      "cell": "GAMMA.DIST GAMMA.INV!6,74",
+      "formula": "=GAMMA.INV(A74,B74,C74)",
+      "excel": "61.914226716",
+      "ironcalc": "61.914226715"
+    },
+    {
+      "file": "STATISTICAL/GAMMALN_GAMMALNPRECISE.xlsx",
+      "cell": "GAMMALN GAMMALN.PRECISE!2,3",
+      "formula": "=GAMMALN(A3)",
+      "excel": "0",
+      "ironcalc": "-4.44089E-16"
+    },
+    {
+      "file": "STATISTICAL/GAMMALN_GAMMALNPRECISE.xlsx",
+      "cell": "GAMMALN GAMMALN.PRECISE!2,37",
+      "formula": "=GAMMALN(A37)",
+      "excel": "0",
+      "ironcalc": "-4.44089E-16"
+    },
+    {
+      "file": "STATISTICAL/GAMMALN_GAMMALNPRECISE.xlsx",
+      "cell": "GAMMALN GAMMALN.PRECISE!3,3",
+      "formula": "=GAMMALN.PRECISE(A3)",
+      "excel": "0",
+      "ironcalc": "-4.44089E-16"
+    },
+    {
+      "file": "STATISTICAL/GAMMALN_GAMMALNPRECISE.xlsx",
+      "cell": "GAMMALN GAMMALN.PRECISE!3,37",
+      "formula": "=GAMMALN.PRECISE(A37)",
+      "excel": "0",
+      "ironcalc": "-4.44089E-16"
+    },
+    {
+      "file": "STATISTICAL/NORM_DIST.xlsx",
+      "cell": "NORM.DIST NORM.INV!6,16",
+      "formula": "=NORM.INV(E16,B16,C16)",
+      "excel": "-2.98241E-11",
+      "ironcalc": "-2.9825E-11"
+    },
+    {
+      "file": "STATISTICAL/NORM_DIST.xlsx",
+      "cell": "NORM.DIST NORM.INV!6,58",
+      "formula": "=NORM.INV(E58,B58,C58)",
+      "excel": "0",
+      "ironcalc": "5.18696E-13"
+    },
+    {
+      "file": "STATISTICAL/POISSON.xlsx",
+      "cell": "POISSON.DIST!4,31",
+      "formula": "=POISSON.DIST(A31,B31,C31)",
+      "excel": "0.500265961",
+      "ironcalc": "0.500265962"
+    },
+    {
+      "file": "STATISTICAL/T_DIST.xlsx",
+      "cell": "T.DIST T.INV T.DIST.RT!5,19",
+      "formula": "=T.INV(D19,B19)",
+      "excel": "-1000000",
+      "ironcalc": "-999999.99994691"
+    },
+    {
+      "file": "STATISTICAL/T_DIST.xlsx",
+      "cell": "T.DIST T.INV T.DIST.RT!6,18",
+      "formula": "=T.DIST.RT(A18,B18)",
+      "excel": "1.23047E-56",
+      "ironcalc": "0"
+    },
+    {
+      "file": "STATISTICAL/T_DIST.xlsx",
+      "cell": "T.DIST.2T T.INV.2T!4,60",
+      "formula": "=T.INV.2T(A60,B60)",
+      "excel": "13.43941176",
+      "ironcalc": "13.439411759"
+    },
+    {
+      "file": "STATISTICAL/T_DIST.xlsx",
+      "cell": "T.DIST.2T T.INV.2T!4,62",
+      "formula": "=T.INV.2T(A62,B62)",
+      "excel": "0.000000128",
+      "ironcalc": "0.000000125"
+    },
+    {
+      "file": "TEXT/T_VALUE_VALUETOTEXT.xlsx",
+      "cell": "Sheet1!3,15",
+      "formula": "=VALUE(A15)",
+      "excel": "44987",
+      "ironcalc": "44960"
+    },
+    {
+      "file": "TEXT/T_VALUE_VALUETOTEXT.xlsx",
+      "cell": "Sheet1!9,5",
+      "formula": "=VALUE(H5)",
+      "excel": "36504",
+      "ironcalc": "36445"
+    },
+    {
+      "file": "TEXT/T_VALUE_VALUETOTEXT.xlsx",
+      "cell": "Sheet1!9,7",
+      "formula": "=VALUE(H7)",
+      "excel": "46055",
+      "ironcalc": "#VALUE!"
+    }
+  ],
+  "rtFail": []
+}

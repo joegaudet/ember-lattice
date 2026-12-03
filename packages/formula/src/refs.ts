@@ -1,0 +1,254 @@
+// The stored form of a formula: refs by row and column ID, so they stay valid when rows and
+// columns move. See docs/adr/0015-sheet-model.md.
+//
+//   {{c7,r42}}             one cell (A1: a relative cell)
+//   {{$c7,$r42}}           one cell with both `$` flags
+//   {{s2!c1,r1:c3,r9}}     a range on the sheet with ID `s2`
+//   {{c1,:c3,}}            whole columns (A1: `A:C`)
+//   {{,r1:,r3}}            whole rows (A1: `1:3`)
+//
+// `{{` cannot occur in an Excel formula outside a string, so the form is unambiguous.
+import { printA1 } from './a1'
+import type { A1Part, A1Ref } from './a1'
+import { scanFormula, scanWith } from './scan'
+
+export interface IdPart {
+  row?: string
+  col?: string
+  rowAbs: boolean
+  colAbs: boolean
+}
+
+export interface IdRef {
+  sheet?: string
+  start: IdPart
+  end?: IdPart
+}
+
+/** The order of the rows or the columns of one sheet. */
+export interface Axis {
+  id(index: number): string | undefined
+  /** The index of an ID, or -1 when the ID is not on the axis (for example, deleted). */
+  index(id: string): number
+}
+
+export interface RefContext {
+  sheetId(name: string): string | undefined
+  sheetName(id: string): string | undefined
+  rows(sheetId: string): Axis | undefined
+  cols(sheetId: string): Axis | undefined
+}
+
+export interface SheetAxes {
+  id: string
+  name: string
+  rows: readonly string[]
+  cols: readonly string[]
+}
+
+export function createAxis(ids: readonly string[]): Axis {
+  let map: Map<string, number> | undefined
+  return {
+    id: index => ids[index],
+    index: id => (map ??= new Map(ids.map((v, i) => [v, i]))).get(id) ?? -1,
+  }
+}
+
+/** A `RefContext` on a snapshot of the sheet axes. Make a new one after the axes change. */
+export function createRefContext(doc: { sheets: readonly SheetAxes[] }): RefContext {
+  const byId = new Map(doc.sheets.map(s => [s.id, s]))
+  const byName = new Map(doc.sheets.map(s => [s.name.toUpperCase(), s.id]))
+  const axes = new Map<string, { rows: Axis; cols: Axis }>()
+  const get = (id: string) => {
+    const sheet = byId.get(id)
+    if (!sheet) return undefined
+    let a = axes.get(id)
+    if (!a) axes.set(id, (a = { rows: createAxis(sheet.rows), cols: createAxis(sheet.cols) }))
+    return a
+  }
+  return {
+    sheetId: name => byName.get(name.toUpperCase()),
+    sheetName: id => byId.get(id)?.name,
+    rows: id => get(id)?.rows,
+    cols: id => get(id)?.cols,
+  }
+}
+
+const ID = /^[\w.-]+$/
+const ID_SRC = String.raw`(\$?)([\w.-]*),(\$?)([\w.-]*)`
+const STORED = new RegExp(String.raw`\{\{(?:([\w.-]+)!)?${ID_SRC}(?::${ID_SRC})?\}\}`, 'y')
+
+function idPart(colAbs: string, col: string, rowAbs: string, row: string): IdPart {
+  const part: IdPart = { rowAbs: rowAbs === '$', colAbs: colAbs === '$' }
+  if (row) part.row = row
+  if (col) part.col = col
+  return part
+}
+
+function readStored(m: RegExpExecArray): IdRef {
+  const g = m.slice(1).map(v => v ?? '')
+  const ref: IdRef = { start: idPart(g[1]!, g[2]!, g[3]!, g[4]!) }
+  if (g[0]) ref.sheet = g[0]
+  if (m[6] !== undefined) ref.end = idPart(g[5]!, g[6]!, g[7]!, g[8]!)
+  return ref
+}
+
+function checkId(id: string): string {
+  if (!ID.test(id)) throw new Error(`Lattice: the ID "${id}" must match ${ID}`)
+  return id
+}
+
+export function printStored(ref: IdRef): string {
+  const part = (p: IdPart) =>
+    (p.col === undefined ? '' : (p.colAbs ? '$' : '') + checkId(p.col)) +
+    ',' +
+    (p.row === undefined ? '' : (p.rowAbs ? '$' : '') + checkId(p.row))
+  const sheet = ref.sheet === undefined ? '' : `${checkId(ref.sheet)}!`
+  return `{{${sheet}${part(ref.start)}${ref.end ? `:${part(ref.end)}` : ''}}}`
+}
+
+/** Splits a stored formula into text and ID-ref tokens. */
+export function scanStored(stored: string) {
+  return scanWith(stored, STORED, readStored)
+}
+
+/** The ID refs in a stored formula, in order. */
+export function storedRefs(stored: string): IdRef[] {
+  return scanStored(stored).flatMap(t => (t.kind === 'ref' ? [t.ref] : []))
+}
+
+const REF_ERROR = '#REF!'
+
+function toIdPart(part: A1Part, rows: Axis, cols: Axis): IdPart | undefined {
+  const out: IdPart = { rowAbs: part.rowAbs, colAbs: part.colAbs }
+  if (part.row !== undefined) {
+    const id = rows.id(part.row)
+    if (id === undefined) return undefined
+    out.row = id
+  }
+  if (part.col !== undefined) {
+    const id = cols.id(part.col)
+    if (id === undefined) return undefined
+    out.col = id
+  }
+  return out
+}
+
+/** Converts the A1 refs of a formula on sheet `sheetId` to the stored ID form. */
+export function toStored(formula: string, sheetId: string, ctx: RefContext): string {
+  return scanFormula(formula)
+    .map(token => {
+      if (token.kind === 'text') return token.text
+      const ref = token.ref
+      const sid = ref.sheet === undefined ? sheetId : ctx.sheetId(ref.sheet)
+      const rows = sid === undefined ? undefined : ctx.rows(sid)
+      const cols = sid === undefined ? undefined : ctx.cols(sid)
+      if (!rows || !cols || sid === undefined) return REF_ERROR
+      const start = toIdPart(ref.start, rows, cols)
+      const end = ref.end && toIdPart(ref.end, rows, cols)
+      if (!start || (ref.end && !end)) return REF_ERROR
+      const out: IdRef = { start }
+      if (ref.sheet !== undefined) out.sheet = sid
+      if (end) out.end = end
+      return printStored(out)
+    })
+    .join('')
+}
+
+function toA1Part(part: IdPart, rows: Axis, cols: Axis): A1Part | undefined {
+  const out: A1Part = { rowAbs: part.rowAbs, colAbs: part.colAbs }
+  if (part.row !== undefined) {
+    const i = rows.index(part.row)
+    if (i < 0) return undefined
+    out.row = i
+  }
+  if (part.col !== undefined) {
+    const i = cols.index(part.col)
+    if (i < 0) return undefined
+    out.col = i
+  }
+  return out
+}
+
+/** Resolves a stored ref to A1 indices, or undefined when a row, column or sheet is gone. */
+export function resolveRef(ref: IdRef, sheetId: string, ctx: RefContext): A1Ref | undefined {
+  const sid = ref.sheet ?? sheetId
+  const rows = ctx.rows(sid)
+  const cols = ctx.cols(sid)
+  const name = ctx.sheetName(sid)
+  if (!rows || !cols || name === undefined) return undefined
+  const start = toA1Part(ref.start, rows, cols)
+  const end = ref.end && toA1Part(ref.end, rows, cols)
+  if (!start || (ref.end && !end)) return undefined
+  const out: A1Ref = { start }
+  if (ref.sheet !== undefined) out.sheet = name
+  if (end) out.end = end
+  return out
+}
+
+/** Converts a stored formula on sheet `sheetId` to A1 text. A lost ref prints as `#REF!`. */
+export function toA1(stored: string, sheetId: string, ctx: RefContext): string {
+  return scanStored(stored)
+    .map(token => {
+      if (token.kind === 'text') return token.text
+      const ref = resolveRef(token.ref, sheetId, ctx)
+      return ref ? printA1(ref) : REF_ERROR
+    })
+    .join('')
+}
+
+export interface Deletion {
+  sheet: string
+  rows?: readonly string[]
+  cols?: readonly string[]
+}
+
+/**
+ * Moves each range end that a delete removes to the nearest row or column that stays in the
+ * range, as Excel does. Call it with the context from before the delete. A single-cell ref
+ * and a range that loses all its rows stay as they are, and print as `#REF!` after the delete.
+ */
+export function shrinkDeleted(
+  stored: string,
+  sheetId: string,
+  ctx: RefContext,
+  deletion: Deletion,
+): string {
+  return scanStored(stored)
+    .map(token => {
+      if (token.kind === 'text') return token.text
+      const ref = token.ref
+      if ((ref.sheet ?? sheetId) !== deletion.sheet || !ref.end) return token.text
+      const out: IdRef = { ...ref, start: { ...ref.start }, end: { ...ref.end } }
+      for (const [key, ids] of [
+        ['row', deletion.rows],
+        ['col', deletion.cols],
+      ] as const) {
+        if (!ids?.length) continue
+        const gone = new Set(ids)
+        const axis = key === 'row' ? ctx.rows(deletion.sheet) : ctx.cols(deletion.sheet)
+        const a = out.start[key]
+        const b = out.end![key]
+        if (!axis || a === undefined || b === undefined) continue
+        const from = axis.index(a)
+        const to = axis.index(b)
+        const pick = (i: number, step: number) => {
+          for (; step > 0 ? i <= to : i >= from; i += step) {
+            const id = axis.id(i)
+            if (id !== undefined && !gone.has(id)) return id
+          }
+          return undefined
+        }
+        if (gone.has(a)) {
+          const id = pick(from, 1)
+          if (id !== undefined) out.start[key] = id
+        }
+        if (gone.has(b)) {
+          const id = pick(to, -1)
+          if (id !== undefined) out.end![key] = id
+        }
+      }
+      return printStored(out)
+    })
+    .join('')
+}

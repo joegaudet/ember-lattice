@@ -1,0 +1,38 @@
+# Lattice
+
+> One grid for every collection, for Ember 6.12 and later. Lists, feeds, tables, boards and
+> spreadsheets come from one engine. The engine is a port of TanStack Table and TanStack
+> Virtual to Ember-native code, with the AG Grid feature set under the MIT license.
+
+Install `@ember-lattice/core`, `@ember-lattice/ember` and `@ember-lattice/theme`, and
+`@ember-joinery/ember` for the tokens. Add more packages when you need them:
+`@ember-lattice/data` (server row models), `@ember-lattice/ui` (filters, menus, side bar),
+`@ember-lattice/editing`, `@ember-lattice/state`, `@ember-lattice/export`,
+`@ember-lattice/charts`, `@ember-lattice/sheet`, `@ember-lattice/collab` and
+`@ember-lattice/protocol`. The servers are `@ember-lattice/server` (Node), the gem
+`lattice-grid` (Rails) and the PyPI package `lattice-grid` (Python).
+
+Guide: https://joegaudet.com/ember-lattice/guide/
+API reference: https://joegaudet.com/ember-lattice/guide/reference/index.md
+Parity matrix: https://joegaudet.com/ember-lattice/guide/migrate/parity-matrix.md
+Stories: https://joegaudet.com/ember-lattice/stories/
+Source: https://github.com/joegaudet/ember-lattice
+
+## Rules for writing code with Lattice
+
+1. Make the table with `constructTable` from `@ember-lattice/core`. Give it the
+   `emberReactivityBindings()` feature as `coreReactivityFeature`, so that Ember tracks the
+   table state.
+2. Give the table only the features that you use. A surface does not show a feature that
+   its table does not have.
+3. Give each surface a parent with a height, and a `@label`. The label is the accessible
+   name. A surface with no height cannot virtualize its rows.
+4. Use the TanStack words: column defs (`id`, `accessorKey`, `header`), features, row models
+   and state. Do not import a `@tanstack/*` package.
+5. Use plain cells with `format` where you can. Mark a component cell with no state as
+   `cellKind: 'cheap'`. Above about one million rows, use a server row model.
+6. Load the Joinery tokens and a Joinery theme before `@ember-lattice/theme/lattice.css`.
+   Load `joinery.css` only if the app uses the Joinery components: it makes the grid layout
+   slower.
+7. On a server, allow-list every column, aggregate function and op. Never put a client string
+   into SQL.

@@ -1,0 +1,33 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+.idea/
+coverage/
+declarations/
+tmp/
+testem.log
+.eslintcache
+bench/results/
+.upstream/
+
+# Copied into each package by its prepack (scripts/legal-files.mjs).
+packages/*/LICENSE.md
+packages/*/NOTICE
+
+# Built by the guide and demo builds.
+docs/site/guide/
+docs/site/demo/
+docs/site/404.html
+# The stories page (Jig), built by `pnpm stories:build`.
+test-app/dist-jig/
+
+# The IronCalc WASI module (ADR 0020) is not in git. CI builds it; the gem and the wheel builds
+# copy it into the package.
+wasm/**/target/
+wasm/**/*.wasm
+ruby/lattice-grid/wasm/*.wasm
+python/lattice-grid/src/lattice_grid/collab/ironcalc.wasm
+# Built by `pnpm site:build`: the Jig stories and the Joinery tokens of the landing page.
+docs/site/stories/
+docs/site/joinery/

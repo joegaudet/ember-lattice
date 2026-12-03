@@ -1,0 +1,17 @@
+{
+  "order": [
+    "core",
+    "virtual",
+    "ember",
+    "data",
+    "data-fetch",
+    "protocol",
+    "state",
+    "editing",
+    "ui",
+    "export",
+    "charts",
+    "marquetry",
+    "test-support"
+  ]
+}

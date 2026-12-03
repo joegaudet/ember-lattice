@@ -1,0 +1,11 @@
+{
+  "order": [
+    "columns",
+    "rows",
+    "state-and-views",
+    "editing",
+    "grid-ui",
+    "export-and-charts",
+    "locale"
+  ]
+}

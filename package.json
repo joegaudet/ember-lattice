@@ -1,0 +1,62 @@
+{
+  "name": "ember-lattice-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "license": "MIT",
+  "scripts": {
+    "build": "pnpm -r --filter './packages/*' run build",
+    "typecheck": "tsc --build && tsc -p tsconfig.tools.json && pnpm --filter @ember-lattice/core --filter @ember-lattice/virtual --filter @ember-lattice/ember --filter @ember-lattice/test-support --filter @ember-lattice/data --filter @ember-lattice/state --filter @ember-lattice/data-warp-drive --filter @ember-lattice/editing --filter @ember-lattice/ui --filter @ember-lattice/charts --filter @ember-lattice/sheet --filter @ember-lattice/collab --filter @ember-lattice/marquetry --filter test-app run typecheck && pnpm --filter @ember-lattice/core --filter @ember-lattice/virtual exec ember-tsc -p tests/tsconfig.typecheck.json",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run && node --test scripts/*.test.mjs packages/cli/tests/*.test.mjs packages/theme/tests-browser/*.test.mjs",
+    "test:ember": "pnpm --filter test-app test",
+    "clean": "rm -rf packages/*/dist packages/*/declarations packages/*/*.tsbuildinfo test-app/dist test-app/tmp",
+    "changeset": "changeset",
+    "upstream:diff": "node scripts/upstream-diff.mjs",
+    "release": "pnpm build && node scripts/publish.mjs",
+    "bench": "node bench/run.mjs",
+    "test:bench": "node --test bench/*.test.mjs",
+    "test:guide": "pnpm --filter docs-app test",
+    "guide:build": "pnpm --filter docs-app build",
+    "stories:build": "pnpm --filter test-app build:jig",
+    "site:css": "node scripts/site-css.mjs",
+    "site:build": "pnpm site:css && pnpm stories:build && rm -rf docs/site/stories && cp -R test-app/dist-jig docs/site/stories",
+    "site:check": "node scripts/site-links.mjs",
+    "site:serve": "node scripts/site-links.mjs --serve"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.16",
+    "@babel/plugin-transform-typescript": "^7.29.16",
+    "@changesets/cli": "^3.0.3",
+    "@embroider/macros": "^1.21.4",
+    "@eslint/js": "^10.0.1",
+    "@faker-js/faker": "^10.6.0",
+    "@rollup/plugin-babel": "^7.2.0",
+    "@sindresorhus/is": "^8.1.0",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@types/node": "^26.6.3",
+    "decorator-transforms": "^2.4.0",
+    "eslint": "^10.12.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-ember": "^13.6.1",
+    "fast-check": "^4.11.0",
+    "globals": "^16.4.0",
+    "jsdom": "^31.0.1",
+    "playwright": "1.65.1",
+    "prettier": "^3.9.10",
+    "prettier-plugin-ember-template-tag": "^2.1.8",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.71.2",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.4"
+  },
+  "volta": {
+    "node": "24.11.1"
+  }
+}

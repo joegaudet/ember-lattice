@@ -1,0 +1,63 @@
+[project]
+name = "lattice-grid"
+version = "0.0.0"
+description = "The Lattice grid wire protocol for Python servers: a parser, a SQLAlchemy query layer and the collab op log server."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Joe Gaudet", email = "joe@joegaudet.com" }]
+requires-python = ">=3.11"
+dependencies = []
+classifiers = ["Typing :: Typed"]
+
+[project.optional-dependencies]
+sqlalchemy = ["sqlalchemy>=2.0"]
+# There is no QuerySet adapter yet. Django apps use the SQLAlchemy path (see the README).
+django = ["sqlalchemy>=2.0"]
+postgres = ["sqlalchemy>=2.0", "psycopg[binary]>=3.1"]
+# The collab server runs the IronCalc WASI module (ADR 0007, ADR 0020). The wheel has the .wasm.
+collab = ["wasmtime>=51"]
+
+[project.urls]
+Homepage = "https://joegaudet.com/ember-lattice/"
+Source = "https://github.com/joegaudet/ember-lattice/tree/main/python/lattice-grid"
+Issues = "https://github.com/joegaudet/ember-lattice/issues"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+# The IronCalc module is not in git (ADR 0020): CI builds it, and the release build copies it to
+# this path. `artifacts` puts the ignored file in the package; hatch_build.py stops a build without it.
+[tool.hatch.build.targets.wheel]
+artifacts = ["src/lattice_grid/collab/ironcalc.wasm"]
+
+[tool.hatch.build.targets.sdist]
+artifacts = ["src/lattice_grid/collab/ironcalc.wasm"]
+
+[tool.hatch.build.hooks.custom]
+
+[dependency-groups]
+dev = [
+  "hypothesis>=6.100",
+  "mypy>=1.15",
+  "psycopg[binary]>=3.1",
+  "pytest>=8.3",
+  "ruff>=0.11",
+  "sqlalchemy>=2.0",
+  "wasmtime>=51",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

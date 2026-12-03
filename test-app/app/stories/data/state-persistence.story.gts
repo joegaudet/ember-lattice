@@ -1,0 +1,124 @@
+// State persistence (@ember-lattice/state): the grid saves its state (the sort, the column
+// widths and more) to a store. "Open a new grid" makes a new table on the same store, and the
+// new grid restores the saved state. The store here keeps the state in memory; an app uses
+// `urlStore` or `localStore`.
+import Component from '@glimmer/component'
+import { tracked } from '@glimmer/tracking'
+import type Owner from '@ember/owner'
+import { on } from '@ember/modifier'
+import { LatticeGrid } from '@ember-lattice/ember'
+import { persistGridState } from '@ember-lattice/state'
+import type { GridState, StateStore } from '@ember-lattice/state'
+import { Badge, Button } from '@ember-joinery/ember'
+import { createStoryProps } from '@jig-ts/ember'
+import type { PlayContext } from '@jig-ts/ember'
+import { click, query, until } from '../play.ts'
+import Surface from '../surface.gts'
+import { makeTable } from 'test-app/grid/fixtures'
+
+const KEY = 'orders'
+const one = <T,>(value: T) => [value]
+
+class View {
+  table = makeTable({ rowCount: 50, colCount: 4 })
+  persist: ReturnType<typeof persistGridState>
+  n: number
+
+  constructor(store: StateStore, n: number) {
+    this.n = n
+    this.persist = persistGridState(this.table, { key: KEY, stores: [store], wait: 0 })
+  }
+}
+
+class PersistedGrid extends Component<{ Args: { label: string } }> {
+  @tracked saved: GridState | undefined
+  @tracked view: View
+  store: StateStore = {
+    load: () => this.saved,
+    save: (_key, state) => void (this.saved = state),
+  }
+
+  constructor(owner: Owner, args: { label: string }) {
+    super(owner, args)
+    this.view = new View(this.store, 1)
+  }
+
+  get summary() {
+    const sorting = this.saved?.sorting?.[0]
+    const sizing = Object.entries(this.saved?.columnSizing ?? {})
+    const parts = [
+      sorting ? `sort ${sorting.id} ${sorting.desc ? 'desc' : 'asc'}` : 'no sort',
+      ...sizing.map(([id, size]) => `${id} ${size} px`),
+    ]
+    return parts.join(', ')
+  }
+
+  openNew = () => {
+    this.view.persist.stop()
+    this.view = new View(this.store, this.view.n + 1)
+  }
+
+  willDestroy() {
+    super.willDestroy()
+    this.view.persist.stop()
+  }
+
+  <template>
+    <Surface
+      @title="State persistence"
+      @caption="Sort a column or change its width. The grid saves its state, and a new grid restores it."
+    >
+      <:toolbar>
+        <Button @variant="outline" @size="sm" data-new-grid {{on "click" this.openNew}}>
+          Open a new grid
+        </Button>
+        <Badge @variant="secondary" data-saved>Saved: {{this.summary}}</Badge>
+        <Badge @variant="outline" data-generation>Grid {{this.view.n}}</Badge>
+      </:toolbar>
+      <:default>
+        {{! A new view object makes a new grid element. }}
+        {{#each (one this.view) as |view|}}
+          <div style="block-size: 360px">
+            <LatticeGrid @table={{view.table}} @label={{@label}} @rowHeight={{32}} />
+          </div>
+        {{/each}}
+      </:default>
+    </Surface>
+  </template>
+}
+
+export const story = {
+  name: 'Lattice/Data/State persistence',
+  props: createStoryProps({
+    label: { type: 'string', label: 'Label', defaultValue: 'Orders' },
+  }),
+  play: async ({ element, step }: PlayContext) => {
+    const sortOf = () =>
+      element.querySelector('.lt-header-cell[data-column-id="c1"]')?.getAttribute('aria-sort') ??
+      'none'
+    let sorted = 'none'
+    await step(
+      'a click on the Column 1 header sorts it, and the store saves the sort',
+      async () => {
+        await click(query(element, '.lt-header-cell[data-column-id="c1"]'))
+        await until(() => sortOf() !== 'none', 'the sort')
+        sorted = sortOf()
+        await until(
+          () => query(element, '[data-saved]').textContent?.includes('sort c1') === true,
+          'the saved sort',
+        )
+      },
+    )
+    await step('a new grid on the same store restores the sort', async () => {
+      const old = query(element, '.lt-grid')
+      await click(query(element, '[data-new-grid]'))
+      await until(() => element.querySelector('.lt-grid') !== old, 'a new grid element')
+      await until(() => sortOf() === sorted, `the sort ${sorted}`)
+      if (query(element, '[data-generation]').textContent?.trim() !== 'Grid 2') {
+        throw new Error('no second grid')
+      }
+    })
+  },
+}
+
+export const template = <template><PersistedGrid @label={{story.props.label}} /></template>

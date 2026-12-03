@@ -1,0 +1,137 @@
+// @ember-lattice/state with a real table, the real URL and localStorage, and the Grid.
+import { module, test } from 'qunit'
+import { setupRenderingTest, setupTest } from 'ember-qunit'
+import { click, render, settled } from '@ember/test-helpers'
+import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+import { LatticeGrid } from '@ember-lattice/ember'
+import {
+  applyGridState,
+  decodeState,
+  encodeState,
+  gridState,
+  localStore,
+  persistGridState,
+  urlStore,
+} from '@ember-lattice/state'
+import type { StateStore } from '@ember-lattice/state'
+import { makeTable } from 'test-app/grid/fixtures'
+import { everyKey, makeFullTable } from 'test-app/state/fixtures'
+
+const KEY = 'orders'
+const quiet = { warn: () => {} }
+const param = () => new URL(location.href).searchParams.get(KEY)
+
+// QUnit and testem keep their own state in the runner URL, so each test puts it back.
+function keepUrl(hooks: NestedHooks) {
+  let href = ''
+  hooks.beforeEach(() => void (href = location.href))
+  hooks.afterEach(() => history.replaceState(history.state, '', href))
+}
+
+module('State | persist', function (hooks) {
+  setupTest(hooks)
+  keepUrl(hooks)
+
+  test('a reload restores every state key from the URL', async function (assert) {
+    const before = makeFullTable()
+    const first = persistGridState(before, { key: KEY, stores: [urlStore(quiet)], ...quiet })
+    applyGridState(before, everyKey)
+    await first.flush()
+    first.stop()
+    assert.ok(param(), 'the URL has the state param')
+    assert.deepEqual(decodeState(param()!), everyKey, 'the param holds only the changed keys')
+
+    const after = makeFullTable()
+    const second = persistGridState(after, { key: KEY, stores: [urlStore(quiet)], ...quiet })
+    assert.deepEqual(gridState(after), gridState(before), 'each key is back')
+    second.stop()
+  })
+
+  test('a reload restores every state key from localStorage', async function (assert) {
+    const store = localStore({ prefix: 'lattice-test:', ...quiet })
+    try {
+      const before = makeFullTable()
+      const first = persistGridState(before, { key: KEY, stores: [store], ...quiet })
+      applyGridState(before, everyKey)
+      await first.flush()
+      first.stop()
+      const after = makeFullTable()
+      persistGridState(after, { key: KEY, stores: [store], ...quiet }).stop()
+      assert.deepEqual(gridState(after), gridState(before))
+    } finally {
+      localStorage.removeItem(`lattice-test:${KEY}`)
+    }
+  })
+
+  test('the URL wins over localStorage', async function (assert) {
+    const local = localStore({ prefix: 'lattice-test:', ...quiet })
+    local.save(KEY, { v: 1, grouping: ['a'] })
+    history.replaceState(history.state, '', `?${KEY}=${encodeState({ v: 1, grouping: ['b'] })}`)
+    try {
+      const table = makeFullTable()
+      persistGridState(table, { key: KEY, stores: [urlStore(quiet), local], ...quiet }).stop()
+      assert.deepEqual(table.atoms.grouping.get(), ['b'])
+    } finally {
+      localStorage.removeItem(`lattice-test:${KEY}`)
+    }
+  })
+})
+
+module('State | persist with the Grid', function (hooks) {
+  setupRenderingTest(hooks)
+  keepUrl(hooks)
+
+  test('a sort from the URL renders, and a header click saves to the URL, with no write during render', async function (assert) {
+    history.replaceState(
+      history.state,
+      '',
+      `?${KEY}=${encodeState({ v: 1, sorting: [{ id: 'c0', desc: false }] })}`,
+    )
+    const table = makeTable({ rowCount: 20, colCount: 3 })
+    const persist = persistGridState(table, {
+      key: KEY,
+      stores: [urlStore(quiet)],
+      wait: 0,
+      ...quiet,
+    })
+    const errors: string[] = []
+    const onError = (event: ErrorEvent) => errors.push(event.message)
+    window.addEventListener('error', onError)
+    try {
+      await render(
+        <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      )
+      assert.dom('.lt-header-cell[data-column-id="c0"]').hasAria('sort', 'ascending')
+
+      await click('.lt-header-cell[data-column-id="c1"]')
+      await persist.flush()
+      assert.deepEqual(decodeState(param()!)?.sorting, gridState(table).sorting)
+      assert.strictEqual(gridState(table).sorting?.[0]?.id, 'c1', 'the URL follows the click')
+    } finally {
+      window.removeEventListener('error', onError)
+      persist.stop()
+    }
+    assert.false(
+      errors.some(message => message.includes('You attempted to update')),
+      'no backtracking error',
+    )
+    await a11yAuditChecked()
+  })
+
+  test('an async view applies after the first render, with no backtracking error', async function (assert) {
+    const table = makeTable({ rowCount: 20, colCount: 3 })
+    const server: StateStore = {
+      load: async () => ({ v: 1, sorting: [{ id: 'c2', desc: true }] }),
+      save: () => {},
+    }
+    const persist = persistGridState(table, { key: KEY, stores: [server], ...quiet })
+    await render(
+      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+    )
+    await persist.ready
+    await settled()
+    assert.dom('.lt-header-cell[data-column-id="c2"]').hasAria('sort', 'descending')
+    persist.stop()
+    await a11yAuditChecked()
+  })
+})

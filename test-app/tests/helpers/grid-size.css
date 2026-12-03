@@ -1,0 +1,5 @@
+/* The size of each grid in the tests: the grid root fills it. */
+#ember-testing .lt-grid-root {
+  block-size: 400px;
+  inline-size: 600px;
+}

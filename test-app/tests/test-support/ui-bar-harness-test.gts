@@ -1,0 +1,70 @@
+// The harnesses of the status bar, the find bar, the toolbar and the quick filter.
+import { module, test } from 'qunit'
+import { setupRenderingTest } from 'ember-qunit'
+import { render } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
+import { FindBar, FindModel, QuickFilter, StatusBar, Toolbar } from '@ember-lattice/ui'
+import {
+  FindBarHarness,
+  QuickFilterHarness,
+  StatusBarHarness,
+  ToolbarHarness,
+} from '@ember-lattice/test-support'
+import { makeOrders } from 'test-app/ui/fixtures'
+import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+import { setupPageSurface } from '../ui/page-surface.ts'
+
+module('test-support | bar harnesses', function (hooks) {
+  setupRenderingTest(hooks)
+  setupPageSurface(hooks)
+
+  test('StatusBarHarness reads each count, and null for a count that does not show', async function (assert) {
+    const table = makeOrders(6)
+    await render(<template><StatusBar @table={{table}} /></template>)
+    const statusBar = new StatusBarHarness(ember())
+    assert.strictEqual(await statusBar.count(), 1)
+    assert.strictEqual(await statusBar.total(), 'Total: 6')
+    assert.strictEqual(await statusBar.filtered(), null)
+    assert.strictEqual(await statusBar.selected(), null)
+    assert.strictEqual(await StatusBarHarness.at(ember(), 0).stat('total'), 'Total: 6')
+    await a11yAuditChecked()
+  })
+
+  test('FindBarHarness finds, counts and moves with the buttons and the keys', async function (assert) {
+    const table = makeOrders(20)
+    const model = new FindModel(table)
+    await render(<template><FindBar @model={{model}} /></template>)
+    const findBar = new FindBarHarness(ember())
+    assert.strictEqual(await findBar.matchCount(), '', 'no find text, no count')
+    await findBar.find('oslo')
+    assert.strictEqual(await findBar.query(), 'oslo')
+    assert.strictEqual(await findBar.matchCount(), '1 of 5')
+    await findBar.next()
+    assert.strictEqual(await findBar.matchCount(), '2 of 5')
+    await findBar.pressEnter(true)
+    assert.strictEqual(await findBar.matchCount(), '1 of 5', 'Shift+Enter goes back')
+    assert.true(await findBar.isInputFocused())
+    await a11yAuditChecked()
+  })
+
+  test('ToolbarHarness and QuickFilterHarness', async function (assert) {
+    const table = makeOrders(20)
+    await render(
+      <template>
+        <Toolbar @table={{table}} />
+        <QuickFilter @table={{table}} @label="Search the orders" @debounce={{10}} />
+      </template>,
+    )
+    const toolbar = new ToolbarHarness(ember())
+    assert.strictEqual(await toolbar.density(), 'Normal')
+    await toolbar.setDensity('Comfortable')
+    assert.strictEqual(await toolbar.density(), 'Comfortable')
+    assert.false(await toolbar.hasButton('Export CSV'), 'no export block')
+    await toolbar.quickFilter.search('ben')
+    assert.strictEqual(await toolbar.quickFilter.value(), 'ben')
+    const own = QuickFilterHarness.named(ember(), 'Search the orders')
+    assert.strictEqual(await own.label(), 'Search the orders')
+    assert.strictEqual(await own.value(), 'ben', 'both show the quick filter of the table')
+    await a11yAuditChecked()
+  })
+})

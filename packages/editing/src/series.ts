@@ -1,0 +1,50 @@
+// The values of a fill-handle drag (plan section 7): a series of numbers, dates, or text with a
+// trailing number extends; other values repeat.
+import is from '@sindresorhus/is'
+
+const DAY = 86_400_000
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+const TRAILING_NUMBER = /^(.*?)(\d+)$/
+
+/** The step of the last two values, or `single` when there is one value. */
+const stepOf = (list: readonly number[], single: number) =>
+  list.length >= 2 ? list[list.length - 1]! - list[list.length - 2]! : single
+
+const extend = <T>(
+  list: readonly number[],
+  single: number,
+  count: number,
+  out: (n: number) => T,
+) => {
+  const step = stepOf(list, single)
+  const last = list[list.length - 1]!
+  return Array.from({ length: count }, (_, i) => out(last + step * (i + 1)))
+}
+
+/** The `count` values after `source`. */
+export function fillSeries(source: readonly unknown[], count: number): unknown[] {
+  if (source.length === 0) return []
+  if (source.every(is.number)) return extend(source, 0, count, n => n)
+  if (source.every(is.date)) {
+    return extend(
+      source.map(d => d.getTime()),
+      DAY,
+      count,
+      n => new Date(n),
+    )
+  }
+  if (source.every(is.string)) {
+    if (source.every(s => ISO_DATE.test(s))) {
+      const times = source.map(s => Date.parse(`${s}T00:00:00Z`))
+      return extend(times, DAY, count, n => new Date(n).toISOString().slice(0, 10))
+    }
+    const parts = source.map(s => TRAILING_NUMBER.exec(s))
+    const prefix = parts[0]?.[1]
+    if (parts.every(p => p !== null && p[1] === prefix)) {
+      const digits = parts[parts.length - 1]![2]!
+      const numbers = parts.map(p => Number(p![2]))
+      return extend(numbers, 1, count, n => `${prefix}${String(n).padStart(digits.length, '0')}`)
+    }
+  }
+  return Array.from({ length: count }, (_, i) => source[i % source.length])
+}

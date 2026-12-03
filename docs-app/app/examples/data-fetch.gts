@@ -1,0 +1,49 @@
+import Component from '@glimmer/component'
+import { tracked } from '@glimmer/tracking'
+import { InfiniteRowModel } from '@ember-lattice/data'
+import { fetchDataSource } from '@ember-lattice/data-fetch'
+import { evaluate, parseRowsRequest } from '@ember-lattice/protocol'
+import { LatticeGrid } from '@ember-lattice/ember'
+import { makeOrders, ORDER_ALLOW_LIST } from './data/orders.ts'
+import type { Order } from './data/orders.ts'
+import { makeServerTable } from './data/server-table.ts'
+
+const ORDERS = makeOrders(500)
+
+export default class DataFetch extends Component {
+  @tracked lastBody = ''
+
+  /**
+   * A server in the page, so the example needs no network. It does what a Lattice server does:
+   * it checks the request against the allow-list, then answers it.
+   */
+  server = (async (_url: RequestInfo | URL, init?: RequestInit) => {
+    this.lastBody = String(init?.body)
+    const parsed = parseRowsRequest(JSON.parse(this.lastBody), ORDER_ALLOW_LIST)
+    if (!parsed.ok) return Response.json({ errors: parsed.errors }, { status: 400 })
+    return Response.json(evaluate(parsed.value, ORDERS, ORDER_ALLOW_LIST))
+  }) as typeof fetch
+
+  source = fetchDataSource<Order>({
+    url: '/orders/rows',
+    fetch: this.server,
+    getRowId: order => String(order.id),
+  })
+
+  table = makeServerTable()
+  rows = new InfiniteRowModel({ source: this.source, table: this.table, blockSize: 50 })
+
+  get request() {
+    return this.lastBody ? JSON.stringify(JSON.parse(this.lastBody), null, 2) : ''
+  }
+
+  <template>
+    <div class='demo'>
+      <div class='demo-frame'>
+        <LatticeGrid @table={{this.table}} @rowModel={{this.rows}} @label='Orders' />
+      </div>
+      <p>The last request body:</p>
+      <pre class='demo-output' tabindex='0' data-test-request>{{this.request}}</pre>
+    </div>
+  </template>
+}

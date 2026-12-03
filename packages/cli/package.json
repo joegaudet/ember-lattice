@@ -1,0 +1,43 @@
+{
+  "name": "ember-lattice",
+  "version": "0.0.0",
+  "description": "The Lattice CLI: copy a Grid, List, Board or Sheet preset into your Ember app.",
+  "keywords": [
+    "ember",
+    "data-grid",
+    "table",
+    "spreadsheet",
+    "cli"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet <joe@joegaudet.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/ember-lattice.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://joegaudet.com/ember-lattice/",
+  "bugs": "https://github.com/joegaudet/ember-lattice/issues",
+  "type": "module",
+  "bin": {
+    "ember-lattice": "./bin/ember-lattice.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE.md",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "true",
+    "prepack": "node ../../scripts/legal-files.mjs .",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

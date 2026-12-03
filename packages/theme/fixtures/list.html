@@ -1,0 +1,139 @@
+<!doctype html>
+<!--
+  A static copy of the list DOM in docs/m3-list-board-contract.md section 1, for the theme tests:
+  a listbox (rows, a selected item, the active item, a loading row at the end) and a list of
+  cards in three lanes (a loading row at the start).
+  Query parameters: dark, dir=rtl.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lattice list fixture</title>
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/tokens.css" />
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/themes/zinc.css" />
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/joinery.css" />
+    <link rel="stylesheet" href="../dist/lattice.css" />
+    <style>
+      body {
+        margin: 16px;
+        background: var(--background);
+        color: var(--foreground);
+        font-family: system-ui, sans-serif;
+      }
+      .host {
+        inline-size: 600px;
+        block-size: 240px;
+        margin-block-end: 16px;
+      }
+      /* App content: the theme does not style the inside of an item. */
+      .message {
+        padding: 0.5rem;
+      }
+      .card {
+        block-size: 100%;
+        box-sizing: border-box;
+        padding: 0.5rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="host" id="rows"></div>
+      <div class="host" id="cards"></div>
+    </main>
+    <script>
+      const params = new URLSearchParams(location.search)
+      if (params.has('dark')) document.documentElement.classList.add('dark')
+      if (params.get('dir')) document.documentElement.setAttribute('dir', params.get('dir'))
+
+      const el = (tag, cls, attrs = {}, style = {}) => {
+        const node = document.createElement(tag)
+        if (cls) node.className = cls
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v)
+        Object.assign(node.style, style)
+        return node
+      }
+
+      // One list: the root, the role element, the scroller, the sizer and the items.
+      function list(host, { role, itemRole, layout, count, height, lanes = 1, attrs, item, edge }) {
+        const root = el('div', 'lt-list-root')
+        const node = el('div', 'lt-list', {
+          role,
+          'aria-label': host.id,
+          'data-lt-layout': layout,
+          ...(edge ? { 'aria-busy': 'true' } : {}),
+          ...attrs,
+        })
+        const scroller = el('div', 'lt-list-scroller')
+        const rowsHigh = Math.ceil(count / lanes)
+        const sizer = el('div', 'lt-list-sizer', {}, { blockSize: `${rowsHigh * height}px` })
+        for (let i = 0; i < count; i++) {
+          const lane = i % lanes
+          const style = { transform: `translateY(${Math.floor(i / lanes) * height}px)` }
+          if (lanes > 1) {
+            style.inlineSize = `calc(100% / ${lanes})`
+            style.insetInlineStart = `calc(100% * ${lane} / ${lanes})`
+          }
+          const node = el(
+            'div',
+            'lt-list-item',
+            {
+              role: itemRole,
+              'aria-posinset': String(i + 1),
+              'aria-setsize': String(count),
+              'data-item-id': `i${i}`,
+              'data-index': String(i),
+              ...(lanes > 1 ? { 'data-lane': String(lane) } : {}),
+              ...item(i),
+            },
+            style,
+          )
+          node.append(
+            Object.assign(el('div', layout === 'cards' ? 'card' : 'message'), {
+              textContent: `Message ${i + 1}`,
+            }),
+          )
+          sizer.append(node)
+        }
+        scroller.append(sizer)
+        node.append(scroller)
+        root.append(node)
+        if (edge)
+          root.append(
+            Object.assign(el('div', 'lt-list-loading', { role: 'status', 'data-edge': edge }), {
+              textContent: 'Loading…',
+            }),
+          )
+        host.append(root)
+      }
+
+      list(document.querySelector('#rows'), {
+        role: 'listbox',
+        itemRole: 'option',
+        layout: 'rows',
+        count: 12,
+        height: 36,
+        attrs: { 'aria-multiselectable': 'true' },
+        // Item 2 is selected; item 3 is the active item (the one tab stop).
+        item: i => ({
+          'aria-selected': String(i === 1),
+          tabindex: i === 2 ? '0' : '-1',
+        }),
+        edge: 'end',
+      })
+      list(document.querySelector('#cards'), {
+        role: 'list',
+        itemRole: 'listitem',
+        layout: 'cards',
+        count: 9,
+        height: 80,
+        lanes: 3,
+        item: () => ({}),
+        edge: 'start',
+      })
+      window.fixtureReady = true
+    </script>
+  </body>
+</html>

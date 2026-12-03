@@ -1,0 +1,107 @@
+/*
+ * The board DOM in docs/m3-list-board-contract.md sections 2 and 6. Each lane holds a list
+ * (list.css). The board styles the frame, the lane title and the drag states. The app styles
+ * the content of each card. Only logical properties.
+ */
+@layer lattice {
+  :where(.lt-board) {
+    /* A fixed lane width: a change of the count text must not resize the measured cards. */
+    --lt-board-lane-inline-size: 18rem;
+    /* A fixed list height, so a lane virtualizes also in a host with no height. */
+    --lt-board-list-block-size: 24rem;
+    position: relative;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    font-size: var(--lt-font-size);
+    color: var(--lt-fg);
+    background: var(--lt-bg);
+  }
+  :where(.dark .lt-board) {
+    color-scheme: dark;
+  }
+
+  :where(.lt-board-lane) {
+    position: relative;
+    flex: 0 0 var(--lt-board-lane-inline-size);
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    border: 1px solid var(--lt-border-color);
+    border-radius: var(--radius, 0.5rem);
+    overflow: hidden;
+  }
+  :where(.lt-board-lane-title) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    font-size: 1em;
+    font-weight: 600;
+    color: var(--lt-fg);
+    background: var(--lt-header-bg);
+    border-block-end: 1px solid var(--lt-border-color);
+  }
+  :where(.lt-board-lane-count) {
+    min-inline-size: 1.5em;
+    padding-inline: 0.375rem;
+    border-radius: 999px;
+    text-align: center;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--lt-header-fg);
+    background: var(--lt-bg);
+  }
+  :where(.lt-board-lane .lt-list-root) {
+    block-size: var(--lt-board-list-block-size);
+  }
+
+  /* A mouse drag must not select the text of the cards. */
+  :where(.lt-board-card) {
+    user-select: none;
+    cursor: grab;
+  }
+
+  /* The drop place: a line between two cards. The board sets its inset-block-start inline. */
+  :where(.lt-board-drop-line) {
+    position: absolute;
+    inset-inline: 0.25rem;
+    z-index: 2;
+    block-size: 2px;
+    margin-block-start: -1px;
+    border-radius: 1px;
+    background: var(--lt-focus-ring);
+    pointer-events: none;
+  }
+
+  /* The card under the pointer. The board sets its place and its width inline. */
+  :where(.lt-board-drag-preview) {
+    z-index: 10;
+    opacity: 0.9;
+    border-radius: var(--radius, 0.5rem);
+    background: var(--lt-bg);
+    box-shadow: 0 4px 12px color-mix(in oklch, black 30%, transparent);
+    cursor: grabbing;
+  }
+
+  /* A card that the keyboard picked up. This rule comes after the list focus ring, so it wins. */
+  :where(.lt-board .lt-list-item[data-picked-up]) {
+    outline: 2px dashed var(--lt-focus-ring);
+    outline-offset: -2px;
+  }
+
+  @media (forced-colors: active) {
+    :where(.lt-board-drop-line) {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+    :where(.lt-board-drag-preview) {
+      outline: 2px solid CanvasText;
+    }
+    :where(.lt-board .lt-list-item[data-picked-up]) {
+      outline-style: dashed;
+    }
+  }
+}

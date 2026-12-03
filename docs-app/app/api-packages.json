@@ -1,0 +1,15 @@
+[
+  "@ember-lattice/core",
+  "@ember-lattice/virtual",
+  "@ember-lattice/ember",
+  "@ember-lattice/data",
+  "@ember-lattice/data-fetch",
+  "@ember-lattice/protocol",
+  "@ember-lattice/state",
+  "@ember-lattice/editing",
+  "@ember-lattice/ui",
+  "@ember-lattice/export",
+  "@ember-lattice/charts",
+  "@ember-lattice/marquetry",
+  "@ember-lattice/test-support"
+]

@@ -1,0 +1,672 @@
+// LatticeBoard: the Board surface (docs/m3-list-board-contract.md, section 2). Each lane is a
+// LatticeList listbox. A move is an edit: the board calls @onMove and does not change @items.
+// While the move promise is in progress, the card shows its new place (an override).
+import Component from '@glimmer/component'
+import { cached, tracked } from '@glimmer/tracking'
+import { on } from '@ember/modifier'
+import { registerDestructor } from '@ember/destroyable'
+import type Owner from '@ember/owner'
+import { getOwner } from '@ember/owner'
+import { guidFor } from '@ember/object/internals'
+import { htmlSafe } from '@ember/template'
+import type { SafeString } from '@ember/template'
+import { modifier } from 'ember-modifier'
+import { waitForPromise } from '@ember/test-waiters'
+import is from '@sindresorhus/is'
+import { latticeLocale } from '@ember-lattice/core'
+import type { LatticeLocale, LatticeLocaleTextOverride } from '@ember-lattice/core'
+import { isRTL } from '@ember-joinery/primitives/direction'
+import { visuallyHidden } from '@ember-joinery/primitives/visually-hidden'
+import LatticeList from '../list/lattice-list.gts'
+
+export interface LatticeBoardSignature<T, K> {
+  Element: HTMLDivElement
+  Args: {
+    /** All the items of the board. */
+    items: ReadonlyArray<T>
+    /** The accessible name of the board. */
+    label: string
+    /** The ID of an item. */
+    getItemId: (item: T) => string
+    /** The lane keys, in order. */
+    lanes: ReadonlyArray<K>
+    /** The lane key of an item. */
+    laneOf: (item: T) => K
+    /** The label of a lane. */
+    laneLabel: (lane: K) => string
+    /**
+     * Called when the user drops a card. `toIndex` is the index in `toLane` after the move.
+     * Return a promise: the card shows the new place until it settles, and goes back on reject.
+     */
+    onMove?: (item: T, toLane: K, toIndex: number, fromLane: K) => unknown
+    /** The estimated card height in px, before the lane measures a card. */
+    estimateSize?: number
+    /** The name of a card in the announcements. The default is the text of the card. */
+    cardLabel?: (item: T) => string
+    /** The heading level of the lane titles, one more than the heading above the board. Default 3. */
+    headingLevel?: number
+    /** Locale text that replaces the owner text and the English defaults for this board (ADR 0024). */
+    localeText?: LatticeLocaleTextOverride
+  }
+  Blocks: { default: [item: T] }
+}
+
+interface Place<K> {
+  lane: K
+  index: number
+}
+
+/** A card that the keyboard has picked up. */
+interface Held<T, K> {
+  id: string
+  item: T
+  name: string
+  from: Place<K>
+}
+
+/** A pointer drag after the threshold. Positions are in board px (CSS px of the board). */
+interface Drag<T, K> extends Held<T, K> {
+  to: Place<K> | null
+  line: number
+  x: number
+  y: number
+  width: number
+}
+
+interface LaneView<T, K> {
+  key: K
+  dataLane: string
+  label: string
+  titleId: string
+  items: ReadonlyArray<T>
+}
+
+/** A press must move this far, in px, before it becomes a drag. */
+const DRAG_THRESHOLD = 4
+/** The pointer scrolls a lane when it is this near (client px) to the top or the bottom edge. */
+const SCROLL_EDGE = 32
+/** The most px that a lane scrolls in one frame. */
+const SCROLL_STEP = 12
+
+const STEPS: Partial<Record<string, number>> = { ArrowUp: -1, ArrowDown: 1 }
+const SIDES: Partial<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1 }
+
+const px = (n: number) => `${Math.round(n * 100) / 100}px`
+const sameLane = (a: unknown, b: unknown) => Object.is(a, b)
+
+/** The rendered options of a lane, in index order. */
+const optionsIn = (lane: Element, skip: string) =>
+  [...lane.querySelectorAll<HTMLElement>('.lt-list-item')]
+    .filter(el => el.dataset['itemId'] !== skip)
+    .sort((a, b) => Number(a.dataset['index']) - Number(b.dataset['index']))
+
+export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<T, K>> {
+  /** The cards out of their data place: picked up, or with a move in progress. */
+  @tracked private overrides: ReadonlyMap<string, { place: Place<K>; token: object }> = new Map()
+  @tracked private held: Held<T, K> | null = null
+  @tracked private drag: Drag<T, K> | null = null
+  @tracked message = ''
+
+  private _root: HTMLElement | null = null
+  /** A card to focus when it renders, and while it is picked up. */
+  private _focusId: string | null = null
+  private _suppressClick = false
+  private _endDrag: (() => void) | null = null
+
+  constructor(owner: Owner, args: LatticeBoardSignature<T, K>['Args']) {
+    super(owner, args)
+    registerDestructor(this, () => this._endDrag?.())
+  }
+
+  private get boardId() {
+    return guidFor(this)
+  }
+
+  @cached private get itemById(): Map<string, T> {
+    return new Map(this.args.items.map(item => [this.args.getItemId(item), item]))
+  }
+
+  /** The items of each lane, from the data only. */
+  @cached private get baseLanes(): Map<K, T[]> {
+    const lanes = new Map<K, T[]>(this.args.lanes.map(key => [key, []]))
+    for (const item of this.args.items) lanes.get(this.args.laneOf(item))?.push(item)
+    return lanes
+  }
+
+  /** The items of each lane, with the overrides. A lane with no override keeps its array. */
+  @cached get laneItems(): Map<K, ReadonlyArray<T>> {
+    const lanes = new Map<K, ReadonlyArray<T>>(this.baseLanes)
+    for (const [id, { place }] of this.overrides) {
+      const item = this.itemById.get(id)
+      if (item === undefined || !lanes.has(place.lane)) continue
+      for (const [key, items] of lanes) {
+        if (items.includes(item))
+          lanes.set(
+            key,
+            items.filter(i => i !== item),
+          )
+      }
+      const target = [...(lanes.get(place.lane) ?? [])]
+      target.splice(Math.min(place.index, target.length), 0, item)
+      lanes.set(place.lane, target)
+    }
+    return lanes
+  }
+
+  @cached get laneViews(): Array<LaneView<T, K>> {
+    const lanes = this.laneItems
+    return this.args.lanes.map((key, i) => ({
+      key,
+      dataLane: String(key),
+      label: this.args.laneLabel(key),
+      titleId: `${this.boardId}-lane-${i}`,
+      items: lanes.get(key) ?? [],
+    }))
+  }
+
+  idOf = (item: T) => this.args.getItemId(item)
+
+  get headingLevel() {
+    return this.args.headingLevel ?? 3
+  }
+
+  get heldId() {
+    return this.held?.id
+  }
+
+  /** The style of the drop line in a lane, or undefined. It reads only the drag. */
+  lineFor = (lane: K): SafeString | undefined => {
+    const drag = this.drag
+    if (drag === null || drag.to === null || !sameLane(drag.to.lane, lane)) return undefined
+    return htmlSafe(`inset-block-start: ${px(drag.line)}`)
+  }
+
+  get previewStyle(): SafeString {
+    const drag = this.drag
+    if (drag === null) return htmlSafe('')
+    return htmlSafe(
+      `position: absolute; left: 0; top: 0; pointer-events: none; inline-size: ${px(drag.width)}; ` +
+        `transform: translate(${px(drag.x)}, ${px(drag.y)})`,
+    )
+  }
+
+  // Places and announcements ------------------------------------------------------------------
+
+  /** The locale text of this component (ADR 0024): `@localeText`, then the owner text. */
+  @cached get l(): LatticeLocale {
+    return latticeLocale(getOwner(this), this.args.localeText)
+  }
+
+  private placeOf(id: string): Place<K> | null {
+    const item = this.itemById.get(id)
+    if (item === undefined) return null
+    for (const [lane, items] of this.laneItems) {
+      const index = items.indexOf(item)
+      if (index >= 0) return { lane, index }
+    }
+    return null
+  }
+
+  private countIn(lane: K) {
+    return this.laneItems.get(lane)?.length ?? 0
+  }
+
+  /** The params of a place in a message: the lane label, the position and the card count. */
+  private where(place: Place<K>) {
+    const lane = this.args.laneLabel(place.lane)
+    return { lane, position: place.index + 1, total: this.countIn(place.lane) }
+  }
+
+  private setOverride(id: string, place: Place<K> | null): object {
+    const next = new Map(this.overrides)
+    const token = {}
+    if (place === null) next.delete(id)
+    else next.set(id, { place, token })
+    this.overrides = next
+    return token
+  }
+
+  /** Drop a card: call @onMove, and show the new place while its promise is in progress. */
+  private commit(card: Held<T, K>, to: Place<K>) {
+    const token = this.setOverride(card.id, to)
+    this.message = this.l.t('board.dropped', { card: card.name, ...this.where(to) })
+    if (sameLane(to.lane, card.from.lane) && to.index === card.from.index) {
+      this.setOverride(card.id, null)
+      return
+    }
+    const settle = (failed: boolean) => {
+      if (this.isDestroying || this.overrides.get(card.id)?.token !== token) return
+      this.setOverride(card.id, null)
+      if (failed) {
+        this.message = this.l.t('board.moveFailed', {
+          card: card.name,
+          lane: this.args.laneLabel(card.from.lane),
+        })
+      }
+    }
+    let result: unknown
+    try {
+      result = this.args.onMove?.(card.item, to.lane, to.index, card.from.lane)
+    } catch (error) {
+      // A throw is a failure, as a reject is. The app still gets its error.
+      settle(true)
+      throw error
+    }
+    // Not a test waiter: a test must see the card in its new place while the promise waits.
+    if (is.promise(result))
+      result.then(
+        () => settle(false),
+        () => settle(true),
+      )
+    else settle(false)
+  }
+
+  // Modifiers ---------------------------------------------------------------------------------
+
+  setup = modifier((root: HTMLElement) => {
+    this._root = root
+    const doc = root.ownerDocument
+    doc.addEventListener('pointerdown', this.onDocumentPointerDown, { capture: true })
+    return () => {
+      doc.removeEventListener('pointerdown', this.onDocumentPointerDown, { capture: true })
+      this._root = null
+    }
+  })
+
+  /** On each card: mark the picked-up card, and give it the focus when it renders or moves. */
+  // The held ID and the index are arguments so that the modifier runs again when they change.
+  card = modifier((el: HTMLElement, [id, heldId]: [string, string | undefined, number]) => {
+    const option = el.closest<HTMLElement>('.lt-list-item')
+    if (option === null) return
+    option.toggleAttribute('data-picked-up', id === heldId)
+    // When the picked-up card leaves the DOM, it can come back in another lane, or not at all.
+    const teardown = id === heldId ? () => this.checkHeld() : undefined
+    if (id !== this._focusId) return teardown
+    if (heldId !== id) this._focusId = null
+    // After the render: a focus fires `focusin`, and the lane list writes tracked state there.
+    queueMicrotask(() => {
+      if (!option.isConnected) return
+      option.focus({ preventScroll: true })
+      option.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    })
+    return teardown
+  })
+
+  // Keyboard ----------------------------------------------------------------------------------
+
+  /** The option of a board card that is the event target, or null. */
+  private cardOf(target: EventTarget | null): HTMLElement | null {
+    if (!(target instanceof HTMLElement) || !target.classList.contains('lt-list-item')) return null
+    const lane = target.closest('.lt-board-lane')
+    return lane !== null && lane.parentElement === this._root ? target : null
+  }
+
+  private laneElement(lane: K): HTMLElement | null {
+    const index = this.args.lanes.indexOf(lane)
+    return this._root?.querySelectorAll<HTMLElement>(':scope > .lt-board-lane')[index] ?? null
+  }
+
+  // In the capture phase: the lane listbox must not see Space (select) or the arrows of a move.
+  onKeyDown = (event: KeyboardEvent) => {
+    const option = this.cardOf(event.target)
+    const id = option?.dataset['itemId']
+    if (option === null || id === undefined || this.drag !== null) return
+    const held = this.held
+    if (held === null) {
+      if (event.key !== ' ') return
+      this.stop(event)
+      this.pickUp(id, option)
+      return
+    }
+    if (held.id !== id) return
+    const step = STEPS[event.key]
+    const side = SIDES[event.key]
+    if (event.key === ' ' || event.key === 'Enter') {
+      this.stop(event)
+      this.held = null
+      this.commit(held, this.placeOf(id) ?? held.from)
+    } else if (event.key === 'Escape') {
+      this.stop(event)
+      this.cancel(held)
+    } else if (step !== undefined) {
+      this.stop(event)
+      this.moveInLane(held, step)
+    } else if (side !== undefined) {
+      this.stop(event)
+      this.moveToLane(held, option, isRTL(option) ? -side : side)
+    }
+  }
+
+  /** Put a picked-up card back in its old place. */
+  private cancel(held: Held<T, K>) {
+    this.held = null
+    this.setOverride(held.id, null)
+    this.message = this.itemById.has(held.id)
+      ? this.l.t('board.moveCanceled', { card: held.name, ...this.where(held.from) })
+      : this.l.t('board.moveCanceledRemoved', { card: held.name })
+  }
+
+  /** Cancel a keyboard move when the user goes out of the board: the card keeps no focus. */
+  private leave(target: EventTarget | null) {
+    const held = this.held
+    const root = this._root
+    if (held === null || root === null || !(target instanceof Node) || root.contains(target)) return
+    this._focusId = null
+    this.cancel(held)
+  }
+
+  // The focus goes to an element out of the board (Tab). A focusout with no `relatedTarget`
+  // also comes when the lane moves the card in the DOM, so it does not cancel.
+  onFocusOut = (event: FocusEvent) => this.leave(event.relatedTarget)
+
+  // A press out of the board, also on content that cannot have the focus.
+  onDocumentPointerDown = (event: PointerEvent) => this.leave(event.target)
+
+  /** After the render: cancel the keyboard move if the picked-up card is not rendered. */
+  private checkHeld() {
+    const check = new Promise<void>(resolve =>
+      setTimeout(() => {
+        resolve()
+        const held = this.held
+        const root = this._root
+        if (held === null || this.isDestroying || root === null) return
+        if (root.querySelector(`.lt-list-item[data-item-id="${CSS.escape(held.id)}"]`)) return
+        this._focusId = null
+        this.cancel(held)
+      }),
+    )
+    void waitForPromise(check)
+  }
+
+  private stop(event: Event) {
+    event.preventDefault()
+    event.stopPropagation()
+  }
+
+  private pickUp(id: string, option: HTMLElement) {
+    const item = this.itemById.get(id)
+    const from = this.placeOf(id)
+    if (item === undefined || from === null) return
+    const name = this.nameOf(item, option)
+    this.held = { id, item, name, from }
+    this._focusId = id
+    this.message = this.l.t('board.pickedUp', { card: name })
+  }
+
+  private moveInLane(held: Held<T, K>, step: number) {
+    const place = this.placeOf(held.id)
+    if (place === null) return
+    const index = Math.max(0, Math.min(place.index + step, this.countIn(place.lane) - 1))
+    if (index !== place.index) this.moveTo(held, { lane: place.lane, index })
+  }
+
+  /** Move to the next or the previous lane, at the height of the card in the view. */
+  private moveToLane(held: Held<T, K>, option: HTMLElement, side: number) {
+    const place = this.placeOf(held.id)
+    const lane =
+      place === null ? undefined : this.args.lanes[this.args.lanes.indexOf(place.lane) + side]
+    const laneEl = lane === undefined ? null : this.laneElement(lane)
+    if (lane === undefined || laneEl === null) return
+    const top = option.getBoundingClientRect().top
+    const options = optionsIn(laneEl, held.id)
+    const next = options.find(el => {
+      const box = el.getBoundingClientRect()
+      return box.top + box.height / 2 > top
+    })
+    const last = options.at(-1)
+    const index =
+      next !== undefined
+        ? Number(next.dataset['index'])
+        : last !== undefined
+          ? Number(last.dataset['index']) + 1
+          : 0
+    this.moveTo(held, { lane, index })
+  }
+
+  private moveTo(held: Held<T, K>, place: Place<K>) {
+    this.setOverride(held.id, place)
+    this.message = this.l.t('board.moved', { card: held.name, ...this.where(place) })
+  }
+
+  // Pointer -----------------------------------------------------------------------------------
+
+  onPointerDown = (event: PointerEvent) => {
+    this._suppressClick = false
+    if (event.button !== 0 || this.held !== null || this._endDrag !== null) return
+    const option =
+      event.target instanceof Element ? this.cardOf(event.target.closest('.lt-list-item')) : null
+    const id = option?.dataset['itemId']
+    const root = this._root
+    if (option === null || id === undefined || root === null) return
+    const doc = root.ownerDocument
+    const startX = event.clientX
+    const startY = event.clientY
+    let card: Held<T, K> | null = null
+    let grab = { x: 0, y: 0, width: 0 }
+    let last = { x: startX, y: startY }
+    let frame = 0
+
+    const scrollLoop = () => {
+      frame = 0
+      if (this.drag === null) return
+      const lane = this.drag.to === null ? null : this.laneElement(this.drag.to.lane)
+      const scroller = lane?.querySelector<HTMLElement>('.lt-list-scroller')
+      const box = scroller?.getBoundingClientRect()
+      if (!scroller || box === undefined) return
+      const speed =
+        last.y < box.top + SCROLL_EDGE
+          ? -SCROLL_STEP * (1 - (last.y - box.top) / SCROLL_EDGE)
+          : last.y > box.bottom - SCROLL_EDGE
+            ? SCROLL_STEP * (1 - (box.bottom - last.y) / SCROLL_EDGE)
+            : 0
+      if (speed === 0) return
+      scroller.scrollTop += speed
+      this.track(card, grab, last.x, last.y)
+      frame = requestAnimationFrame(scrollLoop)
+    }
+
+    const move = (e: PointerEvent) => {
+      if (e.pointerId !== event.pointerId) return
+      last = { x: e.clientX, y: e.clientY }
+      if (card === null) {
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) < DRAG_THRESHOLD) return
+        card = this.startDrag(id, option)
+        if (card === null) return end(e)
+        const box = option.getBoundingClientRect()
+        const ratio = this.ratio()
+        grab = {
+          x: (startX - box.left) / ratio,
+          y: (startY - box.top) / ratio,
+          width: box.width / ratio,
+        }
+        try {
+          option.setPointerCapture(event.pointerId)
+        } catch {
+          // An event that a test makes has no pointer to capture.
+        }
+      }
+      this.track(card, grab, e.clientX, e.clientY)
+      if (frame === 0) frame = requestAnimationFrame(scrollLoop)
+    }
+
+    const end = (e: PointerEvent | null) => {
+      if (e !== null && e.pointerId !== event.pointerId) return
+      const drag = this.drag
+      cleanup()
+      if (card === null) return
+      // The click after a drag must not select the card. The next press clears this.
+      this._suppressClick = true
+      if (e?.type === 'pointerup' && drag !== null && drag.to !== null) this.commit(card, drag.to)
+    }
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || card === null) return
+      this.stop(e)
+      this.message = this.l.t('board.moveCanceled', { card: card.name, ...this.where(card.from) })
+      card = null
+      cleanup()
+    }
+
+    const onUp = (e: PointerEvent) => end(e)
+
+    const cleanup = () => {
+      doc.removeEventListener('pointermove', move)
+      doc.removeEventListener('pointerup', onUp)
+      doc.removeEventListener('pointercancel', onUp)
+      doc.removeEventListener('keydown', onKey, { capture: true })
+      if (frame !== 0) cancelAnimationFrame(frame)
+      frame = 0
+      try {
+        if (option.hasPointerCapture(event.pointerId)) option.releasePointerCapture(event.pointerId)
+      } catch {
+        // As above.
+      }
+      this._endDrag = null
+      if (!this.isDestroying && this.drag !== null) this.drag = null
+    }
+
+    doc.addEventListener('pointermove', move)
+    doc.addEventListener('pointerup', onUp)
+    doc.addEventListener('pointercancel', onUp)
+    doc.addEventListener('keydown', onKey, { capture: true })
+    this._endDrag = cleanup
+  }
+
+  private startDrag(id: string, option: HTMLElement): Held<T, K> | null {
+    const item = this.itemById.get(id)
+    const from = this.placeOf(id)
+    if (item === undefined || from === null) return null
+    return { id, item, name: this.nameOf(item, option), from }
+  }
+
+  private nameOf(item: T, option: HTMLElement) {
+    return this.args.cardLabel?.(item) ?? option.textContent?.trim() ?? ''
+  }
+
+  /** Client px to board px: a transform on the page (the test container scale) changes it. */
+  private ratio() {
+    const root = this._root
+    if (root === null || root.offsetWidth === 0) return 1
+    return root.getBoundingClientRect().width / root.offsetWidth || 1
+  }
+
+  /** Update the preview and the drop place for a pointer at (x, y), in client px. */
+  private track(
+    card: Held<T, K> | null,
+    grab: { x: number; y: number; width: number },
+    x: number,
+    y: number,
+  ) {
+    const root = this._root
+    if (card === null || root === null) return
+    const ratio = this.ratio()
+    const board = root.getBoundingClientRect()
+    let to: Place<K> | null = null
+    let line = 0
+    const laneEls = root.querySelectorAll<HTMLElement>(':scope > .lt-board-lane')
+    for (const [i, lane] of this.args.lanes.entries()) {
+      const laneEl = laneEls[i]
+      const box = laneEl?.getBoundingClientRect()
+      if (laneEl === undefined || box === undefined || x < box.left || x >= box.right) continue
+      const scroller = laneEl.querySelector<HTMLElement>('.lt-list-scroller')
+      const view = scroller?.getBoundingClientRect() ?? box
+      const options = optionsIn(laneEl, card.id)
+      const next = options.find(el => {
+        const r = el.getBoundingClientRect()
+        return r.top + r.height / 2 > y
+      })
+      const prev = options.at(-1)
+      let index = 0
+      let at = view.top
+      if (next !== undefined) {
+        index = Number(next.dataset['index'])
+        at = next.getBoundingClientRect().top
+      } else if (prev !== undefined) {
+        index = Number(prev.dataset['index']) + 1
+        at = prev.getBoundingClientRect().bottom
+      }
+      // The index after the card leaves its own lane.
+      if (sameLane(lane, card.from.lane) && card.from.index < index) index -= 1
+      to = { lane, index }
+      line = (Math.max(view.top, Math.min(at, view.bottom)) - box.top) / ratio
+    }
+    this.drag = {
+      ...card,
+      to,
+      line,
+      x: (x - board.left) / ratio - grab.x,
+      y: (y - board.top) / ratio - grab.y,
+      width: grab.width,
+    }
+  }
+
+  // In the capture phase: the click after a drag must not reach the lane listbox.
+  onClick = (event: MouseEvent) => {
+    if (!this._suppressClick) return
+    this._suppressClick = false
+    this.stop(event)
+  }
+
+  <template>
+    <div
+      class='lt-board'
+      role='region'
+      aria-label={{@label}}
+      {{this.setup}}
+      {{on 'keydown' this.onKeyDown capture=true}}
+      {{on 'click' this.onClick capture=true}}
+      {{on 'pointerdown' this.onPointerDown}}
+      {{on 'focusout' this.onFocusOut}}
+      ...attributes
+    >
+      {{#each this.laneViews key='dataLane' as |lane|}}
+        <div
+          class='lt-board-lane'
+          role='group'
+          aria-labelledby={{lane.titleId}}
+          data-lane={{lane.dataLane}}
+        >
+          {{! Glimmer has no dynamic tag, so the title is a heading by role at any level. }}
+          <div
+            class='lt-board-lane-title'
+            id={{lane.titleId}}
+            role='heading'
+            aria-level={{this.headingLevel}}
+          >
+            {{lane.label}}
+            <span class='lt-board-lane-count'>{{lane.items.length}}</span>
+          </div>
+          <LatticeList
+            @items={{lane.items}}
+            @label={{lane.label}}
+            @role='listbox'
+            @getItemId={{@getItemId}}
+            @estimateSize={{@estimateSize}}
+            @localeText={{@localeText}}
+            as |item index|
+          >
+            {{! A touch pan on a card starts a drag: the browser does not scroll. }}
+            <div
+              class='lt-board-card'
+              style='touch-action: none'
+              {{this.card (this.idOf item) this.heldId index}}
+            >
+              {{yield item}}
+            </div>
+          </LatticeList>
+          {{#let (this.lineFor lane.key) as |line|}}
+            {{#if line}}
+              <div class='lt-board-drop-line' style={{line}}></div>
+            {{/if}}
+          {{/let}}
+        </div>
+      {{/each}}
+      <div class='lt-board-live' aria-live='assertive' {{visuallyHidden}}>{{this.message}}</div>
+      {{#if this.drag}}
+        <div class='lt-board-drag-preview' aria-hidden='true' style={{this.previewStyle}}>
+          {{yield this.drag.item}}
+        </div>
+      {{/if}}
+    </div>
+  </template>
+}

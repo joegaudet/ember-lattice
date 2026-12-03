@@ -1,0 +1,200 @@
+<!doctype html>
+<!--
+  A static copy of the Sheet surface DOM (ADR 0017), for the theme tests: the formula bar, a
+  grid in the sheet preset with a pinned merge anchor, a note marker, an invalid marker, the
+  cursor and selection of another user, the note box and the sheet tabs.
+  Query parameters: dark.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lattice sheet fixture</title>
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/tokens.css" />
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/themes/zinc.css" />
+    <link rel="stylesheet" href="../node_modules/@ember-joinery/ember/dist/joinery.css" />
+    <link rel="stylesheet" href="../dist/lattice.css" />
+    <style>
+      body {
+        margin: 16px;
+        background: var(--background);
+        color: var(--foreground);
+        font-family: system-ui, sans-serif;
+      }
+      main {
+        inline-size: 600px;
+        block-size: 320px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="lt-sheet">
+        <div class="lt-sheet-bar">
+          <span class="lt-sheet-address" id="addr">B1</span>
+          <input
+            class="lt-sheet-formula"
+            aria-label="Formula"
+            aria-describedby="addr"
+            value="=A1*2"
+          />
+        </div>
+        <div class="lt-sheet-panel" role="tabpanel" id="panel" aria-labelledby="tab1">
+          <div class="lt-grid-root">
+            <div
+              class="lt-grid"
+              role="grid"
+              aria-label="Budget"
+              aria-rowcount="4"
+              aria-colcount="4"
+              data-lt-density="normal"
+              data-lt-borders="cells"
+              data-lt-preset="sheet"
+            >
+              <div class="lt-scroller">
+                <div class="lt-sizer" style="block-size: 96px">
+                  <div class="lt-header" role="rowgroup">
+                    <div
+                      class="lt-row lt-header-row"
+                      role="row"
+                      aria-rowindex="1"
+                      style="inline-size: 348px"
+                    >
+                      <div
+                        class="lt-header-cell"
+                        role="columnheader"
+                        aria-colindex="1"
+                        data-column-id=":row"
+                        data-pinned="start"
+                        style="inline-size: 48px; inset-inline-start: 0"
+                      >
+                        <span class="lt-header-label">Row</span>
+                      </div>
+                      <div
+                        class="lt-header-cell"
+                        role="columnheader"
+                        aria-colindex="2"
+                        data-column-id="c1"
+                        data-pinned="start"
+                        style="inline-size: 100px; inset-inline-start: 48px"
+                      >
+                        <span class="lt-header-label">A</span>
+                      </div>
+                      <div
+                        class="lt-header-cell"
+                        role="columnheader"
+                        aria-colindex="3"
+                        data-column-id="c2"
+                        style="inline-size: 100px"
+                      >
+                        <span class="lt-header-label">B</span>
+                      </div>
+                      <div
+                        class="lt-header-cell"
+                        role="columnheader"
+                        aria-colindex="4"
+                        data-column-id="c3"
+                        style="inline-size: 100px"
+                      >
+                        <span class="lt-header-label">C</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="lt-body" role="rowgroup"></div>
+                </div>
+              </div>
+            </div>
+            <div class="lt-overlay"></div>
+          </div>
+        </div>
+        <ul
+          class="lt-sheet-note lt-sheet-help"
+          role="listbox"
+          aria-label="Functions"
+          style="inset-block-start: 150px; inset-inline-start: 20px"
+        >
+          <li class="lt-sheet-fn" role="option" aria-selected="true">SUM(number1, …)</li>
+          <li class="lt-sheet-fn" role="option" aria-selected="false">SUMIF(range, criteria)</li>
+        </ul>
+        <div
+          class="lt-sheet-note"
+          role="note"
+          style="inset-block-start: 120px; inset-inline-start: 260px"
+        >
+          Check this
+        </div>
+        <div class="lt-sheet-tabs">
+          <div role="tablist" aria-label="Sheets">
+            <button
+              type="button"
+              role="tab"
+              class="lt-sheet-tab"
+              id="tab1"
+              aria-selected="true"
+              aria-controls="panel"
+            >
+              Budget
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="lt-sheet-tab"
+              aria-selected="false"
+              aria-controls="panel"
+              tabindex="-1"
+            >
+              Data
+            </button>
+          </div>
+          <button type="button" class="lt-sheet-add">Add sheet</button>
+          <ul class="lt-sheet-peers" aria-label="Other users">
+            <li class="lt-sheet-peer">Ann <span>C2</span></li>
+          </ul>
+        </div>
+      </div>
+    </main>
+    <script>
+      if (new URLSearchParams(location.search).has('dark')) {
+        document.documentElement.classList.add('dark')
+      }
+      // Three rows. A1:B2 is a merge (real spans, contract section 10) with its anchor in the
+      // pinned column A. C1 has a note,
+      // C2 is not valid, and the peer Ann has her cursor on C2 and a selection on C2:C3.
+      const cells = {
+        r1: {
+          c1: '<span class="lt-sheet-cell">Merged</span>',
+          c2: null,
+          c3: '<span class="lt-sheet-cell" style="text-align: end">7</span>',
+        },
+        r2: {
+          c1: null,
+          c2: null,
+          c3: '<span class="lt-sheet-cell" data-invalid="true" data-peer-cursor="true" data-peer-selection="true" style="--lt-sheet-peer: #c77d0a">bogus<span class="lt-sheet-peer-label" aria-hidden="true" style="background-color: #c77d0a; color: #000">Ann</span></span>',
+        },
+        r3: {
+          c1: '<span class="lt-sheet-cell">Total</span>',
+          c2: '<span class="lt-sheet-cell" style="text-align: end">12</span>',
+          c3: '<span class="lt-sheet-cell" data-peer-selection="true" style="--lt-sheet-peer: #c77d0a"></span>',
+        },
+      }
+      const body = document.querySelector('.lt-body')
+      Object.entries(cells).forEach(([row, cols], i) => {
+        const pinned = (c, start) =>
+          `data-pinned="start" style="inline-size: ${c === ':row' ? 48 : 100}px; inset-inline-start: ${start}px"`
+        body.insertAdjacentHTML(
+          'beforeend',
+          `<div class="lt-row" role="row" aria-rowindex="${i + 2}" data-row-id="${row}" style="transform: translateY(${i * 32}px); inline-size: 348px${i === 0 ? '; z-index: 1' : ''}">` +
+            `<div class="lt-cell" role="gridcell" aria-colindex="1" data-column-id=":row" tabindex="-1" ${pinned(':row', 0)}>${i + 1}</div>` +
+            (i === 0
+              ? `<div class="lt-cell" role="gridcell" aria-colindex="2" aria-rowspan="2" aria-colspan="2" data-column-id="c1" tabindex="-1" data-pinned="start" style="inset-inline-start: 48px; inline-size: 200px; block-size: 64px; align-self: flex-start">${cols.c1}</div>`
+              : i === 1
+                ? `<div class="lt-spacer" aria-hidden="true" style="inline-size: 200px"></div>`
+                : `<div class="lt-cell" role="gridcell" aria-colindex="2" data-column-id="c1" tabindex="-1" ${pinned('c1', 48)}>${cols.c1}</div>` +
+                  `<div class="lt-cell" role="gridcell" aria-colindex="3" data-column-id="c2" tabindex="-1" style="inline-size: 100px">${cols.c2}</div>`) +
+            `<div class="lt-cell" role="gridcell" aria-colindex="4" data-column-id="c3" tabindex="${i === 0 ? 0 : -1}"${i === 0 ? ' data-note' : ''} style="inline-size: 100px">${cols.c3}</div>` +
+            `</div>`,
+        )
+      })
+      window.fixtureReady = true
+    </script>
+  </body>
+</html>

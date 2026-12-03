@@ -1,0 +1,262 @@
+// Lattice: the calculated column expression language (ADR 0019). Not ported.
+// A small recursive-descent parser and a tree walker. It never calls `eval` or `Function`: a
+// name is a column ref or one of six functions, so an expression cannot reach JavaScript.
+
+export type ExpressionErrorCode = '#PARSE!' | '#NAME?' | '#REF!' | '#VALUE!' | '#DIV/0!' | '#CYCLE!'
+
+/** An error value. A calculated cell shows it in place of a value. It goes through operators. */
+export class ExpressionError {
+  readonly code: ExpressionErrorCode
+  readonly message: string
+  constructor(code: ExpressionErrorCode, message: string = code) {
+    this.code = code
+    this.message = message
+  }
+  toString(): string {
+    return this.code
+  }
+}
+
+type BinaryOp = '+' | '-' | '*' | '/' | '=' | '<>' | '<' | '>' | '<=' | '>='
+const FUNCTIONS = ['IF', 'ROUND', 'ABS', 'MIN', 'MAX', 'CONCAT'] as const
+type FunctionName = (typeof FUNCTIONS)[number]
+
+/** A compiled expression: a tree of nodes. */
+export type Expression =
+  | { kind: 'literal'; value: number | string }
+  | { kind: 'ref'; name: string }
+  | { kind: 'neg'; arg: Expression }
+  | { kind: 'binary'; op: BinaryOp; left: Expression; right: Expression }
+  | { kind: 'call'; fn: FunctionName; args: Expression[] }
+
+const MAX_LENGTH = 10_000
+const MAX_DEPTH = 100
+
+type Token =
+  | { t: 'num'; v: number }
+  | { t: 'str'; v: string }
+  | { t: 'name'; v: string }
+  | { t: 'op'; v: string }
+  | { t: 'end' }
+
+function tokenize(text: string): Token[] {
+  const tokens: Token[] = []
+  const re =
+    /\s*(?:(\d+(?:\.\d*)?|\.\d+)|"((?:[^"]|"")*)"|\[([^\]]+)\]|([A-Za-z_][\w.]*)|(<>|<=|>=|[-+*/(),=<>]))/y
+  let at = 0
+  while (at < text.length) {
+    if (/^\s*$/.test(text.slice(at))) break
+    re.lastIndex = at
+    const m = re.exec(text)
+    if (!m) throw new ExpressionError('#PARSE!', `bad text at ${at}`)
+    at = re.lastIndex
+    if (m[1] !== undefined) tokens.push({ t: 'num', v: Number(m[1]) })
+    else if (m[2] !== undefined) tokens.push({ t: 'str', v: m[2].replaceAll('""', '"') })
+    else if (m[3] !== undefined) tokens.push({ t: 'name', v: m[3].trim() })
+    else if (m[4] !== undefined) tokens.push({ t: 'name', v: m[4] })
+    else tokens.push({ t: 'op', v: m[5]! })
+  }
+  tokens.push({ t: 'end' })
+  return tokens
+}
+
+class Parser {
+  private i = 0
+  private depth = 0
+  private readonly tokens: Token[]
+  constructor(tokens: Token[]) {
+    this.tokens = tokens
+  }
+
+  private peek(): Token {
+    return this.tokens[this.i]!
+  }
+  private isOp(v: string): boolean {
+    const tok = this.peek()
+    return tok.t === 'op' && tok.v === v
+  }
+  private expect(v: string): void {
+    if (!this.isOp(v)) throw new ExpressionError('#PARSE!', `"${v}" expected`)
+    this.i++
+  }
+
+  parse(): Expression {
+    const e = this.comparison()
+    if (this.peek().t !== 'end') throw new ExpressionError('#PARSE!', 'text after the end')
+    return e
+  }
+
+  private comparison(): Expression {
+    if (++this.depth > MAX_DEPTH) throw new ExpressionError('#PARSE!', 'too deep')
+    let left = this.additive()
+    for (const op of ['=', '<>', '<=', '>=', '<', '>'] as const) {
+      if (this.isOp(op)) {
+        this.i++
+        left = { kind: 'binary', op, left, right: this.additive() }
+        break
+      }
+    }
+    this.depth--
+    return left
+  }
+
+  private additive(): Expression {
+    let left = this.term()
+    while (this.isOp('+') || this.isOp('-')) {
+      const op = (this.tokens[this.i++] as { v: '+' | '-' }).v
+      left = { kind: 'binary', op, left, right: this.term() }
+    }
+    return left
+  }
+
+  private term(): Expression {
+    let left = this.unary()
+    while (this.isOp('*') || this.isOp('/')) {
+      const op = (this.tokens[this.i++] as { v: '*' | '/' }).v
+      left = { kind: 'binary', op, left, right: this.unary() }
+    }
+    return left
+  }
+
+  private unary(): Expression {
+    if (this.isOp('-')) {
+      this.i++
+      if (++this.depth > MAX_DEPTH) throw new ExpressionError('#PARSE!', 'too deep')
+      const arg = this.unary()
+      this.depth--
+      return { kind: 'neg', arg }
+    }
+    return this.primary()
+  }
+
+  private primary(): Expression {
+    const tok = this.tokens[this.i++]!
+    if (tok.t === 'num' || tok.t === 'str') return { kind: 'literal', value: tok.v }
+    if (tok.t === 'name') {
+      if (!this.isOp('(')) return { kind: 'ref', name: tok.v }
+      const fn = FUNCTIONS.find(f => f === tok.v.toUpperCase())
+      if (!fn) throw new ExpressionError('#NAME?', `unknown function ${tok.v}`)
+      this.i++
+      const args: Expression[] = []
+      if (!this.isOp(')')) {
+        args.push(this.comparison())
+        while (this.isOp(',')) {
+          this.i++
+          args.push(this.comparison())
+        }
+      }
+      this.expect(')')
+      const [min, max] = ARITY[fn]
+      if (args.length < min || args.length > max) {
+        throw new ExpressionError('#PARSE!', `${fn} takes ${min} to ${max} arguments`)
+      }
+      return { kind: 'call', fn, args }
+    }
+    if (tok.t === 'op' && tok.v === '(') {
+      const e = this.comparison()
+      this.expect(')')
+      return e
+    }
+    throw new ExpressionError('#PARSE!', 'a value expected')
+  }
+}
+
+const ARITY: Record<FunctionName, [number, number]> = {
+  IF: [3, 3],
+  ROUND: [1, 2],
+  ABS: [1, 1],
+  MIN: [1, Infinity],
+  MAX: [1, Infinity],
+  CONCAT: [1, Infinity],
+}
+
+/** Parses an expression once. Bad text gives an `ExpressionError`; it never throws. */
+export function compileExpression(text: string): Expression | ExpressionError {
+  if (text.length > MAX_LENGTH) return new ExpressionError('#PARSE!', 'too long')
+  try {
+    return new Parser(tokenize(text)).parse()
+  } catch (error) {
+    if (error instanceof ExpressionError) return error
+    throw error
+  }
+}
+
+/** A blank value is zero; a number is itself; other values are not numbers. */
+function toNumber(v: unknown): number | ExpressionError {
+  if (v instanceof ExpressionError) return v
+  if (v === null || v === undefined || v === '') return 0
+  if (typeof v === 'number') return v
+  if (typeof v === 'boolean') return Number(v)
+  return new ExpressionError('#VALUE!', 'not a number')
+}
+
+const text = (v: unknown) => (v === null || v === undefined ? '' : String(v))
+
+function compare(a: unknown, b: unknown): number {
+  if (typeof a === 'number' && typeof b === 'number') return a - b
+  const sa = text(a).toLowerCase()
+  const sb = text(b).toLowerCase()
+  return sa < sb ? -1 : sa > sb ? 1 : 0
+}
+
+/**
+ * Evaluates a compiled expression. `resolve` gives the value of a column ref. An error value from
+ * `resolve` or from an operator is the result; it never throws.
+ */
+export function evaluateExpression(e: Expression, resolve: (ref: string) => unknown): unknown {
+  const ev = (n: Expression): unknown => evaluateExpression(n, resolve)
+  switch (e.kind) {
+    case 'literal':
+      return e.value
+    case 'ref':
+      return resolve(e.name)
+    case 'neg': {
+      const v = toNumber(ev(e.arg))
+      return v instanceof ExpressionError ? v : -v
+    }
+    case 'binary': {
+      const left = ev(e.left)
+      const right = ev(e.right)
+      if (left instanceof ExpressionError) return left
+      if (right instanceof ExpressionError) return right
+      if (e.op === '=') return compare(left, right) === 0
+      if (e.op === '<>') return compare(left, right) !== 0
+      if (e.op === '<') return compare(left, right) < 0
+      if (e.op === '>') return compare(left, right) > 0
+      if (e.op === '<=') return compare(left, right) <= 0
+      if (e.op === '>=') return compare(left, right) >= 0
+      const a = toNumber(left)
+      const b = toNumber(right)
+      if (a instanceof ExpressionError) return a
+      if (b instanceof ExpressionError) return b
+      if (e.op === '+') return a + b
+      if (e.op === '-') return a - b
+      if (e.op === '*') return a * b
+      return b === 0 ? new ExpressionError('#DIV/0!') : a / b
+    }
+    case 'call':
+      return call(e.fn, e.args, ev)
+  }
+}
+
+function call(fn: FunctionName, args: Expression[], ev: (n: Expression) => unknown): unknown {
+  if (fn === 'IF') {
+    const cond = ev(args[0]!)
+    if (cond instanceof ExpressionError) return cond
+    return ev(cond && cond !== '' ? args[1]! : args[2]!)
+  }
+  const values = args.map(ev)
+  const error = values.find(v => v instanceof ExpressionError)
+  if (error) return error
+  if (fn === 'CONCAT') return values.map(text).join('')
+  const nums = values.map(toNumber)
+  const bad = nums.find(v => v instanceof ExpressionError)
+  if (bad) return bad
+  const n = nums as number[]
+  if (fn === 'ABS') return Math.abs(n[0]!)
+  if (fn === 'MIN') return Math.min(...n)
+  if (fn === 'MAX') return Math.max(...n)
+  const factor = 10 ** Math.trunc(n[1] ?? 0)
+  // Round half away from zero, as a spreadsheet does; EPSILON corrects 2.345 * 100 = 234.49999.
+  return (Math.sign(n[0]!) * Math.round(Math.abs(n[0]!) * factor * (1 + Number.EPSILON))) / factor
+}
