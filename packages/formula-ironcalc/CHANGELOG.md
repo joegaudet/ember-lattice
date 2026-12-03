@@ -1,0 +1,16 @@
+# @ember-lattice/formula-ironcalc
+
+## 1.0.0
+
+### Major Changes
+
+- 7ce4af2: Lattice 1.0: one grid for every collection in Ember. Lists, feeds, tables, boards and
+  spreadsheets come from one headless engine, a port of TanStack Table. It has 80 of the 81
+  AG Grid features in the parity matrix; the external filter runs after grouping. The release has the client row models, the Lattice wire protocol with servers for Node,
+  Rails and Python, an IronCalc spreadsheet with live collaboration, themes, test harnesses, Jig
+  stories and Marquetry catalog entries.
+
+### Patch Changes
+
+- Updated dependencies [7ce4af2]
+  - @ember-lattice/formula@1.0.0
