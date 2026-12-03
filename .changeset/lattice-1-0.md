@@ -26,7 +26,7 @@
 ---
 
 Lattice 1.0: one grid for every collection in Ember. Lists, feeds, tables, boards and
-spreadsheets come from one headless engine, a port of TanStack Table with AG Grid feature
-parity. The release has the client row models, the Lattice wire protocol with servers for Node,
+spreadsheets come from one headless engine, a port of TanStack Table. It has 80 of the 81
+AG Grid features in the parity matrix; the external filter runs after grouping. The release has the client row models, the Lattice wire protocol with servers for Node,
 Rails and Python, an IronCalc spreadsheet with live collaboration, themes, test harnesses, Jig
 stories and Marquetry catalog entries.
