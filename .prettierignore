@@ -45,5 +45,5 @@ docs/prd/
 docs/index.html
 docs/tree.json
 .skillsaw/
-# Copied by `pnpm site:docs`.
+# Written by `pnpm site:docs`.
 docs/site/docs/
