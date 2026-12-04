@@ -233,6 +233,10 @@ map agree.
 | `grid.rowMoved`                        | `Moved row {from} to row {to}`                                             |
 | `grid.groupLabel`                      | `{value} ({count})`                                                        |
 | `grid.pasteRefused`                    | `Paste refused: some rows are not loaded.`                                 |
+| `grid.copy.notLoaded`                  | `Copy refused: some rows are not loaded. Copy again when they load.`       |
+| `grid.copy.failed`                     | `Copy refused: some rows did not load.`                                    |
+| `grid.copy.tooLarge`                   | `Copy refused: the selection has more than {limit} cells.`                 |
+| `grid.copy.manyRanges`                 | `Copy refused: the ranges do not share the same rows or the same columns.` |
 | `grid.rowCount.one`                    | `{count} row`                                                              |
 | `grid.rowCount.other`                  | `{count} rows`                                                             |
 | `grid.sortedAscending`                 | `Sorted by {column}, ascending`                                            |

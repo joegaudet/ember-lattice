@@ -58,6 +58,13 @@ out of 121.
 
 Call `disconnect()` on a viewport model to stop its live updates.
 
+## Load a range
+
+`loadRange(start, end)` loads the rows from `start` to `end` (exclusive). The promise resolves
+when each row is loaded or failed. The blocks of the range stay, also above `maxBlocks`, until
+the next call. The grid calls it after it refuses a copy of rows that are not loaded, so the
+next copy succeeds. A row model of your own can also have `loadRange`.
+
 ## Refresh and transactions
 
 Each model has `refresh({ purge })`, `retryFailed()`, `applyTransaction(tx)` and

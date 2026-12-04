@@ -82,13 +82,27 @@ export class InfiniteRowModel<
   }
 
   protected flush() {
+    this.syncQuery()
+    this.cache.ensure(...this.range)
+  }
+
+  /** A new sort or filter: the cached rows are of the old query. */
+  private syncQuery() {
     const key = this.queryKey
     if (key !== this.key) {
-      // A new sort or filter: the cached rows are of the old query.
       if (this.key !== null) this.reset()
       this.key = key
     }
-    this.cache.ensure(...this.range)
+  }
+
+  /**
+   * Load the rows `start` to `end` (exclusive), for example after a refused copy (ADR 0028).
+   * Their blocks stay, also above `maxBlocks`, until the next call. The promise resolves when
+   * each row is loaded or failed.
+   */
+  loadRange(start: number, end: number): Promise<void> {
+    this.syncQuery()
+    return this.cache.loadRange(start, end)
   }
 
   private reset() {

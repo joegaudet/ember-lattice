@@ -427,6 +427,12 @@ default stays the 1.0 behavior. 1.1 is a minor release.</li>
 <code>tryCopyText</code> gives <code>{ text } | { refused }</code>. This replaces point 6 of the proposal, which
 changed the type of <code>copyText</code>.</li>
 </ul>
+<h3 id="md-changes-during-the-build">Changes during the build</h3>
+<ul>
+<li>The harness method is <code>GridHarness.tryCopy()</code>, not <code>GridHarness.copy()</code>. <code>GridEditHarness.copy()</code> is a 1.0 public API that gives <code>ClipboardResult</code>, and 1.1 breaks no 1.0 API. <code>tryCopy()</code> gives <code>{ text } | { refused }</code>, as <code>tryCopyText</code> does. <code>liveMessage()</code> moves from <code>GridEditHarness</code> to <code>GridHarness</code>, with the same type.</li>
+<li>The grid does not register the <code>loadRange</code> promise as a test waiter. A test with a slow source holds the rows, and <code>settled()</code> must not wait for them.</li>
+<li><code>loadRange</code> keeps the blocks of its range, also above <code>maxBlocks</code>, until the next call or a purge. Without this, an LRU cache of fewer blocks than the range drops rows before the next copy. The <code>tooLarge</code> check runs first, so <code>@copyLimit</code> also limits the rows that a load keeps.</li>
+</ul>
 </section>
 
 <section id="consequences">
@@ -465,7 +471,8 @@ changed the type of <code>copyText</code>.</li>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet</td><td>Status in the Markdown file: proposed, 2026-12-04 (commit dd5e42c).</td></tr>
 <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0028-copy-refusal.md to this page. The text is the text of the Markdown file.</td></tr>
-<tr><td class="num">2026-12-04</td><td>Joe Gaudet</td><td>Accepted. The maintainer decided open questions 9 and 12. The menu <code>copyText</code> keeps its 1.0 type, and the new method <code>tryCopyText</code> gives the refusal.</td></tr></tbody>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet</td><td>Accepted. The maintainer decided open questions 9 and 12. The menu <code>copyText</code> keeps its 1.0 type, and the new method <code>tryCopyText</code> gives the refusal.</td></tr>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Step M13-1 (copy refusal): the harness method is <code>GridHarness.tryCopy()</code>, so <code>GridEditHarness.copy()</code> keeps its 1.0 type. <code>loadRange</code> keeps the blocks of its range.</td></tr></tbody>
   </table></div>
 </section>
 

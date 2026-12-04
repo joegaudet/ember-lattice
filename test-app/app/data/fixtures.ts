@@ -1,5 +1,6 @@
 // Data sources and server-mode tables for the row model tests and the demos.
 import {
+  cellSelectionFeature,
   columnFilteringFeature,
   columnGroupingFeature,
   columnSizingFeature,
@@ -52,6 +53,34 @@ export const personColumns: Array<ColumnDef<typeof serverFeatures, Person>> = [
   { id: 'team', accessorKey: 'team', header: 'Team', size: 100 },
   { id: 'salary', accessorKey: 'salary', header: 'Salary', size: 100 },
 ]
+
+/** The server features and cell ranges, for the copy and range tests with a row model. */
+export const serverCellFeatures = tableFeatures({
+  coreReactivityFeature: emberReactivityBindings(),
+  columnFilteringFeature,
+  columnGroupingFeature,
+  columnSizingFeature,
+  globalFilteringFeature,
+  rowSortingFeature,
+  cellSelectionFeature,
+})
+
+/** A table in manual mode with cell ranges: the grid owns the range (ADR 0031). */
+export function makeServerCellTable() {
+  const columns: Array<ColumnDef<typeof serverCellFeatures, Person>> = [
+    { id: 'name', accessorKey: 'name', header: 'Name', size: 160 },
+    { id: 'team', accessorKey: 'team', header: 'Team', size: 100 },
+    { id: 'salary', accessorKey: 'salary', header: 'Salary', size: 100 },
+  ]
+  return constructTable({
+    features: serverCellFeatures,
+    columns,
+    data: [],
+    manualSorting: true,
+    manualFiltering: true,
+    manualGrouping: true,
+  })
+}
 
 /** A table in manual mode: the server sorts, filters and groups. */
 export function makeServerTable(grouping: string[] = []) {

@@ -93,6 +93,16 @@ export interface GridContextTarget {
   keyboard: boolean
 }
 
+/**
+ * Why the grid refuses a copy (ADR 0028): a row of a range is not loaded, a row failed to load,
+ * the ranges have more cells than `@copyLimit`, or (with `@copyManyRanges="refuse"`) the ranges do
+ * not share the same rows or the same columns.
+ */
+export type CopyRefusal = 'notLoaded' | 'failed' | 'tooLarge' | 'manyRanges'
+
+/** The text of a copy, or the reason of a refusal. */
+export type CopyResult = { text: string } | { refused: CopyRefusal }
+
 /** What the `contextMenu` block of `LatticeGrid` gets. */
 export interface GridContextMenuApi {
   /** The cell of the open request, or null. */
@@ -101,8 +111,13 @@ export interface GridContextMenuApi {
   selection: ReadonlyArray<GridRange>
   /** Tell the grid that the menu closed. */
   close: () => void
-  /** The selected cells (or the active cell) as TSV, with the header labels first if asked. */
+  /**
+   * The selected cells (or the active cell) as TSV, with the header labels first if asked. When
+   * the grid refuses the copy (ADR 0028), it gives an empty string and announces the reason.
+   */
   copyText: (withHeaders?: boolean) => string
+  /** The same copy as `copyText`, with the reason when the grid refuses it (ADR 0028). */
+  tryCopyText: (withHeaders?: boolean) => CopyResult
   /** Pastes TSV at the start of the selection, through `@editing`. */
   pasteText: (text: string) => Promise<void>
 }
@@ -389,6 +404,11 @@ export interface GridRowModel {
   failedAt?(index: number): boolean
   /** The grid calls this after a render with the rows in view (`end` is exclusive). */
   setRange(start: number, end: number): void
+  /**
+   * Optional (ADR 0028): load the rows from `start` to `end` (exclusive), for example after a
+   * copy that the grid refused. The promise resolves when each row is loaded or failed.
+   */
+  loadRange?(start: number, end: number): Promise<void>
   /** A value that changes with the query (sort, filter, group). */
   readonly queryKey?: string
   /** True when rows have levels: the grid is a treegrid. */

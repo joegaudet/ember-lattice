@@ -188,11 +188,6 @@ export class GridEditHarness extends GridHarness {
     return this.#live('edit')
   }
 
-  /** The text of the grid message in the live region: for example a refused paste. */
-  async liveMessage(): Promise<string> {
-    return this.#live('message')
-  }
-
   /** A copy of the range of the active cell, as Ctrl+C does. */
   async copy(): Promise<ClipboardResult> {
     return this.#clipboard('copy')

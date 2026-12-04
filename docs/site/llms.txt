@@ -37,3 +37,6 @@ Source: https://github.com/joegaudet/ember-lattice
    slower.
 7. On a server, allow-list every column, aggregate function and op. Never put a client string
    into SQL.
+8. A copy is complete or refused. The grid refuses a copy of rows that are not loaded, of rows
+   that failed, or of more cells than `@copyLimit` (default 100,000). `@onCopyRefused` gets the
+   reason. Copy again when the rows load.

@@ -29,6 +29,10 @@ export class BlockCache<Row> {
   readonly blocks: LruMap<number, Block<Row>>
 
   private options: BlockCacheOptions<Row>
+  /** The blocks of the last `loadRange`: they stay, also above `maxBlocks` (ADR 0028). */
+  private held = new Set<number>()
+  /** The load in flight of each block. */
+  private inflight = new Map<number, Promise<void>>()
 
   constructor(options: BlockCacheOptions<Row>) {
     this.options = options
@@ -58,7 +62,9 @@ export class BlockCache<Row> {
     const wanted = new Set<number>()
     for (let b = Math.floor(start / size); b * size < Math.max(end, start + 1); b++) wanted.add(b)
     for (const block of [...this.blocks.values()]) {
-      if (block.busy && !wanted.has(block.index)) this.blocks.delete(block.index)
+      if (block.busy && !wanted.has(block.index) && !this.held.has(block.index)) {
+        this.blocks.delete(block.index)
+      }
     }
     for (const b of wanted) {
       let block = this.blocks.get(b)
@@ -68,7 +74,28 @@ export class BlockCache<Row> {
       } else this.blocks.touch(b)
       if (block.state === BlockState.Idle || block.state === BlockState.Stale) this.load(block)
     }
-    this.blocks.evict(wanted)
+    this.blocks.evict(new Set([...wanted, ...this.held]))
+  }
+
+  /**
+   * Load the rows `start` to `end` (exclusive) and keep their blocks, also above `maxBlocks`,
+   * until the next `loadRange` or a purge (ADR 0028). The promise resolves when each block is
+   * loaded or failed. A failed block loads again.
+   */
+  loadRange(start: number, end: number): Promise<void> {
+    const size = this.options.blockSize
+    this.held = new Set()
+    for (let b = Math.floor(start / size); b * size < Math.max(end, start + 1); b++) {
+      this.held.add(b)
+      let block = this.blocks.get(b)
+      if (!block) {
+        block = new Block<Row>(b, b * size)
+        this.blocks.set(b, block)
+      }
+      if (block.state !== BlockState.Loaded && !block.busy) this.load(block)
+    }
+    const loads = [...this.held].map(b => this.inflight.get(b))
+    return Promise.all(loads).then(() => undefined)
   }
 
   load(block: Block<Row>) {
@@ -76,7 +103,7 @@ export class BlockCache<Row> {
     if (!signal) return
     const request = this.options.request(block)
     this.options.onPending?.(1)
-    this.options
+    const done = this.options
       .fetch(request, signal)
       .then(
         response => {
@@ -88,13 +115,18 @@ export class BlockCache<Row> {
           if (!signal.aborted) block.failWith(error)
         },
       )
-      .finally(() => this.options.onPending?.(-1))
+      .finally(() => {
+        this.options.onPending?.(-1)
+        if (this.inflight.get(block.index) === done) this.inflight.delete(block.index)
+      })
+    this.inflight.set(block.index, done)
   }
 
   /** Mark every loaded block stale. With `purge`, drop them all. */
   refresh(purge: boolean) {
     if (purge) {
       this.blocks.clear()
+      this.held = new Set()
       return
     }
     for (const block of this.blocks.values()) block.invalidate()

@@ -23,7 +23,8 @@ import {
 } from '@ember-lattice/virtual'
 import type { ComponentLike } from '@glint/template'
 import { CellStateStore } from './cell-state.ts'
-import { inRange, toHtml, toTsv, tsvRowCount } from './clipboard.ts'
+import { inRange, planCopy, toHtml, toTsv, tsvRowCount } from './clipboard.ts'
+import type { CopyPlan } from './clipboard.ts'
 import { moveCell } from './keyboard.ts'
 import { GridStateHandle } from './state-host.ts'
 import { GridAlignment } from './alignment.ts'
@@ -38,6 +39,8 @@ import type { LatticeLocale, LatticeLocaleTextOverride } from '@ember-lattice/co
 import type { GridHostState, GridStateTarget } from './state-host.ts'
 import type { CellPosition } from './keyboard.ts'
 import type {
+  CopyRefusal,
+  CopyResult,
   GridCell,
   GridContextMenuApi,
   GridContextTarget,
@@ -121,6 +124,15 @@ export interface LatticeGridSignature {
     floatingFilter?: ComponentLike<LatticeHeaderSignature>
     /** Called on a right click, Shift+F10 or the ContextMenu key on a body cell. */
     onCellContextMenu?: (target: GridContextTarget) => void
+    /** The most cells that a copy can have (ADR 0028). Default 100,000. */
+    copyLimit?: number
+    /**
+     * A copy of many ranges (ADR 0028): `'join'` (the default, as in 1.0) copies them one after
+     * the other; `'refuse'` refuses ranges that do not share the same rows or the same columns.
+     */
+    copyManyRanges?: 'join' | 'refuse'
+    /** Called when the grid refuses a copy, with the reason (ADR 0028). */
+    onCopyRefused?: (reason: CopyRefusal) => void
     /** The external filter: client rows (not pinned rows) that give false do not show. */
     externalFilter?: (row: GridRow) => boolean
     /** The notes hook: a cell with a note has a mark, and hover or focus shows the note. */
@@ -150,6 +162,8 @@ const RESIZE_STEP = 10
 const DRAG_THRESHOLD = 4
 /** Above this row count, a full cell column gets a dev-mode warning (ADR 0002 cost). */
 const FULL_CELL_ROW_LIMIT = 100_000
+/** The default `@copyLimit` in cells (ADR 0028, open question 12). */
+const DEFAULT_COPY_LIMIT = 100_000
 
 /**
  * One leaf column in a row. The list has all columns in their order, so a change of the column
@@ -1807,16 +1821,69 @@ export default class LatticeGrid
     this.contextTarget = null
   }
 
-  /** The selection as TSV, for a menu "Copy". With headers: the header labels come first. */
-  copyText = (withHeaders = false) =>
-    this.selection
-      .map(range => {
-        const rows = this.cellsOf(range).map(row => row.map(c => this.textFor(c.row, c.column)))
-        if (!withHeaders) return toTsv(rows)
+  /**
+   * The selection as TSV, for a menu "Copy". With headers: the header labels come first. When the
+   * grid refuses the copy, it gives the reason (ADR 0028).
+   */
+  tryCopyText = (withHeaders = false): CopyResult => {
+    const plan = this.planCopy()
+    if ('refused' in plan) return plan
+    const text = plan.blocks
+      .map((rows, i) => {
+        const range = this.selection[i]
+        if (!withHeaders || !range) return toTsv(rows)
         const columns = this.columns.all.slice(range.minColumnIndex, range.maxColumnIndex + 1)
         return toTsv([columns.map(this.headerLabelFor), ...rows])
       })
       .join('\n')
+    return { text }
+  }
+
+  /** The 1.0 menu copy: the text, or an empty string when the grid refuses the copy. */
+  copyText = (withHeaders = false): string => {
+    const result = this.tryCopyText(withHeaders)
+    return 'text' in result ? result.text : ''
+  }
+
+  /**
+   * The copy of the ranges (ADR 0028). A refusal is announced and goes to `@onCopyRefused`. For
+   * rows that are not loaded, the grid also asks the row model to load them, so that a second
+   * copy succeeds. It does not wait: a clipboard event is synchronous.
+   */
+  private planCopy(): CopyPlan {
+    const model = this.args.rowModel
+    const ranges = this.selection
+    const plan = planCopy(ranges, {
+      limit: this.args.copyLimit ?? DEFAULT_COPY_LIMIT,
+      manyRanges: this.args.copyManyRanges ?? 'join',
+      rowState: index => {
+        if (!model || model.rowAt(index)) return 'loaded'
+        return model.failedAt?.(index) ? 'failed' : 'notLoaded'
+      },
+      text: (index, col) => {
+        const row = this.rowAt(index)
+        const column = this.columns.all[col]
+        return row && column ? this.textFor(row, column) : ''
+      },
+    })
+    if (!('refused' in plan)) {
+      this.copyRefusal = null
+      return plan
+    }
+    this.copyRefusal = plan.refused
+    this.liveMessage =
+      plan.refused === 'tooLarge'
+        ? this.l.t('grid.copy.tooLarge', { limit: this.args.copyLimit ?? DEFAULT_COPY_LIMIT })
+        : this.l.t(`grid.copy.${plan.refused}`)
+    this.args.onCopyRefused?.(plan.refused)
+    if (plan.refused === 'notLoaded' && model?.loadRange && ranges.length) {
+      const start = Math.min(...ranges.map(r => r.minRowIndex))
+      const end = Math.max(...ranges.map(r => r.maxRowIndex)) + 1
+      // The load is not a test waiter: a test can hold the rows of a slow source.
+      model.loadRange(start, end).catch(() => undefined)
+    }
+    return plan
+  }
 
   /** Pastes TSV at the start corner of the last range, through `@editing` (one undo step). */
   pasteText = async (text: string) => {
@@ -1839,6 +1906,8 @@ export default class LatticeGrid
 
   /** The last grid message (a sort, a refused paste), for the live region. */
   @tracked liveMessage = ''
+  /** The reason of the last refused copy, on the live message for the harnesses (ADR 0028). */
+  @tracked copyRefusal: CopyRefusal | null = null
 
   get countMessage() {
     const count = this.args.rowModel ? this.args.rowModel.rowCount : this.rowCount
@@ -2032,7 +2101,6 @@ export default class LatticeGrid
   /** The cells of a range, row by row. */
   private cellsOf(range: GridRange): GridEditCell[][] {
     const rows: GridEditCell[][] = []
-    // shortcut: a range of all rows makes one array of all its cells; stream it if copies of 1M rows are slow.
     for (let i = range.minRowIndex; i <= range.maxRowIndex; i++) {
       const row: GridEditCell[] = []
       for (let c = range.minColumnIndex; c <= range.maxColumnIndex; c++) {
@@ -2338,14 +2406,16 @@ export default class LatticeGrid
     return position !== null && position.row > this.headerRowCount
   }
 
-  /** Puts the ranges on the clipboard as TSV and HTML. False: not a copy from a body cell. */
+  /**
+   * Puts the ranges on the clipboard as TSV and HTML. False: not a copy from a body cell, or a
+   * refused copy (ADR 0028), which writes nothing.
+   */
   private writeClipboard(event: ClipboardEvent): boolean {
     const data = event.clipboardData
     if (!data || !this.onBodyCell(event.target)) return false
-    // shortcut: many ranges copy one after the other; a spreadsheet refuses a copy of many ranges.
-    const blocks = this.selection.map(range =>
-      this.cellsOf(range).map(row => row.map(cell => this.textFor(cell.row, cell.column))),
-    )
+    const plan = this.planCopy()
+    if ('refused' in plan) return false
+    const { blocks } = plan
     data.setData('text/plain', blocks.map(toTsv).join('\n'))
     data.setData('text/html', blocks.map(toHtml).join(''))
     event.preventDefault()
@@ -3464,7 +3534,7 @@ export default class LatticeGrid
         aria-label={{this.l.t 'grid.messages'}}
         style={{LIVE_STYLE}}
       >
-        <span data-live='message'>{{this.liveMessage}}</span>
+        <span data-live='message' data-copy-refused={{this.copyRefusal}}>{{this.liveMessage}}</span>
         <span data-live='edit'>{{@editing.message}}</span>
         <span data-live='count'>{{this.countMessage}}</span>
       </div>
@@ -3481,6 +3551,7 @@ export default class LatticeGrid
             selection=this.selection
             close=this.closeMenu
             copyText=this.copyText
+            tryCopyText=this.tryCopyText
             pasteText=this.pasteText
           )
           to='contextMenu'

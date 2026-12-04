@@ -7,6 +7,7 @@ import { LatticeGrid } from '@ember-lattice/ember'
 import { GridContextMenu } from '@ember-lattice/ui'
 import { ContextMenuHarness, GridHarness } from '@ember-lattice/test-support'
 import { makeOrders } from 'test-app/ui/fixtures'
+import { makeEditTable } from 'test-app/editing/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { setupPageSurface } from './page-surface.ts'
 
@@ -64,6 +65,34 @@ module('UI | context menu', function (hooks) {
       await menu.openOn(grid.cell(1, 'customer'))
       await menu.choose('Copy with headers')
       assert.deepEqual(fake.written, ['Ben', 'Customer\nBen'])
+      await a11yAuditChecked()
+    } finally {
+      restore()
+    }
+  })
+
+  test('Copy writes nothing when the grid refuses the copy, and the grid announces it', async function (assert) {
+    const { table } = makeEditTable(5)
+    const { fake, restore } = fakeClipboard()
+    try {
+      await render(
+        <template>
+          <LatticeGrid @table={{table}} @label="Items" @rowHeight={{32}} @copyLimit={{1}}>
+            <:contextMenu as |menu|><GridContextMenu @menu={{menu}} /></:contextMenu>
+          </LatticeGrid>
+        </template>,
+      )
+      const grid = GridHarness.named(ember(), 'Items')
+      const menu = new ContextMenuHarness(ember())
+      await grid.cell(1, 'name').focus()
+      await grid.press('ArrowDown', { shiftKey: true })
+      await grid.press('F10', { shiftKey: true })
+      await menu.choose('Copy')
+      assert.deepEqual(fake.written, [], 'nothing is written')
+      assert.strictEqual(
+        await grid.liveMessage(),
+        'Copy refused: the selection has more than 1 cells.',
+      )
       await a11yAuditChecked()
     } finally {
       restore()

@@ -43,6 +43,7 @@ describe('docs/site page', () => {
         'surfaces',
         'parity',
         'servers',
+        'big-data',
         'sheet',
         'themes',
         'accessibility',

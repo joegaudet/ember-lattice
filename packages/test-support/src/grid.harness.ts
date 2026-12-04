@@ -10,12 +10,19 @@ import {
 } from '@harnessed-ts/core'
 import type { EnvConfig, Query, Selector, WaitOptions } from '@harnessed-ts/core'
 import { LazyQuery } from './lazy-query.ts'
-import { sendKey } from './in-page.ts'
+import { sendClipboard, sendKey } from './in-page.ts'
 
 /** The modifier keys for `GridHarness.press`, with the names of `KeyboardEventInit`. */
 export type Modifiers = Pick<KeyboardEventInit, 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'>
 
 export type SortDirection = 'ascending' | 'descending' | 'none'
+
+/** Why the grid refused a copy (ADR 0028). The same values as `CopyRefusal` of the grid. */
+export type CopyRefusal = 'notLoaded' | 'failed' | 'tooLarge' | 'manyRanges'
+const COPY_REFUSALS: readonly CopyRefusal[] = ['notLoaded', 'failed', 'tooLarge', 'manyRanges']
+
+/** The text of a copy, or the reason of a refusal. */
+export type CopyOutcome = { text: string } | { refused: CopyRefusal }
 
 export interface CellPosition {
   /** The 0-based data row. */
@@ -334,6 +341,31 @@ export class GridHarness extends ComponentHarness {
     const grid = new this(env, parentScope)
     grid._scope = [...parentScope, role(kind, { name: label })]
     return grid
+  }
+
+  /**
+   * A copy of the ranges, as Ctrl+C does on the element with the focus (a body cell): the text
+   * that the grid writes, or the reason when the grid refuses the copy (ADR 0028).
+   */
+  async tryCopy(): Promise<CopyOutcome> {
+    const result = sendClipboard('copy')
+    await this.self.waitFor('visible')
+    if (result.handled) return { text: result.text }
+    const reason = this.#liveElement('message')?.getAttribute('data-copy-refused')
+    const refused = COPY_REFUSALS.find(value => value === reason)
+    if (refused) return { refused }
+    throw new Error(`${PREFIX} the grid did not handle the copy. Focus a body cell first.`)
+  }
+
+  /** The text of the grid message in the live region: for example a refused copy or paste. */
+  async liveMessage(): Promise<string> {
+    await this.self.waitFor('visible')
+    return this.#liveElement('message')?.textContent?.trim() ?? ''
+  }
+
+  #liveElement(part: string): Element | null | undefined {
+    const root = gridElement(this._scope).closest('.lt-grid-root')
+    return root?.querySelector(`.lt-live [data-live="${part}"]`)
   }
 
   /** The number of data rows: `aria-rowcount` minus the header rows and the total row. */

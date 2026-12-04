@@ -34,30 +34,31 @@ allow-list.
 
 ## Feature map
 
-| AG Grid                                     | Lattice                                                   |
-| ------------------------------------------- | --------------------------------------------------------- |
-| `columnDefs`                                | Column defs in `constructTable({ columns })`              |
-| `field`                                     | `accessorKey`                                             |
-| `valueGetter`                               | `accessorFn`                                              |
-| `valueFormatter`                            | `meta.lattice.format`                                     |
-| `cellRenderer`                              | `meta.lattice.cell` (a component)                         |
-| `cellEditor`                                | `meta.lattice.editor` (a Formwright control)              |
-| `children` (column groups)                  | `columns`                                                 |
-| `pinned: 'left'`                            | `columnPinning: { start: [...] }` (logical, RTL-aware)    |
-| `rowModelType: 'clientSide'`                | No `@rowModel`: the table rows                            |
-| `rowModelType: 'infinite'`                  | `InfiniteRowModel`                                        |
-| `rowModelType: 'serverSide'`                | `ServerRowModel`                                          |
-| `rowModelType: 'viewport'`                  | `ViewportRowModel`                                        |
-| `applyTransaction`, `applyTransactionAsync` | The same names, on each row model                         |
-| `getRowId`                                  | `getRowId` on the table, or `@getRowId` on the grid       |
-| Grid state API                              | `gridState` and `applyGridState` (`@ember-lattice/state`) |
-| Quick filter                                | `QuickFilter` (`@ember-lattice/ui`)                       |
-| Floating filters                            | `GridFloatingFilter` as the grid `@floatingFilter`        |
-| Side bar                                    | `SideBar` in the `sideBar` block                          |
-| Status bar                                  | `StatusBar`                                               |
-| CSV and Excel export                        | `toCsv` and `toXlsx` (`@ember-lattice/export`)            |
-| Sparklines                                  | `LineSparkline` and others (`@ember-lattice/charts`)      |
-| Themes (Quartz, Alpine)                     | The Joinery themes, and the Lattice presets               |
+| AG Grid                                      | Lattice                                                                             |
+| -------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `columnDefs`                                 | Column defs in `constructTable({ columns })`                                        |
+| `field`                                      | `accessorKey`                                                                       |
+| `valueGetter`                                | `accessorFn`                                                                        |
+| `valueFormatter`                             | `meta.lattice.format`                                                               |
+| `cellRenderer`                               | `meta.lattice.cell` (a component)                                                   |
+| `cellEditor`                                 | `meta.lattice.editor` (a Formwright control)                                        |
+| `children` (column groups)                   | `columns`                                                                           |
+| `pinned: 'left'`                             | `columnPinning: { start: [...] }` (logical, RTL-aware)                              |
+| `rowModelType: 'clientSide'`                 | No `@rowModel`: the table rows                                                      |
+| `rowModelType: 'infinite'`                   | `InfiniteRowModel`                                                                  |
+| `rowModelType: 'serverSide'`                 | `ServerRowModel`                                                                    |
+| `rowModelType: 'viewport'`                   | `ViewportRowModel`                                                                  |
+| `applyTransaction`, `applyTransactionAsync`  | The same names, on each row model                                                   |
+| `getRowId`                                   | `getRowId` on the table, or `@getRowId` on the grid                                 |
+| Grid state API                               | `gridState` and `applyGridState` (`@ember-lattice/state`)                           |
+| Quick filter                                 | `QuickFilter` (`@ember-lattice/ui`)                                                 |
+| Floating filters                             | `GridFloatingFilter` as the grid `@floatingFilter`                                  |
+| Side bar                                     | `SideBar` in the `sideBar` block                                                    |
+| Status bar                                   | `StatusBar`                                                                         |
+| CSV and Excel export                         | `toCsv` and `toXlsx` (`@ember-lattice/export`)                                      |
+| `processCellForClipboard`, copy of SSRM rows | `@onCopyRefused`, `@copyLimit` and `@copyManyRanges`: a copy is complete or refused |
+| Sparklines                                   | `LineSparkline` and others (`@ember-lattice/charts`)                                |
+| Themes (Quartz, Alpine)                      | The Joinery themes, and the Lattice presets                                         |
 
 ## Gaps
 

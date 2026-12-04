@@ -2,6 +2,8 @@ export { default as LatticeGrid } from './grid/lattice-grid.gts'
 export type { LatticeGridSignature } from './grid/lattice-grid.gts'
 export { CellState, CellStateStore } from './grid/cell-state.ts'
 export type {
+  CopyRefusal,
+  CopyResult,
   GridCell,
   GridColumn,
   GridContextMenuApi,
@@ -32,6 +34,8 @@ export type {
   LatticeHeaderSignature,
   PinSide,
 } from './grid/types.ts'
+export { planCopy } from './grid/clipboard.ts'
+export type { CopyPlan, CopyPlanOptions, CopyRowState } from './grid/clipboard.ts'
 export { GridStateHandle } from './grid/state-host.ts'
 export type { GridCellRef, GridHostState, GridScrollOffset } from './grid/state-host.ts'
 export { selectionColumn } from './grid/selection.gts'

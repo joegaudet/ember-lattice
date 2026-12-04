@@ -78,6 +78,29 @@ the next cells with the series.
 `rangeSummary(table)` gives the `count`, `numericCount`, `sum` and `average` of the selected
 cells. The example shows it above the grid.
 
+### A safe copy
+
+A copy is complete, or the grid refuses it. The grid refuses a copy for one of these reasons:
+
+| Reason       | When                                                                           |
+| ------------ | ------------------------------------------------------------------------------ |
+| `notLoaded`  | A row of a range is not loaded. The grid then loads the rows.                  |
+| `failed`     | A row of a range failed to load.                                               |
+| `tooLarge`   | The ranges have more cells than `@copyLimit` (default 100,000).                |
+| `manyRanges` | Only with `@copyManyRanges="refuse"`: the ranges do not share rows or columns. |
+
+A refused copy writes nothing to the clipboard. The live region of the grid announces the
+reason, and the grid calls `@onCopyRefused(reason)`. With `notLoaded`, copy again when the rows
+load. By default, many ranges copy one after the other, as in 1.0.
+
+In the example, the server is slow. Press Ctrl+A, then Ctrl+C: the grid refuses the copy and
+loads the rows. Copy again when the count of loaded rows is 500.
+
+<Example @name="editing-copy-guard" @title="A copy that cannot be wrong" @fullWidth={{true}} />
+
+The context menu Copy uses `menu.tryCopyText()`. It gives `{ text }` or `{ refused }`.
+`menu.copyText()` keeps its 1.0 type: it gives an empty string when the grid refuses the copy.
+
 ## Batch edit
 
 Give `batch: true`. The controller stages each edit: the cell shows the new value and has
@@ -108,6 +131,9 @@ a `GridHarness` with the edit actions: `edit`, `openEditor`, `copy`, `cut`, `pas
 label as its name. For a composite editor, `pressInEditor`, `typeInEditor` and `clickInEditor`
 work in the open editor. `editorState` and `editorErrors` read it. `RowEditorHarness` is the
 group of a full-row edit, named `Edit row N`.
+
+`GridHarness.tryCopy()` sends a copy and gives `{ text }`, or `{ refused }` with the reason.
+`GridHarness.liveMessage()` reads the announcement of the grid.
 
 ```ts
 import { ember } from '@harnessed-ts/ember'

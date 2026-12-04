@@ -354,20 +354,40 @@ export class ServerRowModel<
   }
 
   protected flush() {
+    this.syncQuery()
+    for (const [node, [from, to]] of this.nodeRanges(...this.range)) node.cache.ensure(from, to)
+  }
+
+  private syncQuery() {
     const key = this.queryKey
     if (key !== this.key) {
       if (this.key !== null) this.reset()
       this.key = key
     }
-    // The local range of each node in view.
+  }
+
+  /** The local range of each node for the display rows `start` to `end` (exclusive). */
+  private nodeRanges(start: number, end: number) {
     const ranges = new Map<GroupNode<Row>, [number, number]>()
-    const [start, end] = this.range
     for (let i = start; i < Math.max(end, start + 1); i++) {
       const { node, local } = this.locate(i)
       const r = ranges.get(node)
       ranges.set(node, r ? [Math.min(r[0], local), Math.max(r[1], local + 1)] : [local, local + 1])
     }
-    for (const [node, [from, to]] of ranges) node.cache.ensure(from, to)
+    return ranges
+  }
+
+  /**
+   * Load the display rows `start` to `end` (exclusive), for example after a refused copy (ADR
+   * 0028). Their blocks stay, also above `maxBlocks`, until the next call. The promise resolves
+   * when each row is loaded or failed.
+   */
+  loadRange(start: number, end: number): Promise<void> {
+    this.syncQuery()
+    const loads = [...this.nodeRanges(start, end)].map(([node, [from, to]]) =>
+      node.cache.loadRange(from, to),
+    )
+    return Promise.all(loads).then(() => undefined)
   }
 
   private reset() {

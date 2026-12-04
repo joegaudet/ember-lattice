@@ -82,22 +82,22 @@ applicable to Lattice.
 
 ## Selection and editing
 
-| AG Grid feature             | Lattice | Test                                             | Note                                                                                                                      |
-| --------------------------- | ------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| Row selection (C)           | done    | `test-app/tests/grid/selection-test.gts`         | —                                                                                                                         |
-| Cell range selection (E)    | done    | `test-app/tests/editing/range-test.gts`          | —                                                                                                                         |
-| Fill handle (E)             | done    | `test-app/tests/editing/clipboard-fill-test.gts` | —                                                                                                                         |
-| Built-in editors (C)        | done    | `test-app/tests/editing/cell-edit-test.gts`      | Text, number, date, select and checkbox.                                                                                  |
-| Rich select (E)             | done    | `test-app/tests/editing/rich-select-test.gts`    | —                                                                                                                         |
-| Full-row and popup edit (C) | done    | `test-app/tests/editing/row-popup-edit-test.gts` | —                                                                                                                         |
-| Single click edit (C)       | done    | `test-app/tests/editing/edit-trigger-test.gts`   | `@editTrigger`: `singleClick`, `doubleClick` or `none`, and `meta.lattice.editTrigger`. `@stopEditingWhenCellsLoseFocus`. |
-| Custom cell editors (C)     | done    | `test-app/tests/editing/custom-editors-test.gts` | A component as `editor`: Joinery combobox, chips, rating and calendar.                                                    |
-| Custom cell renderers (C)   | done    | `test-app/tests/editing/custom-editors-test.gts` | A component as `cell`: it shows the optimistic value.                                                                     |
-| Validation (C)              | done    | `test-app/tests/editing/cell-edit-test.gts`      | Standard Schema.                                                                                                          |
-| Undo and redo (C)           | done    | `test-app/tests/editing/batch-undo-test.gts`     | —                                                                                                                         |
-| Batch edit (E)              | done    | `test-app/tests/editing/batch-undo-test.gts`     | —                                                                                                                         |
-| Clipboard (E)               | done    | `test-app/tests/editing/clipboard-fill-test.gts` | —                                                                                                                         |
-| Formulas (E)                | done    | `test-app/tests/sheet/lattice-sheet-test.gts`    | The Sheet (M10, ADR 0017) on IronCalc: formula bar with function help, fill, frozen panes, merges, collaboration.         |
+| AG Grid feature             | Lattice | Test                                                                                          | Note                                                                                                                      |
+| --------------------------- | ------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Row selection (C)           | done    | `test-app/tests/grid/selection-test.gts`                                                      | —                                                                                                                         |
+| Cell range selection (E)    | done    | `test-app/tests/editing/range-test.gts`                                                       | —                                                                                                                         |
+| Fill handle (E)             | done    | `test-app/tests/editing/clipboard-fill-test.gts`                                              | —                                                                                                                         |
+| Built-in editors (C)        | done    | `test-app/tests/editing/cell-edit-test.gts`                                                   | Text, number, date, select and checkbox.                                                                                  |
+| Rich select (E)             | done    | `test-app/tests/editing/rich-select-test.gts`                                                 | —                                                                                                                         |
+| Full-row and popup edit (C) | done    | `test-app/tests/editing/row-popup-edit-test.gts`                                              | —                                                                                                                         |
+| Single click edit (C)       | done    | `test-app/tests/editing/edit-trigger-test.gts`                                                | `@editTrigger`: `singleClick`, `doubleClick` or `none`, and `meta.lattice.editTrigger`. `@stopEditingWhenCellsLoseFocus`. |
+| Custom cell editors (C)     | done    | `test-app/tests/editing/custom-editors-test.gts`                                              | A component as `editor`: Joinery combobox, chips, rating and calendar.                                                    |
+| Custom cell renderers (C)   | done    | `test-app/tests/editing/custom-editors-test.gts`                                              | A component as `cell`: it shows the optimistic value.                                                                     |
+| Validation (C)              | done    | `test-app/tests/editing/cell-edit-test.gts`                                                   | Standard Schema.                                                                                                          |
+| Undo and redo (C)           | done    | `test-app/tests/editing/batch-undo-test.gts`                                                  | —                                                                                                                         |
+| Batch edit (E)              | done    | `test-app/tests/editing/batch-undo-test.gts`                                                  | —                                                                                                                         |
+| Clipboard (E)               | done    | `test-app/tests/editing/clipboard-fill-test.gts`, `test-app/tests/editing/clipboard-test.gts` | —                                                                                                                         |
+| Formulas (E)                | done    | `test-app/tests/sheet/lattice-sheet-test.gts`                                                 | The Sheet (M10, ADR 0017) on IronCalc: formula bar with function help, fill, frozen panes, merges, collaboration.         |
 
 ## Output and UI
 
