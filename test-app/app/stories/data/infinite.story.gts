@@ -9,14 +9,14 @@ import type { PlayContext } from '@jig-ts/ember'
 import { query, until } from '../play.ts'
 import Surface from '../surface.gts'
 import { cellText, delayedSource, rowAt, scrollTop } from './fixtures.ts'
-import { makeServerTable, people, peopleAllowList } from 'test-app/data/fixtures'
+import { makeServerRangeTable, people, peopleAllowList } from 'test-app/data/fixtures'
 
 const ROW_H = 32
 
 class InfiniteGrid extends Component<{
   Args: { label: string; delay: number; onRequest: (request: RowsRequest) => unknown }
 }> {
-  table = makeServerTable()
+  table = makeServerRangeTable()
   model = new InfiniteRowModel({
     source: delayedSource(
       arrayDataSource(people(1000), peopleAllowList),
@@ -71,6 +71,19 @@ export const story = {
         'no skeleton rows',
         300,
       )
+    })
+    await step('Shift+click extends a cell range from the active cell (ADR 0031)', async () => {
+      const at = (row: number, column: string) =>
+        query(element, `.lt-body .lt-row[aria-rowindex="${row}"] [data-column-id="${column}"]`)
+      const init = { bubbles: true, cancelable: true, button: 0 }
+      at(302, 'name').dispatchEvent(new MouseEvent('mousedown', init))
+      at(302, 'name').focus()
+      document.dispatchEvent(new MouseEvent('mouseup', init))
+      at(304, 'salary').dispatchEvent(new MouseEvent('mousedown', { ...init, shiftKey: true }))
+      document.dispatchEvent(new MouseEvent('mouseup', init))
+      await until(() => at(304, 'salary').getAttribute('aria-selected') === 'true', 'the range')
+      if (at(303, 'team').getAttribute('aria-selected') !== 'true')
+        throw new Error('a 3 by 3 range')
     })
   },
 }

@@ -402,6 +402,9 @@ the engine needs row objects, and a row that is not loaded has none.</p>
 loaded.</li>
 <li>A copy of rows that are not loaded is refused (<a href="../../adr/0028-copy-refusal/index.html">ADR 0028</a>). A fill or a paste over them is
 refused, as a paste is in 1.0.</li>
+<li>Added 2026-12-04 (M13 step 3): a drag of the pointer moves the focus corner of the range, with
+the scroll at the edge of <a href="../../adr/0029-drag-edge-scroll/index.html">ADR 0029</a>. A press with Shift does not move the focus: the
+active cell stays at the anchor. Skeleton cells in the range have <code>aria-selected</code>.</li>
 </ol>
 </section>
 
@@ -409,7 +412,12 @@ refused, as a paste is in 1.0.</li>
   <h2>Consequences</h2>
 <ul>
 <li>The same keys and pointer actions work with and without a row model.</li>
-<li>Range sums in the status bar count loaded rows only, and say so.</li>
+<li>Range sums in the status bar count loaded rows only, and say so. Changed 2026-12-04 (M13
+step 3): <code>rangeSummary</code> of <code>@ember-lattice/editing</code> reads the engine ranges, and a grid with
+<code>@rowModel</code> has its own range, so the status bar shows no range sum with a row model. A sum of
+rows that are not loaded is not known, so the grid does not show a part sum.</li>
+<li>With <code>@rowModel</code>, the fill handle and the fill keys stay off, as in 1.0. Thus a fill over rows
+that are not loaded cannot occur.</li>
 </ul>
 </section>
 
@@ -435,7 +443,8 @@ refused, as a paste is in 1.0.</li>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet</td><td>Status in the Markdown file: proposed, 2026-12-04.</td></tr>
 <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0031-range-extend-with-row-model.md (commit dd5e42c) to this page. The text is the text of the Markdown file.</td></tr>
-<tr><td class="num">2026-12-04</td><td>Joe Gaudet</td><td>Accepted.</td></tr></tbody>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet</td><td>Accepted.</td></tr>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>M13 step 3: built. A drag moves the focus corner; a Shift press keeps the active cell at the anchor. The status bar shows no range sum with a row model, and the fill stays off with a row model, as in 1.0.</td></tr></tbody>
   </table></div>
 </section>
 

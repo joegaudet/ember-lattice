@@ -47,3 +47,5 @@ Source: https://github.com/joegaudet/ember-lattice
 - Long drags: hold a range drag, the fill handle, a row drag or a column move at an edge of the
   grid, and the grid scrolls. The range grows to the cell at the edge. `edgeScrollDelta` of
   `@ember-lattice/virtual` gives the step of each frame.
+- Ranges with a row model: Shift+click and Shift+arrows extend a cell range across rows that are
+  not loaded. Add `cellSelectionFeature` to the server-mode table.

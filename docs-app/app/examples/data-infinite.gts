@@ -6,7 +6,7 @@ import type { RowsRequest } from '@ember-lattice/protocol'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { makeOrders, ORDER_ALLOW_LIST } from './data/orders.ts'
 import type { Order } from './data/orders.ts'
-import { makeServerTable } from './data/server-table.ts'
+import { makeServerRangeTable } from './data/server-table.ts'
 
 export default class DataInfinite extends Component {
   @tracked requests: RowsRequest[] = []
@@ -24,7 +24,8 @@ export default class DataInfinite extends Component {
     },
   }
 
-  table = makeServerTable()
+  // Cell ranges: Shift+click extends a range, also across rows that are not loaded.
+  table = makeServerRangeTable()
   rows = new InfiniteRowModel({
     source: this.source,
     table: this.table,

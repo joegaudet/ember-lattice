@@ -682,6 +682,8 @@ class SkeletonRow extends Component<{
             aria-colindex={{slot.aria}}
             data-column-id={{slot.column.id}}
             data-pinned={{isPinned slot.pin}}
+            aria-selected={{@grid.cellSelected @view.index slot.aria}}
+            data-range-edge={{@grid.rangeEdge @view.index slot.aria}}
             data-loading
             tabindex={{@grid.tabIndexFor this.ariaRow slot.aria}}
             style={{slot.style}}
@@ -2172,6 +2174,8 @@ export default class LatticeGrid
       clamp(col + (step[1] ?? 0), 0, this.colCount - 1),
     ]
     this._range = { anchor: range.anchor, focus }
+    // The focus corner stays in view, also on a row that is not loaded (ADR 0031).
+    this.rowState.virtualizer.scrollToIndex(focus[0], { align: 'auto' })
   }
 
   /** The engine cell under a mouse event, for a press (a range start) or a drag. */
@@ -2187,8 +2191,7 @@ export default class LatticeGrid
   onMouseDown = (event: MouseEvent) => {
     this._keyMenu = false
     if (event.button !== 0) return
-    // shortcut: a press ends the grid range (`@rowModel`); Shift+click does not extend it yet.
-    if (this.onBodyCell(event.target)) this._range = null
+    const own = this.ownRangePress(event)
     // A press on a cell outside the editor ends the edit with a commit, as in a spreadsheet.
     const editing = this.args.editing
     this._pressCommit = null
@@ -2205,21 +2208,52 @@ export default class LatticeGrid
     }
     const start = this.engineCell(event.target)
     start?.getSelectionStartHandler?.(this._element?.ownerDocument)(event)
-    if (start) this.startRangeDrag()
+    if (start) {
+      this.startRangeDrag((index, col) => {
+        const ref = this.cellRefAt(index, col)
+        ref?.row.getAllCellsByColumnId()[ref.column.id]?.getSelectionExtendHandler?.()(undefined)
+      })
+    } else if (own) {
+      // With `@rowModel`, a drag moves the focus corner of the grid range (ADR 0031).
+      const anchor = this._range?.anchor ?? own
+      this.startRangeDrag((index, col) => {
+        const [row, column] = this._range?.focus ?? own
+        if (row !== index || column !== col) this._range = { anchor, focus: [index, col] }
+      })
+    }
+  }
+
+  /**
+   * A press on a body cell with `@rowModel` (ADR 0031): Shift extends the grid range from its
+   * anchor (the active cell when there is no range) to the cell, also across rows that are not
+   * loaded. A press with no Shift ends the range. Gives the 0-based cell of the press, or null.
+   */
+  private ownRangePress(event: MouseEvent): [number, number] | null {
+    const position = this.positionOf(event.target)
+    if (!this.args.rowModel || !position || position.row <= this.headerRowCount) return null
+    const at: [number, number] = [position.row - this.headerRowCount - 1, position.col - 1]
+    if (!event.shiftKey || !this.cellSelectable) {
+      this._range = null
+      return this.cellSelectable ? at : null
+    }
+    const anchor = this._range?.anchor ?? [this.activeIndex, this.activeCell.col - 1]
+    this._range = { anchor, focus: at }
+    // The active cell stays at the anchor, as in a spreadsheet: the press does not move the focus.
+    event.preventDefault()
+    return null
   }
 
   /**
    * A range drag (ADR 0029): each move, and each frame that scrolls at an edge, grows the range to
-   * the cell at the pointer. Outside the cells, the range grows to the cell at the edge.
+   * the cell at the pointer. Outside the cells, the range grows to the cell at the edge. `grow`
+   * gets the 0-based row index and column index.
    */
-  private startRangeDrag() {
+  private startRangeDrag(extend: (index: number, col: number) => void) {
     const doc = this._element?.ownerDocument ?? document
     const grow = (point: EdgePoint) => {
       const position = this.pointAt(point)
       if (!position || position.row <= this.headerRowCount) return
-      const ref = this.cellRefAt(position.row - this.headerRowCount - 1, position.col - 1)
-      const cell = ref?.row.getAllCellsByColumnId()[ref.column.id]
-      cell?.getSelectionExtendHandler?.()(undefined)
+      extend(position.row - this.headerRowCount - 1, position.col - 1)
     }
     const drag = this.dragScroll('both', grow)
     const move = (e: MouseEvent) => {

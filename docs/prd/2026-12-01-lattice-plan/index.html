@@ -361,6 +361,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
 <p>Date: 2026-12-01. Status: M0 in progress.</p>
 <p><strong>Changes</strong></p>
 <ul>
+<li>2026-12-04: M13 step 3 (<a href="../../adr/0031-range-extend-with-row-model/index.html">ADR 0031</a>): with <code>@rowModel</code> the status bar shows no range sum, not a sum of the loaded rows only, because <code>rangeSummary</code> reads the engine ranges. The fill stays off with a row model, as in 1.0.</li>
 <li>2026-12-04: M13 step 2: the range drag of <a href="../../adr/0029-drag-edge-scroll/index.html">ADR 0029</a> listens for moves on the document and does a hit test by point. It does not use pointer capture: a document listener gets each move outside the grid too. After a scroll at the edge, a row or column drop outside the grid is a drop at the edge.</li>
 <li>2026-12-04: Decided open questions 9 to 13 of M13 (1.1). A copy of many ranges is refused only
 with the grid arg <code>@refuseManyRanges</code>; the default stays the 1.0 behavior, and 1.1 is a minor

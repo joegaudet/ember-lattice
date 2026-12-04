@@ -38,6 +38,12 @@ left the view. The example shows each request:
 
 <Example @name="data-infinite" @title="10,000 rows in blocks of 100" @fullWidth={{true}} />
 
+Add `cellSelectionFeature` to the table for a cell range. With a row model, the grid keeps the
+range as row indexes and an anchor. Shift+click and Shift+arrows extend the range from the
+anchor, also across rows that are not loaded. A drag extends it too, and scrolls at the edge.
+A copy of rows that are not loaded is refused until they load. A paste over them is refused.
+The fill handle and the range sums of the status bar need client rows.
+
 `loadRange(start, end)` loads the rows of a range, also outside the view, and gives a promise.
 The grid calls it when it refuses a copy of rows that are not loaded. Read
 [Editing](/features/editing.md) for the copy rules. A range of more than `maxBlocks` blocks
