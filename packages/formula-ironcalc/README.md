@@ -36,7 +36,7 @@ const changes = await engine.apply([
 
 - Numbers come back with 15 significant digits.
 - Each edit recalculates the full workbook. Each `evaluate` call costs one recalc.
-- See `docs/adr/0015-sheet-model.md` for the sheet gate numbers and the IronCalc bugs.
+- See `docs/adr/0015-sheet-model/index.html` for the sheet gate numbers and the IronCalc bugs.
 
 ## Tests
 

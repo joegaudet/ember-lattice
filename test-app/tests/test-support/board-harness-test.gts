@@ -1,5 +1,5 @@
 // BoardHarness drives a real LatticeBoard. It reads only the DOM and the ARIA of
-// docs/m3-list-board-contract.md, section 2.
+// docs/prd/2026-12-01-m3-list-board-contract/index.html, section 2.
 import { module, test } from 'qunit'
 import * as QUnit from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'

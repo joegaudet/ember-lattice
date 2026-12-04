@@ -1,4 +1,4 @@
-// LatticeGrid: the Grid surface (docs/m2-grid-contract.md). Rows recycle in slots, full cells
+// LatticeGrid: the Grid surface (docs/prd/2026-12-01-m2-grid-contract/index.html). Rows recycle in slots, full cells
 // are keyed by row ID, and the active row is held (ADR 0002). Pinned cells are sticky in one
 // scroll container (ADR 0004). Above the element height cap, the rows scroll scaled (ADR 0003).
 import Component from '@glimmer/component'

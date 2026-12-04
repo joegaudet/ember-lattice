@@ -7,7 +7,7 @@ Part of [Lattice](https://joegaudet.com/ember-lattice/). Not released yet.
 ## The Grid
 
 `LatticeGrid` renders a table from `@ember-lattice/core`. It virtualizes the rows and the
-columns, and it uses the ARIA grid pattern. The contract is in `docs/m2-grid-contract.md`.
+columns, and it uses the ARIA grid pattern. The contract is in `docs/prd/2026-12-01-m2-grid-contract/index.html`.
 
 ```gts
 import {
@@ -62,7 +62,7 @@ const table = constructTable({
   `{ row, column }`.
 - `@rowModel`: a row model from `@ember-lattice/data` (infinite, cursor, server or viewport).
   The grid then shows the rows of the model, not `table.getRowModel()`. Rows that are not
-  loaded show as skeleton rows. Contract: `docs/m2-grid-contract.md`, section 7.
+  loaded show as skeleton rows. Contract: `docs/prd/2026-12-01-m2-grid-contract/index.html`, section 7.
 - `@stateHost`: a handle from `LatticeGrid.stateHost()`. The grid saves and restores the
   scroll offset and the active cell through it. Give the same handle to
   `persistGridState({ host })`. Make it before the grid renders (ADR 0011).

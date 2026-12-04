@@ -1,5 +1,5 @@
 // ListHarness drives a real LatticeList. It reads only the DOM and the ARIA of
-// docs/m3-list-board-contract.md, section 1.
+// docs/prd/2026-12-01-m3-list-board-contract/index.html, section 1.
 import { module, test } from 'qunit'
 import * as QUnit from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'

@@ -1,4 +1,4 @@
-// The layout rules of the board DOM (docs/m3-list-board-contract.md, sections 2 and 3), for the
+// The layout rules of the board DOM (docs/prd/2026-12-01-m3-list-board-contract/index.html, sections 2 and 3), for the
 // tests. Load it after `ListStyles`. shortcut: a copy of the structural rules until
 // @ember-lattice/theme ships them; then load the theme here and delete this file.
 const BoardStyles = <template>

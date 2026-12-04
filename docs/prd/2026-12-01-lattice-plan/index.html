@@ -1,0 +1,2755 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Lattice: plan</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="prd:version" content="1">
+<meta name="prd:kind" content="greenfield">
+<!-- skillsaw:style --><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQiPgogIDx0aXRsZSBpZD0idCI+TGF0dGljZTwvdGl0bGU+CiAgPHN0eWxlPgogICAgLmEgeyBzdG9wLWNvbG9yOiAjZDk0NmVmOyB9CiAgICAuYiB7IHN0b3AtY29sb3I6ICM3MDFhNzU7IH0KICAgIC5kIHsgY29sb3I6ICM0YTA0NGU7IH0KICAgIEBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsKICAgICAgLmEgeyBzdG9wLWNvbG9yOiAjZTg3OWY5OyB9CiAgICAgIC5iIHsgc3RvcC1jb2xvcjogIzg2MTk4ZjsgfQogICAgICAuZCB7IGNvbG9yOiAjNTgwYTVlOyB9CiAgICB9CiAgPC9zdHlsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBjbGFzcz0iYSIgb2Zmc2V0PSIwIi8+CiAgICAgIDxzdG9wIGNsYXNzPSJiIiBvZmZzZXQ9IjEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImgiIGN4PSIxNiIgY3k9IjQiIHI9IjU0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjI2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjY1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40IiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjYiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMC4zNCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZiIgeDE9IjAiIHkxPSIxMiIgeDI9IjAiIHkyPSI1MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmFlOGZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJvIiB4MT0iMCIgeTE9IjEyIiB4Mj0iMCIgeTI9IjUyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZkZTY4YSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNTAlIj4KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjEuOCIgc3RkRGV2aWF0aW9uPSIxLjUiIGZsb29kLWNvbG9yPSIjMDAwIiBmbG9vZC1vcGFjaXR5PSIwLjMiLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCNnKSIvPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSJ1cmwoI2gpIi8+CiAgPHJlY3QgeD0iMC43NSIgeT0iMC43NSIgd2lkdGg9IjYyLjUiIGhlaWdodD0iNjIuNSIgcng9IjEzLjI1IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjcikiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEuNSAtMS43NSkiPgogICAgPGcgb3BhY2l0eT0iMC40NSI+PHBhdGggZD0iTTE1IDE1IDQ5IDQ5TTM0IDE0IDUwIDMwTTE0IDM0IDMwIDUwIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZikiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPgogICAgPGcgZmlsdGVyPSJ1cmwoI3MpIj4KICAgICAgPGcgY2xhc3M9ImQiIG9wYWNpdHk9IjAuODgiPjxnIGlkPSJlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMC4yMSAwLjI1KSI+CiAgICAgIDxwYXRoIGQ9Ik00OSAxNSAxNSA0OU0zMCAxNCAxNCAzME01MCAzNCAzNCA1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjQzIDAuNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMC42NCAwLjc1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjg2IDEpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuMDcgMS4yNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4yOSAxLjUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuNSAxLjc1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjcxIDIpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuOTMgMi4yNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi4xNCAyLjUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuMzYgMi43NSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi41NyAzKSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjc5IDMuMjUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMgMy41KSIvPjxnIGlkPSJlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMC4yMSAwLjI1KSI+CiAgICAgIDxyZWN0IHg9IjI3IiB5PSIyNyIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoNDUgMzIgMzIpIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L2c+PHVzZSBocmVmPSIjZTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuNDMgMC41KSIvPjx1c2UgaHJlZj0iI2UxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjY0IDAuNzUpIi8+PHVzZSBocmVmPSIjZTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuODYgMSkiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4wNyAxLjI1KSIvPjx1c2UgaHJlZj0iI2UxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjI5IDEuNSkiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS41IDEuNzUpIi8+PHVzZSBocmVmPSIjZTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuNzEgMikiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS45MyAyLjI1KSIvPjx1c2UgaHJlZj0iI2UxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjE0IDIuNSkiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi4zNiAyLjc1KSIvPjx1c2UgaHJlZj0iI2UxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjU3IDMpIi8+PHVzZSBocmVmPSIjZTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuNzkgMy4yNSkiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMyAzLjUpIi8+PC9nPgogICAgICA8cGF0aCBkPSJNNDkgMTUgMTUgNDlNMzAgMTQgMTQgMzBNNTAgMzQgMzQgNTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNmKSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgICAgPHJlY3QgeD0iMjciIHk9IjI3IiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHJ4PSIyIiB0cmFuc2Zvcm09InJvdGF0ZSg0NSAzMiAzMikiIGZpbGw9InVybCgjbykiLz4KICAgIDwvZz4KICAgIDxwYXRoIGNsYXNzPSJkIiBkPSJNNDYuNSAxNy41IDM3IDI3TTI3IDM3IDE3LjUgNDYuNU0yOC41IDE1LjUgMTUuNSAyOC41TTQ4LjUgMzUuNSAzNS41IDQ4LjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utb3BhY2l0eT0iMC4yNiIgc3Ryb2tlLXdpZHRoPSIwLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDwvZz4KPC9zdmc+"><style>
+:root{--accent:#a21caf;--font-sans:-apple-system, "Segoe UI", system-ui, sans-serif;--font-serif:"Iowan Old Style", Georgia, serif;--font-mono:ui-monospace, "SF Mono", Menlo, monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#f0abfc}}
+:root[data-theme="dark"]{--accent:#f0abfc}
+/* skillsaw base styles. `skillsaw <kind> build` inlines this file into each artifact, after the
+   livery variables (--accent and the three font stacks). Each tint comes from --accent, so one
+   colour themes the page. Layout: a paper canvas, one document sheet, a sticky contents rail. */
+:root{
+  --paper:#f4f3f0;--surface:#ffffff;--surface-2:#faf9f7;--line:#eceae6;--line-strong:#dcdad5;
+  --muted:#5b5b5b;--text:#2e2e2e;--ink:#181818;
+  --accent-soft:color-mix(in oklab,var(--accent) 12%,var(--surface));
+  --accent-line:color-mix(in oklab,var(--accent) 38%,var(--surface));
+  --accent-strong:color-mix(in oklab,var(--accent) 86%,var(--ink));
+  --accent-ink:color-mix(in oklab,var(--accent) 62%,var(--ink));
+  --ok-bg:#e6f4ec;--ok:#157347;--warn-bg:#fbf1dd;--warn:#a05a12;--bad-bg:#fbeae8;--bad:#b42318;--info-bg:#e6eefb;--info:#1f5bb8;
+  --shadow-subtle:0 1px 0 rgba(24,24,24,.04),0 1px 2px rgba(24,24,24,.06);
+  --shadow-pop:0 1px 0 rgba(24,24,24,.06),0 12px 32px rgba(24,24,24,.12);
+  --focus-ring:0 0 0 2px var(--surface),0 0 0 4px var(--accent);
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
+  --radius-sm:4px;--radius-md:8px;--radius-pill:9999px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
+
+.shell{max-width:1180px;margin:0 auto;padding-block:var(--space-10);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-8);align-items:start}
+.shell.single{grid-template-columns:minmax(0,1fr)}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--space-6));display:flex;flex-direction:column;gap:var(--space-1);max-height:calc(100vh - var(--space-12));overflow-y:auto}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);padding-block:var(--space-4)}.toc{display:none}}
+.toc .overline{margin-bottom:var(--space-2)}
+.toc a{font-size:14px;color:var(--text);text-decoration:none;padding:6px var(--space-3);border-radius:var(--radius-sm)}
+.toc a:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.toc a.sub{padding-left:var(--space-6);font-size:13px}
+.toc a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.toc a:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-subtle);padding:var(--space-12) var(--space-12) var(--space-10);min-width:0}
+@media (max-width:640px){.sheet{padding:var(--space-6) var(--space-4)}}
+.sheet section>*{max-width:740px}
+.sheet section>.wide,.sheet section>figure,.sheet section>.table-wrap,.sheet section>.grid,.sheet section>.tabs,.sheet section>.tab-panel{max-width:none}
+
+/* brand bar: the livery logo and the light / dark toggle */
+.brand{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-8);padding-bottom:var(--space-4);border-bottom:1px solid var(--line)}
+.brand-logo{display:inline-flex;align-items:center;gap:var(--space-3);color:var(--ink);min-width:0}
+.brand-mark{display:inline-flex}
+.brand-mark svg,.brand-mark img{height:28px;width:auto;display:block}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme-toggle{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer;white-space:nowrap}
+.theme-toggle:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+
+.overline{font:500 12px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+h2{font-size:24px;line-height:1.3;font-weight:600;color:var(--ink);margin:var(--space-12) 0 var(--space-3);padding-top:var(--space-8);border-top:1px solid var(--line);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h3{font-size:19px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-8) 0 var(--space-2);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h4{font-size:15px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-6) 0 var(--space-2)}
+p,li{margin:0 0 var(--space-4)}
+li{margin-bottom:var(--space-2)}
+strong{color:var(--ink);font-weight:600}
+a{color:var(--accent-strong)}
+a:hover{color:var(--accent-ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}
+code{font:400 .86em/1.4 var(--font-mono);background:var(--line);color:var(--ink);padding:1px 5px;border-radius:var(--radius-sm);overflow-wrap:anywhere}
+pre{font:400 13px/1.5 var(--font-mono);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);overflow-x:auto}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.lead{font-size:18px;color:var(--text)}
+.foot{margin-top:var(--space-12);padding-top:var(--space-4);border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+/* header metadata */
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--space-3) var(--space-6);margin:var(--space-6) 0 0;padding:var(--space-4) 0 0;border-top:1px solid var(--line)}
+.meta div{min-width:0}
+.meta dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.meta dd{margin:2px 0 0;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.meta dd a{display:inline-block;margin-right:var(--space-2)}
+
+/* status tags: put data-status on the tag's parent */
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:1px 10px;border-radius:24px;white-space:nowrap;font-weight:600;background:var(--line);color:var(--text)}
+[data-status="in-review"] .tag,[data-status="proposed"] .tag,[data-status="open"] .tag{background:var(--info-bg);color:var(--info)}
+[data-status="approved"] .tag{background:var(--accent-soft);color:var(--accent-ink)}
+[data-status="building"] .tag,[data-status="warn"] .tag,[data-status="closed"] .tag{background:var(--warn-bg);color:var(--warn)}
+[data-status="shipped"] .tag,[data-status="accepted"] .tag,[data-status="applied"] .tag,[data-status="pass"] .tag,[data-status="up"] .tag{background:var(--ok-bg);color:var(--ok)}
+[data-status="superseded"] .tag,[data-status="fail"] .tag,[data-status="down"] .tag{background:var(--bad-bg);color:var(--bad)}
+
+/* callouts and state markers */
+.state{display:inline-block;font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-sm);vertical-align:2px;margin-right:var(--space-2)}
+.state.current{background:var(--line);color:var(--muted)}
+.state.proposed{background:var(--accent-soft);color:var(--accent-strong)}
+.callout{border:1px solid var(--line-strong);border-left:4px solid var(--accent);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin:var(--space-4) 0;background:var(--surface-2)}
+.callout.warn{border-left-color:var(--warn)}
+.callout.bad{border-left-color:var(--bad)}
+.callout.ok{border-left-color:var(--ok)}
+.callout>:last-child{margin-bottom:0}
+
+/* tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:var(--space-4) 0 var(--space-6)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--surface-2);color:var(--muted);font-weight:600;text-align:left;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line-strong);white-space:nowrap}
+td{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);vertical-align:top;color:var(--text)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The interview record on a phone: each row is a small card, with the question, then the answer,
+   then the source. Three columns do not fit in 390 px. */
+@media (max-width:640px){
+  table.interview,table.interview tbody,table.interview tr,table.interview td{display:block}
+  table.interview thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  table.interview tr{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line)}
+  table.interview tr:last-child{border-bottom:0}
+  table.interview td{padding:0;border:0;overflow-wrap:anywhere}
+  table.interview td:first-child{font-weight:600;color:var(--ink);margin-bottom:var(--space-1)}
+  table.interview td:nth-child(3){margin-top:var(--space-2);font-size:13px;color:var(--muted)}
+  table.interview td:nth-child(3)::before{content:"Source: ";font-weight:600}
+}
+
+/* cards and grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-3);margin:var(--space-4) 0 var(--space-6)}
+.card{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);background:var(--surface);min-width:0;scroll-margin-top:var(--space-6)}
+.card>:last-child{margin-bottom:0}
+.card h3,.card h4{margin-top:0}
+.card:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.id{font:600 12px/1.5 var(--font-mono);background:var(--accent-soft);color:var(--accent-ink);padding:2px 8px;border-radius:var(--radius-sm);margin-right:var(--space-2);vertical-align:1px;white-space:nowrap}
+
+/* tabs: .tabs > button[data-tab="x"], then .tab-panel[data-tab="x"] */
+.tabs{display:flex;flex-wrap:wrap;gap:var(--space-1);border-bottom:1px solid var(--line-strong);margin:var(--space-6) 0 var(--space-4)}
+.tabs button{font:500 14px/1 var(--font-sans);color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;margin-bottom:-1px;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--accent-ink);border-bottom-color:var(--accent);font-weight:600}
+
+/* form controls for filters */
+.filter,select.filter{font:400 14px/1.4 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:8px 12px;max-width:100%}
+
+figure{margin:var(--space-6) 0}
+figcaption{font-size:13px;color:var(--muted);margin-top:var(--space-2)}
+img{max-width:100%;height:auto}
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media print{.toc,.theme-toggle,.tabs{display:none}.shell{display:block;padding:0}.sheet{border:0;box-shadow:none;padding:0}body{background:#fff}}
+
+/* PRD and ADR styles. `skillsaw prd build` and `skillsaw adr build` inline this file after base.css.
+   It has only the parts that base.css does not have. Colour comes from the base variables, so the
+   livery of the host repo themes each part. */
+
+/* state marker of a section heading: <h2 data-state="current">. The text is not in the DOM, so the
+   contents rail shows the heading only. */
+h2[data-state]::before{display:inline-block;font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-sm);vertical-align:4px;margin-right:var(--space-2)}
+h2[data-state="current"]::before{content:"As-is";background:var(--line);color:var(--muted)}
+h2[data-state="proposed"]::before{content:"To-be";background:var(--accent-soft);color:var(--accent-strong)}
+[data-status="rejected"] .tag,[data-status="deprecated"] .tag{background:var(--line);color:var(--text)}
+
+/* cards: requirements, work items, future work, decisions */
+.req,.work,.future,.decision{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);margin:0 0 var(--space-3);scroll-margin-top:var(--space-6)}
+.req h3,.work h3,.future h3,.decision h3,.prior h3{margin:0 0 var(--space-2);font-size:16px}
+.req:target,.work:target,.future:target,.decision:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.req-id,.future-id,.decision-id,.work-id{font:600 12px/1.5 var(--font-mono);background:var(--accent-soft);color:var(--accent-ink);padding:2px 8px;border-radius:var(--radius-sm);margin-right:var(--space-2);vertical-align:1px}
+.work-id{background:var(--line);color:var(--ink)}
+.ac{list-style:none;padding:0;margin:var(--space-2) 0 0;display:grid;gap:var(--space-2)}
+/* Gherkin: one step on each line, with the keywords in one column */
+.ac li{margin:0;padding:var(--space-2) var(--space-3);background:var(--surface-2);border-radius:var(--radius-sm);font-size:14px;line-height:1.7}
+.ac b{display:inline-block;width:4.2em;font:600 11px/1.5 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--accent-strong)}
+.work>p,.future>p{margin-bottom:var(--space-3)}
+.work-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--space-2) var(--space-4);margin:0;padding-top:var(--space-3);border-top:1px solid var(--line)}
+.work-meta div{min-width:0}
+.work-meta dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.work-meta dd{margin:2px 0 0;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.work-new{color:var(--muted)}
+.future .decides{padding:var(--space-2) var(--space-3);background:var(--surface-2);border-radius:var(--radius-sm)}
+
+/* diagrams */
+figure.uml{margin:var(--space-6) 0 var(--space-8);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-2);overflow:hidden}
+figure.uml>figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4);margin:0;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);background:var(--surface)}
+.uml-title{font-size:15px;font-weight:600;color:var(--ink)}
+.uml-bar{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
+.uml-group{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--radius-md);overflow:hidden}
+.uml-bar button{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:0;padding:7px 10px;cursor:pointer;min-width:32px}
+.uml-group button+button{border-left:1px solid var(--line-strong)}
+.uml-bar button:hover{background:var(--accent-soft);color:var(--accent-ink)}
+.uml-bar button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+.uml-step-label{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums;max-width:28ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uml-body{display:grid;grid-template-columns:minmax(0,1fr)}
+.uml-view{position:relative;overflow:hidden;min-height:160px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.uml-view.dragging{cursor:grabbing}
+.uml-view svg{display:block;transform-origin:0 0;max-width:none!important}
+.uml-hint{margin-left:auto;font-style:normal;color:var(--muted)}
+.uml-error{padding:var(--space-4);color:var(--bad);background:var(--bad-bg);font:13px/1.5 var(--font-mono);white-space:pre-wrap}
+.uml-legend{display:flex;flex-wrap:wrap;gap:var(--space-3);padding:var(--space-2) var(--space-4);border-top:1px solid var(--line);font-size:12px;color:var(--text);background:var(--surface)}
+.uml-legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:2px solid currentColor}
+.uml-legend .added{color:var(--ok)}
+.uml-legend .changed{color:var(--warn)}
+.uml-legend .removed{color:var(--bad)}
+.uml-legend .linked{color:var(--accent-strong)}
+.uml-legend .missing{color:var(--bad);font-weight:600}
+.uml-legend .linked::before,.uml-legend .missing::before{border-radius:50%}
+
+/* each element opens its explanation; an element with no explanation has a red glow, so that the author sees it */
+.uml-hit{cursor:pointer}
+.uml-hit:hover,.uml-hit.uml-hover,.uml-hit:focus,.uml-hit.uml-sel{outline:none;filter:drop-shadow(0 0 5px var(--accent))}
+.uml-hit.uml-missing{filter:drop-shadow(0 0 2px var(--bad))}
+.uml-panel.is-missing h4 span,.uml-panel.is-missing p{color:var(--bad)}
+.uml-tip{position:fixed;z-index:30;max-width:280px;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12px;line-height:1.4;padding:6px 8px;border-radius:var(--radius-sm);box-shadow:var(--shadow-pop)}
+.uml-tip b{display:block;font-size:13px}
+.uml-panel{border-top:1px solid var(--line);background:var(--surface);padding:var(--space-4);font-size:14px}
+.uml-panel h4{margin:0 0 var(--space-2);font-size:15px;color:var(--ink);display:flex;justify-content:space-between;gap:var(--space-3)}
+.uml-panel h4 button{font:inherit;font-size:13px;background:none;border:0;color:var(--muted);cursor:pointer}
+.uml-panel p{margin:0 0 var(--space-2)}
+.uml-panel .why{border-left:3px solid var(--accent);padding-left:var(--space-3)}
+.uml-panel .chips{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-2) 0 0;padding:0;list-style:none}
+.uml-panel .chips li{margin:0}
+
+/* sequence steps */
+.uml-dim{opacity:.2;transition:opacity .15s}
+.uml-dim.uml-hover{opacity:.9}
+.uml-now{stroke:var(--accent)!important;stroke-width:2.5px!important}
+text.uml-now,.uml-now text{fill:var(--accent)!important;stroke:none!important;font-weight:600}
+
+/* full screen: a class, not the Fullscreen API, so that phones and embedded viewers work the same */
+figure.uml.is-full{position:fixed;inset:0;z-index:20;margin:0;border-radius:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+figure.uml.is-full .uml-body{flex:1;min-height:0}
+figure.uml.is-full .uml-body:has(.uml-panel:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,320px)}
+figure.uml.is-full .uml-view{max-height:none;height:100%;touch-action:none}
+figure.uml.is-full .uml-panel{border-top:0;border-left:1px solid var(--line);overflow-y:auto}
+@media (max-width:640px){
+  figure.uml.is-full .uml-body:has(.uml-panel:not([hidden])){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,40%)}
+  figure.uml.is-full .uml-panel{border-left:0;border-top:1px solid var(--line)}
+}
+/* ER entities and classes that prd.js marks from the current and proposed sources */
+.uml-view g.uml-diff-added :is(rect,path,polygon){stroke:var(--ok)!important;stroke-width:2.5px!important}
+.uml-view g.uml-diff-changed :is(rect,path,polygon){stroke:var(--warn)!important;stroke-width:2.5px!important}
+.uml-view g.uml-diff-removed :is(rect,path,polygon){stroke:var(--bad)!important;stroke-width:2.5px!important;stroke-dasharray:5 4}
+/* the work items are a gantt chart with no real dates, so the axis labels are hidden */
+figure.work-graph .tick text{display:none}
+
+/* compliance regimes: the Applies tag follows data-applies of the row */
+[data-applies="yes"] .tag{background:var(--warn-bg);color:var(--warn)}
+[data-applies="no"] .tag{background:var(--line);color:var(--text)}
+[data-applies="tbd"] .tag{background:var(--bad-bg);color:var(--bad)}
+table.regimes td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+
+/* user interface: before and after screens, each an image or a mock-up page in a frame */
+figure.screen{margin:var(--space-6) 0 var(--space-8);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-2);overflow:hidden}
+figure.screen>.screen-title{display:block;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);background:var(--surface);font-size:15px;font-weight:600;color:var(--ink)}
+.screen-states{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);padding:var(--space-4)}
+.screen-state{min-width:0;display:grid;gap:var(--space-2);align-content:start}
+.screen-state::before{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.screen-state[data-state="current"]::before{content:"Before"}
+.screen-state[data-state="proposed"]::before{content:"After";color:var(--accent-strong)}
+.screen-state[data-state="proposed"]:only-child::before{content:"Proposed"}
+.screen-state img,.prior img{display:block;max-width:100%;height:auto;border:1px solid var(--line-strong);border-radius:var(--radius-md)}
+.screen-state iframe,.prior iframe{display:block;width:100%;aspect-ratio:16 / 10;border:1px solid var(--line-strong);border-radius:var(--radius-md);background:#fff}
+.screen-state iframe[data-shape="phone"],.prior iframe[data-shape="phone"]{width:min(100%,390px);aspect-ratio:9 / 19;justify-self:center}
+.screen ol.pins{margin:0;padding:var(--space-3) var(--space-4) var(--space-3) var(--space-10);border-top:1px solid var(--line);background:var(--surface);font-size:14px}
+.screen ol.pins li{margin:0 0 var(--space-1)}
+.screen ol.pins li::marker{font-weight:700;color:var(--accent-strong)}
+
+/* link to the walkthrough */
+a.walkthrough{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-3);margin:var(--space-4) 0;padding:var(--space-3) var(--space-4);border:1px solid var(--accent-line);border-radius:var(--radius-md);background:var(--accent-soft);color:var(--accent-ink);font-weight:600;text-decoration:none}
+a.walkthrough::after{content:"Open \2197";margin-left:auto;font-size:13px;color:var(--accent-strong)}
+a.walkthrough span{font-weight:400;font-size:14px;color:var(--text)}
+a.walkthrough[href=""]{pointer-events:none;border-style:dashed;background:transparent}
+a.walkthrough[href=""]::after{content:"Not made yet";color:var(--muted)}
+
+/* prior art */
+.priors{display:grid;gap:var(--space-3);margin:var(--space-4) 0}
+.prior{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);min-width:0}
+.prior p{margin:0 0 var(--space-2);font-size:14px}
+.prior p:last-child{margin-bottom:0}
+.prior-where{font-size:13px;color:var(--muted)}
+.prior-shot{margin:0 0 var(--space-3)}
+.prior .source{font-size:13px}
+.prior[data-kind]::before{display:inline-block;margin-bottom:var(--space-2);font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-pill);background:var(--line);color:var(--text)}
+.prior[data-kind="competitor"]::before{content:"Competitor"}
+.prior[data-kind="standard"]::before{content:"UX standard"}
+
+/* alternatives: one card for each decision, with the chosen option marked */
+.decision[data-kind]::before{content:attr(data-kind);float:right;font:500 11px/1.5 var(--font-sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:1px 8px}
+table.options td:first-child{font-weight:500}
+table.options tr.chosen td{background:var(--accent-soft);color:var(--ink)}
+table.options tr.chosen td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+table.options tr.chosen td:first-child::after{content:"Chosen";margin-left:var(--space-2);font:600 11px/1.5 var(--font-sans);background:var(--accent);color:var(--surface);padding:1px 8px;border-radius:var(--radius-pill);vertical-align:1px}
+table.options tr.do-nothing td{color:var(--muted)}
+.decision .revisit,.decision .adr,.decision .review{margin:var(--space-2) 0 0;font-size:14px;color:var(--text)}
+
+/* data model and API: an endpoint opens to its semantics and its request and response */
+.data-model,.api,.frontend{margin:var(--space-6) 0 0}
+details.endpoint{border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:0 0 var(--space-2);scroll-margin-top:var(--space-6)}
+details.endpoint>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2) var(--space-3);padding:var(--space-3) var(--space-4);cursor:pointer;list-style:none}
+details.endpoint>summary::-webkit-details-marker{display:none}
+details.endpoint>summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+details.endpoint[open]>summary::before{transform:rotate(90deg)}
+details.endpoint>summary:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-md)}
+details.endpoint .method{font:600 12px/1.5 var(--font-mono);padding:1px 8px;border-radius:var(--radius-sm);background:var(--line);color:var(--text)}
+details.endpoint[data-change="added"] .method{background:var(--ok-bg);color:var(--ok)}
+details.endpoint[data-change="changed"] .method{background:var(--warn-bg);color:var(--warn)}
+details.endpoint[data-change="removed"] .method{background:var(--bad-bg);color:var(--bad)}
+details.endpoint[data-change="removed"] .route{text-decoration:line-through}
+details.endpoint[data-change="removed"] .signature{text-decoration:line-through}
+details.endpoint .signature,details.endpoint .route{font:500 13px/1.5 var(--font-mono);color:var(--ink);background:none;padding:0;overflow-wrap:anywhere}
+details.endpoint .purpose{color:var(--muted);font-size:14px}
+details.endpoint>summary::after{margin-left:auto;font:500 11px/1.5 var(--font-sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+details.endpoint[data-change="added"]>summary::after{content:"Added"}
+details.endpoint[data-change="changed"]>summary::after{content:"Changed"}
+details.endpoint[data-change="removed"]>summary::after{content:"Removed"}
+details.endpoint>:not(summary){padding:0 var(--space-4) var(--space-4)}
+details.endpoint .exchange{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:var(--space-3)}
+details.endpoint pre{margin:var(--space-1) 0 0;padding:var(--space-3);border-radius:var(--radius-sm);font:12px/1.6 var(--font-mono);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details.endpoint ins{text-decoration:none;background:var(--ok-bg);color:var(--ok)}
+details.endpoint del{background:var(--bad-bg);color:var(--bad)}
+
+dl.glossary{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:var(--space-2) var(--space-6);margin:0}
+dl.glossary div{display:contents}
+dl.glossary dt{font-weight:600;color:var(--ink)}
+dl.glossary dd{margin:0;color:var(--text)}
+@media (max-width:600px){dl.glossary{grid-template-columns:1fr}dl.glossary dd{margin-bottom:var(--space-2)}}
+
+/* interview record */
+table.interview td:first-child{color:var(--ink)}
+@media (min-width:641px){table.interview td:first-child{width:45%}}
+ul.assumptions li::marker{color:var(--accent-strong)}
+@media print{figure.uml .uml-bar,.uml-hint{display:none}}
+.decision .review[data-state="in-review"]::before{content:"In review";display:inline-block;font:600 11px/1.5 var(--font-sans);text-transform:uppercase;letter-spacing:.06em;background:var(--info-bg);color:var(--info);border-radius:var(--radius-pill);padding:0 8px;margin-right:var(--space-2)}
+</style><!-- /skillsaw:style --><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://ember-workbench.dev/knowledge-base/">Ember Workbench</a></li><li><a href="https://joegaudet.com/ember-lattice/docs/index.html">Knowledge base</a></li><li><a href="https://joegaudet.com/ember-lattice/docs/index.html#group-plan">Plan</a></li><li><span aria-current="page">Lattice: plan</span></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><!-- /skillsaw:crumbs -->
+
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+
+<header>
+  <div class="overline">Product requirements</div>
+  <h1>Lattice: plan</h1>
+  <p class="lead">Lattice is one Ember grid for every collection: lists, feeds, tables, boards and spreadsheets.</p>
+  <dl class="meta">
+    <div><dt>Status</dt><dd data-meta="status" data-status="shipped"><span class="tag">Shipped</span></dd></div>
+    <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
+    <div><dt>Created</dt><dd data-meta="created"><time>2026-12-01</time></dd></div>
+    <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-03</time></dd></div>
+    <div><dt>One-pager</dt><dd data-meta="one-pager">None</dd></div>
+    <div><dt>Related</dt><dd data-meta="related"><a href="../../adr/0001-reactivity-atoms/index.html">ADR-0001</a>, <a href="../../adr/0002-row-recycling/index.html">ADR-0002</a>, <a href="../../adr/0003-scaled-scroll/index.html">ADR-0003</a>, <a href="../../adr/0004-pinned-columns-rtl/index.html">ADR-0004</a>, <a href="../../adr/0005-wire-protocol/index.html">ADR-0005</a>, <a href="../../adr/0006-formula-engine-ironcalc/index.html">ADR-0006</a>, <a href="../../adr/0007-server-formula-runtime/index.html">ADR-0007</a>, <a href="../../adr/0008-bench-harness/index.html">ADR-0008</a>, <a href="../../adr/0009-upstream-diff/index.html">ADR-0009</a>, <a href="../../adr/0010-row-models/index.html">ADR-0010</a>, <a href="../../adr/0011-state-and-views/index.html">ADR-0011</a>, <a href="../../adr/0012-editing/index.html">ADR-0012</a>, <a href="../../adr/0013-grid-ui/index.html">ADR-0013</a>, <a href="../../adr/0014-export-and-charts/index.html">ADR-0014</a>, <a href="../../adr/0015-sheet-model/index.html">ADR-0015</a>, <a href="../../adr/0016-collaboration/index.html">ADR-0016</a>, <a href="../../adr/0017-sheet-surface/index.html">ADR-0017</a>, <a href="../../adr/0018-grid-row-features/index.html">ADR-0018</a>, <a href="../../adr/0019-engine-parity/index.html">ADR-0019</a>, <a href="../../adr/0020-ironcalc-wasi-module/index.html">ADR-0020</a>, <a href="../../adr/0021-marquetry-catalog/index.html">ADR-0021</a>, <a href="../../adr/0022-server-tree-data/index.html">ADR-0022</a>, <a href="../../adr/0023-grid-columns-and-hooks/index.html">ADR-0023</a>, <a href="../../adr/0024-locale-text/index.html">ADR-0024</a>, <a href="../../adr/0025-demos-in-the-browser/index.html">ADR-0025</a>, <a href="../../adr/0026-grid-hooks-round-2/index.html">ADR-0026</a>, <a href="../../adr/0027-column-def-any-value/index.html">ADR-0027</a></dd></div>
+  </dl>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+<p>Date: 2026-12-01. Status: M0 in progress.</p>
+<p><strong>Changes</strong></p>
+<ul>
+<li>2026-12-02: <a href="../../adr/0025-demos-in-the-browser/index.html">ADR 0025</a>: the five live demos run fully in the browser on GitHub Pages, with no
+hosted server. The demo server is the real protocol code (<code>parseRowsRequest</code> and <code>evaluate</code>)
+in a Web Worker, with latency. The collaborative sheet uses the real <code>createDocServer</code> in a
+SharedWorker, with a leader on a BroadcastChannel as the fallback. The demos are in the guide
+under <code>demos/</code>. A hosted Rails demo server stays a later option (open question 6).</li>
+<li>2026-12-02: <a href="../../adr/0020-ironcalc-wasi-module/index.html">ADR 0020</a>: the IronCalc WASI shim moves out of <code>spikes/</code> to <code>wasm/ironcalc-wasi</code>.
+The <code>.wasm</code> is not in git: a CI job builds it, and the Ruby and Python jobs test and pack that
+file. The module gets insert, delete, rename, close and one <code>ic_apply_batch</code> call, so the Ruby
+and Python collab servers keep the workbook and make one call for each submit.</li>
+<li>2026-12-01: Section 11 has a &quot;Fix&quot; column, and S12 (changes in TanStack after the port) is
+new. S10 is closed: Joinery 1.0.1 is on npm.</li>
+<li>2026-12-01: M3 (List, Board), M4 (row models, data-fetch, the Node, Rails and Python
+servers), M5 (state and views) and protocol v1 rounds 1 and 2 are built. The Ember tests now
+run on Ember&#39;s development runtime (they ran on the production runtime before, so Ember&#39;s
+assertions never fired). New risk S13: in the test app, Joinery and Formwright CSS (about
+1,400 rules, 36 with <code>:has()</code>) made grid layout about 6× slower than the Lattice CSS alone.</li>
+<li>2026-12-01: M2 Grid: <a href="../../adr/0002-row-recycling/index.html">ADR 0002</a> amendment 1 (accepted) replaces the held layer with sticky
+slots. The active row keeps its slot and element when it scrolls out of the range.</li>
+<li>2026-12-01: Maintainer decisions: <a href="../../adr/0001-reactivity-atoms/index.html">ADR 0001</a> (raw Glimmer tags) is accepted. The ported
+TanStack code gets real types, with no lint override. Sheet gate: &lt; 300 ms in the worker
+first, then incremental recalc upstream. Commit each time the gate passes.</li>
+<li>2026-12-01: The protocol is built (<a href="../../adr/0005-wire-protocol/index.html">ADR 0005</a>). Its v1 details add <code>count</code> to the request,
+<code>as</code> to aggregates, <code>$count</code> on group rows, <code>key</code> on <code>ColumnSchema</code>, one <code>op</code> on every
+filter node, and JSON pivot field names.</li>
+<li>2026-12-01: Spikes S5 and S6 are done (ADRs 0006 and 0007). IronCalc is the engine on
+the client and, as one WASI file, on every server. Open question 8 is new: IronCalc
+recalculates the full workbook on each edit.</li>
+<li>2026-12-01: Spikes S2 and S4 are done (ADRs 0002 and 0004). S2: the hybrid renderer is the
+decision. The S2 fallback now also needs the held layer. S4: one scroll container with
+<code>position: sticky</code> and logical insets works in LTR and RTL.</li>
+<li>2026-12-01: Spike S1, first result: Glimmer tracking runs headless in Node, so the engine
+tests run in Vitest.</li>
+</ul>
+<p>Lattice is one Ember grid for every collection: lists, feeds, tables, boards and spreadsheets.
+It ports TanStack Table and TanStack Virtual into Ember-native code. On top of that port, it
+adds every AG Grid feature, Community and Enterprise, under the MIT license. It also adds a
+spreadsheet with formulas, a server model and live collaboration.</p>
+<p>The sourced findings are in <a href="https://github.com/joegaudet/ember-lattice/blob/main/docs/research.md"><code>research.md</code></a>.</p>
+<hr>
+<h3 id="md-3-name-and-identity-lattice">3. Name and identity: Lattice</h3>
+<p>The bench uses woodworking names: Formwright, Joinery, Marquetry, Jig, Millwork. A lattice is
+strips of wood that cross to make a grid. Lattice takes rows and columns and crosses them into
+lists, tables, boards and sheets.</p>
+<ul>
+<li>Repo: <code>joegaudet/ember-lattice</code>.</li>
+<li>npm scope: <code>@ember-lattice/*</code>. The bare package <code>ember-lattice</code> is the CLI, like
+<code>ember-joinery</code>. This is the UI-library template (Joinery, Formwright, Marquetry). The name
+question showed <code>@lattice-ts/*</code>, but that pattern is for TypeScript-first libraries
+(Switchyard, Millwork). Lattice is Ember only, so it uses the Ember UI pattern.</li>
+<li>Server packages: npm <code>@ember-lattice/server</code>, gem <code>lattice-grid</code>, PyPI <code>lattice-grid</code>. The
+name <code>lattice</code> is taken on RubyGems and PyPI.</li>
+<li>Docs: <code>https://joegaudet.com/ember-lattice/</code>.</li>
+<li>Make the npm org <code>ember-lattice</code> before the first release. The registry check could not read
+the org page.</li>
+<li>Words for the docs, used with care: &quot;strip&quot; (a row or a column), &quot;cross&quot; (a cell), &quot;panel&quot; (a
+view). Code names stay plain: <code>row</code>, <code>column</code>, <code>cell</code>, <code>view</code>.</li>
+</ul>
+<hr>
+</section>
+
+<section id="glossary">
+  <h2>Glossary</h2>
+<h3 id="md-1-terms">1. Terms</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>engine</strong></td>
+<td>The Lattice core: columns, rows, state, features and the row model pipeline. It has no DOM.</td>
+</tr>
+<tr>
+<td><strong>feature</strong></td>
+<td>One plugin of the engine, for example <code>rowSorting</code> or <code>columnPinning</code>. Same idea as a TanStack v9 feature.</td>
+</tr>
+<tr>
+<td><strong>row model</strong></td>
+<td>Where rows come from and who computes them: <code>client</code>, <code>infinite</code>, <code>server</code> or <code>viewport</code>.</td>
+</tr>
+<tr>
+<td><strong>data source</strong></td>
+<td>The object that a row model asks for rows. It hides the server.</td>
+</tr>
+<tr>
+<td><strong>view</strong></td>
+<td>A saved set of grid state: columns, sort, filter, groups, widths.</td>
+</tr>
+<tr>
+<td><strong>surface</strong></td>
+<td>A component that renders the engine: <code>Grid</code>, <code>List</code>, <code>Board</code>, <code>Sheet</code>.</td>
+</tr>
+<tr>
+<td><strong>cell</strong></td>
+<td>One value at a row and a column. A cell has a value, a display and an optional component.</td>
+</tr>
+<tr>
+<td><strong>sheet</strong></td>
+<td>A surface and a model in which cells hold formulas and formats.</td>
+</tr>
+<tr>
+<td><strong>op</strong></td>
+<td>One change to a sheet or a row set, for example &quot;set cell&quot;, &quot;insert row&quot;. The server orders ops.</td>
+</tr>
+</tbody></table>
+</div>
+<hr>
+</section>
+
+<section id="problem">
+  <h2>Problem and context</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="goals">
+  <h2>Goals and non-goals</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="customers">
+  <h2>Customers</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="stakeholders">
+  <h2>Internal stakeholders</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="users">
+  <h2>Users and scenarios</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="landscape">
+  <h2>Landscape and constraints</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="proposed">
+  <h2>Proposed design</h2>
+<h3 id="md-4-architecture">4. Architecture</h3>
+<h4 id="md-41-layers">4.1 Layers</h4>
+<pre><code> surfaces      Grid      List      Board      Sheet               (@ember-lattice/ember)
+                 \        |         |         /
+ chrome        menus, side bar, filters UI, status bar, find       (@ember-lattice/ui)
+                          |
+ render        virtualizer, row recycling, renderer seam (DOM now, canvas later)
+                          |
+ engine        table, columns, features, state atoms, row model pipeline  (@ember-lattice/core)
+                          |
+ data          row models: client | infinite | server | viewport   (@ember-lattice/data)
+                          |
+ wire          Lattice protocol (plain TS) ── server packages: Node, Rails, Python
+</code></pre>
+<h4 id="md-42-packages">4.2 Packages</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Contents</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@ember-lattice/core</code></td>
+<td>Engine: <code>Table</code>, column defs, all features, row model pipeline, <code>Atom</code>, memo, column types</td>
+<td><code>ember-source</code> only</td>
+</tr>
+<tr>
+<td><code>@ember-lattice/virtual</code></td>
+<td>Port of virtual-core: row and column virtualizers, measurement, lanes, anchors, scaled scroll</td>
+<td><code>ember-source</code></td>
+</tr>
+<tr>
+<td><code>@ember-lattice/ember</code></td>
+<td>Surfaces <code>Grid</code>, <code>List</code>, <code>Board</code>, <code>Sheet</code>; cell, header and row components; keyboard; ARIA; drag</td>
+<td>core, virtual, <code>@ember-joinery/primitives</code></td>
+</tr>
+<tr>
+<td><code>@ember-lattice/theme</code></td>
+<td>CSS: grid presets on Joinery tokens, in a <code>lattice</code> cascade layer</td>
+<td><code>@ember-joinery/ember</code> CSS (peer)</td>
+</tr>
+<tr>
+<td><code>@ember-lattice/ui</code></td>
+<td>Column menu, context menu, side bar, tool panels, filter UIs, advanced filter builder, status bar, toolbar, find</td>
+<td>ember, Joinery</td>
+</tr>
+<tr>
+<td><code>@ember-lattice/data</code></td>
+<td><code>DataSource</code> interface, the four row models, block cache, transactions, live updates</td>
+<td>core, <code>@switchyard-ts/core</code></td>
+</tr>
+<tr>
+<td><code>@ember-lattice/protocol</code></td>
+<td>Wire types, JSON Schema, version, AG Grid SSRM translator. Plain TS, no Ember.</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>@ember-lattice/data-fetch</code></td>
+<td><code>DataSource</code> over <code>fetch</code> and the Lattice protocol</td>
+<td>data, protocol</td>
+</tr>
+<tr>
+<td><code>@ember-lattice/data-warp-drive</code></td>
+<td><code>DataSource</code> over WarpDrive requests, JSON:API links</td>
+<td>data, <code>@warp-drive/core</code></td>
+</tr>
+<tr>
+<td><code>@ember-lattice/data-graphql</code></td>
+<td><code>DataSource</code> over Relay connections</td>
+<td>data</td>
+</tr>
+<tr>
+<td><code>@ember-lattice/state</code></td>
+<td><code>StateStore</code> interface; URL, localStorage and server adapters; saved views</td>
+<td>core</td>
+</tr>
+<tr>
+<td><code>@ember-lattice/editing</code></td>
+<td>Edit lifecycle, Formwright editors, row and popup edit, batch edit, undo and redo, clipboard, fill handle</td>
+<td>ember, <code>@ember-formwright/ember</code>, <code>@switchyard-ts/ember</code></td>
+</tr>
+<tr>
+<td><code>@ember-lattice/export</code></td>
+<td>CSV, XLSX and PDF export</td>
+<td>core</td>
+</tr>
+<tr>
+<td><code>@ember-lattice/charts</code></td>
+<td>Sparklines, integrated charts through <code>@ember-joinery/chart</code></td>
+<td>ember</td>
+</tr>
+<tr>
+<td><code>@ember-lattice/sheet</code></td>
+<td>Sheet model: sparse cells, refs by ID, formats, merges, conditional formats, validation, notes, named ranges</td>
+<td>core, editing</td>
+</tr>
+<tr>
+<td><code>@ember-lattice/formula</code></td>
+<td><code>FormulaEngine</code> interface, A1 and R1C1 parse for editing, ID-ref storage</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>@ember-lattice/formula-ironcalc</code></td>
+<td>IronCalc WASM adapter, loaded on demand</td>
+<td>formula, <code>@ironcalc/wasm</code></td>
+</tr>
+<tr>
+<td><code>@ember-lattice/formula-hyperformula</code></td>
+<td>HyperFormula adapter. GPL peer, optional, the app owns the license.</td>
+<td>formula, <code>hyperformula</code> (peer)</td>
+</tr>
+<tr>
+<td><code>@ember-lattice/collab</code></td>
+<td>Op log client, presence, cursors, rebase of local ops</td>
+<td>sheet, data</td>
+</tr>
+<tr>
+<td><code>@ember-lattice/test-support</code></td>
+<td>harnessed harnesses: <code>GridHarness</code>, <code>ListHarness</code>, <code>BoardHarness</code>, <code>SheetHarness</code>, scroll and drag helpers</td>
+<td><code>@harnessed-ts/core</code></td>
+</tr>
+<tr>
+<td><code>@ember-lattice/marquetry</code></td>
+<td>Marquetry catalog entries for Lattice surfaces</td>
+<td><code>@ember-marquetry/core</code></td>
+</tr>
+<tr>
+<td><code>@ember-lattice/server</code></td>
+<td>Node: protocol to SQL (Kysely), sheet op log server, collab socket</td>
+<td>protocol</td>
+</tr>
+<tr>
+<td><code>ruby/lattice-grid</code></td>
+<td>Rails: protocol to ActiveRecord and Arel, op log, Action Cable channel</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>python/lattice-grid</code></td>
+<td>SQLAlchemy and Django: protocol to SQL, op log, ASGI socket</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>ember-lattice</code></td>
+<td>CLI: <code>npx ember-lattice add &lt;preset&gt;</code> copies a preset into the app</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>bench</code> (private)</td>
+<td>Perf harness and fixtures (section 9)</td>
+<td>all</td>
+</tr>
+</tbody></table>
+</div>
+<p>Rules:</p>
+<ul>
+<li>Core and virtual import nothing from Joinery, Formwright or Switchyard. An app can use the
+engine with its own skin.</li>
+<li><code>data</code> depends on <code>@switchyard-ts/core</code> (not the Ember package), because a machine runs each
+block (section 5.2). It imports nothing from Joinery or Formwright.</li>
+<li><code>protocol</code> and <code>formula</code> import nothing from Ember. Servers and workers share them.</li>
+<li>Every heavy part loads on demand: IronCalc WASM, XLSX, PDF, charts.</li>
+<li>Scroll, virtualization and cell render never go through a Switchyard machine (decision 20).
+Machines run only interaction states: edit, block load, drag, resize.</li>
+</ul>
+<h4 id="md-43-reactivity-the-base-of-the-port">4.3 Reactivity (the base of the port)</h4>
+<p>TanStack v9 puts one atom on each state slice and reads are pull-based. Lattice keeps that model
+in Glimmer terms.</p>
+<pre><code class="language-ts">// core/src/reactivity/atom.ts (ADR 0001: one raw Glimmer tag for each atom)
+import { createTag, consumeTag, dirtyTag } from &#39;@glimmer/validator&#39;
+class Atom&lt;T&gt; {
+  #tag = createTag()
+  #value: T
+  get(): T {
+    consumeTag(this.#tag)
+    return this.#value
+  }
+  set(next: T): boolean {
+    if (this.equals(this.#value, next)) return false
+    this.#value = next
+    dirtyTag(this.#tag)
+    return true
+  }
+}
+const derived = &lt;T&gt;(fn: () =&gt; T) =&gt; {
+  const c = createCache(fn)
+  return {
+    get value() {
+      return getValue(c)
+    },
+  }
+}
+</code></pre>
+<ul>
+<li><a href="../../adr/0001-reactivity-atoms/index.html">ADR 0001</a> (accepted): raw tags are about 10× faster to create and 4× faster to read after a
+write than <code>@tracked</code>, at 1M tags, with about half the memory. The APIs exist in
+ember-source 6.12. A CI job on 6.12 checks them.</li>
+<li><code>row.version</code> uses a raw tag with prototype methods, not <code>Atom</code> (bound methods cost about
+220 MB for each 1M atoms).</li>
+<li>Each state slice (<code>sorting</code>, <code>columnSizing</code>, ...) is an <code>Atom</code>. Three ownership modes, as in
+TanStack: internal, controlled (<code>@state</code> plus <code>@onStateChange</code>), and external atom.</li>
+<li>The row model pipeline is a chain of <code>derived</code> caches: core → filtered → grouped → sorted →
+expanded → paginated. A step recomputes only when its inputs change.</li>
+<li>Row data is an immutable array. Lattice never wraps rows in <code>trackedArray</code>. A transaction
+makes a new array and a set of changed row IDs.</li>
+<li>Fine-grained cell reads: a cell reads <code>row.version</code> and the column accessor. A row edit
+bumps one <code>row.version</code>, so only that row&#39;s cells render again.</li>
+<li>Batch writes: <code>table.batch(() =&gt; ...)</code> sets many atoms and renders once.</li>
+</ul>
+<h4 id="md-44-the-engine-api-ember-first-tanstack-words">4.4 The engine API (Ember-first, TanStack words)</h4>
+<pre><code class="language-ts">import { Table, column, features } from &#39;@ember-lattice/core&#39;
+
+class OrdersTable extends Table&lt;Order&gt; {
+  features = features.all // or features.pick(&#39;rowSorting&#39;, &#39;columnPinning&#39;)
+
+  @column({ header: &#39;Customer&#39;, size: 220, pin: &#39;left&#39; })
+  customer = (o: Order) =&gt; o.customer.name
+
+  @column({ type: &#39;money&#39;, aggregate: &#39;sum&#39; }) // column type from Millwork codec
+  total = (o: Order) =&gt; o.total
+
+  @column({ type: Status, filter: &#39;set&#39; }) // real-enums column
+  status = (o: Order) =&gt; o.status
+
+  @column({ cell: CustomerAvatarCell, editor: &#39;text&#39; })
+  owner = (o: Order) =&gt; o.owner
+}
+</code></pre>
+<pre><code class="language-hbs">&lt;Lattice::Grid
+  @table={{this.orders}}
+  @rowModel={{this.serverRows}}
+  @view={{this.view}}
+  @theme=&#39;sheet&#39;
+  @density=&#39;compact&#39;
+  as |grid|
+&gt;
+  &lt;grid.Toolbar /&gt;
+  &lt;grid.SideBar /&gt;
+  &lt;grid.StatusBar /&gt;
+&lt;/Lattice::Grid&gt;
+</code></pre>
+<ul>
+<li>A plain object form (<code>defineColumns([...])</code>) makes the same definition. Marquetry and saved
+views need it. Open question 1 picks which form is the source of truth.</li>
+<li>Column groups: <code>@group({ header: &#39;Sales&#39; })</code> on a nested class, or <code>columns: [...]</code> in the
+object form.</li>
+<li>Column types (<code>core/src/types/</code>) add <code>compare</code>, <code>format</code>, <code>parse</code> and a default filter on top
+of a Millwork codec or a real-enum. Built-in types: text, number, money, decimal, percent,
+date, datetime, boolean, enum, url, email, json.</li>
+</ul>
+<h4 id="md-45-features-the-port-of-the-17-tanstack-features-plus-ag-grid-features">4.5 Features (the port of the 17 TanStack features, plus AG Grid features)</h4>
+<p><strong>Ported from table-core 9.3.1, test for test:</strong>
+cellSelection, cellSpanning, columnFaceting, columnFiltering, columnGrouping, columnOrdering,
+columnPinning, columnResizing, columnSizing, columnVisibility, globalFiltering,
+rowAggregation, rowExpanding, rowPagination, rowPinning, rowSelection, rowSorting.</p>
+<p><strong>New, for AG Grid parity:</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>columnFlex</code>, <code>columnAutoSize</code></td>
+<td>Flex widths and auto-size from measured content</td>
+</tr>
+<tr>
+<td><code>columnHeaderGroups</code></td>
+<td>Header group rows, expand and collapse groups</td>
+</tr>
+<tr>
+<td><code>rowGrouping</code> (extended)</td>
+<td>Group panel, sticky group rows, group rows from the server</td>
+</tr>
+<tr>
+<td><code>pivot</code></td>
+<td>Pivot columns made from values, &quot;show values as&quot; (% of total, of row, of column)</td>
+</tr>
+<tr>
+<td><code>treeData</code></td>
+<td>Rows with a parent path or a children accessor, lazy children</td>
+</tr>
+<tr>
+<td><code>masterDetail</code></td>
+<td>A detail surface below a row, any component, nested grids</td>
+</tr>
+<tr>
+<td><code>fullWidthRows</code></td>
+<td>A row that is one component across all columns</td>
+</tr>
+<tr>
+<td><code>rowDrag</code></td>
+<td>Managed and unmanaged drag, between grids, drag to group changes the field</td>
+</tr>
+<tr>
+<td><code>rowHeight</code></td>
+<td>Fixed, presets (short, medium, tall), measured, auto</td>
+</tr>
+<tr>
+<td><code>quickFilter</code>, <code>advancedFilter</code></td>
+<td>Quick text filter, filter tree with AND and OR</td>
+</tr>
+<tr>
+<td><code>find</code></td>
+<td>Find in grid, next and previous, highlight</td>
+</tr>
+<tr>
+<td><code>notes</code></td>
+<td>Cell notes stored outside row data</td>
+</tr>
+<tr>
+<td><code>rowNumbers</code></td>
+<td>A row number column</td>
+</tr>
+<tr>
+<td><code>calculatedColumns</code></td>
+<td>Columns from a formula expression</td>
+</tr>
+<tr>
+<td><code>highlightChanges</code></td>
+<td>Flash a cell when its value changes</td>
+</tr>
+</tbody></table>
+</div>
+<h4 id="md-46-rendering-and-virtualization">4.6 Rendering and virtualization</h4>
+<ul>
+<li><code>@ember-lattice/virtual</code> ports virtual-core: <code>Virtualizer</code> with <code>estimateSize</code>,
+<code>measureElement</code>, <code>lanes</code>, <code>gap</code>, <code>overscan</code>, <code>rangeExtractor</code>, <code>isRtl</code>, <code>getItemKey</code>.</li>
+<li>The grid uses two virtualizers: rows and columns. <code>rangeExtractor</code> always keeps pinned rows,
+pinned columns, sticky group rows and the focused cell in the range.</li>
+<li><strong>Row recycling.</strong> The grid renders a fixed pool of row slots, keyed by slot, not by row ID.
+On scroll, a slot gets a new row. Glimmer then updates only the cells whose value changed.
+Spike S2 checks the cost against keyed-by-ID rendering.</li>
+<li><strong>Cell paths (decision 26):</strong><ul>
+<li>Plain cell: the column <code>format</code> gives a string. No component, one text node.</li>
+<li>Component cell: any gts component with the signature <code>{ Args: { cell, row, column, value } }</code>.</li>
+<li>A column can give a <code>renderer</code> that is &quot;cheap&quot; (pure template) or &quot;full&quot; (a component with
+state). Lattice warns in dev mode when a full renderer is in a column with more than 10k
+visible cells a second.</li>
+</ul>
+</li>
+<li><strong>Scaled scroll.</strong> Above the browser element height cap, the virtualizer maps the virtual
+offset to a smaller scroll range (spike S3).</li>
+<li><strong>Renderer seam (decision 6).</strong> Surfaces talk to a <code>Renderer</code> interface: <code>mount</code>, <code>paint(range)</code>,
+<code>hitTest(x, y)</code>, <code>focusCell</code>. The DOM renderer ships in 1.0. A canvas renderer can implement
+the same interface after 1.0. Accessibility for canvas then uses an ARIA overlay.</li>
+</ul>
+<h4 id="md-47-surfaces">4.7 Surfaces</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Surface</th>
+<th>Use</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Grid</code></td>
+<td>Tables and data grids</td>
+<td>All features. ARIA <code>grid</code> or <code>treegrid</code>.</td>
+</tr>
+<tr>
+<td><code>List</code></td>
+<td>Lists and feeds</td>
+<td>One column, variable height, masonry (<code>lanes</code>), card grid, load in two directions with a scroll anchor. ARIA <code>list</code>, <code>feed</code> or <code>listbox</code>.</td>
+</tr>
+<tr>
+<td><code>Board</code></td>
+<td>Kanban</td>
+<td>Lanes by a group field. Drag a card to another lane to edit the field (an op through the data source). Each lane is virtualized.</td>
+</tr>
+<tr>
+<td><code>Sheet</code></td>
+<td>Spreadsheet</td>
+<td>A1 headers, formula bar, sheet tabs, frozen panes, fill handle. ARIA <code>grid</code>.</td>
+</tr>
+</tbody></table>
+</div>
+<p>All four use the same engine and row models. One <code>view</code> can switch between Grid, List and Board.</p>
+<h4 id="md-48-keyboard-and-focus">4.8 Keyboard and focus</h4>
+<ul>
+<li>A 2-D roving tabindex (<code>ember/src/focus/grid-focus.ts</code>) on top of Joinery <code>RovingFocus</code> ideas.
+The grid has one tab stop.</li>
+<li>Keys follow the WAI-ARIA APG grid pattern: arrows, Home, End, Ctrl+Home, Ctrl+End, PageUp,
+PageDown, Enter or F2 to edit, Escape to cancel, Tab to move in edit mode, Space to select,
+Shift+arrows to extend a range, Ctrl+A, Ctrl+C, Ctrl+V, Ctrl+Z, Ctrl+Y.</li>
+<li>The focused cell stays in the DOM when it scrolls out (the range extractor keeps it).</li>
+<li>RTL swaps the arrow directions and the pin sides.</li>
+</ul>
+<h4 id="md-49-accessibility-decision-28">4.9 Accessibility (decision 28)</h4>
+<ul>
+<li><code>role=&quot;grid&quot;</code> or <code>role=&quot;treegrid&quot;</code>, <code>aria-rowcount</code>, <code>aria-colcount</code>, <code>aria-rowindex</code>,
+<code>aria-colindex</code> on every rendered row and cell, so screen readers know the true size.</li>
+<li><code>aria-sort</code> on headers, <code>aria-selected</code> on rows and cells, <code>aria-expanded</code> on group rows,
+<code>aria-level</code>, <code>aria-setsize</code>, <code>aria-posinset</code> for tree data.</li>
+<li>Live announcements through <code>SwitchyardAnnouncer</code>: sort changes, filter result counts, loading,
+edit saved or failed, collaborator joined.</li>
+<li>Every test ends with an axe audit. Screen-reader tests run with NVDA and VoiceOver on a
+fixed script before each minor release (manual, recorded in <code>docs/a11y/</code>).</li>
+<li>High-contrast and forced-colors styles in <code>@ember-lattice/theme</code>.</li>
+</ul>
+<h4 id="md-410-styles-decision-7">4.10 Styles (decision 7)</h4>
+<ul>
+<li>Lattice uses the Joinery oklch tokens, so all 7 Joinery themes and 8 styles work.</li>
+<li>Grid presets in <code>@ember-lattice/theme</code>: <code>density</code> (compact, normal, comfortable), <code>borders</code>
+(none, rows, cells), <code>zebra</code>, <code>sheet</code> (A1 look with grid lines), <code>list</code>, <code>board</code>.</li>
+<li>Grid tokens add to Joinery tokens: <code>--lt-row-height</code>, <code>--lt-cell-padding</code>,
+<code>--lt-header-bg</code>, <code>--lt-range-bg</code>, <code>--lt-range-border</code>, <code>--lt-pinned-shadow</code>, and more.</li>
+<li>Classes are <code>.lt-*</code> inside <code>:where()</code>, in a <code>lattice</code> cascade layer after <code>joinery</code>.</li>
+<li>Light, dark and high contrast in every preset. A theme builder page in the docs.</li>
+</ul>
+<hr>
+<h3 id="md-5-data">5. Data</h3>
+<h4 id="md-51-the-datasource-interface">5.1 The <code>DataSource</code> interface</h4>
+<pre><code class="language-ts">interface DataSource&lt;Row&gt; {
+  capabilities: { sort; filter; group; aggregate; pivot; tree; count; transactions; push }
+  getRows(req: RowsRequest, signal: AbortSignal): Promise&lt;RowsResponse&lt;Row&gt;&gt;
+  subscribe?(onChange: (tx: Transaction&lt;Row&gt;) =&gt; void): () =&gt; void // live updates
+  mutate?(ops: RowOp&lt;Row&gt;[]): Promise&lt;MutateResult&lt;Row&gt;&gt; // edits, drag to group
+  getRowId(row: Row): string
+}
+</code></pre>
+<ul>
+<li><code>capabilities</code> tells the row model what the server does. Lattice does the rest on the client
+when it can, and warns when it cannot.</li>
+<li>Every request takes an <code>AbortSignal</code>. A fast scroll cancels old block requests.</li>
+</ul>
+<h4 id="md-52-row-models-decision-13">5.2 Row models (decision 13)</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Row model</th>
+<th>How it works</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>client</code></td>
+<td>All rows in memory. The full pipeline runs on the client. An optional worker runs filter, sort and group for big sets (port of the TanStack worker plugin).</td>
+</tr>
+<tr>
+<td><code>infinite</code></td>
+<td>Blocks of <code>blockSize</code> rows. A block cache with LRU eviction (<code>maxBlocks</code>). Sort and filter on the server. Load in two directions for lists.</td>
+</tr>
+<tr>
+<td><code>server</code></td>
+<td>Lazy group levels. Each group node has its own block cache. Server group, aggregate, pivot and tree. Transactions by route (group path). Grand total row.</td>
+</tr>
+<tr>
+<td><code>viewport</code></td>
+<td>The grid tells the server the visible range. The server pushes only those rows and their changes. For live, high-rate data.</td>
+</tr>
+</tbody></table>
+</div>
+<ul>
+<li>A Switchyard machine runs each block: <code>idle → loading → loaded → stale → reloading</code>, with
+<code>failed</code> and retry (decision 20). Skeleton cells show while a block loads.</li>
+<li><code>refresh({ purge })</code>, <code>retryFailed()</code>, <code>applyTransaction(tx)</code>,
+<code>applyTransactionAsync(tx)</code> (batched in one frame).</li>
+</ul>
+<h4 id="md-53-the-lattice-protocol-decision-16">5.3 The Lattice protocol (decision 16)</h4>
+<pre><code class="language-ts">interface RowsRequest {
+  v: 1
+  range: { start: number; end: number } | { after?: string; before?: string; limit: number }
+  sort: { column: string; dir: &#39;asc&#39; | &#39;desc&#39;; nulls?: &#39;first&#39; | &#39;last&#39; }[]
+  filter: FilterNode | null // one typed tree: and, or, not, leaf { column, op, value }
+  search?: string // quick filter
+  group: { by: string[]; keys: unknown[] } // keys.length is the level
+  aggregate: { column: string; fn: string }[]
+  pivot?: { by: string[]; values: { column: string; fn: string }[] }
+  columns?: string[] // projection
+}
+interface RowsResponse&lt;Row&gt; {
+  rows: Row[]
+  count?: number
+  cursor?: { next?: string; prev?: string }
+  pivotColumns?: PivotColumn[]
+  total?: Record&lt;string, unknown&gt;
+}
+</code></pre>
+<ul>
+<li>Both offset and cursor paging. Cursor (keyset) paging is for deep scroll and lists.</li>
+<li>One filter grammar. The AG Grid translator maps both AG Grid filter grammars into it.</li>
+<li><code>protocol</code> ships a JSON Schema for each message and a conformance suite
+(<code>protocol/conformance/</code>) that every server package must pass.</li>
+<li>The filter op list is closed: <code>eq</code>, <code>ne</code>, <code>lt</code>, <code>lte</code>, <code>gt</code>, <code>gte</code>, <code>in</code>, <code>notIn</code>,
+<code>contains</code>, <code>startsWith</code>, <code>endsWith</code>, <code>blank</code>, <code>notBlank</code>, <code>between</code>, <code>inRange</code> (dates).</li>
+</ul>
+<h4 id="md-54-server-packages-decision-15">5.4 Server packages (decision 15)</h4>
+<p>All three do the same work and pass the same conformance suite:</p>
+<ol>
+<li>Allow-list every column, aggregate function and op. This is the trust boundary.</li>
+<li>Bind all values as parameters. Never put a client string into SQL.</li>
+<li>Group rows when <code>keys.length &lt; by.length</code>, else leaf rows.</li>
+<li>Pivot with <code>FILTER (WHERE ...)</code> on Postgres, <code>CASE</code> on other databases.</li>
+<li>Keyset paging when a cursor is given.</li>
+<li>Count only when asked, or when the block is the last block.</li>
+<li>Push transactions to clients (Action Cable, <code>ws</code>, ASGI).</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Query layer</th>
+<th>Socket</th>
+<th>Databases</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@ember-lattice/server</code></td>
+<td>Kysely</td>
+<td><code>ws</code></td>
+<td>Postgres, MySQL, SQLite</td>
+</tr>
+<tr>
+<td>gem <code>lattice-grid</code></td>
+<td>Arel and ActiveRecord</td>
+<td>Action Cable</td>
+<td>Postgres, MySQL, SQLite</td>
+</tr>
+<tr>
+<td>PyPI <code>lattice-grid</code></td>
+<td>SQLAlchemy Core; a Django adapter</td>
+<td>ASGI (Starlette, Channels)</td>
+<td>Postgres, MySQL, SQLite</td>
+</tr>
+</tbody></table>
+</div>
+<h4 id="md-55-adapters-decision-14">5.5 Adapters (decision 14)</h4>
+<ul>
+<li><code>data-fetch</code>: the Lattice protocol over <code>fetch</code> (POST or GET with a query string).</li>
+<li><code>data-warp-drive</code>: requests through the WarpDrive <code>RequestManager</code>; JSON:API <code>links</code> for
+paging; records stay in the WarpDrive cache. The experimental pagination API stays inside
+this adapter.</li>
+<li><code>data-graphql</code>: Relay connections for infinite lists.</li>
+<li><code>data-ag-grid</code>: wraps an existing AG Grid SSRM backend through the translator. This is the
+migration path.</li>
+<li>Client-only: <code>arrayDataSource(rows)</code> for tests and demos.</li>
+</ul>
+<hr>
+<h3 id="md-6-state-and-views-decision-17">6. State and views (decision 17)</h3>
+<ul>
+<li><code>table.getState()</code> gives a JSON object with: column order, pinning, sizing, visibility, sort,
+filter, quick filter, find, group, pivot, aggregation, expanded groups, selection, focused
+cell, scroll position, pagination, side bar state. Same keys as the AG Grid state API.</li>
+<li><code>StateStore</code> interface: <code>load(key)</code>, <code>save(key, state)</code>, <code>subscribe?</code>.</li>
+<li>Adapters:<ul>
+<li><code>urlStore</code>: a short, stable encoding in a query param. It uses Joinery <code>qp</code> helpers.</li>
+<li><code>localStore</code>: localStorage, with a version and a migration step.</li>
+<li><code>serverStore</code>: saved views through the data source. Personal views, shared views and locked
+views (Notion, Airtable). &quot;Save for everyone&quot; is an explicit action.</li>
+</ul>
+</li>
+<li>Precedence: URL, then personal view, then shared view, then column defaults.</li>
+<li>Every state has a schema version. Old state migrates or drops one key at a time, never the
+whole state.</li>
+</ul>
+<hr>
+<h3 id="md-7-editing-decisions-19-and-20">7. Editing (decisions 19 and 20)</h3>
+<ul>
+<li>Cell editors use the Formwright <code>ControlSignature</code>. Every Formwright control is a cell editor
+with no glue. Built-in editors: text, large text, number, date, select, rich select,
+checkbox, enum (real-enums), money (Millwork).</li>
+<li>Modes: cell edit, full-row edit (a Formwright <code>Form @inline</code> over the row), popup edit
+(Formwright <code>callout</code>), batch edit (stage, then commit or discard).</li>
+<li>An edit machine (Switchyard): <code>viewing → editing → validating → saving → saved | failed</code>.
+Validation uses the column Standard Schema.</li>
+<li>Undo and redo: a command stack of inverse ops. In a collaborative sheet, undo only your own
+ops (section 8.4).</li>
+<li>Clipboard: copy and paste of ranges as TSV and HTML. Paste parses each value with the column
+type. Cut.</li>
+<li>Fill handle: drag to copy, or to extend a series (numbers, dates, text with numbers).</li>
+<li>Range selection: many ranges, Shift and Ctrl, range sums in the status bar.</li>
+</ul>
+<hr>
+<h3 id="md-8-sheet">8. Sheet</h3>
+<h4 id="md-81-model">8.1 Model</h4>
+<ul>
+<li>Sparse cells: <code>Map&lt;rowId, Map&lt;colId, Cell&gt;&gt;</code>. A cell holds a raw value, a formula, a format ID
+and a style ID.</li>
+<li>Row and column IDs are stable. Formulas store refs by ID, like AG Grid
+(<code>REF(COLUMN(&quot;c7&quot;),ROW(&quot;r42&quot;))</code>). A1 and R1C1 exist only in the editor and in import and export.
+So refs stay valid when rows and columns move.</li>
+<li>Multiple sheets. Cross-sheet refs. Named ranges.</li>
+<li>Frozen panes are pinned rows and columns.</li>
+<li>Merged cells: a merge map that the render layer and the selection model read. This is
+different from cell spanning, which is computed from values.</li>
+</ul>
+<h4 id="md-82-formatting-and-data-tools-decision-24">8.2 Formatting and data tools (decision 24)</h4>
+<ul>
+<li>Number formats in Excel format-code syntax (<code>#,##0.00</code>, <code>0%</code>, <code>yyyy-mm-dd</code>). One parser and
+formatter in <code>sheet/src/format/</code>, with <code>Intl</code> for locale.</li>
+<li>Cell styles: font weight, italic, color, fill, borders, alignment, wrap.</li>
+<li>Conditional formatting: value rules, color scales, data bars, formula rules.</li>
+<li>Data validation: list, range, formula. Invalid input shows a note.</li>
+<li>Notes (comments) on cells. Find and replace.</li>
+</ul>
+<h4 id="md-83-formula-engine-decision-21">8.3 Formula engine (decision 21)</h4>
+<pre><code class="language-ts">interface FormulaEngine {
+  load(doc: SheetDoc): Promise&lt;void&gt;
+  apply(ops: SheetOp[]): Promise&lt;CellChange[]&gt; // returns changed computed values
+  evaluate(sheet: string, formula: string): Promise&lt;unknown&gt;
+  functions(): FunctionInfo[] // for the formula bar help
+}
+</code></pre>
+<ul>
+<li>The engine runs in a Web Worker on the client. The grid never waits for it on the main thread.</li>
+<li><code>formula-ironcalc</code>: IronCalc WASM in the worker, and the IronCalc Node or Python binding on the
+server. The same engine on both sides gives the same results (the Google Sheets lesson).</li>
+<li><code>formula-hyperformula</code>: optional, GPL. The app owns the license.</li>
+<li>A shared formula conformance suite runs each adapter on the same sheets.</li>
+<li>IronCalc stores A1 formulas. The adapter converts ID refs to A1 for the engine and back. Spike
+S5 checks the cost.</li>
+</ul>
+<h4 id="md-84-server-model-and-collaboration-decisions-22-and-23">8.4 Server model and collaboration (decisions 22 and 23)</h4>
+<ul>
+<li>The server keeps an op log for each sheet document. Each op has a document sequence number.</li>
+<li>The client sends ops with the last sequence it saw. The server orders them, transforms
+conflicts, runs the engine, stores the result and sends the ops and the computed changes to
+all clients.</li>
+<li>The client applies its own ops at once (optimistic). It runs the engine locally for the
+display. When the server ops arrive, it rebases its pending ops on them.</li>
+<li>Conflict rules (OT on the server): edits on a deleted row drop; two edits on one cell keep
+the last in server order; row and column insert and delete shift ranges and merges. Refs do not
+shift, because they are IDs.</li>
+<li>Presence: each user has a color, a cursor cell and a selection range. Other users see them as
+outlines with a name label. Presence goes over the same socket, is not stored, and expires.</li>
+<li>Live &quot;who edits this cell&quot; lock hint: a soft lock while a user is in edit mode.</li>
+<li>Snapshots every N ops for fast load. Version history from the op log.</li>
+<li>The same op log runs for plain grids too: row transactions from many users.</li>
+<li>Collab packages: <code>@ember-lattice/collab</code> (client) and the op log server in each server
+package.</li>
+</ul>
+<h4 id="md-85-xlsx-decision-24">8.5 XLSX (decision 24)</h4>
+<ul>
+<li>Import and export with formulas, formats, styles, merges, frozen panes and multiple sheets.</li>
+<li>First choice: IronCalc&#39;s xlsx reader and writer, because the engine is already loaded.
+Fallback: SheetJS CE 0.20.3 from <code>cdn.sheetjs.com</code> (Apache-2.0). ExcelJS is not used: its
+last release was 2023.</li>
+<li>CSV import and export for all surfaces. PDF export through a print stylesheet plus an
+optional PDF writer (spike S9).</li>
+</ul>
+<hr>
+<h3 id="md-10-bench-integration">10. Bench integration</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Joinery</td>
+<td>Tokens, themes, styles; primitives for menus, popovers, anchor, focus, resize; <code>qp</code>. Its data-table moves onto Lattice (M12).</td>
+</tr>
+<tr>
+<td>Formwright</td>
+<td>Cell editors, row and popup edit, validation, model adapters.</td>
+</tr>
+<tr>
+<td>Switchyard</td>
+<td>Edit, block load, drag and resize machines; announcer.</td>
+</tr>
+<tr>
+<td>real-enums</td>
+<td>Enum column type: order, labels, icons, set filter options.</td>
+</tr>
+<tr>
+<td>Millwork</td>
+<td>Column types from codecs. Lattice adds <code>compare</code> and <code>format</code>. Ask the Millwork plan to add an optional <code>compare</code> to the codec contract.</td>
+</tr>
+<tr>
+<td>harnessed</td>
+<td><code>@ember-lattice/test-support</code> harnesses. Add scroll and drag helpers to harnessed core.</td>
+</tr>
+<tr>
+<td>Jig</td>
+<td>A story for every surface, feature and preset. msw mocks for the server row model.</td>
+</tr>
+<tr>
+<td>Marquetry</td>
+<td>A catalog entry for each surface, so a model can stream a Lattice grid.</td>
+</tr>
+</tbody></table>
+</div>
+<hr>
+</section>
+
+<section id="ui">
+  <h2>User interface and prior art</h2>
+<h3 id="md-15-docs-and-demos-decision-30">15. Docs and demos (decision 30)</h3>
+<ul>
+<li>Kolay docs-app at <code>joegaudet.com/ember-lattice/</code>. Every example on a page is a tested example.</li>
+<li>Sections: Start; Surfaces (Grid, List, Board, Sheet); Columns; Rows; Data (row models, data
+sources, protocol, server packages for Node, Rails, Python); State and views; Editing; Sheet
+and formulas; Collaboration; Styles; Accessibility; Performance; Migrate from AG Grid;
+Migrate from Joinery data-table; Parity matrix; API.</li>
+<li>Jig: one story for each surface, feature and preset, with play functions.</li>
+<li>Live demos, in the guide under <code>demos/</code> (<a href="../../adr/0025-demos-in-the-browser/index.html">ADR 0025</a>):<ol>
+<li>&quot;Every collection&quot;: one data set as a list, a table, a board and a sheet. One switch.</li>
+<li>1M-row grid with server group, pivot and live ticking.</li>
+<li>Infinite feed with two-way load.</li>
+<li>Collaborative sheet: open it in two windows, see cursors and formulas.</li>
+<li>Kanban board with drag to change status.</li>
+</ol>
+</li>
+<li>The demos run fully in the browser, with no hosted server (<a href="../../adr/0025-demos-in-the-browser/index.html">ADR 0025</a>). The demo server is the
+real protocol code (<code>parseRowsRequest</code> and <code>evaluate</code>) in a Web Worker, with latency. The
+collaborative sheet uses the real <code>createDocServer</code> in a SharedWorker, so two windows of one
+browser share it. A hosted Rails demo server stays a later option (open question 6).</li>
+</ul>
+<hr>
+<h3 id="md-16-marketing-site-update">16. Marketing site update</h3>
+<p>The Workbench page is in the <code>wt-site-workbench</code> worktree, branch
+<code>feat/joe/ember-workbench</code>. That branch has not merged into <code>joegaudet.github.io</code> yet, so make
+these changes on top of it. The angle is &quot;One grid for every collection&quot; (decision 29).</p>
+<h4 id="md-161-now-bench-card">16.1 Now: bench card</h4>
+<ol>
+<li>In <code>_tests/tools.mjs</code>, add this entry after <code>ember-joinery</code>:<pre><code class="language-js">{ id: &#39;ember-lattice&#39;, name: &#39;Lattice&#39;, group: &#39;forms&#39;, status: &#39;bench&#39;, links: {} },
+</code></pre>
+</li>
+<li>In <code>ember-workbench/index.html</code>, add a Lattice card in the &quot;Components and forms&quot; group
+(after the Formwright card, near line 422). Proposed copy:
+&quot;One grid for every collection. Lists, feeds, tables, boards and spreadsheets from one
+Ember engine, with AG Grid&#39;s full feature set under MIT.&quot; Add the card note: &quot;Not released
+yet. The docs, code and package come with 1.0.&quot; No links while the status is <code>bench</code>.</li>
+<li>Add <code>--ember-lattice</code> tint colors in <code>ember-workbench/site.css</code>, in the light block, the dark
+media block and the dark data-theme block (near lines 16, 41 and 62).</li>
+<li>Add a logo at <code>ember-workbench/images/logos/ember-lattice.svg</code> (crossed strips), and a link
+in the logo strip near line 200.</li>
+<li>Update the stack diagram:<ul>
+<li>The <code>&lt;desc&gt;</code> near line 260 names the tools for each layer. Add &quot;data views are Lattice&quot;.</li>
+<li>Add a Lattice row in the components layer of the wide SVG (near line 272) and the narrow
+SVG (near line 323).</li>
+</ul>
+</li>
+<li>Update the &quot;One layer each, one bench&quot; copy near line 251. Proposed: &quot;Components hold two:
+Joinery gives the parts, and Lattice shows every collection.&quot;</li>
+<li>Add <code>&quot;Lattice&quot;</code> to the JSON-LD tool list near line 105 and to the meta description at line 9.</li>
+<li>Add a card source <code>ember-workbench/_src/lattice-card.html</code> and a tool image
+<code>ember-workbench/_src/tools/ember-lattice.png</code>. Run <code>ember-workbench/_src/render-cards.sh</code>.</li>
+<li>Run the gates in <code>_tests/</code>: <code>npm test</code>, <code>npm run links</code>, <code>npm run lighthouse</code> (95 or more),
+<code>npm run screenshots</code>. Check the screenshots in light, dark, desktop and phone.</li>
+</ol>
+<h4 id="md-162-at-each-0x-release">16.2 At each 0.x release</h4>
+<ul>
+<li>Keep the status <code>bench</code> until 1.0. In the card note, name the last 0.x and what it has, for
+example &quot;0.4: server row models&quot;.</li>
+</ul>
+<h4 id="md-163-at-10">16.3 At 1.0</h4>
+<ol>
+<li>In <code>tools.mjs</code>, set <code>status: &#39;shipped&#39;</code> and add <code>docs</code>, <code>github</code> and <code>npm</code> links.</li>
+<li>Add the links to the card, and add the npm install line to the &quot;Stock the bench&quot; section.</li>
+<li>Add <code>/ember-lattice/</code> to <code>sitemap.xml</code>. Add Lattice to the open source section of the
+homepage <code>index.html</code>.</li>
+<li>Publish the docs site at <code>joegaudet.com/ember-lattice/</code>.</li>
+<li>Add cross-links from the Joinery, Formwright, Switchyard, real-enums and Millwork docs and
+READMEs, and back.</li>
+<li>Launch posts: &quot;One grid for every collection&quot; (the angle), &quot;AG Grid Enterprise features, MIT,
+for Ember&quot; (the parity matrix), &quot;A collaborative spreadsheet in Ember&quot; (the sheet demo).</li>
+</ol>
+<hr>
+</section>
+
+<section id="requirements">
+  <h2>Requirements</h2>
+<h3 id="md-9-performance-gates-decision-25">9. Performance gates (decision 25)</h3>
+<p>The private <code>bench</code> package runs Playwright with Chrome tracing on fixed fixtures. CI runs it on
+one runner type and compares each run with the stored baseline. A miss of more than 10% fails
+the build.</p>
+<p>&quot;Decided&quot; gates come from answer 25. &quot;Proposed&quot; gates are new in this plan and need approval.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Target</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>First render, 50k rows × 20 columns, client model</td>
+<td>&lt; 100 ms after data is ready</td>
+<td>decided</td>
+</tr>
+<tr>
+<td>Scroll, 1M rows × 200 columns, gts cells in 20 columns</td>
+<td>60 fps, no long task &gt; 50 ms</td>
+<td>decided</td>
+</tr>
+<tr>
+<td>Live updates, viewport model</td>
+<td>1,000 row updates a second, no dropped frames</td>
+<td>decided</td>
+</tr>
+<tr>
+<td>Sort 1M rows (worker)</td>
+<td>&lt; 500 ms</td>
+<td>proposed</td>
+</tr>
+<tr>
+<td>Group and aggregate 1M rows (worker)</td>
+<td>&lt; 800 ms</td>
+<td>proposed</td>
+</tr>
+<tr>
+<td>Sheet recalc, 100k formula cells, one input change</td>
+<td>&lt; 300 ms in the worker, UI never blocks; &lt; 100 ms after upstream incremental recalc</td>
+<td>decided</td>
+</tr>
+<tr>
+<td>Memory, 1M rows</td>
+<td>&lt; 2× the size of the raw data</td>
+<td>proposed</td>
+</tr>
+<tr>
+<td>Bundle, <code>core</code> + <code>virtual</code> + <code>ember</code> (gzip)</td>
+<td>&lt; 60 KB</td>
+<td>proposed</td>
+</tr>
+</tbody></table>
+</div>
+<p>Benchmarks also run against AG Grid Community on the same fixtures. The docs show both.</p>
+<hr>
+<h3 id="md-13-ag-grid-parity-matrix">13. AG Grid parity matrix</h3>
+<p>The docs keep a matrix with one row for each AG Grid module (83 Community, 59 Enterprise, from
+the 36.3.0 tarballs). Each row names the Lattice feature, the milestone, and a link to its test
+and docs page. CI fails if a row says &quot;done&quot; and has no test link. 1.0 needs every row done, or
+marked &quot;not applicable&quot; with a reason (for example the AG Grid AI toolkit, which Marquetry covers).</p>
+<hr>
+<h3 id="md-14-tests-and-quality-gates">14. Tests and quality gates</h3>
+<ul>
+<li>TDD for every behavior (write the test, see it fail, then implement).</li>
+<li>The port: port the TanStack test files first. They must fail on an empty Lattice, then pass.</li>
+<li>Unit tests: QUnit in <code>test-app</code> for Ember code; Vitest for <code>protocol</code> and <code>formula</code>.</li>
+<li>Harness tests: harnessed <code>GridHarness</code> and others, run under QUnit and Playwright.</li>
+<li>Every test ends with an axe audit.</li>
+<li>Property-based tests (fast-check) for the row model pipeline, the protocol translator, OT and
+the fill handle.</li>
+<li>Server conformance suites: protocol and formula. Each server package runs them in its own CI
+(Node, Ruby, Python).</li>
+<li>Visual tests: Jig snapshots for each preset in light, dark and high contrast, LTR and RTL.</li>
+<li>Gate (from the template): <code>format:check</code>, <code>build</code>, <code>lint</code>, <code>typecheck</code>, <code>test</code>, docs-app
+tests, <code>test:examples</code>, <code>bench</code>, plus <code>bundle exec rspec</code> and <code>pytest</code> for the server packages.</li>
+</ul>
+<hr>
+</section>
+
+<section id="data-api">
+  <h2>Data model and API changes</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="security">
+  <h2>Security and permissions</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="observability">
+  <h2>Observability and success metrics</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="rollout">
+  <h2>Rollout and migration</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="work-items">
+  <h2>Work items</h2>
+<h3 id="md-12-milestones">12. Milestones</h3>
+<p>Each milestone is a public 0.x release (decision 3). Some tracks run at the same time (section
+12.1).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>M</th>
+<th>Release</th>
+<th>Scope</th>
+<th>Done when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>M0</td>
+<td>—</td>
+<td>Repo from the UI-library template; <code>ruby/</code> and <code>python/</code> folders like Benchdog; <code>NOTICE</code> with the TanStack MIT notice; spikes S1–S4, S10, S11; <code>PORT_MAP.md</code> and <code>scripts/upstream-diff.mjs</code> (S12); ADRs; <code>bench</code> harness</td>
+<td>Spikes have tests and ADRs. CI is green.</td>
+</tr>
+<tr>
+<td>M1</td>
+<td>0.1</td>
+<td>Engine: port table-core 9.3.1. Port the TanStack tests first (red), then the code. All 17 features, <code>Atom</code>, memo, column types, both column forms.</td>
+<td>Every ported test passes. Engine perf gates pass (in Node or the browser, as spike S1 found).</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>0.2</td>
+<td>Virtual port; <code>Grid</code> surface; row recycling; cell paths; header groups; pin; resize; reorder (pointer drag); keyboard; ARIA; theme presets; harnesses.</td>
+<td>A 1M-row client grid passes the scroll gate. Axe and keyboard tests pass.</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>0.3</td>
+<td><code>List</code> surface: variable height, masonry, card grid, two-way load with anchor; <code>Board</code> surface with drag between lanes.</td>
+<td>Harness tests for each; scroll anchor stays fixed on prepend.</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>0.4</td>
+<td><code>data</code>: <code>DataSource</code>, infinite, server, viewport row models; block machines; transactions; <code>protocol</code> with JSON Schema and conformance suite; <code>data-fetch</code>, <code>data-warp-drive</code>, <code>data-graphql</code>, <code>data-ag-grid</code>; <code>@ember-lattice/server</code> (Node).</td>
+<td>Node server passes conformance. Live update gate passes.</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>0.5</td>
+<td>State and views: <code>StateStore</code>, URL, local and server stores, saved views, migrations.</td>
+<td>Reload restores every state key.</td>
+</tr>
+<tr>
+<td>M6</td>
+<td>0.6</td>
+<td>Editing: Formwright editors, edit machine, row, popup and batch edit, undo and redo, range selection, clipboard, fill handle.</td>
+<td>Edit flows pass with harnessed; axe passes in edit mode.</td>
+</tr>
+<tr>
+<td>M7</td>
+<td>0.7</td>
+<td>Grid UI and big features: column menu, context menu, side bar, tool panels, all filters, advanced filter builder, status bar, toolbar, find, notes, row numbers, pivot, tree data, master/detail, full-width rows, row drag between grids, calculated columns.</td>
+<td>AG Grid feature matrix rows for these are green (section 13).</td>
+</tr>
+<tr>
+<td>M8</td>
+<td>0.8</td>
+<td>Export and charts: CSV, XLSX, PDF; sparklines; integrated charts.</td>
+<td>Round trip tests for CSV and XLSX.</td>
+</tr>
+<tr>
+<td>M9</td>
+<td>0.9</td>
+<td>gem <code>lattice-grid</code> and PyPI <code>lattice-grid</code>. Can start after M4.</td>
+<td>Both pass the protocol conformance suite.</td>
+</tr>
+<tr>
+<td>M10</td>
+<td>0.10</td>
+<td><code>Sheet</code>: model, formula seam, IronCalc in a worker, formats, styles, merges, conditional formats, validation, notes, named ranges, sheet tabs, formula bar, XLSX with formulas.</td>
+<td>Formula conformance suite passes. Sheet recalc gate passes.</td>
+</tr>
+<tr>
+<td>M11</td>
+<td>0.11</td>
+<td>Collaboration: op log servers (Node, Rails, Python), client rebase, presence, cursors, soft locks, snapshots, version history.</td>
+<td>Property tests with 10 random clients converge.</td>
+</tr>
+<tr>
+<td>M12</td>
+<td>1.0</td>
+<td>Joinery data-table rebuilt on Lattice; Marquetry catalog; all perf gates; screen-reader pass; docs site; Jig stories; live demos; release with <code>oss-release</code>.</td>
+<td>Parity matrix is fully green. Site is live. Packages are on npm, RubyGems and PyPI.</td>
+</tr>
+</tbody></table>
+</div>
+<h4 id="md-121-parallel-tracks">12.1 Parallel tracks</h4>
+<p>When agents work as a team, each track owns its own packages. No two tracks edit the same file.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Track</th>
+<th>Packages</th>
+<th>Starts after</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Engine</td>
+<td><code>core</code></td>
+<td>M0</td>
+</tr>
+<tr>
+<td>Render</td>
+<td><code>virtual</code>, <code>ember</code>, <code>theme</code></td>
+<td>M0 (virtual), M1 (ember)</td>
+</tr>
+<tr>
+<td>Data</td>
+<td><code>data</code>, <code>protocol</code>, <code>data-*</code>, <code>server</code></td>
+<td>M1</td>
+</tr>
+<tr>
+<td>Server ports</td>
+<td><code>ruby/</code>, <code>python/</code></td>
+<td>M4 protocol freeze</td>
+</tr>
+<tr>
+<td>UI</td>
+<td><code>ui</code>, <code>export</code>, <code>charts</code></td>
+<td>M2</td>
+</tr>
+<tr>
+<td>Editing</td>
+<td><code>editing</code>, <code>state</code></td>
+<td>M2</td>
+</tr>
+<tr>
+<td>Sheet</td>
+<td><code>sheet</code>, <code>formula*</code>, <code>collab</code></td>
+<td>M6</td>
+</tr>
+<tr>
+<td>Docs</td>
+<td><code>docs-app</code>, Jig stories, site</td>
+<td>M2, then each milestone</td>
+</tr>
+</tbody></table>
+</div>
+<hr>
+</section>
+
+<section id="future-work">
+  <h2>Future work and research</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="alternatives">
+  <h2>Alternatives considered</h2>
+<h3 id="md-2-decisions-from-the-30-answers">2. Decisions (from the 30 answers)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Topic</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Name</td>
+<td><strong>Lattice</strong>. A lattice is a grid of crossed wood strips.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>License</td>
+<td>All MIT, every feature. No paid tier.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Release</td>
+<td>Public 0.x release for each milestone. 1.0 at AG Grid parity.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Site group</td>
+<td>&quot;Components and forms&quot;, beside Joinery and Formwright.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>TanStack</td>
+<td>No dependency on TanStack. Lattice is written fully in Ember.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Rendering</td>
+<td>Virtualized DOM in 1.0. A renderer seam so a canvas renderer can come after 1.0.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Styles</td>
+<td>Joinery tokens, themes and styles, plus grid presets (density, borders, zebra, sheet).</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Ember floor</td>
+<td><code>ember-source &gt;= 6.12</code>, gts, Embroider and Vite only.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Port depth</td>
+<td>Port the table-core and virtual-core source into Ember-native code. Keep the TanStack MIT notice in <code>NOTICE</code>.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>API shape</td>
+<td>Ember-first (classes, decorators, gts components). Keep TanStack words where they fit.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Joinery data-table</td>
+<td>Rebuild it on Lattice when the Lattice engine is stable. One engine on the bench.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Core</td>
+<td>Ember all the way down. Only the wire protocol is plain TypeScript, so servers can share it.</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Row models</td>
+<td>All four in 1.0: client, infinite, server, viewport.</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Data sources</td>
+<td>One <code>DataSource</code> interface plus adapters.</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Server packages</td>
+<td>Protocol spec and types, a Rails gem, a Node package and a Python package.</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Protocol</td>
+<td>A Lattice protocol, plus a translator to and from the AG Grid SSRM shape.</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Persistence</td>
+<td>URL, localStorage and server saved views, all behind one <code>StateStore</code> interface.</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Lists</td>
+<td>Variable-height rows, masonry and card grids, boards, and infinite load in two directions.</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Editing</td>
+<td>Formwright controls are the cell editors. Row and popup edit use Formwright forms.</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Switchyard</td>
+<td>Machines drive interaction states. Scroll and cell render stay plain tracked code.</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Formulas</td>
+<td>A <code>FormulaEngine</code> interface. IronCalc (MIT, WASM) is the first adapter. A HyperFormula adapter is an optional GPL peer.</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Sheet truth</td>
+<td>A server-authoritative op log. The client runs the same engine for optimistic display.</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Collaboration</td>
+<td>Full collaboration in 1.0: presence, cursors, selections and conflict handling. (The answer was &quot;presence and the whole mess&quot;. This plan reads it as full collaboration.)</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Sheet scope</td>
+<td>Core sheet, formatting, data tools and XLSX import and export, all in 1.0.</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Performance</td>
+<td>AG Grid-class release gates (section 9).</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Cells</td>
+<td>Any gts component as a cell. Rows are recycled. A light <code>format</code> path for plain cells.</td>
+</tr>
+<tr>
+<td>27</td>
+<td>Grid UI</td>
+<td>Menus and panels, all filters, export and charts, master/detail, tree data and pivot. All in 1.0.</td>
+</tr>
+<tr>
+<td>28</td>
+<td>A11y and i18n</td>
+<td>WAI-ARIA grid and treegrid patterns, full keyboard, screen-reader tests, axe in every test, RTL, i18n.</td>
+</tr>
+<tr>
+<td>29</td>
+<td>Marketing</td>
+<td>Lead with &quot;One grid for every collection&quot;.</td>
+</tr>
+<tr>
+<td>30</td>
+<td>Docs</td>
+<td>Kolay docs-app, Jig stories and hosted live demos (with a real server).</td>
+</tr>
+</tbody></table>
+</div>
+<hr>
+</section>
+
+<section id="risks">
+  <h2>Risks</h2>
+<h3 id="md-11-risks-and-spikes">11. Risks and spikes</h3>
+<p>Each spike starts with a failing test (TDD rule). The result goes in an ADR in the repo.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Spike</th>
+<th>Why</th>
+<th>Fix (the plan of record)</th>
+<th>If the fix fails</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>S1</td>
+<td><code>Atom</code> on <code>@tracked</code> vs <code>tracked()</code> on 7.4; tag cost for 1M rows</td>
+<td>The engine depends on cheap reads.</td>
+<td>One tag per row (<code>row.version</code>), not one per cell. Engine tests run in Vitest browser mode with Playwright, so &quot;can core run in Node&quot; does not block work.</td>
+<td>Fewer atoms, coarser tags, or a 7.4 floor for the engine only. Ask before you move the floor.</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>Row recycling: cost <strong>and</strong> correctness</td>
+<td>Slots keyed by position can leak component state between rows (decision 26).</td>
+<td>(a) Two cell kinds: &quot;cheap&quot; cells reuse row slots; &quot;full&quot; cells (components with state) are keyed by row ID. Dev mode warns when a cheap cell component has <code>@tracked</code> fields. (b) <code>cell.state</code>: a store keyed by row ID and column ID that cell components use for their state. (c) The focused row and the edited row keep their slot (sticky slots, <a href="../../adr/0002-row-recycling/index.html">ADR 0002</a> amendment 1), so their element, focus and state stay when they scroll out of the range. (d) Editors render in an overlay, tied to the cell with Joinery anchor positioning. The Formwright draft lives in the edit machine. (e) A recycling contract suite runs against every built-in cell type, and third-party cells can run it too.</td>
+<td>Key all rows by row ID with a larger overscan, <strong>plus</strong> the held layer from (c). Keyed rows alone lose focus and the editor when the row leaves the range (<a href="../../adr/0002-row-recycling/index.html">ADR 0002</a>).</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>Height above the browser element cap</td>
+<td>1M rows at 32 px is near the Chrome cap and over the Firefox cap.</td>
+<td>A safe cap of 10M px, tested in CI in Chrome, Firefox and Safari. Above the cap, scaled scroll: map the virtual offset to <code>scrollTop</code> with a ratio. Wheel, keyboard and touch input move in virtual space. A &quot;row N of M&quot; hint shows during a scrollbar drag. The docs recommend the server model above about 1M rows.</td>
+<td>Paged virtual scroll (a jump list).</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>Pinned columns with column virtualization, RTL, sticky groups</td>
+<td>Hard layout cases.</td>
+<td>One scroll container with <code>position: sticky</code> (as AG Grid v36). CSS logical properties (<code>inset-inline-start</code>), so RTL needs no extra code.</td>
+<td>Separate pinned containers with synced scroll.</td>
+</tr>
+<tr>
+<td>S5</td>
+<td>IronCalc in a worker: WASM size, load time, function coverage</td>
+<td>IronCalc is &quot;very early&quot;.</td>
+<td><strong>Done (<a href="../../adr/0006-formula-engine-ironcalc/index.html">ADR 0006</a>).</strong> 176 of 178 common functions are present (missing: <code>AGGREGATE</code>, <code>GETPIVOTDATA</code>). 99.81% of 71,661 formula cells match Excel. 725 KB gzip, loads in a worker. The host cannot register functions, so missing functions go upstream in Rust (no formula.js layer). IronCalc recalculates every formula on each edit and returns no changed-cell list: the adapter reads the visible range again after each recalc.</td>
+<td>HyperFormula for apps that can license it, or a Lattice engine (big).</td>
+</tr>
+<tr>
+<td>S6</td>
+<td>IronCalc on the server (Rails, Python)</td>
+<td>No Ruby binding is known.</td>
+<td><strong>Done (<a href="../../adr/0007-server-formula-runtime/index.html">ADR 0007</a>).</strong> IronCalc builds for <code>wasm32-wasip1</code> with no source change. One <code>.wasm</code> file gives identical results (same <code>f64</code> bits) in <code>node:wasi</code>, wasmtime-py and the wasmtime gem. Cache the compiled module (5.4 ms load).</td>
+<td>Not needed: the native gem and the Node calc service stay as fallbacks only.</td>
+</tr>
+<tr>
+<td>S7</td>
+<td>Conflict handling for sheet ops with merges and formulas</td>
+<td>Collaboration correctness.</td>
+<td>Everything is ID-based: cells, refs, range ends, merges. A row insert or delete then shifts nothing. Two conflicts remain: two writes to one cell (the last write in server order wins), and an edit to a deleted row (drop it and tell the user). Property tests with fast-check and 10 random clients.</td>
+<td>Narrow the op set.</td>
+</tr>
+<tr>
+<td>S8</td>
+<td>Screen readers on a virtual grid of 1M rows</td>
+<td>A11y bar.</td>
+<td><code>aria-rowcount</code> and <code>aria-rowindex</code>. No announcements on scroll. VoiceOver and NVDA tests automated with Guidepup in CI.</td>
+<td>Manual screen-reader runs before each minor release.</td>
+</tr>
+<tr>
+<td>S9</td>
+<td>PDF export without a heavy dependency</td>
+<td>AG Grid has it as E.</td>
+<td>A print stylesheet first. An optional writer, <code>pdf-lib</code> (MIT), that loads on demand.</td>
+<td>Print stylesheet only in 1.0.</td>
+</tr>
+<tr>
+<td>S10</td>
+<td>Joinery not on npm</td>
+<td>Lattice depends on it.</td>
+<td><strong>Closed 2026-12-01:</strong> <code>@ember-joinery/*</code> 1.0.1 is on npm. Lattice installs it from npm.</td>
+<td>—</td>
+</tr>
+<tr>
+<td>S11</td>
+<td>Stable perf numbers in CI</td>
+<td>Shared runners vary.</td>
+<td>Run Lattice and AG Grid in the same CI job on the same fixtures. Compare ratios, not absolute times. Use the median of 5 runs, fixed CPU throttling, and counts of long tasks.</td>
+<td>A self-hosted runner.</td>
+</tr>
+<tr>
+<td>S12</td>
+<td>Changes in TanStack after the port</td>
+<td>The port copies table-core 9.3.1 and virtual-core 3.19.16. Upstream fixes do not come by themselves.</td>
+<td><code>PORT_MAP.md</code> maps each ported file to its TanStack source and version. <code>scripts/upstream-diff.mjs</code> shows the upstream diff for those files at each TanStack release. Port only the fixes you need.</td>
+<td>—</td>
+</tr>
+<tr>
+<td>S13</td>
+<td>Page CSS cost under the grid</td>
+<td>In the test app, Joinery and Formwright CSS (about 1,400 rules, 36 with <code>:has()</code>) made each grid layout about 6× slower than the Lattice CSS alone.</td>
+<td>Measure in the bench with and without Joinery CSS. Report the <code>:has()</code> rules to Joinery, with a trace. Use <code>contain</code> on the grid root if it helps after the upstream fix.</td>
+<td>Document the cost and a scoped Joinery import.</td>
+</tr>
+</tbody></table>
+</div>
+<hr>
+</section>
+
+<section id="open-questions">
+  <h2>Open questions</h2>
+<ol>
+<li><strong>Column source of truth.</strong> Is the class with <code>@column</code> the main form, with the object form
+for Marquetry and views? Or are the two equal, with a test that they make the same
+definition? (Same question as Millwork open question 1.)</li>
+<li><strong>Harness base.</strong> Joinery and Formwright use their own synchronous harness base. Lattice plans
+harnessed. Does the Joinery data-table harness move to harnessed at M12?</li>
+<li><strong>Millwork <code>compare</code>.</strong> Add an optional <code>compare</code> and <code>format</code> to the Millwork codec
+contract, or keep them only in Lattice column types?</li>
+<li><strong>IronCalc maturity.</strong> If spike S5 finds gaps in function coverage, do we contribute to
+IronCalc upstream, or start a Lattice engine?</li>
+<li><strong>Rails formula engine.</strong> If spike S6 fails, is a Node sidecar for the Rails gem acceptable?</li>
+<li><strong>Demo hosting.</strong> Deferred 2026-12-02 (<a href="../../adr/0025-demos-in-the-browser/index.html">ADR 0025</a>): the demos run in the browser and need no
+host. A hosted Rails demo server, so users on two computers can share a sheet, needs a host
+and a budget from the maintainer.</li>
+<li><strong>Floor for the engine.</strong> If spike S1 shows that <code>tracked()</code> (7.4) is much faster, is a 7.4
+floor acceptable for 1.0, with 6.12 on a slower path?</li>
+<li><strong>Sheet recalc gate.</strong> Decided 2026-12-01: the gate is &quot;the UI never blocks&quot; and recalc
+&lt; 300 ms at 100k formula cells in the worker, with a busy hint. Then add dependency-based
+recalc to IronCalc upstream (Rust) and tighten the gate to &lt; 100 ms.</li>
+</ol>
+</section>
+
+<section id="interview">
+  <h2>Interview record</h2>
+  <p>Each question of the interview with its answer and its source. A fact from the code or a document, a question that the author did not ask, and an assumption are rows too.</p>
+  <div class="table-wrap"><table class="interview">
+    <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+    <tbody>
+<tr><td>Where does the text of this page come from?</td><td>From the Markdown file <code>docs/plan.md</code> at commit <code>4c77ac4</code>. The text of each section is the text of the Markdown file. A section that the Markdown file does not have says so.</td><td>Document: docs/plan.md</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="changelog">
+  <h2>Changelog</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody><tr><td class="num">2026-12-03</td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Converted from docs/plan.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Status Shipped: version 1.0.0 of the Lattice packages is on npm (@ember-lattice/core 1.0.0, tag v1.0.0). The Markdown file says &quot;M0 in progress&quot; (2026-12-01).</td></tr></tbody>
+  </table></div>
+</section>
+
+<p class="foot">The <code>prd</code> skill of skillsaw wrote this page. The HTML in this file is the source of truth. The diagrams are the Mermaid sources in it.</p>
+</main>
+</div>
+<!-- skillsaw:script --><!-- mermaid 11.17.2: its licence is in ../_assets/mermaid.LICENSE.txt -->
+<script src="../_assets/mermaid.min.js"></script><script>
+window.SKILLSAW={"brand":"\u003cspan class=\"brand-mark\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-labelledby=\"t\">\n  \u003ctitle id=\"t\">Lattice\u003c/title>\n  \u003cstyle>\n    .a { stop-color: #d946ef; }\n    .b { stop-color: #701a75; }\n    .d { color: #4a044e; }\n    @media (prefers-color-scheme: dark) {\n      .a { stop-color: #e879f9; }\n      .b { stop-color: #86198f; }\n      .d { color: #580a5e; }\n    }\n  \u003c/style>\n  \u003cdefs>\n    \u003clinearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      \u003cstop class=\"a\" offset=\"0\"/>\n      \u003cstop class=\"b\" offset=\"1\"/>\n    \u003c/linearGradient>\n    \u003cradialGradient id=\"h\" cx=\"16\" cy=\"4\" r=\"54\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0.26\"/>\n      \u003cstop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"0\"/>\n    \u003c/radialGradient>\n    \u003clinearGradient id=\"r\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0.65\"/>\n      \u003cstop offset=\"0.4\" stop-color=\"#fff\" stop-opacity=\"0\"/>\n      \u003cstop offset=\"0.6\" stop-color=\"#000\" stop-opacity=\"0\"/>\n      \u003cstop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0.34\"/>\n    \u003c/linearGradient>\n    \u003clinearGradient id=\"f\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"52\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\"/>\n      \u003cstop offset=\"1\" stop-color=\"#fae8ff\"/>\n    \u003c/linearGradient>\n    \u003clinearGradient id=\"o\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"52\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fde68a\"/>\n      \u003cstop offset=\"1\" stop-color=\"#f59e0b\"/>\n    \u003c/linearGradient>\n    \u003cfilter id=\"s\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"150%\">\n      \u003cfeDropShadow dx=\"0\" dy=\"1.8\" stdDeviation=\"1.5\" flood-color=\"#000\" flood-opacity=\"0.3\"/>\n    \u003c/filter>\n  \u003c/defs>\n  \u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#g)\"/>\n  \u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#h)\"/>\n  \u003crect x=\"0.75\" y=\"0.75\" width=\"62.5\" height=\"62.5\" rx=\"13.25\" fill=\"none\" stroke=\"url(#r)\" stroke-width=\"1.5\"/>\n  \u003cg transform=\"translate(-1.5 -1.75)\">\n    \u003cg opacity=\"0.45\">\u003cpath d=\"M15 15 49 49M34 14 50 30M14 34 30 50\" fill=\"none\" stroke=\"url(#f)\" stroke-width=\"5\" stroke-linecap=\"round\"/>\u003c/g>\n    \u003cg filter=\"url(#s)\">\n      \u003cg class=\"d\" opacity=\"0.88\">\u003cg id=\"e0\" transform=\"translate(0.21 0.25)\">\n      \u003cpath d=\"M49 15 15 49M30 14 14 30M50 34 34 50\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\"/>\u003c/g>\u003cuse href=\"#e0\" transform=\"translate(0.43 0.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(0.64 0.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(0.86 1)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.07 1.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.29 1.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.5 1.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.71 2)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.93 2.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.14 2.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.36 2.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.57 3)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.79 3.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(3 3.5)\"/>\u003cg id=\"e1\" transform=\"translate(0.21 0.25)\">\n      \u003crect x=\"27\" y=\"27\" width=\"10\" height=\"10\" rx=\"2\" transform=\"rotate(45 32 32)\" fill=\"currentColor\"/>\u003c/g>\u003cuse href=\"#e1\" transform=\"translate(0.43 0.5)\"/>\u003cuse href=\"#e1\" transform=\"translate(0.64 0.75)\"/>\u003cuse href=\"#e1\" transform=\"translate(0.86 1)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.07 1.25)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.29 1.5)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.5 1.75)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.71 2)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.93 2.25)\"/>\u003cuse href=\"#e1\" transform=\"translate(2.14 2.5)\"/>\u003cuse href=\"#e1\" transform=\"translate(2.36 2.75)\"/>\u003cuse href=\"#e1\" transform=\"translate(2.57 3)\"/>\u003cuse href=\"#e1\" transform=\"translate(2.79 3.25)\"/>\u003cuse href=\"#e1\" transform=\"translate(3 3.5)\"/>\u003c/g>\n      \u003cpath d=\"M49 15 15 49M30 14 14 30M50 34 34 50\" fill=\"none\" stroke=\"url(#f)\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n      \u003crect x=\"27\" y=\"27\" width=\"10\" height=\"10\" rx=\"2\" transform=\"rotate(45 32 32)\" fill=\"url(#o)\"/>\n    \u003c/g>\n    \u003cpath class=\"d\" d=\"M46.5 17.5 37 27M27 37 17.5 46.5M28.5 15.5 15.5 28.5M48.5 35.5 35.5 48.5\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\"0.26\" stroke-width=\"0.8\" stroke-linecap=\"round\"/>\n  \u003c/g>\n\u003c/svg>\u003c/span>\u003cspan class=\"brand-name\">Lattice\u003c/span>","name":"Lattice"}</script>
+<script>
+// skillsaw base runtime. `skillsaw <kind> build` inlines this file into each artifact.
+// It adds the brand bar, the light / dark toggle, the contents rail and the tabs.
+// Data comes from window.SKILLSAW = { brand: "<html of the logo>", name: "<project name>" }.
+(() => {
+  const root = document.documentElement;
+  const data = window.SKILLSAW || {};
+
+  // ---------- theme ----------
+  const KEY = 'skillsaw-theme';
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  try { const t = localStorage.getItem(KEY); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch (e) {}
+
+  function themeButton() {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-toggle';
+    const label = () => {
+      btn.textContent = isDark() ? '☀ Light' : '☾ Dark';
+      btn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+    };
+    btn.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      label();
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      document.dispatchEvent(new CustomEvent('skillsaw:theme', { detail: next }));
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+    label();
+    return btn;
+  }
+
+  // ---------- brand bar ----------
+  function brandBar() {
+    const sheet = document.querySelector('main.sheet');
+    if (!sheet || sheet.querySelector(':scope > .brand')) return;
+    const bar = document.createElement('div');
+    bar.className = 'brand';
+    const logo = document.createElement('span');
+    logo.className = 'brand-logo';
+    logo.innerHTML = data.brand || ''; // built by the CLI from the livery; the logo SVG is sanitised there
+    bar.append(logo, themeButton());
+    sheet.prepend(bar);
+  }
+
+  // ---------- contents rail ----------
+  function contents() {
+    const nav = document.querySelector('nav.toc');
+    if (!nav || nav.children.length) return;
+    const heads = [...document.querySelectorAll('main.sheet section[id] > h2')];
+    if (!heads.length) return;
+    const over = document.createElement('div');
+    over.className = 'overline';
+    over.textContent = 'Contents';
+    nav.append(over);
+    const links = heads.map((h) => {
+      const a = document.createElement('a');
+      a.href = '#' + h.parentElement.id;
+      a.textContent = h.textContent;
+      nav.append(a);
+      return a;
+    });
+    if (!('IntersectionObserver' in window)) return;
+    const seen = new Set();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+      const first = heads.findIndex((h) => seen.has(h.parentElement));
+      links.forEach((a, i) => a.classList.toggle('on', i === first));
+    }, { rootMargin: '-10% 0px -60% 0px' });
+    heads.forEach((h) => io.observe(h.parentElement));
+  }
+
+  // ---------- tabs ----------
+  // <div class="tabs" data-group="g"><button data-tab="a">A</button>…</div>
+  // <div class="tab-panel" data-group="g" data-tab="a">…</div>
+  function tabs() {
+    document.querySelectorAll('.tabs').forEach((bar) => {
+      const group = bar.dataset.group || '';
+      const buttons = [...bar.querySelectorAll('button[data-tab]')];
+      const panels = [...document.querySelectorAll('.tab-panel')].filter((p) => (p.dataset.group || '') === group);
+      bar.setAttribute('role', 'tablist');
+      const show = (name) => {
+        buttons.forEach((b) => { b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(b.dataset.tab === name)); });
+        panels.forEach((p) => { p.hidden = p.dataset.tab !== name; });
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+      const start = buttons.find((b) => b.getAttribute('aria-selected') === 'true') || buttons[0];
+      if (start) show(start.dataset.tab);
+    });
+  }
+
+  const start = () => { brandBar(); contents(); tabs(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+<script>
+/* PRD and ADR runtime. `skillsaw prd build` and `skillsaw adr build` inline this file after Mermaid and base.js.
+   base.js makes the brand bar, the theme toggle and the contents rail. This file makes each
+   <figure class="uml"> an interactive diagram: pan, zoom, full screen, an explanation for each element,
+   a Current / Proposed toggle, diff colours and sequence steps. It also shows the facts of the work items.
+   Markup contract: skills/prd/reference/diagrams.md */
+(() => {
+  'use strict';
+
+  const root = document.documentElement;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  // Resolve a CSS token to #rrggbb: Mermaid's colour maths and classDef syntax both reject `rgb(a b c)`.
+  const probe = document.createElement('span');
+  function token(name) {
+    probe.style.color = `var(${name})`;
+    if (!probe.isConnected) document.body.appendChild(probe);
+    const m = getComputedStyle(probe).color.match(/\d+(\.\d+)?/g) || ['0', '0', '0'];
+    return '#' + m.slice(0, 3).map((n) => Math.round(+n).toString(16).padStart(2, '0')).join('');
+  }
+  const isDark = () =>
+    root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+
+  function mermaidConfig() {
+    const font = getComputedStyle(root).getPropertyValue('--font-sans').trim();
+    return {
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      fontFamily: font,
+      sequence: { mirrorActors: true }, // participant boxes at the top and bottom of every lifeline
+      themeVariables: {
+        darkMode: isDark(),
+        fontFamily: font,
+        fontSize: '14px',
+        background: token('--surface-2'),
+        primaryColor: token('--surface'),
+        primaryTextColor: token('--ink'),
+        primaryBorderColor: token('--accent'),
+        secondaryColor: token('--accent-soft'),
+        tertiaryColor: token('--surface-2'),
+        lineColor: token('--muted'),
+        textColor: token('--text'),
+        edgeLabelBackground: token('--surface'),
+        noteBkgColor: token('--warn-bg'),
+        noteTextColor: token('--ink'),
+        noteBorderColor: token('--warn'),
+      },
+    };
+  }
+
+  // ---------- diagrams ----------
+  const DIFF = ['added', 'changed', 'removed'];
+  // Diagram types whose every element must carry an explanation (the same list as EXTRACTORS in src/prd/diagrams.ts).
+  const ENFORCED = /^(flowchart|graph|classDiagram|erDiagram|stateDiagram(-v2)?|sequenceDiagram|gantt)$/;
+
+  function dedent(text) {
+    const lines = text.replace(/^\s*\n/, '').replace(/\s+$/, '').split('\n');
+    const pad = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^\s*/)[0].length));
+    return lines.map((l) => l.slice(pad)).join('\n');
+  }
+
+  // Give `:::added` / `class X changed` real colours from the theme, unless the author defined them.
+  function withDiffClasses(code) {
+    const used = DIFF.filter((c) => new RegExp(`(:::${c}\\b)|(^\\s*class\\s+.+\\s${c}\\s*;?$)|(cssClass\\s+.+\\s${c}\\b)`, 'm').test(code));
+    if (!used.length) return { code, used };
+    if (!DIFF_TYPES.test(code)) return { code, used: [] }; // no classDef support, so no colours to put in the legend
+    const colours = {
+      added: [token('--ok-bg'), token('--ok'), ''],
+      changed: [token('--warn-bg'), token('--warn'), ''],
+      removed: [token('--bad-bg'), token('--bad'), ',stroke-dasharray:5 4'],
+    };
+    const defs = used
+      .filter((c) => !new RegExp(`classDef\\s+${c}\\b`).test(code))
+      .map((c) => `  classDef ${c} fill:${colours[c][0]},stroke:${colours[c][1]},stroke-width:2px${colours[c][2]}`)
+      .join('\n');
+    return { code: defs ? code.replace(DIFF_TYPES, (line) => `${line}\n${defs}`) : code, used };
+  }
+
+
+  // skillsaw:pure
+  // The declaration line of a diagram type that takes classDef diff colours. The word must end at whitespace or the
+  // line's end, so a `flowchart:` key inside Mermaid's YAML front matter is not mistaken for it.
+  const DIFF_TYPES = /^\s*(flowchart|graph|stateDiagram(-v2)?|classDiagram)(?=\s|$).*$/m;
+
+  // Pure helpers, tested by tests/prd/diagrams.test.ts: keep them free of the DOM.
+
+  // ER and class diagrams: Mermaid's ER diagrams take no diff classes and class-diagram classes don't colour
+  // reliably, so compare the two sources. An element only in the proposed source is added, one whose body
+  // (attributes or members) differs is changed, one only in the current source is removed.
+  function diagramDiff(type, current, proposed) {
+    const word = '[A-Za-z_][\\w-]*';
+    const parse = (code) => {
+      const names = new Set();
+      const bodies = new Map();
+      const add = (n, line) => {
+        names.add(n);
+        if (line != null) bodies.set(n, [bodies.get(n), line].filter(Boolean).join(' '));
+      };
+      if (type === 'erDiagram') {
+        for (const m of code.matchAll(new RegExp(`^\\s*(${word})\\s+[|}{o.\\-]+\\s+(${word})\\s*:`, 'gm'))) { add(m[1]); add(m[2]); }
+        for (const m of code.matchAll(new RegExp(`^\\s*(${word})(?:\\[[^\\]]*\\])?\\s*\\{([^}]*)\\}`, 'gm'))) add(m[1], m[2].trim().split(/\s+/).join(' '));
+      } else {
+        for (const m of code.matchAll(new RegExp(`^\\s*class\\s+(${word})(?:\\s*\\{([^}]*)\\})?`, 'gm'))) add(m[1], m[2] == null ? null : m[2].trim().split(/\s+/).join(' '));
+        for (const m of code.matchAll(new RegExp(`^\\s*(${word})\\s*:\\s*(.+)$`, 'gm'))) add(m[1], m[2].trim());
+        const rel = new RegExp(`^\\s*(${word})\\s*(?:"[^"]*"\\s*)?(?:<\\|--|\\*--|o--|-->|--\\*|--o|--\\|>|--|\\.\\.>|\\.\\.\\|>|<\\.\\.|\\.\\.)\\s*(?:"[^"]*"\\s*)?(${word})`, 'gm');
+        for (const m of code.matchAll(rel)) { add(m[1]); add(m[2]); }
+        names.delete('class');
+        names.delete('cssClass');
+      }
+      return { names, bodies };
+    };
+    const c = parse(current);
+    const p = parse(proposed);
+    const out = { added: [], changed: [], removed: [] };
+    p.names.forEach((n) => {
+      if (!c.names.has(n)) out.added.push(n);
+      else if ((c.bodies.get(n) || '') !== (p.bodies.get(n) || '')) out.changed.push(n);
+    });
+    c.names.forEach((n) => { if (!p.names.has(n)) out.removed.push(n); });
+    return out;
+  }
+
+  // Work items as a Mermaid gantt: one section per team, each bar as long as its points, starting after
+  // the items it depends on. The dates are arbitrary; the page hides the axis because a PRD has no schedule.
+  function workGantt(items) {
+    const gid = (id) => id.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const label = (t) => t.replace(/[:;#]/g, ' -').replace(/\s+/g, ' ').trim();
+    const teams = [...new Set(items.map((i) => i.team || 'Unassigned'))];
+    // Bars are as long as their points, too short for titles: label them by id; hover and the cards carry the rest.
+    const lines = [
+      '---', 'config:', '  gantt:', '    barHeight: 22', '    barGap: 6', '    fontSize: 13', '    sectionFontSize: 13',
+      '    leftPadding: 110', '    rightPadding: 40', '    topPadding: 36', '    useWidth: 1100', '---',
+      'gantt', '  dateFormat YYYY-MM-DD', '  axisFormat %d', '  todayMarker off',
+    ];
+    teams.forEach((team) => {
+      lines.push(`  section ${label(team)}`);
+      items.filter((i) => (i.team || 'Unassigned') === team).forEach((i) => {
+        const start = i.depends.length ? `after ${i.depends.map(gid).join(' ')}` : '2026-01-05';
+        lines.push(`  ${i.id} :${gid(i.id)}, ${start}, ${Math.max(1, +i.estimate || 0)}d`);
+      });
+    });
+    return lines.join('\n');
+  }
+  // /skillsaw:pure
+
+  let renderSeq = 0;
+  let queue = Promise.resolve();
+  const tip = document.createElement('div');
+  tip.className = 'uml-tip';
+  tip.hidden = true;
+
+  class Diagram {
+    constructor(fig) {
+      this.fig = fig;
+      this.sources = [...fig.querySelectorAll('script[type="text/x-mermaid"]')].map((s) => ({
+        state: s.dataset.state || 'current',
+        code: dedent(s.textContent),
+      }));
+      if (!this.sources.length) throw new Error('it has no \x3Cscript type="text/x-mermaid"> source');
+      const det = fig.querySelector('script.uml-details');
+      try {
+        this.details = det ? JSON.parse(det.textContent) : {};
+      } catch (e) {
+        this.details = {};
+        console.error(`skillsaw: ${fig.id} has invalid details JSON`, e);
+      }
+      const wanted = fig.dataset.default;
+      this.state = this.sources.some((s) => s.state === wanted) ? wanted : this.sources[0].state;
+      this.k = 1; this.tx = 0; this.ty = 0; this.touched = false;
+      this.step = 0; this.steps = []; this.all = true; // `all` is its own state: step n is also a real step
+      this.build();
+    }
+
+    build() {
+      const fig = this.fig;
+      const states = this.sources.map((s) => s.state);
+      const cap = document.createElement('figcaption');
+      cap.innerHTML = `<span class="uml-title">${esc(fig.dataset.title || '')}</span><div class="uml-bar"></div>`;
+      const bar = cap.querySelector('.uml-bar');
+      const group = (html) => {
+        const g = document.createElement('div');
+        g.className = 'uml-group';
+        g.innerHTML = html;
+        bar.appendChild(g);
+        return g;
+      };
+      if (states.length > 1) {
+        this.stateGroup = group(
+          states.map((s) => `<button type="button" data-state="${esc(s)}">${s === 'current' ? 'Current' : s === 'proposed' ? 'Proposed' : esc(s)}</button>`).join('')
+        );
+        this.stateGroup.addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          if (b && b.dataset.state !== this.state) { this.state = b.dataset.state; this.touched = false; this.render(); }
+        });
+      }
+      this.stepGroup = group(
+        '<button type="button" data-step="first" aria-label="First step">⏮</button><button type="button" data-step="prev" aria-label="Previous step">◀</button><button type="button" data-step="next" aria-label="Next step">▶</button><button type="button" data-step="all">All</button>'
+      );
+      this.stepGroup.hidden = true;
+      this.stepLabel = document.createElement('span');
+      this.stepLabel.className = 'uml-step-label';
+      this.stepLabel.hidden = true;
+      bar.appendChild(this.stepLabel);
+      this.stepGroup.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        const n = this.steps.length;
+        if (!b || !n) return;
+        if (b.dataset.step === 'all') {
+          this.all = true;
+          this.step = n;
+        } else {
+          const from = this.all ? 0 : this.step;
+          this.step = { first: 1, prev: Math.max(1, from - 1), next: Math.min(n, from + 1) }[b.dataset.step];
+          this.all = false;
+        }
+        this.showStep();
+      });
+      const zoom = group(
+        '<button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit">Fit</button><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="full" aria-label="Toggle fullscreen">⛶</button>'
+      );
+      zoom.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        const r = this.view.getBoundingClientRect();
+        if (b.dataset.z === 'in') this.zoomAt(1.25, r.width / 2, r.height / 2);
+        if (b.dataset.z === 'out') this.zoomAt(0.8, r.width / 2, r.height / 2);
+        if (b.dataset.z === 'fit') { this.touched = false; this.fit(); }
+        if (b.dataset.z === 'full') this.toggleFull();
+      });
+
+      const body = document.createElement('div');
+      body.className = 'uml-body';
+      this.view = document.createElement('div');
+      this.view.className = 'uml-view';
+      this.view.tabIndex = 0;
+      this.view.setAttribute('aria-label', `${fig.dataset.title || 'Diagram'}: drag to pan, plus and minus keys to zoom`);
+      this.panel = document.createElement('aside');
+      this.panel.className = 'uml-panel';
+      this.panel.hidden = true;
+      body.append(this.view, this.panel);
+      this.legend = document.createElement('div');
+      this.legend.className = 'uml-legend';
+      fig.replaceChildren(cap, body, this.legend, ...fig.querySelectorAll('script'));
+      this.bindView();
+    }
+
+    render() {
+      queue = queue.then(() => this.renderNow()).catch((e) => console.error(`skillsaw: ${this.fig.id} failed to render`, e));
+      return queue;
+    }
+
+    async renderNow() {
+      const src = this.sources.find((s) => s.state === this.state);
+      if (this.stateGroup) this.stateGroup.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.state === this.state)));
+      const { code, used } = withDiffClasses(src.code);
+      this.renderId = `uml-svg-${++renderSeq}`;
+      const first = code.replace(/^\s*---[\s\S]*?\n\s*---\s*\n/, '').split('\n').map((l) => l.trim()).find((l) => l && !l.startsWith('%%')) || '';
+      this.type = (first.match(/^[\w-]+/) || [''])[0];
+      // participant id -> label, so details can be keyed by either
+      this.aliases = new Map([...code.matchAll(/^\s*(?:participant|actor)\s+(\S+)\s+as\s+(.+)$/gm)].map((m) => [m[2].trim(), m[1]]));
+      try {
+        const { svg } = await mermaid.render(this.renderId, code);
+        this.view.innerHTML = svg;
+      } catch (e) {
+        this.view.innerHTML = `<div class="uml-error">This diagram did not render. Mermaid said:\n${esc(e.message || e)}</div>`;
+        this.svg = null;
+        document.querySelectorAll(`#d${this.renderId}, #${this.renderId}`).forEach((n) => n.remove());
+        // The previous render's elements are gone: drop its steps, hits, panel and legend so nothing points at them.
+        this.hits = new Map();
+        this.steps = [];
+        this.stepGroup.hidden = this.stepLabel.hidden = this.panel.hidden = true;
+        this.legend.replaceChildren();
+        return;
+      }
+      this.svg = this.view.querySelector('svg');
+      const vb = this.svg.viewBox.baseVal;
+      this.w = vb && vb.width ? vb.width : this.svg.getBBox().width;
+      this.h = vb && vb.height ? vb.height : this.svg.getBBox().height;
+      this.svg.setAttribute('width', this.w);
+      this.svg.setAttribute('height', this.h);
+      this.svg.style.maxWidth = 'none';
+      this.isSequence = /^\s*sequenceDiagram\b/m.test(code);
+      this.bindNodes();
+      this.setupSteps();
+      this.renderLegend([...new Set([...used, ...this.markDiff()])]);
+      if (!this.touched) this.fit(); else this.apply();
+      // Re-apply the selection only now that steps and layout belong to this render. Steps reset to All.
+      if (this.selected && this.hits.has(this.selected) && !/^\d+$/.test(this.selected)) this.select(this.selected);
+      else this.panel.hidden = true;
+    }
+
+    // Colour ER entities and classes by comparing this figure's current and proposed sources (see diagramDiff).
+    markDiff() {
+      const cur = this.sources.find((s) => s.state === 'current');
+      const prop = this.sources.find((s) => s.state === 'proposed');
+      if (!['erDiagram', 'classDiagram'].includes(this.type) || !cur || !prop) return [];
+      const d = diagramDiff(this.type, cur.code, prop.code);
+      const marks = this.state === 'proposed' ? { added: d.added, changed: d.changed } : { removed: d.removed };
+      return Object.entries(marks).filter(([kind, names]) => {
+        names.forEach((n) => (this.hits.get(n) || []).forEach((el) => el.classList.add(`uml-diff-${kind}`)));
+        return names.some((n) => this.hits.has(n));
+      }).map(([kind]) => kind);
+    }
+
+    renderLegend(used) {
+      const items = used.map((c) => `<span class="${c}">${c[0].toUpperCase() + c.slice(1)}</span>`);
+      if (this.hits.size) items.push('<span class="linked">Click any element for its explanation</span>');
+      const missing = [...this.hits.keys()].filter((k) => !this.details[k]).length;
+      if (missing) items.push(`<span class="missing">${missing} element${missing > 1 ? 's' : ''} without an explanation</span>`);
+      this.legend.innerHTML = `${items.join('')}<em class="uml-hint">Double-click to expand · drag to pan · ⌘/Ctrl + scroll to zoom</em>`;
+    }
+
+    // ----- pan / zoom -----
+    fit() {
+      if (!this.svg) return;
+      const full = this.fig.classList.contains('is-full');
+      const vw = this.view.clientWidth || this.fig.clientWidth;
+      if (full) this.view.style.height = '';
+      // Inline: fit both the width and the screen height (less the toolbar and legend), never upscaling, so the
+      // whole diagram is visible at rest. Fullscreen: fill the screen, up to 3x.
+      const chrome = this.fig.offsetHeight - this.view.offsetHeight - (this.panel.hidden ? 0 : this.panel.offsetHeight);
+      const maxH = full ? this.view.clientHeight : Math.max(200, window.innerHeight - chrome - 32);
+      this.k = full ? Math.min(3, vw / this.w, maxH / this.h) : Math.min(1, vw / this.w, maxH / this.h);
+      this.minK = Math.min(0.2, this.k); // a huge diagram fits below 0.2; zooming out must never enlarge it
+      if (!full) this.view.style.height = `${Math.max(160, this.h * this.k)}px`;
+      const vh = this.view.clientHeight;
+      this.tx = (vw - this.w * this.k) / 2;
+      this.ty = Math.max(0, (vh - this.h * this.k) / 2);
+      this.apply();
+    }
+    apply() {
+      if (this.svg) this.svg.style.transform = `translate(${this.tx}px, ${this.ty}px) scale(${this.k})`;
+    }
+    zoomAt(factor, cx, cy) {
+      const k = clamp(this.k * factor, this.minK ?? 0.2, 6);
+      this.tx = cx - (cx - this.tx) * (k / this.k);
+      this.ty = cy - (cy - this.ty) * (k / this.k);
+      this.k = k;
+      this.touched = true;
+      this.apply();
+    }
+    pan(dx, dy) {
+      this.tx += dx;
+      this.ty += dy;
+      this.touched = true;
+      this.apply();
+    }
+    toggleFull(force) {
+      const on = force ?? !this.fig.classList.contains('is-full');
+      this.fig.classList.toggle('is-full', on);
+      document.body.style.overflow = on ? 'hidden' : '';
+      this.touched = false;
+      requestAnimationFrame(() => this.fit());
+      if (on) {
+        this.returnFocus = document.activeElement;
+        this.view.focus();
+      } else {
+        this.endSteps();
+        this.returnFocus?.focus({ preventScroll: true }); // preventScroll: a requirement link may have just jumped
+        this.returnFocus = null;
+      }
+    }
+
+    // Fullscreen is modal: Tab wraps within the diagram instead of reaching the page hidden underneath.
+    trapFocus(e) {
+      if (e.key !== 'Tab' || !this.fig.classList.contains('is-full')) return;
+      const items = [...this.fig.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])')].filter(
+        (n) => !n.disabled && n.getClientRects().length
+      );
+      const edge = e.shiftKey ? items[0] : items.at(-1);
+      if (items.length && document.activeElement !== edge) return;
+      e.preventDefault();
+      (e.shiftKey ? items.at(-1) : items[0])?.focus();
+    }
+
+    // Leaving a step-through (closing its panel or fullscreen) returns the diagram to All, undimmed.
+    endSteps() {
+      if (this.steps.length < 2 || this.all) return;
+      this.all = true;
+      this.step = this.steps.length;
+      this.showStep();
+    }
+
+    // Light up every piece of one element (a message's arrow and label together), dimmed or not.
+    hover(key, on) {
+      (this.hits.get(key) || []).forEach((n) => n.classList.toggle('uml-hover', on));
+    }
+
+    bindView() {
+      const v = this.view;
+      let start = null;
+      v.addEventListener('pointerdown', (e) => {
+        this.suppressClick = false; // a captured drag's click lands on the view, so a stale flag must not eat this one
+        if (e.button !== 0) return;
+        start = { x: e.clientX, y: e.clientY, tx: this.tx, ty: this.ty, id: e.pointerId, moved: false };
+      });
+      v.addEventListener('pointermove', (e) => {
+        if (!start || e.pointerId !== start.id) return;
+        const dx = e.clientX - start.x;
+        const dy = e.clientY - start.y;
+        if (!start.moved && Math.hypot(dx, dy) < 4) return;
+        if (!start.moved) { start.moved = true; v.setPointerCapture(e.pointerId); v.classList.add('dragging'); }
+        this.tx = start.tx + dx;
+        this.ty = start.ty + dy;
+        this.touched = true;
+        this.apply();
+      });
+      const end = () => {
+        if (start && start.moved) this.suppressClick = true;
+        start = null;
+        v.classList.remove('dragging');
+      };
+      v.addEventListener('pointerup', end);
+      v.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+        this.toggleFull();
+      });
+      v.addEventListener('pointercancel', end);
+      v.addEventListener(
+        'wheel',
+        (e) => {
+          const full = this.fig.classList.contains('is-full');
+          if (!(e.ctrlKey || e.metaKey || full)) return;
+          e.preventDefault();
+          const r = v.getBoundingClientRect();
+          if (e.ctrlKey || e.metaKey) this.zoomAt(Math.exp(-e.deltaY * 0.0025), e.clientX - r.left, e.clientY - r.top);
+          else this.pan(-e.deltaX, -e.deltaY);
+        },
+        { passive: false }
+      );
+      v.addEventListener('keydown', (e) => {
+        const r = v.getBoundingClientRect();
+        const keys = {
+          '+': () => this.zoomAt(1.25, r.width / 2, r.height / 2),
+          '=': () => this.zoomAt(1.25, r.width / 2, r.height / 2),
+          '-': () => this.zoomAt(0.8, r.width / 2, r.height / 2),
+          0: () => { this.touched = false; this.fit(); },
+          ArrowLeft: () => this.pan(40, 0),
+          ArrowRight: () => this.pan(-40, 0),
+          ArrowUp: () => this.pan(0, 40),
+          ArrowDown: () => this.pan(0, -40),
+          Escape: () => this.fig.classList.contains('is-full') && this.toggleFull(false),
+        };
+        if (e.target.closest('.uml-hit') && e.key === 'Enter') return;
+        if (keys[e.key]) { e.preventDefault(); keys[e.key](); }
+      });
+      this.fig.addEventListener('keydown', (e) => this.trapFocus(e));
+      if ('ResizeObserver' in window) new ResizeObserver(() => { if (!this.touched) this.fit(); }).observe(this.view);
+    }
+
+    // ----- explanations on hover / click -----
+    // Every element is clickable. Keys are the Mermaid id (participant label for sequences, "1", "2"... for
+    // messages): the same keys that the check command needs in uml-details.
+    collectElements() {
+      const svg = this.svg;
+      const out = new Map();
+      const add = (key, el) => {
+        if (!key || !el) return;
+        if (!out.has(key)) out.set(key, []);
+        out.get(key).push(el);
+      };
+      const pre = `${this.renderId}-`;
+      const local = (g) => (g.id.startsWith(pre) ? g.id.slice(pre.length) : g.id);
+      const idKey = (g, kind) => (local(g).match(new RegExp(`^${kind}-(.+)-\\d+$`)) || [])[1];
+      const t = this.type;
+      if (t === 'flowchart' || t === 'graph') {
+        svg.querySelectorAll('g.node[id]').forEach((g) => add(idKey(g, 'flowchart'), g));
+        svg.querySelectorAll('g.cluster[id]').forEach((g) => add(local(g), g));
+      } else if (t === 'classDiagram') {
+        svg.querySelectorAll('g.node[id]').forEach((g) => add(idKey(g, 'classId'), g));
+      } else if (t === 'erDiagram') {
+        svg.querySelectorAll('g.node[id]').forEach((g) => add(idKey(g, 'entity'), g));
+      } else if (t.startsWith('stateDiagram')) {
+        const states = [...svg.querySelectorAll('g.node[id], g.statediagram-cluster[id]')].map((g) => [idKey(g, 'state'), g]).filter(([k]) => k);
+        const names = new Set(states.map(([k]) => k));
+        states.forEach(([k, g]) => {
+          const m = k.match(/^(.+)_(start|end)$/);
+          if (!(m && (m[1] === 'root' || names.has(m[1])))) add(k, g); // skip Mermaid's own [*] pseudo-states only
+        });
+      } else if (t === 'gantt') {
+        // Each task's label is <id>-text next to its bar <id>; both open the task, keyed by its name.
+        svg.querySelectorAll('text[id$="-text"]').forEach((tx) => {
+          if (!/taskText/.test(tx.getAttribute('class') || '')) return;
+          const key = tx.textContent.trim();
+          add(key, tx);
+          add(key, svg.querySelector(`#${CSS.escape(tx.id.slice(0, -'-text'.length))}`));
+        });
+        svg.querySelectorAll('text.sectionTitle').forEach((tx) => add(tx.textContent.trim(), tx));
+      } else if (t === 'sequenceDiagram') {
+        svg.querySelectorAll('text.actor').forEach((tx) => {
+          const label = tx.textContent.trim();
+          const g = tx.closest('g');
+          add(this.aliases.get(label) || label, g && g.querySelectorAll('text').length <= 3 ? g : tx);
+        });
+        const lines = [...svg.querySelectorAll('.messageLine0, .messageLine1')];
+        const texts = [...svg.querySelectorAll('text.messageText')];
+        lines.forEach((l, i) => {
+          add(String(i + 1), l);
+          if (texts.length === lines.length) add(String(i + 1), texts[i]);
+        });
+      }
+      Object.keys(this.details).forEach((key) => {
+        if (out.has(key)) return;
+        const id = this.aliases.get(key); // details keyed by a participant's label rather than its id
+        if (id && out.has(id)) {
+          out.set(key, out.get(id));
+          out.delete(id);
+        } else if (!ENFORCED.test(t)) {
+          // Gantt, C4, journey and the rest: only explained elements, found by id or visible label.
+          const found = this.findTargets(key);
+          if (found.length) out.set(key, found);
+        }
+      });
+      return out;
+    }
+
+    findTargets(key) {
+      const svg = this.svg;
+      const re = new RegExp(`(^|[-_])${escRe(key)}([-_]\\d+)*$`);
+      let hits = [...svg.querySelectorAll('g[id]')].filter(
+        (g) => re.test(g.id) && !g.closest('.edgeLabel, .edgeLabels, .edgePaths, .edgePath') && g !== svg.firstElementChild
+      );
+      if (!hits.length) {
+        const labels = [...svg.querySelectorAll('text, foreignObject span, foreignObject p')].filter(
+          (n) => n.textContent.trim() === key && ![...n.children].some((c) => c.textContent.trim() === key && c.matches('span, p'))
+        );
+        hits = labels.map((n) => {
+          const g = n.closest('g');
+          return g && g.querySelectorAll('text, foreignObject').length <= 3 ? g : n;
+        });
+      }
+      return [...new Set(hits)].filter((h) => !hits.some((o) => o !== h && o.contains(h)));
+    }
+
+    // The explanation for a key, or a visible placeholder telling the author what to add.
+    info(key) {
+      if (this.details[key]) return this.details[key];
+      const name = /^\d+$/.test(key) ? `Step ${key}` : key;
+      return { title: name, summary: 'No explanation yet.', body: `Add "${key}" to this figure's uml-details.`, missing: true };
+    }
+
+    bindNodes() {
+      this.hits = this.collectElements();
+      this.hits.forEach((targets, key) => {
+        const d = this.info(key);
+        targets.forEach((t) => {
+          t.classList.add('uml-hit');
+          t.classList.toggle('uml-missing', !!d.missing);
+          t.dataset.umlKey = key;
+          t.setAttribute('tabindex', '0');
+          t.setAttribute('role', 'button');
+          t.setAttribute('aria-label', d.title || key);
+        });
+      });
+      const missing = [...this.hits.keys()].filter((k) => !this.details[k]);
+      if (missing.length) console.warn(`skillsaw: ${this.fig.id} (${this.state}) has no explanation for: ${missing.join(', ')}`);
+      const svg = this.svg;
+      const hitOf = (e) => e.target.closest && e.target.closest('.uml-hit');
+      svg.addEventListener('pointerover', (e) => {
+        const h = hitOf(e);
+        if (!h) return;
+        const d = this.info(h.dataset.umlKey);
+        this.hover(h.dataset.umlKey, true);
+        tip.innerHTML = `<b>${esc(d.title || h.dataset.umlKey)}</b>${d.summary ? esc(d.summary) : ''}`;
+        tip.hidden = false;
+      });
+      svg.addEventListener('pointermove', (e) => {
+        if (tip.hidden) return;
+        tip.style.left = `${Math.min(e.clientX + 14, window.innerWidth - 300)}px`;
+        tip.style.top = `${e.clientY + 14}px`;
+      });
+      svg.addEventListener('pointerout', (e) => {
+        const h = hitOf(e);
+        if (!h || h.contains(e.relatedTarget)) return;
+        tip.hidden = true;
+        this.hover(h.dataset.umlKey, false);
+      });
+      svg.addEventListener('click', (e) => {
+        if (this.suppressClick) { this.suppressClick = false; return; }
+        const h = hitOf(e);
+        if (h) this.select(h.dataset.umlKey);
+      });
+      svg.addEventListener('keydown', (e) => {
+        const h = hitOf(e);
+        if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); this.select(h.dataset.umlKey); }
+      });
+    }
+
+    select(key, fromStep = false) {
+      // Clicking a message moves the step-through to it.
+      if (!fromStep && /^\d+$/.test(key) && this.steps.length > 1) {
+        this.step = +key;
+        this.all = false;
+        this.showStep();
+        return;
+      }
+      this.selected = key;
+      this.svg.querySelectorAll('.uml-sel').forEach((n) => n.classList.remove('uml-sel'));
+      (this.hits.get(key) || []).forEach((n) => n.classList.add('uml-sel'));
+      const d = this.info(key);
+      const paras = String(d.body || '').split(/\n{2,}/).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('');
+      const reqs = (d.reqs || []).map((r) => {
+        const el = document.getElementById(r);
+        const name = el ? el.querySelector('h3')?.textContent.replace(r, '').trim() : '';
+        // In an ADR the requirement is in the linked PRD, so the link goes to that page.
+        const prd = el ? '' : document.querySelector('dd[data-meta="prd"] a')?.getAttribute('href') || '';
+        return `<li><a href="${esc(prd)}#${esc(r)}"><code>${esc(r)}</code></a>${name ? ` ${esc(name)}` : ''}</li>`;
+      });
+      const paths = (d.paths || []).map((p) => `<li><code class="path">${esc(p)}</code></li>`);
+      const over = /^\d+$/.test(key) && this.steps.length ? `<div class="overline">Step ${key} of ${this.steps.length}</div>` : '';
+      this.panel.classList.toggle('is-missing', !!d.missing);
+      this.panel.innerHTML =
+        `${over}<h4><span>${esc(d.title || key)}</span><button type="button" aria-label="Close details">Close</button></h4>` +
+        (d.why ? `<div class="overline">Why</div><p class="why">${esc(d.why)}</p>` : '') +
+        `${paras}` +
+        (reqs.length ? `<div class="overline">Requirements</div><ul class="chips">${reqs.join('')}</ul>` : '') +
+        (paths.length ? `<div class="overline">Code</div><ul class="chips">${paths.join('')}</ul>` : '');
+      this.panel.hidden = false;
+      // A requirement link scrolls the page, so leave fullscreen first or the target stays under the overlay.
+      this.panel.querySelectorAll('a[href^="#"]').forEach((link) =>
+        link.addEventListener('click', () => { if (this.fig.classList.contains('is-full')) this.toggleFull(false); })
+      );
+      this.panel.querySelector('button').addEventListener('click', () => {
+        // Hiding the focused Close button would drop focus to the body, where Tab escapes a fullscreen figure.
+        if (this.panel.contains(document.activeElement)) this.view.focus({ preventScroll: true });
+        this.panel.hidden = true;
+        this.selected = null;
+        this.svg.querySelectorAll('.uml-sel').forEach((n) => n.classList.remove('uml-sel'));
+        this.endSteps();
+      });
+    }
+
+    // ----- sequence step-through -----
+    setupSteps() {
+      this.steps = [];
+      if (this.isSequence) {
+        const lines = [...this.svg.querySelectorAll('.messageLine0, .messageLine1')];
+        const texts = [...this.svg.querySelectorAll('text.messageText')];
+        this.steps = lines.map((line, i) => ({ els: texts.length === lines.length ? [line, texts[i]] : [line], label: texts.length === lines.length ? texts[i].textContent.trim() : '' }));
+      }
+      const on = this.steps.length > 1;
+      this.stepGroup.hidden = !on;
+      this.stepLabel.hidden = !on;
+      this.step = this.steps.length;
+      this.all = true;
+      if (on) this.showStep();
+    }
+
+    showStep() {
+      const n = this.steps.length;
+      this.steps.forEach((s, i) =>
+        s.els.forEach((el) => {
+          el.classList.toggle('uml-dim', !this.all && i >= this.step);
+          el.classList.toggle('uml-now', !this.all && i === this.step - 1);
+        })
+      );
+      const cur = this.steps[this.step - 1];
+      this.stepLabel.textContent = !this.all ? `${this.step} / ${n}: ${cur.label}` : `${n} steps`;
+      this.stepLabel.title = this.stepLabel.textContent;
+      this.stepGroup.querySelector('[data-step="all"]').setAttribute('aria-pressed', String(this.all));
+      if (!this.all) {
+        this.reveal(cur.els[0]);
+        this.select(String(this.step), true); // the panel narrates each step
+      }
+    }
+
+    // Keep the current message inside the viewport while stepping.
+    reveal(el) {
+      const v = this.view.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      if (r.top >= v.top + 8 && r.bottom <= v.bottom - 8) return;
+      this.ty += v.top + v.height / 2 - (r.top + r.height / 2);
+      this.touched = true;
+      this.apply();
+    }
+  }
+
+  // A space-separated data-* attribute (data-reqs, data-depends) as a list of ids.
+  const words = (el, name) => (el.dataset[name] || '').split(/\s+/).filter(Boolean);
+
+  // ---------- work items ----------
+  // Cards carry their facts as data-* attributes (the check command validates them). Render each card's footer,
+  // and turn the empty figure.work-graph into a normal interactive diagram of the dependencies.
+  function buildWorkItems() {
+    const items = [...document.querySelectorAll('article.work')];
+    if (!items.length) return;
+    const title = (el) => [...el.querySelector('h3')?.childNodes || []].filter((n) => !(n.classList && n.classList.contains('work-id'))).map((n) => n.textContent).join('').trim();
+    const reqName = (r) => document.getElementById(r)?.querySelector('h3')?.textContent.replace(r, '').trim() || '';
+    let points = 0;
+    items.forEach((el) => {
+      points += +el.dataset.estimate || 0;
+      const reqs = words(el, 'reqs').map((r) => `<a href="#${esc(r)}"><code>${esc(r)}</code></a>`).join(' ');
+      const deps = words(el, 'depends').map((d) => `<a href="#${esc(d)}"><code>${esc(d)}</code></a>`).join(' ') || 'None';
+      const issue = el.dataset.issue || '';
+      const link = /^https:\/\//.test(issue)
+        ? `<a href="${esc(issue)}">${esc(issue.split(/[?#]/)[0].split('/').filter(Boolean).pop() || 'Issue')}</a>`
+        : '<span class="work-new">No issue yet</span>';
+      el.insertAdjacentHTML(
+        'beforeend',
+        `<dl class="work-meta"><div><dt>Covers</dt><dd>${reqs}</dd></div><div><dt>Depends on</dt><dd>${deps}</dd></div>` +
+          `<div><dt>Estimate</dt><dd>${esc(el.dataset.estimate || '?')} pts</dd></div><div><dt>Team</dt><dd>${esc(el.dataset.team || '')}</dd></div>` +
+          `<div><dt>Issue</dt><dd>${link}</dd></div></dl>`
+      );
+    });
+    document.querySelectorAll('figure.work-graph').forEach((fig) => {
+      const data = items.map((el) => ({ id: el.id, title: title(el), team: el.dataset.team || 'Unassigned', estimate: +el.dataset.estimate || 0, depends: words(el, 'depends') }));
+      const details = {};
+      const code = workGantt(data);
+      // gantt elements are keyed by their visible task text and section name (see collectElements)
+      code.split('\n').forEach((line) => {
+        const task = line.match(/^\s+(WI-\d+) :/);
+        const section = line.match(/^\s+section (.+)$/);
+        if (section) {
+          const team = section[1];
+          const own = data.filter((d) => d.team.replace(/[:;#]/g, ' -') === team);
+          details[team] = {
+            title: `${team}`,
+            summary: `${own.length} item${own.length === 1 ? '' : 's'} · ${own.reduce((n, d) => n + d.estimate, 0)} pts`,
+            body: own.map((d) => `${d.id} ${d.title}`).join('\n\n'),
+          };
+        }
+        if (!task) return;
+        const el = items.find((i) => i.id === task[1]);
+        const reqs = words(el, 'reqs');
+        const deps = words(el, 'depends');
+        details[task[1]] = {
+          title: `${el.id} · ${title(el)}`,
+          summary: `${el.dataset.estimate || '?'} pts · ${el.dataset.team || ''}${deps.length ? ` · after ${deps.join(', ')}` : ''}`,
+          body: [...el.querySelectorAll(':scope > p')].map((p) => p.textContent.trim()).join('\n\n') +
+            (reqs.length ? `\n\nCovers: ${reqs.map((r) => `${r} ${reqName(r)}`.trim()).join('; ')}` : ''),
+          reqs,
+        };
+      });
+      fig.classList.add('uml');
+      fig.dataset.title = `${fig.dataset.title || 'Work items'} · ${items.length} items · ${points} pts · bar length is points`;
+      const src = document.createElement('script');
+      src.type = 'text/x-mermaid';
+      src.textContent = code;
+      const det = document.createElement('script');
+      det.type = 'application/json';
+      det.className = 'uml-details';
+      det.textContent = JSON.stringify(details);
+      fig.append(src, det);
+    });
+  }
+
+  // ---------- future work and research ----------
+  // Spikes and stretch goals carry their facts as data-* attributes, like work items; show them as a footer.
+  function buildFutureWork() {
+    const links = (ids) => ids.map((r) => `<a href="#${esc(r)}"><code>${esc(r)}</code></a>`).join(' ') || 'None';
+    document.querySelectorAll('article.future').forEach((el) => {
+      const kind = el.dataset.kind === 'spike' ? 'Spike' : 'Stretch goal';
+      el.insertAdjacentHTML(
+        'beforeend',
+        `<dl class="work-meta"><div><dt>Kind</dt><dd>${kind}</dd></div>` +
+          (el.dataset.timebox ? `<div><dt>Time box</dt><dd>${esc(el.dataset.timebox)}</dd></div>` : '') +
+          `<div><dt>Covers</dt><dd>${links(words(el, 'reqs'))}</dd></div><div><dt>After</dt><dd>${links(words(el, 'depends'))}</dd></div></dl>`
+      );
+    });
+  }
+
+  function start() {
+    buildWorkItems();
+    buildFutureWork();
+    const figs = [...document.querySelectorAll('figure.uml')];
+    if (!figs.length) return;
+    document.body.appendChild(tip);
+    if (!window.mermaid) {
+      figs.forEach((f) => f.insertAdjacentHTML('beforeend', '<div class="uml-error">Mermaid is missing. Run the build command of skillsaw on this file.</div>'));
+      return;
+    }
+    mermaid.initialize(mermaidConfig());
+    // A figure with an error (for example no Mermaid source) shows its own error and does not stop the others.
+    const diagrams = figs.flatMap((f) => {
+      try {
+        return [new Diagram(f)];
+      } catch (e) {
+        console.error(`skillsaw: ${f.id} could not be set up`, e);
+        f.insertAdjacentHTML('beforeend', `<div class="uml-error">This diagram could not be set up: ${esc(e.message || e)}. Run the check command of skillsaw on this file.</div>`);
+        return [];
+      }
+    });
+    diagrams.forEach((d) => d.render());
+    window.addEventListener('resize', () => diagrams.forEach((d) => !d.touched && d.fit()));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') diagrams.forEach((d) => d.fig.classList.contains('is-full') && d.toggleFull(false));
+    });
+    // Mermaid gets its colours as values, so a theme change needs a new render.
+    const rerender = () => {
+      mermaid.initialize(mermaidConfig());
+      diagrams.forEach((d) => d.render());
+    };
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
+    document.addEventListener('skillsaw:theme', rerender);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script><!-- /skillsaw:script -->

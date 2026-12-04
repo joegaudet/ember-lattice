@@ -1,4 +1,4 @@
-// The APG grid keys that move the active cell (docs/m2-grid-contract.md, section 3).
+// The APG grid keys that move the active cell (docs/prd/2026-12-01-m2-grid-contract/index.html, section 3).
 
 /** A cell position, as 1-based `aria-rowindex` and `aria-colindex`. */
 export interface CellPosition {

@@ -1,0 +1,29 @@
+{
+  "title": "Lattice knowledge base",
+  "owner": "Joe Gaudet",
+  "groups": [
+    {
+      "id": "plan",
+      "title": "Plan",
+      "summary": "The plan of Lattice, its milestone contracts and the decisions that it gave."
+    }
+  ],
+  "place": {
+    "prd/2026-12-01-lattice-plan": {
+      "group": "plan"
+    },
+    "prd/2026-12-01-m2-grid-contract": {
+      "parent": "prd/2026-12-01-lattice-plan",
+      "order": 1
+    },
+    "prd/2026-12-01-m3-list-board-contract": {
+      "parent": "prd/2026-12-01-lattice-plan",
+      "order": 2
+    }
+  },
+  "published": {},
+  "up": {
+    "title": "Ember Workbench",
+    "url": "https://ember-workbench.dev/knowledge-base/"
+  }
+}

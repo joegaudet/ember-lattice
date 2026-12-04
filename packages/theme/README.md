@@ -91,7 +91,7 @@ The default is `normal` density and `rows` borders.
 
 ## Server rows
 
-The grid DOM for server row models is in `docs/m2-grid-contract.md` section 7.
+The grid DOM for server row models is in `docs/prd/2026-12-01-m2-grid-contract/index.html` section 7.
 
 - A skeleton cell (`.lt-cell[data-loading]`, with no content) shows a bar in
   `--lt-skeleton-bg` with a slow shimmer. With `prefers-reduced-motion: reduce`, the bar does
@@ -110,7 +110,7 @@ The grid DOM for server row models is in `docs/m2-grid-contract.md` section 7.
 
 ## List
 
-The list DOM is in `docs/m3-list-board-contract.md` section 1. The theme styles the frame and
+The list DOM is in `docs/prd/2026-12-01-m3-list-board-contract/index.html` section 1. The theme styles the frame and
 the item states. Your app styles the content of each item.
 
 - `.lt-list-root`, `.lt-list` and `.lt-list-scroller` fill the container. Give the container a
@@ -126,7 +126,7 @@ the item states. Your app styles the content of each item.
 
 ## Editing
 
-The editing DOM is in `docs/m2-grid-contract.md` section 8.
+The editing DOM is in `docs/prd/2026-12-01-m2-grid-contract/index.html` section 8.
 
 - A cell in a range (`.lt-cell[aria-selected="true"]`) shows `--lt-range-bg` over the row
   background. Pinned cells stay opaque. With no range, the active cell is a range of one cell.
@@ -152,7 +152,7 @@ so it is not only a color.
 
 ## Board
 
-The board DOM is in `docs/m3-list-board-contract.md` sections 2 and 6.
+The board DOM is in `docs/prd/2026-12-01-m3-list-board-contract/index.html` sections 2 and 6.
 
 - `.lt-board` is a row of lanes, from the inline start. Each lane has the width
   `--lt-board-lane-inline-size` (default `18rem`). A fixed width keeps the measured card

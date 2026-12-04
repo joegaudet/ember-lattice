@@ -1,7 +1,7 @@
 # Board
 
 `LatticeBoard` shows items in lanes, for example issues by status. Each lane is a virtual
-`LatticeList` with `@role="listbox"`. The contract is `docs/m3-list-board-contract.md`,
+`LatticeList` with `@role="listbox"`. The contract is `docs/prd/2026-12-01-m3-list-board-contract/index.html`,
 section 2.
 
 ```hbs

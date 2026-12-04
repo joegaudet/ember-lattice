@@ -1,5 +1,5 @@
 /*
- * The grid DOM in docs/m2-grid-contract.md section 2. Only logical properties: dir="rtl" needs
+ * The grid DOM in docs/prd/2026-12-01-m2-grid-contract/index.html section 2. Only logical properties: dir="rtl" needs
  * no layout rules (ADR 0004). The pinned shadow is the one exception, at the end of this file.
  */
 @layer lattice {

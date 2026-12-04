@@ -1,5 +1,5 @@
 // Lattice reactivity: the Ember-native replacement for the `@tanstack/store` atoms that
-// TanStack Table builds its state on. See docs/adr/0001-reactivity-atoms.md (spike S1).
+// TanStack Table builds its state on. See docs/adr/0001-reactivity-atoms/index.html (spike S1).
 //
 // - A writable `Atom` holds one Glimmer tag. A read consumes the tag, a write dirties it.
 // - A `derived` atom is a Glimmer cache, so it recomputes only after an input tag changes.

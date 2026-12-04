@@ -1,4 +1,4 @@
-// Spike S2 (docs/plan.md section 11): row recycling. Throwaway code, see docs/adr/0002-row-recycling.md.
+// Spike S2 (docs/prd/2026-12-01-lattice-plan/index.html section 11): row recycling. Throwaway code, see docs/adr/0002-row-recycling/index.html.
 // shortcut: a fixed-row-height virtualizer of its own, until @ember-lattice/virtual is ported.
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'

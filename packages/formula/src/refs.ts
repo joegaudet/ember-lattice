@@ -1,5 +1,5 @@
 // The stored form of a formula: refs by row and column ID, so they stay valid when rows and
-// columns move. See docs/adr/0015-sheet-model.md.
+// columns move. See docs/adr/0015-sheet-model/index.html.
 //
 //   {{c7,r42}}             one cell (A1: a relative cell)
 //   {{$c7,$r42}}           one cell with both `$` flags

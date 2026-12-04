@@ -4,7 +4,7 @@ import { LazyQuery } from './lazy-query.ts'
 
 const PREFIX = '@ember-lattice/test-support:'
 
-/** The item role of each list role (docs/m3-list-board-contract.md, section 1). */
+/** The item role of each list role (docs/prd/2026-12-01-m3-list-board-contract/index.html, section 1). */
 const ITEM_ROLE: Record<string, string> = { list: 'listitem', feed: 'article', listbox: 'option' }
 
 const frame = () => new Promise(resolve => requestAnimationFrame(resolve))

@@ -1,4 +1,4 @@
-// Spike S1: tag cost (see docs/adr/0001-reactivity-atoms.md).
+// Spike S1: tag cost (see docs/adr/0001-reactivity-atoms/index.html).
 // It compares an atom on a `@tracked` field, an atom on a raw Glimmer tag, and the Lattice
 // `Atom` (a raw tag with bound methods), and one tag per
 // cell (ROWS x 10 columns) with one tag per row. The default scale is small so the suite stays
