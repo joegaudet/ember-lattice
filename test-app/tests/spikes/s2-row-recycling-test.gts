@@ -1,5 +1,5 @@
-// Spike S2 (docs/plan.md section 11): row recycling, correctness and cost.
-// Evidence for docs/adr/0002-row-recycling.md. Spike code: throwaway.
+// Spike S2 (docs/prd/2026-12-01-lattice-plan/index.html section 11): row recycling, correctness and cost.
+// Evidence for docs/adr/0002-row-recycling/index.html. Spike code: throwaway.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import {

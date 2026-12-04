@@ -1,8 +1,9 @@
 # Lattice
 
-The plan and every decision behind it: [docs/plan.md](docs/plan.md). Change a decision only
-with the maintainer's agreement, and record the change at the top of the plan. Each spike and
-each design choice gets an ADR in `docs/adr/`.
+The plan and every decision behind it: the PRD page `docs/prd/2026-12-01-lattice-plan/index.html`.
+Change a decision only with the maintainer's agreement, and record the change at the top of
+the plan (the **Changes** list in its Summary section) and in its changelog. Each spike and
+each design choice gets an ADR page in `docs/adr/`. See "Plans and decisions".
 
 ## The gate
 
@@ -33,3 +34,22 @@ Run the gate; do not assume it. Use Node 24: prefix each command with
   test in `test-app/tests/test-support/`.
 - Type checks use `@sindresorhus/is`, not `typeof`, where a check is needed at runtime.
 - Write all prose in ASD-STE100 Simplified Technical English.
+
+## Plans and decisions
+
+The plan, the M2 and M3 contracts and the ADRs are skillsaw pages: one HTML file for each, and
+the HTML is the source. `docs/index.html` is their knowledge base. The site has it at
+https://joegaudet.com/ember-lattice/docs/index.html. Do not write a new plan, contract or ADR
+in Markdown.
+
+- A new decision: `npx @skillsaw/cli adr new <slug> --title "<Decision>" --owner "<Deciders>" --prd docs/prd/2026-12-01-lattice-plan`.
+- After you edit a page: `npx @skillsaw/cli adr build <file>` (or `prd build`), then
+  `npx @skillsaw/cli tree build`. Do not edit `docs/adr/index.html`, `docs/prd/index.html`,
+  `docs/index.html` or `docs/*/_assets/`: the CLI writes them.
+- `docs/tree.json` places the pages in the knowledge base. Its `up` link goes to the Ember
+  Workbench knowledge base.
+- The pages that came from Markdown keep the text of the Markdown file. A section that the
+  Markdown file did not have says "Not recorded in the original ADR" (or plan), so
+  `adr check` and `prd check` report those sections.
+- `pnpm site:build` copies `docs/adr/`, `docs/prd/` and `docs/index.html` into
+  `docs/site/docs/` (`pnpm site:docs`), and `pages.yml` publishes them with the site.

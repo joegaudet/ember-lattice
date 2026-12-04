@@ -1,4 +1,4 @@
-// LatticeBoard: the Board surface (docs/m3-list-board-contract.md, section 2). Each lane is a
+// LatticeBoard: the Board surface (docs/prd/2026-12-01-m3-list-board-contract/index.html, section 2). Each lane is a
 // LatticeList listbox. A move is an edit: the board calls @onMove and does not change @items.
 // While the move promise is in progress, the card shows its new place (an override).
 import Component from '@glimmer/component'

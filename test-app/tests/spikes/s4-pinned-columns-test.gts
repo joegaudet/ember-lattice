@@ -1,5 +1,5 @@
-// Spike S4 (docs/plan.md section 11): pinned columns, column virtualization, RTL, sticky group row.
-// Evidence for docs/adr/0004-pinned-columns-rtl.md. Spike code: throwaway.
+// Spike S4 (docs/prd/2026-12-01-lattice-plan/index.html section 11): pinned columns, column virtualization, RTL, sticky group row.
+// Evidence for docs/adr/0004-pinned-columns-rtl/index.html. Spike code: throwaway.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { find, findAll, render, scrollTo } from '@ember/test-helpers'

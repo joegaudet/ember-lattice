@@ -1,7 +1,7 @@
 # List
 
 `LatticeList` shows a virtual list of items with measured heights. The contract is
-`docs/m3-list-board-contract.md`, section 1.
+`docs/prd/2026-12-01-m3-list-board-contract/index.html`, section 1.
 
 ```hbs
 <LatticeList

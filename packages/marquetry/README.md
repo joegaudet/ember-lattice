@@ -43,4 +43,4 @@ export const sheetRegistry = createLatticeSheetRegistry({
 })
 ```
 
-The design is in `docs/adr/0021-marquetry-catalog.md`.
+The design is in `docs/adr/0021-marquetry-catalog/index.html`.

@@ -2,7 +2,7 @@
 
 Row models for Lattice: client, infinite, cursor, server and viewport, over one `DataSource`
 interface, with block caches, transactions and live updates. The design is in
-[ADR 0010](../../docs/adr/0010-row-models.md).
+[ADR 0010](https://joegaudet.com/ember-lattice/docs/adr/0010-row-models/index.html).
 
 Part of [Lattice](https://joegaudet.com/ember-lattice/). Not released yet.
 

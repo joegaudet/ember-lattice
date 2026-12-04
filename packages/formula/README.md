@@ -32,7 +32,7 @@ toA1(stored, 's1', createRefContext(nextDoc)) // the A1 text after rows move
 
 - Make a new `RefContext` after the row or column order changes.
 - Call `shrinkDeleted` before a delete, so that a range end moves inward as in Excel.
-- See `docs/adr/0015-sheet-model.md` for the full rules.
+- See `docs/adr/0015-sheet-model/index.html` for the full rules.
 
 ## Conformance
 

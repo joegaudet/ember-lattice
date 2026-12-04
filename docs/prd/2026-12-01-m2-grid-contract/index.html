@@ -1,0 +1,2062 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>M2 contract: the Grid surface</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="prd:version" content="1">
+<meta name="prd:kind" content="greenfield">
+<!-- skillsaw:style --><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQiPgogIDx0aXRsZSBpZD0idCI+TGF0dGljZTwvdGl0bGU+CiAgPHN0eWxlPgogICAgLmEgeyBzdG9wLWNvbG9yOiAjZDk0NmVmOyB9CiAgICAuYiB7IHN0b3AtY29sb3I6ICM3MDFhNzU7IH0KICAgIC5kIHsgY29sb3I6ICM0YTA0NGU7IH0KICAgIEBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsKICAgICAgLmEgeyBzdG9wLWNvbG9yOiAjZTg3OWY5OyB9CiAgICAgIC5iIHsgc3RvcC1jb2xvcjogIzg2MTk4ZjsgfQogICAgICAuZCB7IGNvbG9yOiAjNTgwYTVlOyB9CiAgICB9CiAgPC9zdHlsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBjbGFzcz0iYSIgb2Zmc2V0PSIwIi8+CiAgICAgIDxzdG9wIGNsYXNzPSJiIiBvZmZzZXQ9IjEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImgiIGN4PSIxNiIgY3k9IjQiIHI9IjU0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjI2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjY1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40IiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjYiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMC4zNCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZiIgeDE9IjAiIHkxPSIxMiIgeDI9IjAiIHkyPSI1MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmFlOGZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJvIiB4MT0iMCIgeTE9IjEyIiB4Mj0iMCIgeTI9IjUyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZkZTY4YSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNTAlIj4KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjEuOCIgc3RkRGV2aWF0aW9uPSIxLjUiIGZsb29kLWNvbG9yPSIjMDAwIiBmbG9vZC1vcGFjaXR5PSIwLjMiLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCNnKSIvPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSJ1cmwoI2gpIi8+CiAgPHJlY3QgeD0iMC43NSIgeT0iMC43NSIgd2lkdGg9IjYyLjUiIGhlaWdodD0iNjIuNSIgcng9IjEzLjI1IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjcikiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEuNSAtMS43NSkiPgogICAgPGcgb3BhY2l0eT0iMC40NSI+PHBhdGggZD0iTTE1IDE1IDQ5IDQ5TTM0IDE0IDUwIDMwTTE0IDM0IDMwIDUwIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZikiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPgogICAgPGcgZmlsdGVyPSJ1cmwoI3MpIj4KICAgICAgPGcgY2xhc3M9ImQiIG9wYWNpdHk9IjAuODgiPjxnIGlkPSJlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMC4yMSAwLjI1KSI+CiAgICAgIDxwYXRoIGQ9Ik00OSAxNSAxNSA0OU0zMCAxNCAxNCAzME01MCAzNCAzNCA1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjQzIDAuNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMC42NCAwLjc1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjg2IDEpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuMDcgMS4yNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4yOSAxLjUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuNSAxLjc1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjcxIDIpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuOTMgMi4yNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi4xNCAyLjUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuMzYgMi43NSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi41NyAzKSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjc5IDMuMjUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMgMy41KSIvPjxnIGlkPSJlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMC4yMSAwLjI1KSI+CiAgICAgIDxyZWN0IHg9IjI3IiB5PSIyNyIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoNDUgMzIgMzIpIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L2c+PHVzZSBocmVmPSIjZTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuNDMgMC41KSIvPjx1c2UgaHJlZj0iI2UxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjY0IDAuNzUpIi8+PHVzZSBocmVmPSIjZTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuODYgMSkiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4wNyAxLjI1KSIvPjx1c2UgaHJlZj0iI2UxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjI5IDEuNSkiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS41IDEuNzUpIi8+PHVzZSBocmVmPSIjZTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuNzEgMikiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS45MyAyLjI1KSIvPjx1c2UgaHJlZj0iI2UxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjE0IDIuNSkiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi4zNiAyLjc1KSIvPjx1c2UgaHJlZj0iI2UxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjU3IDMpIi8+PHVzZSBocmVmPSIjZTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuNzkgMy4yNSkiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMyAzLjUpIi8+PC9nPgogICAgICA8cGF0aCBkPSJNNDkgMTUgMTUgNDlNMzAgMTQgMTQgMzBNNTAgMzQgMzQgNTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNmKSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgICAgPHJlY3QgeD0iMjciIHk9IjI3IiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHJ4PSIyIiB0cmFuc2Zvcm09InJvdGF0ZSg0NSAzMiAzMikiIGZpbGw9InVybCgjbykiLz4KICAgIDwvZz4KICAgIDxwYXRoIGNsYXNzPSJkIiBkPSJNNDYuNSAxNy41IDM3IDI3TTI3IDM3IDE3LjUgNDYuNU0yOC41IDE1LjUgMTUuNSAyOC41TTQ4LjUgMzUuNSAzNS41IDQ4LjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utb3BhY2l0eT0iMC4yNiIgc3Ryb2tlLXdpZHRoPSIwLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDwvZz4KPC9zdmc+"><style>
+:root{--accent:#a21caf;--font-sans:-apple-system, "Segoe UI", system-ui, sans-serif;--font-serif:"Iowan Old Style", Georgia, serif;--font-mono:ui-monospace, "SF Mono", Menlo, monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#f0abfc}}
+:root[data-theme="dark"]{--accent:#f0abfc}
+/* skillsaw base styles. `skillsaw <kind> build` inlines this file into each artifact, after the
+   livery variables (--accent and the three font stacks). Each tint comes from --accent, so one
+   colour themes the page. Layout: a paper canvas, one document sheet, a sticky contents rail. */
+:root{
+  --paper:#f4f3f0;--surface:#ffffff;--surface-2:#faf9f7;--line:#eceae6;--line-strong:#dcdad5;
+  --muted:#5b5b5b;--text:#2e2e2e;--ink:#181818;
+  --accent-soft:color-mix(in oklab,var(--accent) 12%,var(--surface));
+  --accent-line:color-mix(in oklab,var(--accent) 38%,var(--surface));
+  --accent-strong:color-mix(in oklab,var(--accent) 86%,var(--ink));
+  --accent-ink:color-mix(in oklab,var(--accent) 62%,var(--ink));
+  --ok-bg:#e6f4ec;--ok:#157347;--warn-bg:#fbf1dd;--warn:#a05a12;--bad-bg:#fbeae8;--bad:#b42318;--info-bg:#e6eefb;--info:#1f5bb8;
+  --shadow-subtle:0 1px 0 rgba(24,24,24,.04),0 1px 2px rgba(24,24,24,.06);
+  --shadow-pop:0 1px 0 rgba(24,24,24,.06),0 12px 32px rgba(24,24,24,.12);
+  --focus-ring:0 0 0 2px var(--surface),0 0 0 4px var(--accent);
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
+  --radius-sm:4px;--radius-md:8px;--radius-pill:9999px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
+
+.shell{max-width:1180px;margin:0 auto;padding-block:var(--space-10);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-8);align-items:start}
+.shell.single{grid-template-columns:minmax(0,1fr)}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--space-6));display:flex;flex-direction:column;gap:var(--space-1);max-height:calc(100vh - var(--space-12));overflow-y:auto}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);padding-block:var(--space-4)}.toc{display:none}}
+.toc .overline{margin-bottom:var(--space-2)}
+.toc a{font-size:14px;color:var(--text);text-decoration:none;padding:6px var(--space-3);border-radius:var(--radius-sm)}
+.toc a:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.toc a.sub{padding-left:var(--space-6);font-size:13px}
+.toc a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.toc a:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-subtle);padding:var(--space-12) var(--space-12) var(--space-10);min-width:0}
+@media (max-width:640px){.sheet{padding:var(--space-6) var(--space-4)}}
+.sheet section>*{max-width:740px}
+.sheet section>.wide,.sheet section>figure,.sheet section>.table-wrap,.sheet section>.grid,.sheet section>.tabs,.sheet section>.tab-panel{max-width:none}
+
+/* brand bar: the livery logo and the light / dark toggle */
+.brand{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-8);padding-bottom:var(--space-4);border-bottom:1px solid var(--line)}
+.brand-logo{display:inline-flex;align-items:center;gap:var(--space-3);color:var(--ink);min-width:0}
+.brand-mark{display:inline-flex}
+.brand-mark svg,.brand-mark img{height:28px;width:auto;display:block}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme-toggle{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer;white-space:nowrap}
+.theme-toggle:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+
+.overline{font:500 12px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+h2{font-size:24px;line-height:1.3;font-weight:600;color:var(--ink);margin:var(--space-12) 0 var(--space-3);padding-top:var(--space-8);border-top:1px solid var(--line);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h3{font-size:19px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-8) 0 var(--space-2);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h4{font-size:15px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-6) 0 var(--space-2)}
+p,li{margin:0 0 var(--space-4)}
+li{margin-bottom:var(--space-2)}
+strong{color:var(--ink);font-weight:600}
+a{color:var(--accent-strong)}
+a:hover{color:var(--accent-ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}
+code{font:400 .86em/1.4 var(--font-mono);background:var(--line);color:var(--ink);padding:1px 5px;border-radius:var(--radius-sm);overflow-wrap:anywhere}
+pre{font:400 13px/1.5 var(--font-mono);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);overflow-x:auto}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.lead{font-size:18px;color:var(--text)}
+.foot{margin-top:var(--space-12);padding-top:var(--space-4);border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+/* header metadata */
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--space-3) var(--space-6);margin:var(--space-6) 0 0;padding:var(--space-4) 0 0;border-top:1px solid var(--line)}
+.meta div{min-width:0}
+.meta dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.meta dd{margin:2px 0 0;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.meta dd a{display:inline-block;margin-right:var(--space-2)}
+
+/* status tags: put data-status on the tag's parent */
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:1px 10px;border-radius:24px;white-space:nowrap;font-weight:600;background:var(--line);color:var(--text)}
+[data-status="in-review"] .tag,[data-status="proposed"] .tag,[data-status="open"] .tag{background:var(--info-bg);color:var(--info)}
+[data-status="approved"] .tag{background:var(--accent-soft);color:var(--accent-ink)}
+[data-status="building"] .tag,[data-status="warn"] .tag,[data-status="closed"] .tag{background:var(--warn-bg);color:var(--warn)}
+[data-status="shipped"] .tag,[data-status="accepted"] .tag,[data-status="applied"] .tag,[data-status="pass"] .tag,[data-status="up"] .tag{background:var(--ok-bg);color:var(--ok)}
+[data-status="superseded"] .tag,[data-status="fail"] .tag,[data-status="down"] .tag{background:var(--bad-bg);color:var(--bad)}
+
+/* callouts and state markers */
+.state{display:inline-block;font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-sm);vertical-align:2px;margin-right:var(--space-2)}
+.state.current{background:var(--line);color:var(--muted)}
+.state.proposed{background:var(--accent-soft);color:var(--accent-strong)}
+.callout{border:1px solid var(--line-strong);border-left:4px solid var(--accent);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin:var(--space-4) 0;background:var(--surface-2)}
+.callout.warn{border-left-color:var(--warn)}
+.callout.bad{border-left-color:var(--bad)}
+.callout.ok{border-left-color:var(--ok)}
+.callout>:last-child{margin-bottom:0}
+
+/* tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:var(--space-4) 0 var(--space-6)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--surface-2);color:var(--muted);font-weight:600;text-align:left;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line-strong);white-space:nowrap}
+td{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);vertical-align:top;color:var(--text)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The interview record on a phone: each row is a small card, with the question, then the answer,
+   then the source. Three columns do not fit in 390 px. */
+@media (max-width:640px){
+  table.interview,table.interview tbody,table.interview tr,table.interview td{display:block}
+  table.interview thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  table.interview tr{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line)}
+  table.interview tr:last-child{border-bottom:0}
+  table.interview td{padding:0;border:0;overflow-wrap:anywhere}
+  table.interview td:first-child{font-weight:600;color:var(--ink);margin-bottom:var(--space-1)}
+  table.interview td:nth-child(3){margin-top:var(--space-2);font-size:13px;color:var(--muted)}
+  table.interview td:nth-child(3)::before{content:"Source: ";font-weight:600}
+}
+
+/* cards and grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-3);margin:var(--space-4) 0 var(--space-6)}
+.card{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);background:var(--surface);min-width:0;scroll-margin-top:var(--space-6)}
+.card>:last-child{margin-bottom:0}
+.card h3,.card h4{margin-top:0}
+.card:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.id{font:600 12px/1.5 var(--font-mono);background:var(--accent-soft);color:var(--accent-ink);padding:2px 8px;border-radius:var(--radius-sm);margin-right:var(--space-2);vertical-align:1px;white-space:nowrap}
+
+/* tabs: .tabs > button[data-tab="x"], then .tab-panel[data-tab="x"] */
+.tabs{display:flex;flex-wrap:wrap;gap:var(--space-1);border-bottom:1px solid var(--line-strong);margin:var(--space-6) 0 var(--space-4)}
+.tabs button{font:500 14px/1 var(--font-sans);color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;margin-bottom:-1px;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--accent-ink);border-bottom-color:var(--accent);font-weight:600}
+
+/* form controls for filters */
+.filter,select.filter{font:400 14px/1.4 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:8px 12px;max-width:100%}
+
+figure{margin:var(--space-6) 0}
+figcaption{font-size:13px;color:var(--muted);margin-top:var(--space-2)}
+img{max-width:100%;height:auto}
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media print{.toc,.theme-toggle,.tabs{display:none}.shell{display:block;padding:0}.sheet{border:0;box-shadow:none;padding:0}body{background:#fff}}
+
+/* PRD and ADR styles. `skillsaw prd build` and `skillsaw adr build` inline this file after base.css.
+   It has only the parts that base.css does not have. Colour comes from the base variables, so the
+   livery of the host repo themes each part. */
+
+/* state marker of a section heading: <h2 data-state="current">. The text is not in the DOM, so the
+   contents rail shows the heading only. */
+h2[data-state]::before{display:inline-block;font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-sm);vertical-align:4px;margin-right:var(--space-2)}
+h2[data-state="current"]::before{content:"As-is";background:var(--line);color:var(--muted)}
+h2[data-state="proposed"]::before{content:"To-be";background:var(--accent-soft);color:var(--accent-strong)}
+[data-status="rejected"] .tag,[data-status="deprecated"] .tag{background:var(--line);color:var(--text)}
+
+/* cards: requirements, work items, future work, decisions */
+.req,.work,.future,.decision{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);margin:0 0 var(--space-3);scroll-margin-top:var(--space-6)}
+.req h3,.work h3,.future h3,.decision h3,.prior h3{margin:0 0 var(--space-2);font-size:16px}
+.req:target,.work:target,.future:target,.decision:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.req-id,.future-id,.decision-id,.work-id{font:600 12px/1.5 var(--font-mono);background:var(--accent-soft);color:var(--accent-ink);padding:2px 8px;border-radius:var(--radius-sm);margin-right:var(--space-2);vertical-align:1px}
+.work-id{background:var(--line);color:var(--ink)}
+.ac{list-style:none;padding:0;margin:var(--space-2) 0 0;display:grid;gap:var(--space-2)}
+/* Gherkin: one step on each line, with the keywords in one column */
+.ac li{margin:0;padding:var(--space-2) var(--space-3);background:var(--surface-2);border-radius:var(--radius-sm);font-size:14px;line-height:1.7}
+.ac b{display:inline-block;width:4.2em;font:600 11px/1.5 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--accent-strong)}
+.work>p,.future>p{margin-bottom:var(--space-3)}
+.work-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--space-2) var(--space-4);margin:0;padding-top:var(--space-3);border-top:1px solid var(--line)}
+.work-meta div{min-width:0}
+.work-meta dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.work-meta dd{margin:2px 0 0;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.work-new{color:var(--muted)}
+.future .decides{padding:var(--space-2) var(--space-3);background:var(--surface-2);border-radius:var(--radius-sm)}
+
+/* diagrams */
+figure.uml{margin:var(--space-6) 0 var(--space-8);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-2);overflow:hidden}
+figure.uml>figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4);margin:0;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);background:var(--surface)}
+.uml-title{font-size:15px;font-weight:600;color:var(--ink)}
+.uml-bar{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
+.uml-group{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--radius-md);overflow:hidden}
+.uml-bar button{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:0;padding:7px 10px;cursor:pointer;min-width:32px}
+.uml-group button+button{border-left:1px solid var(--line-strong)}
+.uml-bar button:hover{background:var(--accent-soft);color:var(--accent-ink)}
+.uml-bar button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+.uml-step-label{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums;max-width:28ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uml-body{display:grid;grid-template-columns:minmax(0,1fr)}
+.uml-view{position:relative;overflow:hidden;min-height:160px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.uml-view.dragging{cursor:grabbing}
+.uml-view svg{display:block;transform-origin:0 0;max-width:none!important}
+.uml-hint{margin-left:auto;font-style:normal;color:var(--muted)}
+.uml-error{padding:var(--space-4);color:var(--bad);background:var(--bad-bg);font:13px/1.5 var(--font-mono);white-space:pre-wrap}
+.uml-legend{display:flex;flex-wrap:wrap;gap:var(--space-3);padding:var(--space-2) var(--space-4);border-top:1px solid var(--line);font-size:12px;color:var(--text);background:var(--surface)}
+.uml-legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:2px solid currentColor}
+.uml-legend .added{color:var(--ok)}
+.uml-legend .changed{color:var(--warn)}
+.uml-legend .removed{color:var(--bad)}
+.uml-legend .linked{color:var(--accent-strong)}
+.uml-legend .missing{color:var(--bad);font-weight:600}
+.uml-legend .linked::before,.uml-legend .missing::before{border-radius:50%}
+
+/* each element opens its explanation; an element with no explanation has a red glow, so that the author sees it */
+.uml-hit{cursor:pointer}
+.uml-hit:hover,.uml-hit.uml-hover,.uml-hit:focus,.uml-hit.uml-sel{outline:none;filter:drop-shadow(0 0 5px var(--accent))}
+.uml-hit.uml-missing{filter:drop-shadow(0 0 2px var(--bad))}
+.uml-panel.is-missing h4 span,.uml-panel.is-missing p{color:var(--bad)}
+.uml-tip{position:fixed;z-index:30;max-width:280px;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12px;line-height:1.4;padding:6px 8px;border-radius:var(--radius-sm);box-shadow:var(--shadow-pop)}
+.uml-tip b{display:block;font-size:13px}
+.uml-panel{border-top:1px solid var(--line);background:var(--surface);padding:var(--space-4);font-size:14px}
+.uml-panel h4{margin:0 0 var(--space-2);font-size:15px;color:var(--ink);display:flex;justify-content:space-between;gap:var(--space-3)}
+.uml-panel h4 button{font:inherit;font-size:13px;background:none;border:0;color:var(--muted);cursor:pointer}
+.uml-panel p{margin:0 0 var(--space-2)}
+.uml-panel .why{border-left:3px solid var(--accent);padding-left:var(--space-3)}
+.uml-panel .chips{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-2) 0 0;padding:0;list-style:none}
+.uml-panel .chips li{margin:0}
+
+/* sequence steps */
+.uml-dim{opacity:.2;transition:opacity .15s}
+.uml-dim.uml-hover{opacity:.9}
+.uml-now{stroke:var(--accent)!important;stroke-width:2.5px!important}
+text.uml-now,.uml-now text{fill:var(--accent)!important;stroke:none!important;font-weight:600}
+
+/* full screen: a class, not the Fullscreen API, so that phones and embedded viewers work the same */
+figure.uml.is-full{position:fixed;inset:0;z-index:20;margin:0;border-radius:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+figure.uml.is-full .uml-body{flex:1;min-height:0}
+figure.uml.is-full .uml-body:has(.uml-panel:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,320px)}
+figure.uml.is-full .uml-view{max-height:none;height:100%;touch-action:none}
+figure.uml.is-full .uml-panel{border-top:0;border-left:1px solid var(--line);overflow-y:auto}
+@media (max-width:640px){
+  figure.uml.is-full .uml-body:has(.uml-panel:not([hidden])){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,40%)}
+  figure.uml.is-full .uml-panel{border-left:0;border-top:1px solid var(--line)}
+}
+/* ER entities and classes that prd.js marks from the current and proposed sources */
+.uml-view g.uml-diff-added :is(rect,path,polygon){stroke:var(--ok)!important;stroke-width:2.5px!important}
+.uml-view g.uml-diff-changed :is(rect,path,polygon){stroke:var(--warn)!important;stroke-width:2.5px!important}
+.uml-view g.uml-diff-removed :is(rect,path,polygon){stroke:var(--bad)!important;stroke-width:2.5px!important;stroke-dasharray:5 4}
+/* the work items are a gantt chart with no real dates, so the axis labels are hidden */
+figure.work-graph .tick text{display:none}
+
+/* compliance regimes: the Applies tag follows data-applies of the row */
+[data-applies="yes"] .tag{background:var(--warn-bg);color:var(--warn)}
+[data-applies="no"] .tag{background:var(--line);color:var(--text)}
+[data-applies="tbd"] .tag{background:var(--bad-bg);color:var(--bad)}
+table.regimes td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+
+/* user interface: before and after screens, each an image or a mock-up page in a frame */
+figure.screen{margin:var(--space-6) 0 var(--space-8);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-2);overflow:hidden}
+figure.screen>.screen-title{display:block;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);background:var(--surface);font-size:15px;font-weight:600;color:var(--ink)}
+.screen-states{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);padding:var(--space-4)}
+.screen-state{min-width:0;display:grid;gap:var(--space-2);align-content:start}
+.screen-state::before{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.screen-state[data-state="current"]::before{content:"Before"}
+.screen-state[data-state="proposed"]::before{content:"After";color:var(--accent-strong)}
+.screen-state[data-state="proposed"]:only-child::before{content:"Proposed"}
+.screen-state img,.prior img{display:block;max-width:100%;height:auto;border:1px solid var(--line-strong);border-radius:var(--radius-md)}
+.screen-state iframe,.prior iframe{display:block;width:100%;aspect-ratio:16 / 10;border:1px solid var(--line-strong);border-radius:var(--radius-md);background:#fff}
+.screen-state iframe[data-shape="phone"],.prior iframe[data-shape="phone"]{width:min(100%,390px);aspect-ratio:9 / 19;justify-self:center}
+.screen ol.pins{margin:0;padding:var(--space-3) var(--space-4) var(--space-3) var(--space-10);border-top:1px solid var(--line);background:var(--surface);font-size:14px}
+.screen ol.pins li{margin:0 0 var(--space-1)}
+.screen ol.pins li::marker{font-weight:700;color:var(--accent-strong)}
+
+/* link to the walkthrough */
+a.walkthrough{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-3);margin:var(--space-4) 0;padding:var(--space-3) var(--space-4);border:1px solid var(--accent-line);border-radius:var(--radius-md);background:var(--accent-soft);color:var(--accent-ink);font-weight:600;text-decoration:none}
+a.walkthrough::after{content:"Open \2197";margin-left:auto;font-size:13px;color:var(--accent-strong)}
+a.walkthrough span{font-weight:400;font-size:14px;color:var(--text)}
+a.walkthrough[href=""]{pointer-events:none;border-style:dashed;background:transparent}
+a.walkthrough[href=""]::after{content:"Not made yet";color:var(--muted)}
+
+/* prior art */
+.priors{display:grid;gap:var(--space-3);margin:var(--space-4) 0}
+.prior{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);min-width:0}
+.prior p{margin:0 0 var(--space-2);font-size:14px}
+.prior p:last-child{margin-bottom:0}
+.prior-where{font-size:13px;color:var(--muted)}
+.prior-shot{margin:0 0 var(--space-3)}
+.prior .source{font-size:13px}
+.prior[data-kind]::before{display:inline-block;margin-bottom:var(--space-2);font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-pill);background:var(--line);color:var(--text)}
+.prior[data-kind="competitor"]::before{content:"Competitor"}
+.prior[data-kind="standard"]::before{content:"UX standard"}
+
+/* alternatives: one card for each decision, with the chosen option marked */
+.decision[data-kind]::before{content:attr(data-kind);float:right;font:500 11px/1.5 var(--font-sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:1px 8px}
+table.options td:first-child{font-weight:500}
+table.options tr.chosen td{background:var(--accent-soft);color:var(--ink)}
+table.options tr.chosen td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+table.options tr.chosen td:first-child::after{content:"Chosen";margin-left:var(--space-2);font:600 11px/1.5 var(--font-sans);background:var(--accent);color:var(--surface);padding:1px 8px;border-radius:var(--radius-pill);vertical-align:1px}
+table.options tr.do-nothing td{color:var(--muted)}
+.decision .revisit,.decision .adr,.decision .review{margin:var(--space-2) 0 0;font-size:14px;color:var(--text)}
+
+/* data model and API: an endpoint opens to its semantics and its request and response */
+.data-model,.api,.frontend{margin:var(--space-6) 0 0}
+details.endpoint{border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:0 0 var(--space-2);scroll-margin-top:var(--space-6)}
+details.endpoint>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2) var(--space-3);padding:var(--space-3) var(--space-4);cursor:pointer;list-style:none}
+details.endpoint>summary::-webkit-details-marker{display:none}
+details.endpoint>summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+details.endpoint[open]>summary::before{transform:rotate(90deg)}
+details.endpoint>summary:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-md)}
+details.endpoint .method{font:600 12px/1.5 var(--font-mono);padding:1px 8px;border-radius:var(--radius-sm);background:var(--line);color:var(--text)}
+details.endpoint[data-change="added"] .method{background:var(--ok-bg);color:var(--ok)}
+details.endpoint[data-change="changed"] .method{background:var(--warn-bg);color:var(--warn)}
+details.endpoint[data-change="removed"] .method{background:var(--bad-bg);color:var(--bad)}
+details.endpoint[data-change="removed"] .route{text-decoration:line-through}
+details.endpoint[data-change="removed"] .signature{text-decoration:line-through}
+details.endpoint .signature,details.endpoint .route{font:500 13px/1.5 var(--font-mono);color:var(--ink);background:none;padding:0;overflow-wrap:anywhere}
+details.endpoint .purpose{color:var(--muted);font-size:14px}
+details.endpoint>summary::after{margin-left:auto;font:500 11px/1.5 var(--font-sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+details.endpoint[data-change="added"]>summary::after{content:"Added"}
+details.endpoint[data-change="changed"]>summary::after{content:"Changed"}
+details.endpoint[data-change="removed"]>summary::after{content:"Removed"}
+details.endpoint>:not(summary){padding:0 var(--space-4) var(--space-4)}
+details.endpoint .exchange{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:var(--space-3)}
+details.endpoint pre{margin:var(--space-1) 0 0;padding:var(--space-3);border-radius:var(--radius-sm);font:12px/1.6 var(--font-mono);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details.endpoint ins{text-decoration:none;background:var(--ok-bg);color:var(--ok)}
+details.endpoint del{background:var(--bad-bg);color:var(--bad)}
+
+dl.glossary{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:var(--space-2) var(--space-6);margin:0}
+dl.glossary div{display:contents}
+dl.glossary dt{font-weight:600;color:var(--ink)}
+dl.glossary dd{margin:0;color:var(--text)}
+@media (max-width:600px){dl.glossary{grid-template-columns:1fr}dl.glossary dd{margin-bottom:var(--space-2)}}
+
+/* interview record */
+table.interview td:first-child{color:var(--ink)}
+@media (min-width:641px){table.interview td:first-child{width:45%}}
+ul.assumptions li::marker{color:var(--accent-strong)}
+@media print{figure.uml .uml-bar,.uml-hint{display:none}}
+.decision .review[data-state="in-review"]::before{content:"In review";display:inline-block;font:600 11px/1.5 var(--font-sans);text-transform:uppercase;letter-spacing:.06em;background:var(--info-bg);color:var(--info);border-radius:var(--radius-pill);padding:0 8px;margin-right:var(--space-2)}
+</style><!-- /skillsaw:style --><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://ember-workbench.dev/knowledge-base/">Ember Workbench</a></li><li><a href="https://joegaudet.com/ember-lattice/docs/index.html">Knowledge base</a></li><li><a href="https://joegaudet.com/ember-lattice/docs/index.html#group-plan">Plan</a></li><li><a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-lattice-plan/index.html">Lattice: plan</a></li><li><span aria-current="page">M2 contract: the Grid surface</span></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><!-- /skillsaw:crumbs -->
+
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+
+<header>
+  <div class="overline">Product requirements</div>
+  <h1>M2 contract: the Grid surface</h1>
+  <p class="lead">This file is the contract between the three M2 tracks: the Grid surface (<code>@ember-lattice/ember</code>), the theme (<code>@ember-lattice/theme</code>) and the harnesses (<code>@ember-lattice/test-support</code>).</p>
+  <dl class="meta">
+    <div><dt>Status</dt><dd data-meta="status" data-status="shipped"><span class="tag">Shipped</span></dd></div>
+    <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
+    <div><dt>Created</dt><dd data-meta="created"><time>2026-12-01</time></dd></div>
+    <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-03</time></dd></div>
+    <div><dt>One-pager</dt><dd data-meta="one-pager">None</dd></div>
+    <div><dt>Related</dt><dd data-meta="related">None</dd></div>
+  </dl>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+<p>Date: 2026-12-01. This file is the contract between the three M2 tracks: the Grid surface
+(<code>@ember-lattice/ember</code>), the theme (<code>@ember-lattice/theme</code>) and the harnesses
+(<code>@ember-lattice/test-support</code>). Each track builds against this file. To change the contract,
+change this file first and say so in the report.</p>
+<p>Sources: plan sections 4.6 to 4.10, <a href="../../adr/0002-row-recycling/index.html">ADR 0002</a> (row recycling), <a href="../../adr/0003-scaled-scroll/index.html">ADR 0003</a> (scaled scroll), ADR
+0004 (pinned columns and RTL).</p>
+</section>
+
+<section id="glossary">
+  <h2>Glossary</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="problem">
+  <h2>Problem and context</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="goals">
+  <h2>Goals and non-goals</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="customers">
+  <h2>Customers</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="stakeholders">
+  <h2>Internal stakeholders</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="users">
+  <h2>Users and scenarios</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="landscape">
+  <h2>Landscape and constraints</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="proposed">
+  <h2>Proposed design</h2>
+<h3 id="md-5-harnesses-ember-latticetest-support">5. Harnesses (<code>@ember-lattice/test-support</code>)</h3>
+<p>Built on harnessed (<code>ComponentHarness</code>, <code>@ByRole</code>). The grid harness finds the grid by its
+accessible name. Use <code>GridHarness.named(env, label, scope, role)</code>. The <code>role</code> is <code>&#39;grid&#39;</code>
+(default) or <code>&#39;treegrid&#39;</code>.</p>
+<pre><code class="language-ts">class GridHarness extends ComponentHarness {
+  rowCount(): Promise&lt;number&gt; // aria-rowcount minus the header rows and the total row
+  columnCount(): Promise&lt;number&gt; // aria-colcount
+  renderedRowIndexes(): Promise&lt;number[]&gt; // aria-rowindex of rendered body rows
+  headers(): Query&lt;HeaderCellHarness&gt; // in visual order
+  header(name: string): HeaderCellHarness // by its label text
+  cell(rowIndex: number, column: string): CellHarness // rowIndex: 0-based data row
+  activeCell(): Promise&lt;{ rowIndex: number; column: string } | null&gt;
+  scrollToRow(rowIndex: number): Promise&lt;void&gt;
+  press(key: string, modifiers?: Modifiers): Promise&lt;void&gt; // on the active cell
+}
+class HeaderCellHarness {
+  text()
+  sort(): Promise&lt;&#39;ascending&#39; | &#39;descending&#39; | &#39;none&#39;&gt;
+  toggleSort()
+  width()
+  resizeBy(dx: number)
+  isPinned(): Promise&lt;&#39;start&#39; | &#39;end&#39; | null&gt;
+}
+class CellHarness {
+  text()
+  focus()
+  isActive()
+  isSelected()
+  click()
+  doubleClick()
+}
+</code></pre>
+<p>The harness reads only the DOM in section 2 and the ARIA attributes. It never reads Lattice
+internals, so the same harness works under QUnit and Playwright.</p>
+<h3 id="md-7-server-row-models-m4-2026-12-01">7. Server row models (M4, 2026-12-01)</h3>
+<ul>
+<li><code>@rowModel</code> (optional): a row model from <code>@ember-lattice/data</code> (infinite, cursor, server,
+viewport). Without it, the Grid uses the client model of the table.</li>
+<li>Unloaded rows render as skeleton rows: <code>aria-busy=&quot;true&quot;</code> on the row and <code>data-loading</code> on
+its cells. Rows of a failed block have <code>data-failed</code>.</li>
+<li><code>aria-rowcount</code> is <code>-1</code> when the row count is not known (ARIA rule).</li>
+<li>With server groups the Grid is <code>role=&quot;treegrid&quot;</code>. Group rows have <code>aria-level</code> and
+<code>aria-expanded</code>. The toggle is <code>button.lt-group-toggle</code>, and the label is
+<code>span.lt-group-label</code>. Enter on a group row toggles it.</li>
+<li>The theme styles <code>.lt-cell[data-loading]</code>, <code>[data-failed]</code> and the toggle chevron.</li>
+<li><code>LatticeGrid.stateHost()</code> returns a <code>GridStateHandle</code> (<code>packages/ember/src/grid/state-host.ts</code>).
+Give it to <code>@stateHost</code> and to <code>persistGridState({ host })</code> (<a href="../../adr/0011-state-and-views/index.html">ADR 0011</a>).</li>
+<li>The harness finds <code>role=grid</code> and <code>role=treegrid</code> (see section 5).</li>
+</ul>
+<h3 id="md-8-editing-m6-2026-12-01">8. Editing (M6, 2026-12-01)</h3>
+<p><a href="../../adr/0012-editing/index.html">ADR 0012</a> has the decisions. <code>@ember-lattice/editing</code> has the use.</p>
+<ul>
+<li><p><code>@editing</code> (optional): a <code>GridEditing</code> object, for example an <code>EditController</code> from
+<code>@ember-lattice/editing</code>. Without it, the Grid does not edit, paste, cut or fill.</p>
+</li>
+<li><p>The editor renders in <code>.lt-overlay</code>, outside <code>role=grid</code>:</p>
+<pre><code>div.lt-overlay
+  div.lt-editor  data-lt-edit-state=editing|validating|...   on the edited cell
+    the control (the Formwright control; id = the editor ID; aria-label = the header)
+    div.lt-editor-error  role=alert                              one for each error
+</code></pre>
+</li>
+<li><p>Cells: with the engine cell selection, each body cell has <code>aria-selected</code> (<code>true</code> in a range,
+else <code>false</code>), and the grid has <code>aria-multiselectable=&quot;true&quot;</code>. A cell in a range has
+<code>data-range-edge</code>: a list of the range edges that the cell is on, from <code>block-start</code>,
+<code>block-end</code>, <code>inline-start</code> and <code>inline-end</code>, in that order. The theme draws the range borders
+from it. A cell with a staged value has <code>data-dirty</code>. The end corner cell of the last range has <code>div.lt-fill-handle</code>
+(<code>aria-hidden=&quot;true&quot;</code>) when <code>@editing</code> is given.</p>
+</li>
+<li><p>The edited row is held like the active row (<code>data-held</code> outside the range). The editor follows
+its cell when the grid scrolls. When the cell is out of the view, the editor gets
+<code>data-lt-offscreen</code> and a clip. The control keeps the focus, and the edit stays open.</p>
+</li>
+<li><p>Popup edit: a column with <code>meta.lattice.editMode: &#39;popup&#39;</code> opens its editor under the cell, with
+<code>data-lt-edit-mode=&quot;popup&quot;</code>. Other editors have <code>data-lt-edit-mode=&quot;cell&quot;</code>. A popup editor has
+the cell width as its minimum width, so it can be larger than the cell. When it does not fit
+under the cell in the view, it opens over the cell. When it fits neither, it moves up into the
+view, over the cell.</p>
+</li>
+<li><p>Edit triggers (2026-12-02): <code>@editTrigger</code> is the pointer action that opens an editor:
+<code>doubleClick</code> (the default), <code>singleClick</code> or <code>none</code>. A column <code>meta.lattice.editTrigger</code> wins.
+A group row never opens an editor: a double click and Enter toggle it.
+Enter, F2 and a printable key open the editor with each trigger. A click with Shift, Ctrl, Meta
+or Alt, and a click on a button or a link in the cell, do not open an editor. A double
+click on a cell that opens no editor calls <code>@onCellActivate</code>. A press on a cell saves the open
+edit first; when that value is not valid, the edit stays open and no new editor opens.</p>
+</li>
+<li><p>The editor focus: the grid focuses the element with the editor ID. When that element cannot take
+the focus, the focus goes to its first <code>:checked</code> or <code>[tabindex=&quot;0&quot;]</code> element, else to its first
+control.</p>
+</li>
+<li><p>The editor keys: a key that a control in the editor cancels (<code>preventDefault</code>) is not a grid key.
+Escape runs in the capture phase of <code>.lt-overlay</code>, so a control that stops the key in the bubble
+phase cannot keep the edit open; a layer that Escape closes (a list, a popover) cancels the key,
+and the edit stays open. Enter on a <code>button</code> in the editor (a calendar day) saves after the click
+of the button.</p>
+</li>
+<li><p>Save on focus out (2026-12-02): with <code>@stopEditingWhenCellsLoseFocus</code>, a cell edit (not a
+full-row edit) saves when the focus moves to an element outside <code>.lt-overlay</code>, or on a press
+outside <code>.lt-grid-root</code>. The focus stays where it went. Without it, the edit stays open; a press
+on a body cell still saves. Popups of the editor must stay in the DOM of the editor (the
+<code>popover</code> top layer does), or a press in them saves the edit.</p>
+</li>
+<li><p>Full-row edit: with an <code>@editing</code> that has <code>mode: &#39;row&#39;</code> (<code>new EditController({ rowEdit: true })</code>),
+Enter or F2 opens <code>div.lt-row-editor</code> (<code>role=&quot;group&quot;</code>, <code>aria-label=&quot;Edit row &lt;n&gt;&quot;</code>) in the
+overlay. It has one field (<code>.lt-row-editor-field</code>) over each editable cell. Tab moves between the
+fields. Enter validates all fields and saves the changed values as one undo step. Escape cancels
+all fields. Errors show as <code>role=&quot;alert&quot;</code> items, with the column name first.</p>
+</li>
+<li><p>Server rows: with <code>@rowModel</code> and a table that has the cell selection feature, the Grid owns one
+range (Shift+arrows, Ctrl+A). A copy takes the loaded rows of the range. A paste that reaches a
+row that is not loaded is refused as a whole, and the live region says
+&quot;Paste refused: some rows are not loaded.&quot;.</p>
+</li>
+<li><p>Keys, added to section 3:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Enter, F2, a printable key</td>
+<td>With <code>@editing</code> and a column <code>editor</code>: open the editor.</td>
+</tr>
+<tr>
+<td>Click, double click</td>
+<td>Open the editor, by <code>@editTrigger</code> (default: double click).</td>
+</tr>
+<tr>
+<td>Enter, Tab, Escape (editor)</td>
+<td>Commit and move down, commit and move to the inline end, or cancel.</td>
+</tr>
+<tr>
+<td>Shift+arrows</td>
+<td>Extend the last range (cell selection).</td>
+</tr>
+<tr>
+<td>Ctrl+A</td>
+<td>Select all cells (cell selection); else all rows. See the rule.</td>
+</tr>
+<tr>
+<td>Ctrl+C, Ctrl+X, Ctrl+V</td>
+<td>The <code>copy</code>, <code>cut</code> and <code>paste</code> events: TSV and HTML.</td>
+</tr>
+<tr>
+<td>Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y</td>
+<td>Undo and redo (<code>@editing</code>).</td>
+</tr>
+</tbody></table>
+</div>
+</li>
+<li><p>Ctrl+A rule (2026-12-02): when the table has the cell selection feature, Ctrl+A selects all
+cells and no rows, also when the table has row selection. When the table has row selection only
+(and multi-select), Ctrl+A selects all rows.</p>
+</li>
+<li><p>The theme styles <code>.lt-cell[aria-selected=&#39;true&#39;]</code> with <code>--lt-range-bg</code> and
+<code>--lt-range-border</code>, and styles <code>.lt-editor</code>, <code>.lt-editor-error</code> and <code>.lt-fill-handle</code>.</p>
+</li>
+<li><p>Harness: <code>CellHarness.isInRange()</code> (the cell <code>aria-selected</code>) and <code>CellHarness.isDirty()</code>.</p>
+</li>
+</ul>
+<h3 id="md-9-extension-points-m7-2026-12-02">9. Extension points (M7, 2026-12-02)</h3>
+<p><a href="../../adr/0013-grid-ui/index.html">ADR 0013</a> has the list of the hooks that <code>@ember-lattice/ui</code> needs. <code>@ember-lattice/ember</code> must not
+import <code>@ember-lattice/ui</code>, so each hook takes a component, a block or a plain object.</p>
+<pre><code class="language-hbs">&lt;LatticeGrid
+  @table={{this.table}}
+  @label=&#39;Orders&#39;
+  @density=&#39;compact&#39;
+  {{! compact | normal (default) | comfortable: data-lt-density on .lt-grid }}
+  @find={{this.findModel}}
+  {{! an object with matchAt(rowId, columnId): a FindModel }}
+  @floatingFilter={{GridFloatingFilter}}
+  {{! a component with Args { column }: adds the floating filter row }}
+  @onCellContextMenu={{this.onMenu}}
+  {{! called with { row, column, x, y, keyboard } }}
+&gt;
+  &lt;:sideBar&gt;&lt;SideBar @table={{this.table}} /&gt;&lt;/:sideBar&gt;
+  &lt;:contextMenu as |menu|&gt;&lt;GridContextMenu @menu={{menu}} /&gt;&lt;/:contextMenu&gt;
+&lt;/LatticeGrid&gt;
+</code></pre>
+<ul>
+<li><strong>Density.</strong> <code>@density</code> sets <code>data-lt-density</code> on <code>.lt-grid</code>. The Grid reads the new row height
+when the attribute changes.</li>
+<li><strong>Header slot.</strong> A column with <code>meta.lattice.header</code> (a component with
+<code>Args: { column, grid }</code>) gets <code>span.lt-header-slot</code> in its leaf header cell, after the label.
+<code>grid</code> is a <code>GridHeaderApi</code> with <code>autoSizeColumns(columnIds?)</code>. With no IDs, it sizes the
+columns that can resize. A floating filter gets the same args. A leaf header cell with a slot has
+<code>aria-label</code> with the label text, so its name does not include the names of the slot controls
+(<a href="../../adr/0026-grid-hooks-round-2/index.html">ADR 0026</a>). A click or a press in the slot
+does not sort and does not start a column drag. The controls in the slot must have
+<code>tabindex=&quot;-1&quot;</code>. F2 on the header cell moves the focus to the first control in the slot. Escape
+in the slot moves the focus back to the header cell (a menu or a dialog in the slot handles its
+own Escape).</li>
+<li><strong>Floating filter row.</strong> With <code>@floatingFilter</code>, the header has one more row,
+<code>div.lt-row.lt-header-row.lt-floating-row</code>, after the leaf header row. Its cells are
+<code>div.lt-header-cell.lt-floating-cell role=&quot;gridcell&quot;</code>, with <code>aria-colindex</code>, <code>data-column-id</code>
+and <code>tabindex</code> as in a body row, and each one holds the component. <code>aria-rowcount</code> and the
+<code>aria-rowindex</code> of the body rows count this row. The arrow keys move through it. Enter or F2
+on a floating cell moves the focus to its control; Escape moves it back to the cell.</li>
+<li><strong>Find.</strong> With <code>@find</code>, each body cell has <code>data-find-match=&quot;current|match&quot;</code> from
+<code>matchAt(row.id, column.id)</code>, or no attribute.</li>
+<li><strong>Scroll to a cell.</strong> <code>GridStateHandle.scrollToCell(rowId, columnId)</code> makes the cell the active
+cell and scrolls it into view. The focus does not move. It returns false when the grid has not
+rendered, or when it has no such row (with a row model: no loaded row) or column.
+<code>FindBar @grid={{handle}}</code> calls it for the current match.</li>
+<li><strong>Live region.</strong> <code>div.lt-live role=&quot;status&quot;</code> is in <code>.lt-grid-root</code>, outside <code>role=grid</code>, and is
+visually hidden. Its name is the locale text <code>grid.messages</code>. It has three parts: <code>[data-live=&quot;message&quot;]</code> (a sort change, a refused paste),
+<code>[data-live=&quot;edit&quot;]</code> (<code>@editing.message</code>: a save, a failed save, a paste result) and
+<code>[data-live=&quot;count&quot;]</code> (the row count, for example &quot;12 rows&quot;, after a filter).</li>
+<li><strong>Context menu.</strong> A right click on a body cell, Shift+F10 or the ContextMenu key (APG) makes the
+cell the active cell and opens a request. One key press opens one request: the <code>contextmenu</code>
+event that the browser sends after the key is ignored. The Grid calls <code>@onCellContextMenu</code> and
+renders the <code>contextMenu</code> block in <code>.lt-overlay</code> with <code>{ target, selection, close, copyText, pasteText }</code>
+(<code>GridContextMenuApi</code>). <code>copyText(withHeaders)</code> gives the selection as TSV. <code>pasteText(text)</code>
+pastes through <code>@editing</code>. With no hook and no block, the browser menu opens.</li>
+<li><strong>Side bar.</strong> The <code>sideBar</code> block renders in <code>div.lt-side-bar-region</code>, after <code>.lt-grid</code> in
+<code>.lt-grid-root</code>, outside <code>role=grid</code>. With the block, the root is a flex row and the grid takes
+the free space, so the side bar is at the inline end.</li>
+<li>Harness: <code>CellHarness.findMatch()</code> gives <code>current</code>, <code>match</code> or null. <code>GridHarness.rowCount()</code>
+does not count the floating filter row.</li>
+</ul>
+<h3 id="md-10-row-features-2026-12-02">10. Row features (2026-12-02)</h3>
+<p><a href="../../adr/0018-grid-row-features/index.html">ADR 0018</a> has the decisions.</p>
+<pre><code class="language-hbs">&lt;LatticeGrid
+  @table={{this.table}}
+  @label=&#39;Orders&#39;
+  @rowHeight=&#39;auto&#39;
+  {{! a number, or &#39;auto&#39;: each row has the measured height of its content }}
+  @isFullWidthRow={{this.isBanner}}
+  @fullWidthRow={{Banner}}
+  {{! a component with Args { row } }}
+  @detailRow={{OrderLines}}
+  {{! master/detail: a component with Args { row } }}
+  @hasDetail={{this.hasLines}}
+  @loading={{this.loading}}
+  @onRowMove={{this.move}}
+  {{! called with { row, fromIndex, toIndex } }}
+  @onRowDrop={{this.receive}}
+  {{! called with { row, source, toIndex } for a row from another grid }}
+/&gt;
+</code></pre>
+<ul>
+<li><p><strong>One row list.</strong> All body rows are in <code>.lt-body</code>, in one index: the pinned top rows, the other
+rows (with an open detail row after its master row), then the pinned bottom rows.
+<code>aria-rowcount</code> counts all of them.</p>
+</li>
+<li><p><strong>Client groups and tree data.</strong> A table with the engine expanding feature makes the grid
+<code>role=&quot;treegrid&quot;</code>. Each row has <code>aria-level</code> (<code>depth + 1</code>). A group row has <code>aria-expanded</code>,
+<code>button.lt-group-toggle</code> and <code>span.lt-group-label</code> (<code>East (3)</code>) in the first cell, as a server
+group (section 7), and the aggregates in the other cells. A tree row with sub rows has
+<code>aria-expanded</code> and the toggle before its value. Enter toggles a group or tree row.</p>
+</li>
+<li><p><strong>Sticky rows.</strong> An open group or tree row that is a parent of a row in view has <code>data-sticky</code>.
+It stays under the header, one row height lower for each level, until the end of its group.</p>
+</li>
+<li><p><strong>Pinned rows.</strong> A row of the engine row pinning has <code>data-row-pinned=&quot;top|bottom&quot;</code>. Top rows
+stay under the header and bottom rows stay at the end of the view. The scroller has the CSS
+variables <code>--lt-view-top</code> and <code>--lt-view-bottom</code> for these rows.</p>
+</li>
+<li><p><strong>Row numbers.</strong> <code>rowNumberColumn()</code> is a column def. Its column is pinned at the start, and
+its cells show the 1-based display position.</p>
+</li>
+<li><p><strong>Full-width and detail rows.</strong> <code>div.lt-row</code> (with <code>.lt-detail-row</code> for a detail row) has one
+<code>div.lt-cell.lt-full-width-cell role=&quot;gridcell&quot; aria-colindex=&quot;1&quot; aria-colspan=&quot;&lt;all&gt;&quot;</code>. The
+first cell of a master row has <code>button.lt-group-toggle.lt-detail-toggle</code> with
+<code>aria-label=&quot;Details&quot;</code> and <code>aria-expanded</code>. A nested grid in a detail row has its own keys.</p>
+</li>
+<li><p><strong>Measured rows.</strong> With <code>@rowHeight=&quot;auto&quot;</code> or an open detail row, rows have <code>data-index</code> and
+an inline <code>block-size: auto</code>, and the grid measures them.</p>
+</li>
+<li><p><strong>Row drag.</strong> A column with <code>meta.lattice.rowDrag</code> has <code>span.lt-row-drag-handle</code>
+(<code>aria-hidden=&quot;true&quot;</code>) in its cells. Alt+ArrowUp and Alt+ArrowDown move the row of the active
+cell. The live region says &quot;Moved row 3 to row 4&quot;. While a drag runs, <code>.lt-grid</code> has
+<code>data-row-dragging</code>.</p>
+</li>
+<li><p><strong>Cell spanning.</strong> With the engine cell spanning feature, a spanning cell has <code>aria-rowspan</code> or
+<code>aria-colspan</code>. A covered cell is not rendered. A row span leaves an <code>aria-hidden</code> spacer.</p>
+</li>
+<li><p><strong>Overlays.</strong> <code>div.lt-overlay-message role=&quot;status&quot;</code> is in <code>.lt-grid-root</code>, outside
+<code>role=grid</code>: &quot;Loading…&quot; while <code>@loading</code> (the grid then has <code>aria-busy=&quot;true&quot;</code>), else
+&quot;No rows&quot; when the grid has no rows. Its name is the locale text <code>grid.status</code>.</p>
+</li>
+<li><p><strong>Tooltips.</strong> A column <code>meta.lattice.tooltip(value, row)</code> gives <code>div.lt-tooltip role=&quot;tooltip&quot;</code>
+in <code>.lt-grid-root</code> on hover or focus of a cell. The cell then has <code>aria-describedby</code>.</p>
+</li>
+<li><p><strong>Touch.</strong> A touch press of 500 ms on a body cell opens the context menu (section 9).</p>
+</li>
+<li><p>Keys, added to section 3:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Enter (group or tree row)</td>
+<td>Open or close the row.</td>
+</tr>
+<tr>
+<td>Alt+ArrowUp, Alt+ArrowDown</td>
+<td>With <code>@onRowMove</code>: move the row of the active cell.</td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>Close the tooltip.</td>
+</tr>
+</tbody></table>
+</div>
+</li>
+</ul>
+<h3 id="md-11-column-sizing-alignment-external-filter-notes-and-hooks-2026-12-02">11. Column sizing, alignment, external filter, notes and hooks (2026-12-02)</h3>
+<p><a href="../../adr/0023-grid-columns-and-hooks/index.html">ADR 0023</a> has the decisions.</p>
+<pre><code class="language-hbs">&lt;LatticeGrid
+  @table={{this.table}}
+  @label=&#39;Orders&#39;
+  @externalFilter={{this.passes}}
+  {{! (row) =&gt; boolean: client rows that return false do not show }}
+  @notes={{this.notes}}
+  {{! an object with noteAt(rowId, columnId): the note text or undefined }}
+  @aligned={{this.alignment}}
+  {{! a GridAlignment from LatticeGrid.alignment(), given to two or more grids }}
+  @locale=&#39;de-DE&#39;
+  {{! the locale of column type formats; default: the runtime locale }}
+/&gt;
+</code></pre>
+<ul>
+<li><strong>Flex widths.</strong> A column def with <code>flex</code> gets a share of the free width of the scroller
+(core <code>applyFlexWidths</code>). The grid applies the shares after the first render, when the
+scroller width changes (<code>ResizeObserver</code>), and after a column resize. A resize of a flex
+column takes it out of flex: it keeps its new size, and the other flex columns share the rest.</li>
+<li><strong>Auto-size.</strong> A double click on <code>.lt-resize-handle</code> sizes its column to its widest rendered
+content: the header label and the rendered body cells (core <code>autoSizeColumns</code>).
+<code>GridStateHandle.autoSizeColumns(columnIds?)</code> sizes all columns, or the given columns. A
+column that is not rendered keeps its size.</li>
+<li><strong>Auto-generated columns.</strong> When the table has no leaf columns and has rows, the
+grid sets <code>autoColumns(rows)</code> on the table (<code>table.setOptions</code>), after the render. Rows that
+come later (the first data that is not empty) also get columns.
+<code>autoColumns(rows, { types })</code> is also exported: it makes one column for each key of the
+first 10 rows. A key whose first value fits a type (<code>type.isValue(value)</code>) gets
+<code>meta.columnType</code>.</li>
+<li><strong>Column types.</strong> A column with <code>meta.columnType</code> (from <code>@ember-lattice/column-types</code>
+<code>columnType()</code>) shows <code>type.format(value, @locale)</code> in a cheap cell. <code>meta.lattice.format</code>
+wins.</li>
+<li><strong>Aligned grids.</strong> All grids with the same <code>@aligned</code> handle have the same horizontal scroll,
+and the same column sizes, order and visibility for the column IDs that they share. A change
+in one grid goes to the others.</li>
+<li><strong>External filter.</strong> With <code>@externalFilter</code>, the grid shows only the client rows (not the
+pinned rows) that pass. Tracked state that the function reads makes the grid filter again.
+<code>aria-rowcount</code> and the count in the live region count the rows that pass.</li>
+<li><strong>Notes.</strong> With <code>@notes</code>, a body cell that has a note has <code>data-note</code>. When a cell with a
+note is hovered or has the focus, <code>div.lt-note role=&quot;note&quot;</code> shows its text in
+<code>.lt-grid-root</code>, outside <code>role=grid</code>, under the cell. When the tooltip of the cell is open too,
+the note is under the tooltip, so they do not overlap. The cell then has <code>aria-describedby</code>
+with the ID of the note (and of the tooltip, when it has one).</li>
+<li><strong>Header label slot.</strong> A column with <code>meta.lattice.headerLabel</code> (a component with
+<code>Args: { column, label }</code>) renders it in <code>span.lt-header-label</code> in place of the text. A click
+or a press on a control in it does not sort and does not start a column drag. F2 and Escape
+work as in the header slot (section 9).</li>
+<li><strong>Row header.</strong> The cells of the row number column (<code>rowNumberColumn()</code>) have
+<code>role=&quot;rowheader&quot;</code>, not <code>gridcell</code>.</li>
+<li><strong>Context menu.</strong> <code>GridContextMenuApi.selection</code> is the list of the current ranges, as
+<code>GridRange</code> (0-based display indexes). It has the grid range of <code>@rowModel</code> too, and the
+active cell when there is no range.</li>
+<li><strong>Row slot attribute.</strong> The recycle slot of a body row is <code>data-lt-slot</code>, not <code>data-slot</code>.
+Joinery and shadcn use <code>data-slot</code> as a component marker (research S13).</li>
+</ul>
+<h3 id="md-12-grid-hooks-round-2-2026-12-02">12. Grid hooks, round 2 (2026-12-02)</h3>
+<p><a href="../../adr/0026-grid-hooks-round-2/index.html">ADR 0026</a> has the decisions.</p>
+<ul>
+<li><p><strong>Cell description.</strong> <code>meta.lattice.cellDescription(row, column)</code> gives the accessible
+description of a cell, or undefined. The text is in a hidden <code>div.lt-cell-descriptions</code> in
+<code>.lt-grid-root</code>, outside <code>role=grid</code>, so it is not in the cell text. The cell
+<code>aria-describedby</code> has the ID of the description first, then the open tooltip and the open
+note. <code>meta.lattice.cellInvalid(row, column)</code> true gives the cell <code>aria-invalid=&quot;true&quot;</code>.</p>
+</li>
+<li><p><strong>Start an edit.</strong> <code>GridStateHandle.startEditing(rowId, columnId)</code> opens the editor of the
+cell, as F2 does: the cell becomes the active cell, scrolls into view, and the editor gets the
+focus. It works with each <code>editTrigger</code>, also <code>none</code>. It gives false when the grid has not
+rendered, has no <code>@editing</code>, has no such loaded row or column, or cannot edit the cell.</p>
+</li>
+<li><p><strong>First render.</strong> The column virtualizer starts with the size of the window and the center
+columns. So the first render has the headers in view, before the grid measures its scroller.
+The body rows come in the render after the measure.</p>
+</li>
+<li><p>Keys, added to section 3 (with <code>@editing</code> and the cell selection feature, not with
+<code>@rowModel</code>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ctrl+D (Cmd+D)</td>
+<td>Fill down: the top row of the range fills the rows under it.</td>
+</tr>
+<tr>
+<td>Ctrl+R (Cmd+R)</td>
+<td>Fill right: the first column of the range fills the columns after it.</td>
+</tr>
+</tbody></table>
+</div>
+<p>In one row, Ctrl+D copies the row above. In one column, Ctrl+R copies the column at the inline
+start. The fill is the same edit as the fill handle (<code>@editing.fill</code>), one undo step. A row
+number cell is not a source and not a target. The fill handle stays <code>aria-hidden</code>: these keys
+are its keyboard path.</p>
+</li>
+</ul>
+</section>
+
+<section id="ui">
+  <h2>User interface and prior art</h2>
+<h3 id="md-2-dom">2. DOM</h3>
+<pre><code>div.lt-grid-root                       no role; dir? (see the rules); holds the grid and the overlay
+div.lt-grid  role=grid  aria-label  aria-rowcount  aria-colcount  aria-multiselectable?
+             data-lt-density  data-lt-borders  data-lt-zebra?  dir?
+  div.lt-scroller                     the one scroll container (ADR 0004); no tabindex: axe flags it in role=grid
+    div.lt-sizer                      block-size = body rows only, no header (or the scaled size)
+      div.lt-header  role=rowgroup    sticky, inset-block-start: 0
+        div.lt-row.lt-header-row  role=row  aria-rowindex
+          div.lt-header-cell  role=columnheader  aria-colindex  aria-sort?  data-column-id
+                              data-pinned=start|end?  style=&quot;inline-size: &lt;px&gt;&quot;
+            span.lt-header-label
+            div.lt-resize-handle  role=separator  aria-orientation=vertical
+                                  aria-valuenow  aria-valuemin  aria-valuemax  aria-label
+      div.lt-body  role=rowgroup
+        div.lt-row  role=row  aria-rowindex  aria-selected?  data-row-id  data-lt-slot
+                    data-held?  style=&quot;transform: translateY(&lt;px&gt;)&quot;
+          div.lt-spacer  aria-hidden=true     before the column range (inline-size)
+          div.lt-cell  role=gridcell  aria-colindex  data-column-id  data-pinned?  tabindex=-1|0
+          div.lt-spacer  aria-hidden=true     after the column range
+      div.lt-footer  role=rowgroup        only with a grand total; sticky, inset-block-end: 0
+        div.lt-row.lt-total-row  role=row  aria-rowindex   cells as in a body row
+  div.lt-overlay  (sibling of div.lt-grid, inside div.lt-grid-root, outside role=grid; ADR 0002)
+</code></pre>
+<p>Rules:</p>
+<ul>
+<li><code>dir</code>: the Grid measures <code>.lt-grid</code> after the first render. It then sets <code>dir</code> on
+<code>div.lt-grid-root</code> to the computed direction of <code>.lt-grid</code> (<code>ltr</code> or <code>rtl</code>). <code>.lt-grid</code> has
+the <code>dir</code> that the app gives it. The root copies it, so the overlay has the same direction.</li>
+<li>Grand total: with a row model that has <code>totalRow</code>, the Grid renders a third <code>rowgroup</code>,
+<code>.lt-footer</code>, after <code>.lt-body</code>. It has one <code>.lt-total-row</code>. It is sticky at the block end of
+the scroller. Column 1 shows &quot;Total&quot; when its column has no total value. <code>aria-rowcount</code>
+counts the total row, and its <code>aria-rowindex</code> is after the last data row.</li>
+<li>Pivot columns: with a server row model that has a pivot, the result columns become leaf
+columns of the table, after its own columns. Each pivot key gives one header group, and
+each value gives one leaf. The leaf ID is the field of the result.</li>
+<li>Body rows use <code>translateY</code> from the top of <code>.lt-body</code>, with no header offset.</li>
+<li>The scroll range includes the sticky header. The Grid&#39;s virtualizer counts the header as
+<code>paddingStart</code>. The theme gives <code>.lt-sizer</code> <code>min-block-size: max-content</code>, so the real scroll
+height is header plus body. Above the cap, the scale ratio is
+<code>(rows height + header - viewport) / (scrollHeight - viewport)</code> (<a href="../../adr/0003-scaled-scroll/index.html">ADR 0003</a>).</li>
+<li>Row height: <code>@rowHeight</code> is optional. When it is given, the Grid sets <code>--lt-row-height</code>
+inline to the same value. When it is not given, the Grid reads the computed
+<code>--lt-row-height</code>, so the density presets work.</li>
+<li><code>.lt-overlay</code> is a 0×0 anchor at the inline start. It must not cover the grid, or axe
+checks no nodes.</li>
+<li><code>aria-rowcount</code> counts all rows, the header rows and the total row. <code>aria-rowindex</code> is
+1-based and includes the header rows. <code>aria-colcount</code> and <code>aria-colindex</code> count all leaf columns,
+also the ones that are not rendered.</li>
+<li>Header groups (from <code>table.getHeaderGroups()</code>) give one <code>lt-header-row</code> each. A group header
+cell has <code>aria-colspan</code>.</li>
+<li>Pinned cells use <code>position: sticky</code> with <code>inset-inline-start</code> or <code>inset-inline-end</code>, set as
+an inline style with the sum of the earlier pinned widths.</li>
+<li>Rows are as wide as all columns (<code>inline-size</code> on each row, <a href="../../adr/0004-pinned-columns-rtl/index.html">ADR 0004</a> rule 1).</li>
+<li>Held rows (the focused row, the edited row) render in the body with <code>data-held</code> and keep
+their <code>aria-rowindex</code>, also when they are outside the range.</li>
+<li>One tab stop: the cell with <code>tabindex=0</code> is the active cell. All other cells have
+<code>tabindex=-1</code>.</li>
+</ul>
+<p>Decision (2026-12-01): <code>.lt-overlay</code> is outside <code>role=grid</code>. <code>LatticeGrid</code> renders
+<code>div.lt-grid-root</code> (no role). It holds <code>div.lt-grid</code> (role=grid) and <code>div.lt-overlay</code> as
+siblings. Editors and popovers render in the overlay (M6).</p>
+<h3 id="md-3-keyboard-apg-grid-pattern">3. Keyboard (APG grid pattern)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Arrow keys</td>
+<td>Move the active cell. In RTL, Left and Right swap.</td>
+</tr>
+<tr>
+<td>Home / End</td>
+<td>First or last cell in the row.</td>
+</tr>
+<tr>
+<td>Ctrl+Home / Ctrl+End</td>
+<td>First or last cell in the grid.</td>
+</tr>
+<tr>
+<td>PageUp / PageDown</td>
+<td>Move by the number of rows in view.</td>
+</tr>
+<tr>
+<td>Enter</td>
+<td><code>@onCellActivate</code>; on a sortable header, toggle the sort.</td>
+</tr>
+<tr>
+<td>Space</td>
+<td>On a row with selection: toggle the row selection.</td>
+</tr>
+<tr>
+<td>Shift+Space</td>
+<td>Select the row (when selection is on).</td>
+</tr>
+<tr>
+<td>Ctrl+A</td>
+<td>Select all rows (when multi-select is on).</td>
+</tr>
+</tbody></table>
+</div>
+<p>The active cell scrolls into view. When the active row leaves the range, it is held (<a href="../../adr/0002-row-recycling/index.html">ADR 0002</a>).</p>
+<h3 id="md-4-theme">4. Theme</h3>
+<ul>
+<li><p>Classes are <code>.lt-*</code>, inside <code>:where()</code> for zero specificity, in <code>@layer lattice</code>. The app
+loads Joinery&#39;s <code>tokens.css</code> and a Joinery theme first.</p>
+</li>
+<li><p>Tokens, on <code>.lt-grid</code>, with Joinery tokens as defaults:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--lt-row-height</code></td>
+<td><code>32px</code> (compact <code>28px</code>, comfortable <code>40px</code>)</td>
+</tr>
+<tr>
+<td><code>--lt-header-height</code></td>
+<td><code>var(--lt-row-height)</code></td>
+</tr>
+<tr>
+<td><code>--lt-cell-padding-inline</code></td>
+<td><code>0.5rem</code></td>
+</tr>
+<tr>
+<td><code>--lt-font-size</code></td>
+<td><code>0.875rem</code></td>
+</tr>
+<tr>
+<td><code>--lt-bg</code></td>
+<td><code>var(--background)</code></td>
+</tr>
+<tr>
+<td><code>--lt-fg</code></td>
+<td><code>var(--foreground)</code></td>
+</tr>
+<tr>
+<td><code>--lt-header-bg</code></td>
+<td><code>var(--muted)</code></td>
+</tr>
+<tr>
+<td><code>--lt-header-fg</code></td>
+<td><code>--muted-foreground</code> mixed with 30% <code>--foreground</code> (4.5:1 contrast)</td>
+</tr>
+<tr>
+<td><code>--lt-border-color</code></td>
+<td><code>var(--border)</code></td>
+</tr>
+<tr>
+<td><code>--lt-row-hover-bg</code></td>
+<td>a mix of <code>--muted</code> and <code>--background</code></td>
+</tr>
+<tr>
+<td><code>--lt-row-selected-bg</code></td>
+<td>a mix of <code>--primary</code> and <code>--background</code></td>
+</tr>
+<tr>
+<td><code>--lt-zebra-bg</code></td>
+<td>a light mix of <code>--muted</code></td>
+</tr>
+<tr>
+<td><code>--lt-focus-ring</code></td>
+<td><code>--ring</code> mixed with 35% <code>--foreground</code> (3:1 contrast; <code>--ring</code> alone is 2.6:1)</td>
+</tr>
+<tr>
+<td><code>--lt-pinned-shadow</code></td>
+<td>a shadow on the inner edge of pinned columns</td>
+</tr>
+<tr>
+<td><code>--lt-range-bg</code>, <code>--lt-range-border</code></td>
+<td>for cell ranges (M6)</td>
+</tr>
+<tr>
+<td><code>--lt-resize-handle</code></td>
+<td><code>var(--primary)</code></td>
+</tr>
+</tbody></table>
+</div>
+</li>
+<li><p>Presets are data attributes on <code>.lt-grid</code>: <code>data-lt-density=&quot;compact|normal|comfortable&quot;</code>,
+<code>data-lt-borders=&quot;none|rows|cells&quot;</code>, <code>data-lt-zebra</code>, and <code>data-lt-preset=&quot;sheet&quot;</code>
+(A1-style grid lines). <code>list</code> and <code>board</code> presets come in M3.</p>
+</li>
+<li><p>Light, dark (the Joinery <code>.dark</code> class; Joinery has no <code>prefers-color-scheme</code> rules) and
+<code>forced-colors</code> must all work. Text contrast is 4.5:1 or more in every preset.</p>
+</li>
+</ul>
+</section>
+
+<section id="requirements">
+  <h2>Requirements</h2>
+<h3 id="md-6-m2-feature-list">6. M2 feature list</h3>
+<ul>
+<li>Row virtualization (fixed height) and column virtualization, with scaled scroll above
+10M px.</li>
+<li>Hybrid row recycling, the held layer, the <code>cell.state</code> store (<a href="../../adr/0002-row-recycling/index.html">ADR 0002</a>).</li>
+<li>Header groups, sorting (click, Shift+click for multi-sort, <code>aria-sort</code>), column resize
+(pointer drag on the handle, and the keyboard on the separator), column reorder (pointer
+drag of a header), pinning (sticky), visibility, row selection (a checkbox column from
+Joinery <code>Checkbox</code>).</li>
+<li>Keyboard and focus as in section 3.</li>
+<li>Each render test ends with an axe audit.</li>
+</ul>
+</section>
+
+<section id="data-api">
+  <h2>Data model and API changes</h2>
+<h3 id="md-1-component-api">1. Component API</h3>
+<pre><code class="language-hbs">&lt;LatticeGrid
+  @table={{this.table}}
+  {{! a table from @ember-lattice/core constructTable }}
+  @label=&#39;Orders&#39;
+  {{! required: the accessible name (aria-label) }}
+  @rowHeight={{32}}
+  {{! optional; else the computed --lt-row-height (section 2) }}
+  @overscan={{4}}
+  {{! rows outside the view on each side }}
+  @getRowId={{this.rowId}}
+  {{! optional; defaults to the table row id }}
+  @onCellActivate={{this.open}}
+  {{! optional: Enter or double click on a cell that does not open an editor }}
+/&gt;
+</code></pre>
+<ul>
+<li><p><code>LatticeGrid</code> is the export name from <code>@ember-lattice/ember</code>.</p>
+</li>
+<li><p>The grid reads the table only. It writes state only through table APIs (<code>column.toggleSorting</code>,
+<code>column.getToggleSortingHandler</code>, <code>table.setColumnSizing</code>, <code>table.setColumnOrder</code>,
+<code>row.toggleSelected</code>). It never writes state during render.</p>
+</li>
+<li><p>Column options live in <code>columnDef.meta.lattice</code> (typed by a <code>ColumnMeta</code> augmentation in
+<code>@ember-lattice/ember</code>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>cell</code></td>
+<td>component</td>
+<td>A full cell component. Signature: <code>{ Args: { cell, row, column, value, state } }</code>.</td>
+</tr>
+<tr>
+<td><code>cellKind</code></td>
+<td><code>&#39;cheap&#39; | &#39;full&#39;</code></td>
+<td><code>&#39;cheap&#39;</code> cells reuse row slots. <code>&#39;full&#39;</code> cells are keyed by row ID (<a href="../../adr/0002-row-recycling/index.html">ADR 0002</a>). Default: <code>&#39;full&#39;</code> when <code>cell</code> is set, else <code>&#39;cheap&#39;</code>.</td>
+</tr>
+<tr>
+<td><code>format</code></td>
+<td><code>(value) =&gt; string</code></td>
+<td>The text of a cheap cell. Default: <code>String(value ?? &#39;&#39;)</code>.</td>
+</tr>
+<tr>
+<td><code>align</code></td>
+<td><code>&#39;start&#39; | &#39;end&#39; | &#39;center&#39;</code></td>
+<td>Text alignment (logical).</td>
+</tr>
+</tbody></table>
+</div>
+</li>
+<li><p><code>state</code> is the <code>cell.state</code> store: a tracked map keyed by row ID and column ID. A full cell
+keeps its own state there, so it stays correct when slots recycle.</p>
+</li>
+</ul>
+</section>
+
+<section id="security">
+  <h2>Security and permissions</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="observability">
+  <h2>Observability and success metrics</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="rollout">
+  <h2>Rollout and migration</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="work-items">
+  <h2>Work items</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="future-work">
+  <h2>Future work and research</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="alternatives">
+  <h2>Alternatives considered</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="risks">
+  <h2>Risks</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="open-questions">
+  <h2>Open questions</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="interview">
+  <h2>Interview record</h2>
+  <p>Each question of the interview with its answer and its source. A fact from the code or a document, a question that the author did not ask, and an assumption are rows too.</p>
+  <div class="table-wrap"><table class="interview">
+    <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+    <tbody>
+<tr><td>Where does the text of this page come from?</td><td>From the Markdown file <code>docs/m2-grid-contract.md</code> at commit <code>4c77ac4</code>. The text of each section is the text of the Markdown file. A section that the Markdown file does not have says so.</td><td>Document: docs/m2-grid-contract.md</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="changelog">
+  <h2>Changelog</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody><tr><td class="num">2026-12-03</td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Converted from docs/m2-grid-contract.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Status Shipped: the Grid surface of this contract is in version 1.0.0 of @ember-lattice/ember on npm (tag v1.0.0).</td></tr></tbody>
+  </table></div>
+</section>
+
+<p class="foot">The <code>prd</code> skill of skillsaw wrote this page. The HTML in this file is the source of truth. The diagrams are the Mermaid sources in it.</p>
+</main>
+</div>
+<!-- skillsaw:script --><!-- mermaid 11.17.2: its licence is in ../_assets/mermaid.LICENSE.txt -->
+<script src="../_assets/mermaid.min.js"></script><script>
+window.SKILLSAW={"brand":"\u003cspan class=\"brand-mark\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-labelledby=\"t\">\n  \u003ctitle id=\"t\">Lattice\u003c/title>\n  \u003cstyle>\n    .a { stop-color: #d946ef; }\n    .b { stop-color: #701a75; }\n    .d { color: #4a044e; }\n    @media (prefers-color-scheme: dark) {\n      .a { stop-color: #e879f9; }\n      .b { stop-color: #86198f; }\n      .d { color: #580a5e; }\n    }\n  \u003c/style>\n  \u003cdefs>\n    \u003clinearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      \u003cstop class=\"a\" offset=\"0\"/>\n      \u003cstop class=\"b\" offset=\"1\"/>\n    \u003c/linearGradient>\n    \u003cradialGradient id=\"h\" cx=\"16\" cy=\"4\" r=\"54\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0.26\"/>\n      \u003cstop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"0\"/>\n    \u003c/radialGradient>\n    \u003clinearGradient id=\"r\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0.65\"/>\n      \u003cstop offset=\"0.4\" stop-color=\"#fff\" stop-opacity=\"0\"/>\n      \u003cstop offset=\"0.6\" stop-color=\"#000\" stop-opacity=\"0\"/>\n      \u003cstop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0.34\"/>\n    \u003c/linearGradient>\n    \u003clinearGradient id=\"f\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"52\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\"/>\n      \u003cstop offset=\"1\" stop-color=\"#fae8ff\"/>\n    \u003c/linearGradient>\n    \u003clinearGradient id=\"o\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"52\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fde68a\"/>\n      \u003cstop offset=\"1\" stop-color=\"#f59e0b\"/>\n    \u003c/linearGradient>\n    \u003cfilter id=\"s\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"150%\">\n      \u003cfeDropShadow dx=\"0\" dy=\"1.8\" stdDeviation=\"1.5\" flood-color=\"#000\" flood-opacity=\"0.3\"/>\n    \u003c/filter>\n  \u003c/defs>\n  \u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#g)\"/>\n  \u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#h)\"/>\n  \u003crect x=\"0.75\" y=\"0.75\" width=\"62.5\" height=\"62.5\" rx=\"13.25\" fill=\"none\" stroke=\"url(#r)\" stroke-width=\"1.5\"/>\n  \u003cg transform=\"translate(-1.5 -1.75)\">\n    \u003cg opacity=\"0.45\">\u003cpath d=\"M15 15 49 49M34 14 50 30M14 34 30 50\" fill=\"none\" stroke=\"url(#f)\" stroke-width=\"5\" stroke-linecap=\"round\"/>\u003c/g>\n    \u003cg filter=\"url(#s)\">\n      \u003cg class=\"d\" opacity=\"0.88\">\u003cg id=\"e0\" transform=\"translate(0.21 0.25)\">\n      \u003cpath d=\"M49 15 15 49M30 14 14 30M50 34 34 50\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\"/>\u003c/g>\u003cuse href=\"#e0\" transform=\"translate(0.43 0.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(0.64 0.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(0.86 1)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.07 1.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.29 1.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.5 1.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.71 2)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.93 2.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.14 2.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.36 2.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.57 3)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.79 3.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(3 3.5)\"/>\u003cg id=\"e1\" transform=\"translate(0.21 0.25)\">\n      \u003crect x=\"27\" y=\"27\" width=\"10\" height=\"10\" rx=\"2\" transform=\"rotate(45 32 32)\" fill=\"currentColor\"/>\u003c/g>\u003cuse href=\"#e1\" transform=\"translate(0.43 0.5)\"/>\u003cuse href=\"#e1\" transform=\"translate(0.64 0.75)\"/>\u003cuse href=\"#e1\" transform=\"translate(0.86 1)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.07 1.25)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.29 1.5)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.5 1.75)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.71 2)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.93 2.25)\"/>\u003cuse href=\"#e1\" transform=\"translate(2.14 2.5)\"/>\u003cuse href=\"#e1\" transform=\"translate(2.36 2.75)\"/>\u003cuse href=\"#e1\" transform=\"translate(2.57 3)\"/>\u003cuse href=\"#e1\" transform=\"translate(2.79 3.25)\"/>\u003cuse href=\"#e1\" transform=\"translate(3 3.5)\"/>\u003c/g>\n      \u003cpath d=\"M49 15 15 49M30 14 14 30M50 34 34 50\" fill=\"none\" stroke=\"url(#f)\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n      \u003crect x=\"27\" y=\"27\" width=\"10\" height=\"10\" rx=\"2\" transform=\"rotate(45 32 32)\" fill=\"url(#o)\"/>\n    \u003c/g>\n    \u003cpath class=\"d\" d=\"M46.5 17.5 37 27M27 37 17.5 46.5M28.5 15.5 15.5 28.5M48.5 35.5 35.5 48.5\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\"0.26\" stroke-width=\"0.8\" stroke-linecap=\"round\"/>\n  \u003c/g>\n\u003c/svg>\u003c/span>\u003cspan class=\"brand-name\">Lattice\u003c/span>","name":"Lattice"}</script>
+<script>
+// skillsaw base runtime. `skillsaw <kind> build` inlines this file into each artifact.
+// It adds the brand bar, the light / dark toggle, the contents rail and the tabs.
+// Data comes from window.SKILLSAW = { brand: "<html of the logo>", name: "<project name>" }.
+(() => {
+  const root = document.documentElement;
+  const data = window.SKILLSAW || {};
+
+  // ---------- theme ----------
+  const KEY = 'skillsaw-theme';
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  try { const t = localStorage.getItem(KEY); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch (e) {}
+
+  function themeButton() {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-toggle';
+    const label = () => {
+      btn.textContent = isDark() ? '☀ Light' : '☾ Dark';
+      btn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+    };
+    btn.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      label();
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      document.dispatchEvent(new CustomEvent('skillsaw:theme', { detail: next }));
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+    label();
+    return btn;
+  }
+
+  // ---------- brand bar ----------
+  function brandBar() {
+    const sheet = document.querySelector('main.sheet');
+    if (!sheet || sheet.querySelector(':scope > .brand')) return;
+    const bar = document.createElement('div');
+    bar.className = 'brand';
+    const logo = document.createElement('span');
+    logo.className = 'brand-logo';
+    logo.innerHTML = data.brand || ''; // built by the CLI from the livery; the logo SVG is sanitised there
+    bar.append(logo, themeButton());
+    sheet.prepend(bar);
+  }
+
+  // ---------- contents rail ----------
+  function contents() {
+    const nav = document.querySelector('nav.toc');
+    if (!nav || nav.children.length) return;
+    const heads = [...document.querySelectorAll('main.sheet section[id] > h2')];
+    if (!heads.length) return;
+    const over = document.createElement('div');
+    over.className = 'overline';
+    over.textContent = 'Contents';
+    nav.append(over);
+    const links = heads.map((h) => {
+      const a = document.createElement('a');
+      a.href = '#' + h.parentElement.id;
+      a.textContent = h.textContent;
+      nav.append(a);
+      return a;
+    });
+    if (!('IntersectionObserver' in window)) return;
+    const seen = new Set();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+      const first = heads.findIndex((h) => seen.has(h.parentElement));
+      links.forEach((a, i) => a.classList.toggle('on', i === first));
+    }, { rootMargin: '-10% 0px -60% 0px' });
+    heads.forEach((h) => io.observe(h.parentElement));
+  }
+
+  // ---------- tabs ----------
+  // <div class="tabs" data-group="g"><button data-tab="a">A</button>…</div>
+  // <div class="tab-panel" data-group="g" data-tab="a">…</div>
+  function tabs() {
+    document.querySelectorAll('.tabs').forEach((bar) => {
+      const group = bar.dataset.group || '';
+      const buttons = [...bar.querySelectorAll('button[data-tab]')];
+      const panels = [...document.querySelectorAll('.tab-panel')].filter((p) => (p.dataset.group || '') === group);
+      bar.setAttribute('role', 'tablist');
+      const show = (name) => {
+        buttons.forEach((b) => { b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(b.dataset.tab === name)); });
+        panels.forEach((p) => { p.hidden = p.dataset.tab !== name; });
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+      const start = buttons.find((b) => b.getAttribute('aria-selected') === 'true') || buttons[0];
+      if (start) show(start.dataset.tab);
+    });
+  }
+
+  const start = () => { brandBar(); contents(); tabs(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+<script>
+/* PRD and ADR runtime. `skillsaw prd build` and `skillsaw adr build` inline this file after Mermaid and base.js.
+   base.js makes the brand bar, the theme toggle and the contents rail. This file makes each
+   <figure class="uml"> an interactive diagram: pan, zoom, full screen, an explanation for each element,
+   a Current / Proposed toggle, diff colours and sequence steps. It also shows the facts of the work items.
+   Markup contract: skills/prd/reference/diagrams.md */
+(() => {
+  'use strict';
+
+  const root = document.documentElement;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  // Resolve a CSS token to #rrggbb: Mermaid's colour maths and classDef syntax both reject `rgb(a b c)`.
+  const probe = document.createElement('span');
+  function token(name) {
+    probe.style.color = `var(${name})`;
+    if (!probe.isConnected) document.body.appendChild(probe);
+    const m = getComputedStyle(probe).color.match(/\d+(\.\d+)?/g) || ['0', '0', '0'];
+    return '#' + m.slice(0, 3).map((n) => Math.round(+n).toString(16).padStart(2, '0')).join('');
+  }
+  const isDark = () =>
+    root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+
+  function mermaidConfig() {
+    const font = getComputedStyle(root).getPropertyValue('--font-sans').trim();
+    return {
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      fontFamily: font,
+      sequence: { mirrorActors: true }, // participant boxes at the top and bottom of every lifeline
+      themeVariables: {
+        darkMode: isDark(),
+        fontFamily: font,
+        fontSize: '14px',
+        background: token('--surface-2'),
+        primaryColor: token('--surface'),
+        primaryTextColor: token('--ink'),
+        primaryBorderColor: token('--accent'),
+        secondaryColor: token('--accent-soft'),
+        tertiaryColor: token('--surface-2'),
+        lineColor: token('--muted'),
+        textColor: token('--text'),
+        edgeLabelBackground: token('--surface'),
+        noteBkgColor: token('--warn-bg'),
+        noteTextColor: token('--ink'),
+        noteBorderColor: token('--warn'),
+      },
+    };
+  }
+
+  // ---------- diagrams ----------
+  const DIFF = ['added', 'changed', 'removed'];
+  // Diagram types whose every element must carry an explanation (the same list as EXTRACTORS in src/prd/diagrams.ts).
+  const ENFORCED = /^(flowchart|graph|classDiagram|erDiagram|stateDiagram(-v2)?|sequenceDiagram|gantt)$/;
+
+  function dedent(text) {
+    const lines = text.replace(/^\s*\n/, '').replace(/\s+$/, '').split('\n');
+    const pad = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^\s*/)[0].length));
+    return lines.map((l) => l.slice(pad)).join('\n');
+  }
+
+  // Give `:::added` / `class X changed` real colours from the theme, unless the author defined them.
+  function withDiffClasses(code) {
+    const used = DIFF.filter((c) => new RegExp(`(:::${c}\\b)|(^\\s*class\\s+.+\\s${c}\\s*;?$)|(cssClass\\s+.+\\s${c}\\b)`, 'm').test(code));
+    if (!used.length) return { code, used };
+    if (!DIFF_TYPES.test(code)) return { code, used: [] }; // no classDef support, so no colours to put in the legend
+    const colours = {
+      added: [token('--ok-bg'), token('--ok'), ''],
+      changed: [token('--warn-bg'), token('--warn'), ''],
+      removed: [token('--bad-bg'), token('--bad'), ',stroke-dasharray:5 4'],
+    };
+    const defs = used
+      .filter((c) => !new RegExp(`classDef\\s+${c}\\b`).test(code))
+      .map((c) => `  classDef ${c} fill:${colours[c][0]},stroke:${colours[c][1]},stroke-width:2px${colours[c][2]}`)
+      .join('\n');
+    return { code: defs ? code.replace(DIFF_TYPES, (line) => `${line}\n${defs}`) : code, used };
+  }
+
+
+  // skillsaw:pure
+  // The declaration line of a diagram type that takes classDef diff colours. The word must end at whitespace or the
+  // line's end, so a `flowchart:` key inside Mermaid's YAML front matter is not mistaken for it.
+  const DIFF_TYPES = /^\s*(flowchart|graph|stateDiagram(-v2)?|classDiagram)(?=\s|$).*$/m;
+
+  // Pure helpers, tested by tests/prd/diagrams.test.ts: keep them free of the DOM.
+
+  // ER and class diagrams: Mermaid's ER diagrams take no diff classes and class-diagram classes don't colour
+  // reliably, so compare the two sources. An element only in the proposed source is added, one whose body
+  // (attributes or members) differs is changed, one only in the current source is removed.
+  function diagramDiff(type, current, proposed) {
+    const word = '[A-Za-z_][\\w-]*';
+    const parse = (code) => {
+      const names = new Set();
+      const bodies = new Map();
+      const add = (n, line) => {
+        names.add(n);
+        if (line != null) bodies.set(n, [bodies.get(n), line].filter(Boolean).join(' '));
+      };
+      if (type === 'erDiagram') {
+        for (const m of code.matchAll(new RegExp(`^\\s*(${word})\\s+[|}{o.\\-]+\\s+(${word})\\s*:`, 'gm'))) { add(m[1]); add(m[2]); }
+        for (const m of code.matchAll(new RegExp(`^\\s*(${word})(?:\\[[^\\]]*\\])?\\s*\\{([^}]*)\\}`, 'gm'))) add(m[1], m[2].trim().split(/\s+/).join(' '));
+      } else {
+        for (const m of code.matchAll(new RegExp(`^\\s*class\\s+(${word})(?:\\s*\\{([^}]*)\\})?`, 'gm'))) add(m[1], m[2] == null ? null : m[2].trim().split(/\s+/).join(' '));
+        for (const m of code.matchAll(new RegExp(`^\\s*(${word})\\s*:\\s*(.+)$`, 'gm'))) add(m[1], m[2].trim());
+        const rel = new RegExp(`^\\s*(${word})\\s*(?:"[^"]*"\\s*)?(?:<\\|--|\\*--|o--|-->|--\\*|--o|--\\|>|--|\\.\\.>|\\.\\.\\|>|<\\.\\.|\\.\\.)\\s*(?:"[^"]*"\\s*)?(${word})`, 'gm');
+        for (const m of code.matchAll(rel)) { add(m[1]); add(m[2]); }
+        names.delete('class');
+        names.delete('cssClass');
+      }
+      return { names, bodies };
+    };
+    const c = parse(current);
+    const p = parse(proposed);
+    const out = { added: [], changed: [], removed: [] };
+    p.names.forEach((n) => {
+      if (!c.names.has(n)) out.added.push(n);
+      else if ((c.bodies.get(n) || '') !== (p.bodies.get(n) || '')) out.changed.push(n);
+    });
+    c.names.forEach((n) => { if (!p.names.has(n)) out.removed.push(n); });
+    return out;
+  }
+
+  // Work items as a Mermaid gantt: one section per team, each bar as long as its points, starting after
+  // the items it depends on. The dates are arbitrary; the page hides the axis because a PRD has no schedule.
+  function workGantt(items) {
+    const gid = (id) => id.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const label = (t) => t.replace(/[:;#]/g, ' -').replace(/\s+/g, ' ').trim();
+    const teams = [...new Set(items.map((i) => i.team || 'Unassigned'))];
+    // Bars are as long as their points, too short for titles: label them by id; hover and the cards carry the rest.
+    const lines = [
+      '---', 'config:', '  gantt:', '    barHeight: 22', '    barGap: 6', '    fontSize: 13', '    sectionFontSize: 13',
+      '    leftPadding: 110', '    rightPadding: 40', '    topPadding: 36', '    useWidth: 1100', '---',
+      'gantt', '  dateFormat YYYY-MM-DD', '  axisFormat %d', '  todayMarker off',
+    ];
+    teams.forEach((team) => {
+      lines.push(`  section ${label(team)}`);
+      items.filter((i) => (i.team || 'Unassigned') === team).forEach((i) => {
+        const start = i.depends.length ? `after ${i.depends.map(gid).join(' ')}` : '2026-01-05';
+        lines.push(`  ${i.id} :${gid(i.id)}, ${start}, ${Math.max(1, +i.estimate || 0)}d`);
+      });
+    });
+    return lines.join('\n');
+  }
+  // /skillsaw:pure
+
+  let renderSeq = 0;
+  let queue = Promise.resolve();
+  const tip = document.createElement('div');
+  tip.className = 'uml-tip';
+  tip.hidden = true;
+
+  class Diagram {
+    constructor(fig) {
+      this.fig = fig;
+      this.sources = [...fig.querySelectorAll('script[type="text/x-mermaid"]')].map((s) => ({
+        state: s.dataset.state || 'current',
+        code: dedent(s.textContent),
+      }));
+      if (!this.sources.length) throw new Error('it has no \x3Cscript type="text/x-mermaid"> source');
+      const det = fig.querySelector('script.uml-details');
+      try {
+        this.details = det ? JSON.parse(det.textContent) : {};
+      } catch (e) {
+        this.details = {};
+        console.error(`skillsaw: ${fig.id} has invalid details JSON`, e);
+      }
+      const wanted = fig.dataset.default;
+      this.state = this.sources.some((s) => s.state === wanted) ? wanted : this.sources[0].state;
+      this.k = 1; this.tx = 0; this.ty = 0; this.touched = false;
+      this.step = 0; this.steps = []; this.all = true; // `all` is its own state: step n is also a real step
+      this.build();
+    }
+
+    build() {
+      const fig = this.fig;
+      const states = this.sources.map((s) => s.state);
+      const cap = document.createElement('figcaption');
+      cap.innerHTML = `<span class="uml-title">${esc(fig.dataset.title || '')}</span><div class="uml-bar"></div>`;
+      const bar = cap.querySelector('.uml-bar');
+      const group = (html) => {
+        const g = document.createElement('div');
+        g.className = 'uml-group';
+        g.innerHTML = html;
+        bar.appendChild(g);
+        return g;
+      };
+      if (states.length > 1) {
+        this.stateGroup = group(
+          states.map((s) => `<button type="button" data-state="${esc(s)}">${s === 'current' ? 'Current' : s === 'proposed' ? 'Proposed' : esc(s)}</button>`).join('')
+        );
+        this.stateGroup.addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          if (b && b.dataset.state !== this.state) { this.state = b.dataset.state; this.touched = false; this.render(); }
+        });
+      }
+      this.stepGroup = group(
+        '<button type="button" data-step="first" aria-label="First step">⏮</button><button type="button" data-step="prev" aria-label="Previous step">◀</button><button type="button" data-step="next" aria-label="Next step">▶</button><button type="button" data-step="all">All</button>'
+      );
+      this.stepGroup.hidden = true;
+      this.stepLabel = document.createElement('span');
+      this.stepLabel.className = 'uml-step-label';
+      this.stepLabel.hidden = true;
+      bar.appendChild(this.stepLabel);
+      this.stepGroup.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        const n = this.steps.length;
+        if (!b || !n) return;
+        if (b.dataset.step === 'all') {
+          this.all = true;
+          this.step = n;
+        } else {
+          const from = this.all ? 0 : this.step;
+          this.step = { first: 1, prev: Math.max(1, from - 1), next: Math.min(n, from + 1) }[b.dataset.step];
+          this.all = false;
+        }
+        this.showStep();
+      });
+      const zoom = group(
+        '<button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit">Fit</button><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="full" aria-label="Toggle fullscreen">⛶</button>'
+      );
+      zoom.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        const r = this.view.getBoundingClientRect();
+        if (b.dataset.z === 'in') this.zoomAt(1.25, r.width / 2, r.height / 2);
+        if (b.dataset.z === 'out') this.zoomAt(0.8, r.width / 2, r.height / 2);
+        if (b.dataset.z === 'fit') { this.touched = false; this.fit(); }
+        if (b.dataset.z === 'full') this.toggleFull();
+      });
+
+      const body = document.createElement('div');
+      body.className = 'uml-body';
+      this.view = document.createElement('div');
+      this.view.className = 'uml-view';
+      this.view.tabIndex = 0;
+      this.view.setAttribute('aria-label', `${fig.dataset.title || 'Diagram'}: drag to pan, plus and minus keys to zoom`);
+      this.panel = document.createElement('aside');
+      this.panel.className = 'uml-panel';
+      this.panel.hidden = true;
+      body.append(this.view, this.panel);
+      this.legend = document.createElement('div');
+      this.legend.className = 'uml-legend';
+      fig.replaceChildren(cap, body, this.legend, ...fig.querySelectorAll('script'));
+      this.bindView();
+    }
+
+    render() {
+      queue = queue.then(() => this.renderNow()).catch((e) => console.error(`skillsaw: ${this.fig.id} failed to render`, e));
+      return queue;
+    }
+
+    async renderNow() {
+      const src = this.sources.find((s) => s.state === this.state);
+      if (this.stateGroup) this.stateGroup.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.state === this.state)));
+      const { code, used } = withDiffClasses(src.code);
+      this.renderId = `uml-svg-${++renderSeq}`;
+      const first = code.replace(/^\s*---[\s\S]*?\n\s*---\s*\n/, '').split('\n').map((l) => l.trim()).find((l) => l && !l.startsWith('%%')) || '';
+      this.type = (first.match(/^[\w-]+/) || [''])[0];
+      // participant id -> label, so details can be keyed by either
+      this.aliases = new Map([...code.matchAll(/^\s*(?:participant|actor)\s+(\S+)\s+as\s+(.+)$/gm)].map((m) => [m[2].trim(), m[1]]));
+      try {
+        const { svg } = await mermaid.render(this.renderId, code);
+        this.view.innerHTML = svg;
+      } catch (e) {
+        this.view.innerHTML = `<div class="uml-error">This diagram did not render. Mermaid said:\n${esc(e.message || e)}</div>`;
+        this.svg = null;
+        document.querySelectorAll(`#d${this.renderId}, #${this.renderId}`).forEach((n) => n.remove());
+        // The previous render's elements are gone: drop its steps, hits, panel and legend so nothing points at them.
+        this.hits = new Map();
+        this.steps = [];
+        this.stepGroup.hidden = this.stepLabel.hidden = this.panel.hidden = true;
+        this.legend.replaceChildren();
+        return;
+      }
+      this.svg = this.view.querySelector('svg');
+      const vb = this.svg.viewBox.baseVal;
+      this.w = vb && vb.width ? vb.width : this.svg.getBBox().width;
+      this.h = vb && vb.height ? vb.height : this.svg.getBBox().height;
+      this.svg.setAttribute('width', this.w);
+      this.svg.setAttribute('height', this.h);
+      this.svg.style.maxWidth = 'none';
+      this.isSequence = /^\s*sequenceDiagram\b/m.test(code);
+      this.bindNodes();
+      this.setupSteps();
+      this.renderLegend([...new Set([...used, ...this.markDiff()])]);
+      if (!this.touched) this.fit(); else this.apply();
+      // Re-apply the selection only now that steps and layout belong to this render. Steps reset to All.
+      if (this.selected && this.hits.has(this.selected) && !/^\d+$/.test(this.selected)) this.select(this.selected);
+      else this.panel.hidden = true;
+    }
+
+    // Colour ER entities and classes by comparing this figure's current and proposed sources (see diagramDiff).
+    markDiff() {
+      const cur = this.sources.find((s) => s.state === 'current');
+      const prop = this.sources.find((s) => s.state === 'proposed');
+      if (!['erDiagram', 'classDiagram'].includes(this.type) || !cur || !prop) return [];
+      const d = diagramDiff(this.type, cur.code, prop.code);
+      const marks = this.state === 'proposed' ? { added: d.added, changed: d.changed } : { removed: d.removed };
+      return Object.entries(marks).filter(([kind, names]) => {
+        names.forEach((n) => (this.hits.get(n) || []).forEach((el) => el.classList.add(`uml-diff-${kind}`)));
+        return names.some((n) => this.hits.has(n));
+      }).map(([kind]) => kind);
+    }
+
+    renderLegend(used) {
+      const items = used.map((c) => `<span class="${c}">${c[0].toUpperCase() + c.slice(1)}</span>`);
+      if (this.hits.size) items.push('<span class="linked">Click any element for its explanation</span>');
+      const missing = [...this.hits.keys()].filter((k) => !this.details[k]).length;
+      if (missing) items.push(`<span class="missing">${missing} element${missing > 1 ? 's' : ''} without an explanation</span>`);
+      this.legend.innerHTML = `${items.join('')}<em class="uml-hint">Double-click to expand · drag to pan · ⌘/Ctrl + scroll to zoom</em>`;
+    }
+
+    // ----- pan / zoom -----
+    fit() {
+      if (!this.svg) return;
+      const full = this.fig.classList.contains('is-full');
+      const vw = this.view.clientWidth || this.fig.clientWidth;
+      if (full) this.view.style.height = '';
+      // Inline: fit both the width and the screen height (less the toolbar and legend), never upscaling, so the
+      // whole diagram is visible at rest. Fullscreen: fill the screen, up to 3x.
+      const chrome = this.fig.offsetHeight - this.view.offsetHeight - (this.panel.hidden ? 0 : this.panel.offsetHeight);
+      const maxH = full ? this.view.clientHeight : Math.max(200, window.innerHeight - chrome - 32);
+      this.k = full ? Math.min(3, vw / this.w, maxH / this.h) : Math.min(1, vw / this.w, maxH / this.h);
+      this.minK = Math.min(0.2, this.k); // a huge diagram fits below 0.2; zooming out must never enlarge it
+      if (!full) this.view.style.height = `${Math.max(160, this.h * this.k)}px`;
+      const vh = this.view.clientHeight;
+      this.tx = (vw - this.w * this.k) / 2;
+      this.ty = Math.max(0, (vh - this.h * this.k) / 2);
+      this.apply();
+    }
+    apply() {
+      if (this.svg) this.svg.style.transform = `translate(${this.tx}px, ${this.ty}px) scale(${this.k})`;
+    }
+    zoomAt(factor, cx, cy) {
+      const k = clamp(this.k * factor, this.minK ?? 0.2, 6);
+      this.tx = cx - (cx - this.tx) * (k / this.k);
+      this.ty = cy - (cy - this.ty) * (k / this.k);
+      this.k = k;
+      this.touched = true;
+      this.apply();
+    }
+    pan(dx, dy) {
+      this.tx += dx;
+      this.ty += dy;
+      this.touched = true;
+      this.apply();
+    }
+    toggleFull(force) {
+      const on = force ?? !this.fig.classList.contains('is-full');
+      this.fig.classList.toggle('is-full', on);
+      document.body.style.overflow = on ? 'hidden' : '';
+      this.touched = false;
+      requestAnimationFrame(() => this.fit());
+      if (on) {
+        this.returnFocus = document.activeElement;
+        this.view.focus();
+      } else {
+        this.endSteps();
+        this.returnFocus?.focus({ preventScroll: true }); // preventScroll: a requirement link may have just jumped
+        this.returnFocus = null;
+      }
+    }
+
+    // Fullscreen is modal: Tab wraps within the diagram instead of reaching the page hidden underneath.
+    trapFocus(e) {
+      if (e.key !== 'Tab' || !this.fig.classList.contains('is-full')) return;
+      const items = [...this.fig.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])')].filter(
+        (n) => !n.disabled && n.getClientRects().length
+      );
+      const edge = e.shiftKey ? items[0] : items.at(-1);
+      if (items.length && document.activeElement !== edge) return;
+      e.preventDefault();
+      (e.shiftKey ? items.at(-1) : items[0])?.focus();
+    }
+
+    // Leaving a step-through (closing its panel or fullscreen) returns the diagram to All, undimmed.
+    endSteps() {
+      if (this.steps.length < 2 || this.all) return;
+      this.all = true;
+      this.step = this.steps.length;
+      this.showStep();
+    }
+
+    // Light up every piece of one element (a message's arrow and label together), dimmed or not.
+    hover(key, on) {
+      (this.hits.get(key) || []).forEach((n) => n.classList.toggle('uml-hover', on));
+    }
+
+    bindView() {
+      const v = this.view;
+      let start = null;
+      v.addEventListener('pointerdown', (e) => {
+        this.suppressClick = false; // a captured drag's click lands on the view, so a stale flag must not eat this one
+        if (e.button !== 0) return;
+        start = { x: e.clientX, y: e.clientY, tx: this.tx, ty: this.ty, id: e.pointerId, moved: false };
+      });
+      v.addEventListener('pointermove', (e) => {
+        if (!start || e.pointerId !== start.id) return;
+        const dx = e.clientX - start.x;
+        const dy = e.clientY - start.y;
+        if (!start.moved && Math.hypot(dx, dy) < 4) return;
+        if (!start.moved) { start.moved = true; v.setPointerCapture(e.pointerId); v.classList.add('dragging'); }
+        this.tx = start.tx + dx;
+        this.ty = start.ty + dy;
+        this.touched = true;
+        this.apply();
+      });
+      const end = () => {
+        if (start && start.moved) this.suppressClick = true;
+        start = null;
+        v.classList.remove('dragging');
+      };
+      v.addEventListener('pointerup', end);
+      v.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+        this.toggleFull();
+      });
+      v.addEventListener('pointercancel', end);
+      v.addEventListener(
+        'wheel',
+        (e) => {
+          const full = this.fig.classList.contains('is-full');
+          if (!(e.ctrlKey || e.metaKey || full)) return;
+          e.preventDefault();
+          const r = v.getBoundingClientRect();
+          if (e.ctrlKey || e.metaKey) this.zoomAt(Math.exp(-e.deltaY * 0.0025), e.clientX - r.left, e.clientY - r.top);
+          else this.pan(-e.deltaX, -e.deltaY);
+        },
+        { passive: false }
+      );
+      v.addEventListener('keydown', (e) => {
+        const r = v.getBoundingClientRect();
+        const keys = {
+          '+': () => this.zoomAt(1.25, r.width / 2, r.height / 2),
+          '=': () => this.zoomAt(1.25, r.width / 2, r.height / 2),
+          '-': () => this.zoomAt(0.8, r.width / 2, r.height / 2),
+          0: () => { this.touched = false; this.fit(); },
+          ArrowLeft: () => this.pan(40, 0),
+          ArrowRight: () => this.pan(-40, 0),
+          ArrowUp: () => this.pan(0, 40),
+          ArrowDown: () => this.pan(0, -40),
+          Escape: () => this.fig.classList.contains('is-full') && this.toggleFull(false),
+        };
+        if (e.target.closest('.uml-hit') && e.key === 'Enter') return;
+        if (keys[e.key]) { e.preventDefault(); keys[e.key](); }
+      });
+      this.fig.addEventListener('keydown', (e) => this.trapFocus(e));
+      if ('ResizeObserver' in window) new ResizeObserver(() => { if (!this.touched) this.fit(); }).observe(this.view);
+    }
+
+    // ----- explanations on hover / click -----
+    // Every element is clickable. Keys are the Mermaid id (participant label for sequences, "1", "2"... for
+    // messages): the same keys that the check command needs in uml-details.
+    collectElements() {
+      const svg = this.svg;
+      const out = new Map();
+      const add = (key, el) => {
+        if (!key || !el) return;
+        if (!out.has(key)) out.set(key, []);
+        out.get(key).push(el);
+      };
+      const pre = `${this.renderId}-`;
+      const local = (g) => (g.id.startsWith(pre) ? g.id.slice(pre.length) : g.id);
+      const idKey = (g, kind) => (local(g).match(new RegExp(`^${kind}-(.+)-\\d+$`)) || [])[1];
+      const t = this.type;
+      if (t === 'flowchart' || t === 'graph') {
+        svg.querySelectorAll('g.node[id]').forEach((g) => add(idKey(g, 'flowchart'), g));
+        svg.querySelectorAll('g.cluster[id]').forEach((g) => add(local(g), g));
+      } else if (t === 'classDiagram') {
+        svg.querySelectorAll('g.node[id]').forEach((g) => add(idKey(g, 'classId'), g));
+      } else if (t === 'erDiagram') {
+        svg.querySelectorAll('g.node[id]').forEach((g) => add(idKey(g, 'entity'), g));
+      } else if (t.startsWith('stateDiagram')) {
+        const states = [...svg.querySelectorAll('g.node[id], g.statediagram-cluster[id]')].map((g) => [idKey(g, 'state'), g]).filter(([k]) => k);
+        const names = new Set(states.map(([k]) => k));
+        states.forEach(([k, g]) => {
+          const m = k.match(/^(.+)_(start|end)$/);
+          if (!(m && (m[1] === 'root' || names.has(m[1])))) add(k, g); // skip Mermaid's own [*] pseudo-states only
+        });
+      } else if (t === 'gantt') {
+        // Each task's label is <id>-text next to its bar <id>; both open the task, keyed by its name.
+        svg.querySelectorAll('text[id$="-text"]').forEach((tx) => {
+          if (!/taskText/.test(tx.getAttribute('class') || '')) return;
+          const key = tx.textContent.trim();
+          add(key, tx);
+          add(key, svg.querySelector(`#${CSS.escape(tx.id.slice(0, -'-text'.length))}`));
+        });
+        svg.querySelectorAll('text.sectionTitle').forEach((tx) => add(tx.textContent.trim(), tx));
+      } else if (t === 'sequenceDiagram') {
+        svg.querySelectorAll('text.actor').forEach((tx) => {
+          const label = tx.textContent.trim();
+          const g = tx.closest('g');
+          add(this.aliases.get(label) || label, g && g.querySelectorAll('text').length <= 3 ? g : tx);
+        });
+        const lines = [...svg.querySelectorAll('.messageLine0, .messageLine1')];
+        const texts = [...svg.querySelectorAll('text.messageText')];
+        lines.forEach((l, i) => {
+          add(String(i + 1), l);
+          if (texts.length === lines.length) add(String(i + 1), texts[i]);
+        });
+      }
+      Object.keys(this.details).forEach((key) => {
+        if (out.has(key)) return;
+        const id = this.aliases.get(key); // details keyed by a participant's label rather than its id
+        if (id && out.has(id)) {
+          out.set(key, out.get(id));
+          out.delete(id);
+        } else if (!ENFORCED.test(t)) {
+          // Gantt, C4, journey and the rest: only explained elements, found by id or visible label.
+          const found = this.findTargets(key);
+          if (found.length) out.set(key, found);
+        }
+      });
+      return out;
+    }
+
+    findTargets(key) {
+      const svg = this.svg;
+      const re = new RegExp(`(^|[-_])${escRe(key)}([-_]\\d+)*$`);
+      let hits = [...svg.querySelectorAll('g[id]')].filter(
+        (g) => re.test(g.id) && !g.closest('.edgeLabel, .edgeLabels, .edgePaths, .edgePath') && g !== svg.firstElementChild
+      );
+      if (!hits.length) {
+        const labels = [...svg.querySelectorAll('text, foreignObject span, foreignObject p')].filter(
+          (n) => n.textContent.trim() === key && ![...n.children].some((c) => c.textContent.trim() === key && c.matches('span, p'))
+        );
+        hits = labels.map((n) => {
+          const g = n.closest('g');
+          return g && g.querySelectorAll('text, foreignObject').length <= 3 ? g : n;
+        });
+      }
+      return [...new Set(hits)].filter((h) => !hits.some((o) => o !== h && o.contains(h)));
+    }
+
+    // The explanation for a key, or a visible placeholder telling the author what to add.
+    info(key) {
+      if (this.details[key]) return this.details[key];
+      const name = /^\d+$/.test(key) ? `Step ${key}` : key;
+      return { title: name, summary: 'No explanation yet.', body: `Add "${key}" to this figure's uml-details.`, missing: true };
+    }
+
+    bindNodes() {
+      this.hits = this.collectElements();
+      this.hits.forEach((targets, key) => {
+        const d = this.info(key);
+        targets.forEach((t) => {
+          t.classList.add('uml-hit');
+          t.classList.toggle('uml-missing', !!d.missing);
+          t.dataset.umlKey = key;
+          t.setAttribute('tabindex', '0');
+          t.setAttribute('role', 'button');
+          t.setAttribute('aria-label', d.title || key);
+        });
+      });
+      const missing = [...this.hits.keys()].filter((k) => !this.details[k]);
+      if (missing.length) console.warn(`skillsaw: ${this.fig.id} (${this.state}) has no explanation for: ${missing.join(', ')}`);
+      const svg = this.svg;
+      const hitOf = (e) => e.target.closest && e.target.closest('.uml-hit');
+      svg.addEventListener('pointerover', (e) => {
+        const h = hitOf(e);
+        if (!h) return;
+        const d = this.info(h.dataset.umlKey);
+        this.hover(h.dataset.umlKey, true);
+        tip.innerHTML = `<b>${esc(d.title || h.dataset.umlKey)}</b>${d.summary ? esc(d.summary) : ''}`;
+        tip.hidden = false;
+      });
+      svg.addEventListener('pointermove', (e) => {
+        if (tip.hidden) return;
+        tip.style.left = `${Math.min(e.clientX + 14, window.innerWidth - 300)}px`;
+        tip.style.top = `${e.clientY + 14}px`;
+      });
+      svg.addEventListener('pointerout', (e) => {
+        const h = hitOf(e);
+        if (!h || h.contains(e.relatedTarget)) return;
+        tip.hidden = true;
+        this.hover(h.dataset.umlKey, false);
+      });
+      svg.addEventListener('click', (e) => {
+        if (this.suppressClick) { this.suppressClick = false; return; }
+        const h = hitOf(e);
+        if (h) this.select(h.dataset.umlKey);
+      });
+      svg.addEventListener('keydown', (e) => {
+        const h = hitOf(e);
+        if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); this.select(h.dataset.umlKey); }
+      });
+    }
+
+    select(key, fromStep = false) {
+      // Clicking a message moves the step-through to it.
+      if (!fromStep && /^\d+$/.test(key) && this.steps.length > 1) {
+        this.step = +key;
+        this.all = false;
+        this.showStep();
+        return;
+      }
+      this.selected = key;
+      this.svg.querySelectorAll('.uml-sel').forEach((n) => n.classList.remove('uml-sel'));
+      (this.hits.get(key) || []).forEach((n) => n.classList.add('uml-sel'));
+      const d = this.info(key);
+      const paras = String(d.body || '').split(/\n{2,}/).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('');
+      const reqs = (d.reqs || []).map((r) => {
+        const el = document.getElementById(r);
+        const name = el ? el.querySelector('h3')?.textContent.replace(r, '').trim() : '';
+        // In an ADR the requirement is in the linked PRD, so the link goes to that page.
+        const prd = el ? '' : document.querySelector('dd[data-meta="prd"] a')?.getAttribute('href') || '';
+        return `<li><a href="${esc(prd)}#${esc(r)}"><code>${esc(r)}</code></a>${name ? ` ${esc(name)}` : ''}</li>`;
+      });
+      const paths = (d.paths || []).map((p) => `<li><code class="path">${esc(p)}</code></li>`);
+      const over = /^\d+$/.test(key) && this.steps.length ? `<div class="overline">Step ${key} of ${this.steps.length}</div>` : '';
+      this.panel.classList.toggle('is-missing', !!d.missing);
+      this.panel.innerHTML =
+        `${over}<h4><span>${esc(d.title || key)}</span><button type="button" aria-label="Close details">Close</button></h4>` +
+        (d.why ? `<div class="overline">Why</div><p class="why">${esc(d.why)}</p>` : '') +
+        `${paras}` +
+        (reqs.length ? `<div class="overline">Requirements</div><ul class="chips">${reqs.join('')}</ul>` : '') +
+        (paths.length ? `<div class="overline">Code</div><ul class="chips">${paths.join('')}</ul>` : '');
+      this.panel.hidden = false;
+      // A requirement link scrolls the page, so leave fullscreen first or the target stays under the overlay.
+      this.panel.querySelectorAll('a[href^="#"]').forEach((link) =>
+        link.addEventListener('click', () => { if (this.fig.classList.contains('is-full')) this.toggleFull(false); })
+      );
+      this.panel.querySelector('button').addEventListener('click', () => {
+        // Hiding the focused Close button would drop focus to the body, where Tab escapes a fullscreen figure.
+        if (this.panel.contains(document.activeElement)) this.view.focus({ preventScroll: true });
+        this.panel.hidden = true;
+        this.selected = null;
+        this.svg.querySelectorAll('.uml-sel').forEach((n) => n.classList.remove('uml-sel'));
+        this.endSteps();
+      });
+    }
+
+    // ----- sequence step-through -----
+    setupSteps() {
+      this.steps = [];
+      if (this.isSequence) {
+        const lines = [...this.svg.querySelectorAll('.messageLine0, .messageLine1')];
+        const texts = [...this.svg.querySelectorAll('text.messageText')];
+        this.steps = lines.map((line, i) => ({ els: texts.length === lines.length ? [line, texts[i]] : [line], label: texts.length === lines.length ? texts[i].textContent.trim() : '' }));
+      }
+      const on = this.steps.length > 1;
+      this.stepGroup.hidden = !on;
+      this.stepLabel.hidden = !on;
+      this.step = this.steps.length;
+      this.all = true;
+      if (on) this.showStep();
+    }
+
+    showStep() {
+      const n = this.steps.length;
+      this.steps.forEach((s, i) =>
+        s.els.forEach((el) => {
+          el.classList.toggle('uml-dim', !this.all && i >= this.step);
+          el.classList.toggle('uml-now', !this.all && i === this.step - 1);
+        })
+      );
+      const cur = this.steps[this.step - 1];
+      this.stepLabel.textContent = !this.all ? `${this.step} / ${n}: ${cur.label}` : `${n} steps`;
+      this.stepLabel.title = this.stepLabel.textContent;
+      this.stepGroup.querySelector('[data-step="all"]').setAttribute('aria-pressed', String(this.all));
+      if (!this.all) {
+        this.reveal(cur.els[0]);
+        this.select(String(this.step), true); // the panel narrates each step
+      }
+    }
+
+    // Keep the current message inside the viewport while stepping.
+    reveal(el) {
+      const v = this.view.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      if (r.top >= v.top + 8 && r.bottom <= v.bottom - 8) return;
+      this.ty += v.top + v.height / 2 - (r.top + r.height / 2);
+      this.touched = true;
+      this.apply();
+    }
+  }
+
+  // A space-separated data-* attribute (data-reqs, data-depends) as a list of ids.
+  const words = (el, name) => (el.dataset[name] || '').split(/\s+/).filter(Boolean);
+
+  // ---------- work items ----------
+  // Cards carry their facts as data-* attributes (the check command validates them). Render each card's footer,
+  // and turn the empty figure.work-graph into a normal interactive diagram of the dependencies.
+  function buildWorkItems() {
+    const items = [...document.querySelectorAll('article.work')];
+    if (!items.length) return;
+    const title = (el) => [...el.querySelector('h3')?.childNodes || []].filter((n) => !(n.classList && n.classList.contains('work-id'))).map((n) => n.textContent).join('').trim();
+    const reqName = (r) => document.getElementById(r)?.querySelector('h3')?.textContent.replace(r, '').trim() || '';
+    let points = 0;
+    items.forEach((el) => {
+      points += +el.dataset.estimate || 0;
+      const reqs = words(el, 'reqs').map((r) => `<a href="#${esc(r)}"><code>${esc(r)}</code></a>`).join(' ');
+      const deps = words(el, 'depends').map((d) => `<a href="#${esc(d)}"><code>${esc(d)}</code></a>`).join(' ') || 'None';
+      const issue = el.dataset.issue || '';
+      const link = /^https:\/\//.test(issue)
+        ? `<a href="${esc(issue)}">${esc(issue.split(/[?#]/)[0].split('/').filter(Boolean).pop() || 'Issue')}</a>`
+        : '<span class="work-new">No issue yet</span>';
+      el.insertAdjacentHTML(
+        'beforeend',
+        `<dl class="work-meta"><div><dt>Covers</dt><dd>${reqs}</dd></div><div><dt>Depends on</dt><dd>${deps}</dd></div>` +
+          `<div><dt>Estimate</dt><dd>${esc(el.dataset.estimate || '?')} pts</dd></div><div><dt>Team</dt><dd>${esc(el.dataset.team || '')}</dd></div>` +
+          `<div><dt>Issue</dt><dd>${link}</dd></div></dl>`
+      );
+    });
+    document.querySelectorAll('figure.work-graph').forEach((fig) => {
+      const data = items.map((el) => ({ id: el.id, title: title(el), team: el.dataset.team || 'Unassigned', estimate: +el.dataset.estimate || 0, depends: words(el, 'depends') }));
+      const details = {};
+      const code = workGantt(data);
+      // gantt elements are keyed by their visible task text and section name (see collectElements)
+      code.split('\n').forEach((line) => {
+        const task = line.match(/^\s+(WI-\d+) :/);
+        const section = line.match(/^\s+section (.+)$/);
+        if (section) {
+          const team = section[1];
+          const own = data.filter((d) => d.team.replace(/[:;#]/g, ' -') === team);
+          details[team] = {
+            title: `${team}`,
+            summary: `${own.length} item${own.length === 1 ? '' : 's'} · ${own.reduce((n, d) => n + d.estimate, 0)} pts`,
+            body: own.map((d) => `${d.id} ${d.title}`).join('\n\n'),
+          };
+        }
+        if (!task) return;
+        const el = items.find((i) => i.id === task[1]);
+        const reqs = words(el, 'reqs');
+        const deps = words(el, 'depends');
+        details[task[1]] = {
+          title: `${el.id} · ${title(el)}`,
+          summary: `${el.dataset.estimate || '?'} pts · ${el.dataset.team || ''}${deps.length ? ` · after ${deps.join(', ')}` : ''}`,
+          body: [...el.querySelectorAll(':scope > p')].map((p) => p.textContent.trim()).join('\n\n') +
+            (reqs.length ? `\n\nCovers: ${reqs.map((r) => `${r} ${reqName(r)}`.trim()).join('; ')}` : ''),
+          reqs,
+        };
+      });
+      fig.classList.add('uml');
+      fig.dataset.title = `${fig.dataset.title || 'Work items'} · ${items.length} items · ${points} pts · bar length is points`;
+      const src = document.createElement('script');
+      src.type = 'text/x-mermaid';
+      src.textContent = code;
+      const det = document.createElement('script');
+      det.type = 'application/json';
+      det.className = 'uml-details';
+      det.textContent = JSON.stringify(details);
+      fig.append(src, det);
+    });
+  }
+
+  // ---------- future work and research ----------
+  // Spikes and stretch goals carry their facts as data-* attributes, like work items; show them as a footer.
+  function buildFutureWork() {
+    const links = (ids) => ids.map((r) => `<a href="#${esc(r)}"><code>${esc(r)}</code></a>`).join(' ') || 'None';
+    document.querySelectorAll('article.future').forEach((el) => {
+      const kind = el.dataset.kind === 'spike' ? 'Spike' : 'Stretch goal';
+      el.insertAdjacentHTML(
+        'beforeend',
+        `<dl class="work-meta"><div><dt>Kind</dt><dd>${kind}</dd></div>` +
+          (el.dataset.timebox ? `<div><dt>Time box</dt><dd>${esc(el.dataset.timebox)}</dd></div>` : '') +
+          `<div><dt>Covers</dt><dd>${links(words(el, 'reqs'))}</dd></div><div><dt>After</dt><dd>${links(words(el, 'depends'))}</dd></div></dl>`
+      );
+    });
+  }
+
+  function start() {
+    buildWorkItems();
+    buildFutureWork();
+    const figs = [...document.querySelectorAll('figure.uml')];
+    if (!figs.length) return;
+    document.body.appendChild(tip);
+    if (!window.mermaid) {
+      figs.forEach((f) => f.insertAdjacentHTML('beforeend', '<div class="uml-error">Mermaid is missing. Run the build command of skillsaw on this file.</div>'));
+      return;
+    }
+    mermaid.initialize(mermaidConfig());
+    // A figure with an error (for example no Mermaid source) shows its own error and does not stop the others.
+    const diagrams = figs.flatMap((f) => {
+      try {
+        return [new Diagram(f)];
+      } catch (e) {
+        console.error(`skillsaw: ${f.id} could not be set up`, e);
+        f.insertAdjacentHTML('beforeend', `<div class="uml-error">This diagram could not be set up: ${esc(e.message || e)}. Run the check command of skillsaw on this file.</div>`);
+        return [];
+      }
+    });
+    diagrams.forEach((d) => d.render());
+    window.addEventListener('resize', () => diagrams.forEach((d) => !d.touched && d.fit()));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') diagrams.forEach((d) => d.fig.classList.contains('is-full') && d.toggleFull(false));
+    });
+    // Mermaid gets its colours as values, so a theme change needs a new render.
+    const rerender = () => {
+      mermaid.initialize(mermaidConfig());
+      diagrams.forEach((d) => d.render());
+    };
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
+    document.addEventListener('skillsaw:theme', rerender);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script><!-- /skillsaw:script -->

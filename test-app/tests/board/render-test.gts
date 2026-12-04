@@ -1,4 +1,4 @@
-// LatticeBoard: the DOM of docs/m3-list-board-contract.md, section 2.
+// LatticeBoard: the DOM of docs/prd/2026-12-01-m3-list-board-contract/index.html, section 2.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { find, findAll, render } from '@ember/test-helpers'

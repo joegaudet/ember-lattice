@@ -1,6 +1,6 @@
-// Spike S4 (docs/plan.md section 11): pinned columns with `position: sticky` in one scroll
+// Spike S4 (docs/prd/2026-12-01-lattice-plan/index.html section 11): pinned columns with `position: sticky` in one scroll
 // container, column virtualization, RTL through logical properties, and a sticky group row.
-// Throwaway code, see docs/adr/0004-pinned-columns-rtl.md.
+// Throwaway code, see docs/adr/0004-pinned-columns-rtl/index.html.
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'

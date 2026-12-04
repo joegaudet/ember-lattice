@@ -1,4 +1,4 @@
-// The editor reads and actions of GridEditHarness drive a static fixture that follows docs/m2-grid-contract.md section 8:
+// The editor reads and actions of GridEditHarness drive a static fixture that follows docs/prd/2026-12-01-m2-grid-contract/index.html section 8:
 // `div.lt-editor` in the `.lt-overlay` of `.lt-grid-root`, beside the grid. The Grid component
 // is not used here: these tests pin the harness, not the Grid.
 import { module, test } from 'qunit'

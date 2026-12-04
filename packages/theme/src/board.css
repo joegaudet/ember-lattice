@@ -1,5 +1,5 @@
 /*
- * The board DOM in docs/m3-list-board-contract.md sections 2 and 6. Each lane holds a list
+ * The board DOM in docs/prd/2026-12-01-m3-list-board-contract/index.html sections 2 and 6. Each lane holds a list
  * (list.css). The board styles the frame, the lane title and the drag states. The app styles
  * the content of each card. Only logical properties.
  */

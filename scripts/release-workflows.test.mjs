@@ -331,24 +331,36 @@ test('pages.yml builds the guide, the stories and the Joinery tokens, then check
   assert.ok(deploy.indexOf('pnpm site:check') < deploy.indexOf('upload-pages-artifact'))
   assert.match(deploy, /path: docs\/site$/m)
   const paths = block(source, 'on')
-  for (const path of ['docs/site/**', 'docs-app/**', 'test-app/**', 'scripts/site-*.mjs']) {
+  const watched = ['docs/site/**', 'docs-app/**', 'test-app/**', 'scripts/site-*.mjs']
+  // The skillsaw knowledge base: site:build copies it into docs/site/docs.
+  watched.push('docs/adr/**', 'docs/prd/**', 'docs/index.html')
+  for (const path of watched) {
     assert.ok(paths.includes(`- '${path}'`), path)
   }
 })
 
-test('site:build puts the Jig stories in docs/site/stories, and git ignores the built parts', () => {
+test('site:build puts the Jig stories in docs/site/stories and the knowledge base in docs/site/docs, and git ignores the built parts', () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..')
   const { scripts } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
   assert.equal(scripts['stories:build'], 'pnpm --filter test-app build:jig')
   assert.equal(
     scripts['site:build'],
-    'pnpm site:css && pnpm stories:build && rm -rf docs/site/stories && cp -R test-app/dist-jig docs/site/stories',
+    'pnpm site:css && pnpm stories:build && rm -rf docs/site/stories && cp -R test-app/dist-jig docs/site/stories && pnpm site:docs',
+  )
+  assert.equal(
+    scripts['site:docs'],
+    'rm -rf docs/site/docs && mkdir -p docs/site/docs && cp -R docs/adr docs/prd docs/index.html docs/site/docs/',
   )
   assert.equal(scripts['site:css'], 'node scripts/site-css.mjs')
   assert.equal(scripts['site:check'], 'node scripts/site-links.mjs')
   const gitignore = readFileSync(join(root, '.gitignore'), 'utf8')
   const prettierignore = readFileSync(join(root, '.prettierignore'), 'utf8')
-  for (const dir of ['docs/site/stories/', 'docs/site/joinery/', 'docs/site/guide/']) {
+  for (const dir of [
+    'docs/site/stories/',
+    'docs/site/joinery/',
+    'docs/site/guide/',
+    'docs/site/docs/',
+  ]) {
     assert.match(gitignore, new RegExp(`^${dir}$`, 'm'), `.gitignore: ${dir}`)
     assert.match(prettierignore, new RegExp(`^${dir}$`, 'm'), `.prettierignore: ${dir}`)
   }

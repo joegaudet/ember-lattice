@@ -1,4 +1,4 @@
-// LatticeGrid: the DOM and ARIA of docs/m2-grid-contract.md, section 2.
+// LatticeGrid: the DOM and ARIA of docs/prd/2026-12-01-m2-grid-contract/index.html, section 2.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { find, findAll, render, waitUntil } from '@ember/test-helpers'

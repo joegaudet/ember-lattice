@@ -1,4 +1,4 @@
-// LatticeList: the List surface (docs/m3-list-board-contract.md, section 1). Items are measured
+// LatticeList: the List surface (docs/prd/2026-12-01-m3-list-board-contract/index.html, section 1). Items are measured
 // after render. Each item is keyed by its ID, so it keeps its element while it is in range, and
 // the active item stays rendered (held) when it leaves the range (ADR 0002, amendment 1).
 import Component from '@glimmer/component'
