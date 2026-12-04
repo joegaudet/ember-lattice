@@ -41,4 +41,23 @@ module('Example | editing-cells', function (hooks) {
     await assert.harness(createQuery(ember(), [], text('2 cells, sum 277'))).isPresent()
     await a11yAuditChecked()
   })
+
+  test('a range drag past the bottom edge scrolls, and the range grows with it', async function (assert) {
+    await render(<template><EditingCells /></template>)
+    const grid = GridEditHarness.named(ember(), 'Orders')
+    const before = await grid.renderedRowIndexes()
+    const box = await grid.self.boundingBox()
+    // Hold the pointer under the grid: the grid scrolls at the edge (ADR 0029).
+    await grid.dragRange(
+      { rowIndex: 0, column: 'total' },
+      { x: box.x + box.width / 2, y: box.y + box.height + 60 },
+      { holdMs: 600 },
+    )
+    const after = await grid.renderedRowIndexes()
+    assert.true((after[0] ?? 0) > (before[0] ?? 0), 'the grid scrolled')
+    const summary = createQuery(ember(), [], text(/^\d+ cells, sum/))
+    const cells = Number((await summary.text()).split(' ')[0])
+    assert.true(cells > before.length, `the range has ${cells} cells`)
+    await a11yAuditChecked()
+  })
 })

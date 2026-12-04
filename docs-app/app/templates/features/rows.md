@@ -64,6 +64,15 @@ The engine also groups and aggregates rows on the client (`createGroupedRowModel
 `rowAggregationFeature`). The Grid does not show client groups as a treegrid yet. Use the server
 row model over `arrayDataSource` for groups in the Grid today, as in the example.
 
+## Row drag
+
+Give `rowDrag: true` in `meta.lattice` of a column. Its cells get a drag handle. Drag a handle to
+another row, or press Alt+ArrowUp and Alt+ArrowDown on a cell, to move the row. The grid calls
+`@onRowMove` and announces the move. A drop on another grid calls its `@onRowDrop`.
+
+Hold the handle at the top or the bottom edge, or outside the grid, to scroll the grid while the
+row moves. A release outside the grid after such a scroll drops the row at the edge row.
+
 ## Pagination
 
 Add `rowPaginationFeature` and `createPaginatedRowModel()`. The Grid shows the rows of the

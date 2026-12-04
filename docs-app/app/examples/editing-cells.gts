@@ -6,7 +6,8 @@ import { LatticeGrid } from '@ember-lattice/ember'
 import { makeEditableOrders } from './data/editable.ts'
 
 export default class EditingCells extends Component {
-  orders = makeEditableOrders()
+  // 200 rows: a range drag past the bottom edge scrolls the grid.
+  orders = makeEditableOrders(200)
   editing = new EditController({ onCellEdit: this.orders.onCellEdit })
 
   /** The status bar data of the selected cells. It renders again when the ranges change. */

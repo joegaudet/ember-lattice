@@ -25,6 +25,9 @@ import type { ComponentLike } from '@glint/template'
 import { CellStateStore } from './cell-state.ts'
 import { inRange, toHtml, toTsv, tsvRowCount } from './clipboard.ts'
 import { copyRefusal, DEFAULT_COPY_LIMIT } from './copy-plan.ts'
+import { clampToArea, startDragScroll } from './drag-scroll.ts'
+import type { DragScroll } from './drag-scroll.ts'
+import type { EdgeBox, EdgeInsets, EdgePoint } from '@ember-lattice/virtual'
 import type { CopyRefusal } from './copy-plan.ts'
 import { moveCell } from './keyboard.ts'
 import { GridStateHandle } from './state-host.ts'
@@ -854,13 +857,25 @@ export default class LatticeGrid
     event.stopPropagation()
     const doc = this._element?.ownerDocument ?? document
     this._element?.setAttribute('data-row-dragging', '')
+    const drag = this.dragScroll('block')
+    const move = (e: PointerEvent) => {
+      if (e.pointerId === event.pointerId) drag.move({ x: e.clientX, y: e.clientY })
+    }
     const end = (e: PointerEvent) => {
       if (e.pointerId !== event.pointerId) return
+      doc.removeEventListener('pointermove', move)
       doc.removeEventListener('pointerup', end)
       doc.removeEventListener('pointercancel', end)
+      drag.stop()
       this._element?.removeAttribute('data-row-dragging')
       if (e.type === 'pointercancel') return
-      const target = doc.elementFromPoint(e.clientX, e.clientY)?.closest('.lt-body .lt-row')
+      // After a scroll at the edge, a drop outside the grids is a drop on the row at the edge.
+      const point = { x: e.clientX, y: e.clientY }
+      const under = doc.elementFromPoint(point.x, point.y)?.closest('.lt-body .lt-row')
+      const edge = !under && drag.scrolled ? this.pointAt(point) : null
+      const target = edge
+        ? this._element?.querySelector(`.lt-body .lt-row[aria-rowindex="${edge.row}"]`)
+        : under
       const grid = target?.closest('.lt-grid')
       const owner = grid ? GRIDS.get(grid) : undefined
       if (!target || !owner) return
@@ -868,6 +883,7 @@ export default class LatticeGrid
       if (owner === this) this.moveRow(row, fromIndex, toIndex)
       else owner.args.onRowDrop?.({ row, source: this.args.label, toIndex })
     }
+    doc.addEventListener('pointermove', move)
     doc.addEventListener('pointerup', end)
     doc.addEventListener('pointercancel', end)
   }
@@ -2187,11 +2203,111 @@ export default class LatticeGrid
       })
       void waitForPromise(refocus)
     }
-    this.engineCell(event.target)?.getSelectionStartHandler?.(this._element?.ownerDocument)(event)
+    const start = this.engineCell(event.target)
+    start?.getSelectionStartHandler?.(this._element?.ownerDocument)(event)
+    if (start) this.startRangeDrag()
+  }
+
+  /**
+   * A range drag (ADR 0029): each move, and each frame that scrolls at an edge, grows the range to
+   * the cell at the pointer. Outside the cells, the range grows to the cell at the edge.
+   */
+  private startRangeDrag() {
+    const doc = this._element?.ownerDocument ?? document
+    const grow = (point: EdgePoint) => {
+      const position = this.pointAt(point)
+      if (!position || position.row <= this.headerRowCount) return
+      const ref = this.cellRefAt(position.row - this.headerRowCount - 1, position.col - 1)
+      const cell = ref?.row.getAllCellsByColumnId()[ref.column.id]
+      cell?.getSelectionExtendHandler?.()(undefined)
+    }
+    const drag = this.dragScroll('both', grow)
+    const move = (e: MouseEvent) => {
+      const point = { x: e.clientX, y: e.clientY }
+      grow(point)
+      drag.move(point)
+    }
+    const end = () => {
+      doc.removeEventListener('mousemove', move)
+      doc.removeEventListener('mouseup', end)
+      drag.stop()
+      if (this._endDrag === end) this._endDrag = null
+    }
+    this._endDrag = end
+    doc.addEventListener('mousemove', move)
+    doc.addEventListener('mouseup', end)
+  }
+
+  // Drag scroll (ADR 0029) ---------------------------------------------------------------------
+
+  /** Ends the drag that runs: a new press, or the grid goes away. */
+  private _endDrag: (() => void) | null = null
+
+  /**
+   * Client px for each CSS px of the scroller: a zoom or a transform on the page changes it. The
+   * client box is in client px, but `clientHeight` and the grid sizes are in CSS px.
+   */
+  private scrollerRatio(scroller: HTMLElement) {
+    return scroller.offsetHeight > 0
+      ? scroller.getBoundingClientRect().height / scroller.offsetHeight
+      : 1
+  }
+
+  /** The box of the scroll area, without the scroll bars, in client coordinates. */
+  private scrollArea(): EdgeBox {
+    const scroller = this._scroller
+    if (!scroller) return { left: 0, top: 0, right: 0, bottom: 0 }
+    const rect = scroller.getBoundingClientRect()
+    const ratio = this.scrollerRatio(scroller)
+    const top = rect.top + scroller.clientTop * ratio
+    const width = scroller.clientWidth * ratio
+    // `clientLeft` has the scroll bar when it is on the left (RTL in Chrome).
+    const left = rect.left + scroller.clientLeft * ratio
+    return { top, left, bottom: top + scroller.clientHeight * ratio, right: left + width }
+  }
+
+  /**
+   * The parts of the scroll area that do not move, in client px: the header, the footer and the
+   * pinned areas.
+   */
+  private dragInsets(): EdgeInsets {
+    const ratio = this._scroller ? this.scrollerRatio(this._scroller) : 1
+    return {
+      top: (this.headerHeight + this.pinnedTopHeight) * ratio,
+      bottom: (this.footerHeight + this.pinnedBottomHeight) * ratio,
+      start: this.columns.startWidth * ratio,
+      end: this.columns.endWidth * ratio,
+    }
+  }
+
+  /** The cell of this grid at a point. A point outside the area moves to the cell at the edge. */
+  private pointAt(point: EdgePoint): CellPosition | null {
+    const at = clampToArea(point, this.scrollArea(), this.dragInsets(), this.rtl)
+    const doc = this._element?.ownerDocument ?? document
+    return this.positionOf(doc.elementFromPoint(at.x, at.y))
+  }
+
+  /** Starts the frame loop of a drag. It ends the drag that runs. */
+  private dragScroll(axes: 'both' | 'block' | 'inline', onScroll?: (point: EdgePoint) => void) {
+    this._endDrag?.()
+    const drag = startDragScroll({
+      axes,
+      box: () => this.scrollArea(),
+      insets: () => this.dragInsets(),
+      dir: () => (this.rtl ? 'rtl' : 'ltr'),
+      scrollBy: (block, inline) => {
+        const rows = this.rowState.virtualizer
+        const cols = this.colState.virtualizer
+        if (block !== 0) rows.scrollToOffset(Math.max(0, (rows.scrollOffset ?? 0) + block))
+        if (inline !== 0) cols.scrollToOffset(Math.max(0, (cols.scrollOffset ?? 0) + inline))
+      },
+      ...(onScroll && { onScroll }),
+    })
+    this._endDrag = () => drag.stop()
+    return drag
   }
 
   onMouseOver = (event: MouseEvent) => {
-    this.engineCell(event.target)?.getSelectionExtendHandler?.()(event)
     const position = this.positionOf(event.target)
     if (position && position.row > this.headerRowCount) {
       this.showTooltip(position)
@@ -2452,24 +2568,29 @@ export default class LatticeGrid
     const doc = this._element?.ownerDocument ?? document
     let down = 0
     let right = 0
-    const track = (e: PointerEvent) => {
-      const position = this.positionOf(doc.elementFromPoint(e.clientX, e.clientY))
+    const track = (point: EdgePoint) => {
+      const position = this.pointAt(point)
       if (!position) return
       const rows = position.row - this.headerRowCount - 1 - source.maxRowIndex
       const cols = position.col - 1 - source.maxColumnIndex
       down = rows >= cols ? Math.max(rows, 0) : 0
       right = rows >= cols ? 0 : Math.max(cols, 0)
     }
+    const drag = this.dragScroll('both', track)
     const move = (e: PointerEvent) => {
-      if (e.pointerId === event.pointerId) track(e)
+      if (e.pointerId !== event.pointerId) return
+      const point = { x: e.clientX, y: e.clientY }
+      track(point)
+      drag.move(point)
     }
     const end = (e: PointerEvent) => {
       if (e.pointerId !== event.pointerId) return
       doc.removeEventListener('pointermove', move)
       doc.removeEventListener('pointerup', end)
       doc.removeEventListener('pointercancel', end)
+      drag.stop()
       if (e.type === 'pointercancel') return
-      track(e)
+      track({ x: e.clientX, y: e.clientY })
       if (down > 0 || right > 0) void waitForPromise(this.fill(editing, source, down, right))
     }
     doc.addEventListener('pointermove', move)
@@ -3205,6 +3326,7 @@ export default class LatticeGrid
 
   override willDestroy() {
     super.willDestroy()
+    this._endDrag?.()
     // A flex frame that is still to run finds no scroller and does nothing.
     this._leaveAlignment?.()
   }
@@ -3220,24 +3342,34 @@ export default class LatticeGrid
     const doc = header.ownerDocument
     const startX = event.clientX
     let dragging = false
+    let drag: DragScroll | null = null
     const move = (e: PointerEvent) => {
       if (e.pointerId !== event.pointerId) return
       if (!dragging && Math.abs(e.clientX - startX) >= DRAG_THRESHOLD) {
         dragging = true
         header.setAttribute('data-dragging', '')
+        drag = this.dragScroll('inline')
       }
+      drag?.move({ x: e.clientX, y: e.clientY })
     }
     const end = (e: PointerEvent) => {
       if (e.pointerId !== event.pointerId) return
       doc.removeEventListener('pointermove', move)
       doc.removeEventListener('pointerup', end)
       doc.removeEventListener('pointercancel', end)
+      drag?.stop()
       header.removeAttribute('data-dragging')
       if (!dragging || e.type === 'pointercancel') return
       // The click after a drag must not sort. The next press clears this.
       this._suppressClick = true
+      // After a scroll at the edge, a drop outside the grid is a drop on the header at the edge.
+      let x = e.clientX
+      if (drag?.scrolled)
+        x = clampToArea({ x, y: 0 }, this.scrollArea(), this.dragInsets(), this.rtl).x
+      const box = header.getBoundingClientRect()
+      const at = drag?.scrolled ? { x, y: box.top + box.height / 2 } : { x, y: e.clientY }
       const target = doc
-        .elementFromPoint(e.clientX, e.clientY)
+        .elementFromPoint(at.x, at.y)
         ?.closest<HTMLElement>('.lt-header-cell[data-column-id]')
       const targetId = target && this.contains(target) ? target.dataset['columnId'] : undefined
       if (targetId && targetId !== column.id) this.moveColumn(column.id, targetId)

@@ -514,7 +514,8 @@ machine. It works in virtual space through the virtualizer, so scaled scroll (<a
 correct. In RTL, the inline axis is logical (<a href="../../adr/0004-pinned-columns-rtl/index.html">ADR 0004</a>).</li>
 <li>Every pointer drag in the grid uses the helper: the cell range, the fill handle, the row drag and
 the column move. A column resize does not scroll.</li>
-<li>The range drag changes from <code>mouseover</code> to pointer capture plus a hit test by point. When the
+<li>The range drag changes from <code>mouseover</code> to document listeners plus a hit test by point
+(changed 2026-12-04: no pointer capture, see <a href="../../adr/0029-drag-edge-scroll/index.html">ADR 0029</a>). When the
 pointer is outside the cells, the range grows to the cell at the edge on that axis.</li>
 </ul>
 <p><strong>Tests first</strong></p>
@@ -934,7 +935,8 @@ announces it.</li>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet</td><td>Proposed in docs/m13-plan.md (commit dd5e42c).</td></tr>
 <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Converted from docs/m13-plan.md to this page. The text is the text of the Markdown file.</td></tr>
-<tr><td class="num">2026-12-04</td><td>Joe Gaudet</td><td>Approved. The maintainer decided open questions 9 to 13 and kept the 1.0 type of the menu copyText (section 13). ADRs 0028 to 0033 are accepted.</td></tr></tbody>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet</td><td>Approved. The maintainer decided open questions 9 to 13 and kept the 1.0 type of the menu copyText (section 13). ADRs 0028 to 0033 are accepted.</td></tr>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Step 2 (ADR 0029): the range drag uses document listeners, not pointer capture.</td></tr></tbody>
   </table></div>
 </section>
 

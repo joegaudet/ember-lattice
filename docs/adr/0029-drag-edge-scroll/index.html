@@ -405,8 +405,10 @@ edge, up to a maximum. The insets are the header and the pinned areas.</li>
 is not a Switchyard machine, because scroll never goes through a machine.</li>
 <li>The helper scrolls in virtual space through the virtualizer, so scaled scroll (<a href="../../adr/0003-scaled-scroll/index.html">ADR 0003</a>) is
 correct. The inline axis is logical, so RTL is correct (<a href="../../adr/0004-pinned-columns-rtl/index.html">ADR 0004</a>).</li>
-<li>The range drag uses pointer capture and a hit test by point. Outside the cells, the range
-grows to the edge cell on that axis.</li>
+<li>The range drag uses a hit test by point. Outside the cells, the range
+grows to the edge cell on that axis. Changed 2026-12-04 (M13 step 2): the drag listens for the
+moves on the document, not with pointer capture. A document listener gets each move, also outside
+the grid, and the press keeps its <code>mousedown</code> path to the engine range.</li>
 <li>The cell range, the fill handle, the row drag and the column move use the helper. A column
 resize does not.</li>
 </ol>
@@ -442,7 +444,8 @@ resize does not.</li>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet</td><td>Status in the Markdown file: proposed, 2026-12-04.</td></tr>
 <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0029-drag-edge-scroll.md (commit dd5e42c) to this page. The text is the text of the Markdown file.</td></tr>
-<tr><td class="num">2026-12-04</td><td>Joe Gaudet</td><td>Accepted.</td></tr></tbody>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet</td><td>Accepted.</td></tr>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>M13 step 2: the range drag uses document listeners and a hit test by point, not pointer capture (decision 4). A drop of a row or a column outside the grid after a scroll at the edge is a drop at the edge.</td></tr></tbody>
   </table></div>
 </section>
 

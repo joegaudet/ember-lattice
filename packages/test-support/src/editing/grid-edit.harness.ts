@@ -2,10 +2,11 @@ import { createQuery, Harness, label, role } from '@harnessed-ts/core'
 import type { BoundingBox, Query } from '@harnessed-ts/core'
 import { LazyQuery } from '../lazy-query.ts'
 import { GridHarness } from '../grid.harness.ts'
-import type { Modifiers } from '../grid.harness.ts'
+import type { DragOptions, Modifiers } from '../grid.harness.ts'
 import {
   byLabel,
   dragFillHandle,
+  dragPointer,
   headerNameOf,
   liveText,
   PREFIX,
@@ -14,7 +15,7 @@ import {
   sendKey,
   withRefusal,
 } from '../in-page.ts'
-import type { ClipboardResult } from '../in-page.ts'
+import type { ClipboardResult, DragPoint } from '../in-page.ts'
 
 /**
  * A Lattice grid with `@editing` (an `EditController` from `@ember-lattice/editing`). Use
@@ -207,6 +208,17 @@ export class GridEditHarness extends GridHarness {
   /** Drags the fill handle of the range to the cell, and drops it there. */
   async dragFill(rowIndex: number, column: string): Promise<void> {
     dragFillHandle(this.#grid(), await this.cell(rowIndex, column).self.boundingBox())
+    await this.self.waitFor('visible')
+  }
+
+  /**
+   * Drags the fill handle of the range to a point (also outside the grid), holds it there for
+   * `holdMs` ms, and drops it. At an edge, the grid scrolls while the handle stays (ADR 0029).
+   */
+  async dragFillTo(to: DragPoint, options: DragOptions = {}): Promise<void> {
+    const handle = this.#grid().querySelector('.lt-fill-handle')
+    if (handle === null) throw new Error(`${PREFIX} the grid shows no fill handle.`)
+    await dragPointer(handle, to, options.holdMs)
     await this.self.waitFor('visible')
   }
 

@@ -44,3 +44,6 @@ Source: https://github.com/joegaudet/ember-lattice
   `tooLarge`, `manyRanges`). `@onCopyRefused` gets the reason. `@copyLimit` (default 100,000
   cells) sets the largest copy. `@refuseManyRanges` refuses ranges that do not share rows or
   columns. A refused copy of rows that are not loaded loads them: copy again.
+- Long drags: hold a range drag, the fill handle, a row drag or a column move at an edge of the
+  grid, and the grid scrolls. The range grows to the cell at the edge. `edgeScrollDelta` of
+  `@ember-lattice/virtual` gives the step of each frame.

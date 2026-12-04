@@ -115,6 +115,43 @@ export function liveText(grid: Element, part: string): string {
   return root?.querySelector(`.lt-live [data-live="${part}"]`)?.textContent?.trim() ?? ''
 }
 
+/** A point in client coordinates: the target of a drag outside the cells. */
+export interface DragPoint {
+  x: number
+  y: number
+}
+
+/**
+ * A drag with the primary button, as a browser sends it: `pointerdown` and `mousedown` on the
+ * start element, `pointermove` and `mousemove` at the point, a hold of `holdMs` ms with the
+ * pointer still, then `pointerup` and `mouseup`. As in a browser, the mouse events do not come
+ * when the `pointerdown` prevents its default. The moves and the release go to the element at
+ * the point, or to the document when the point is outside the window.
+ */
+export async function dragPointer(start: Element, to: DragPoint, holdMs = 0): Promise<void> {
+  const doc = start.ownerDocument
+  const from = start.getBoundingClientRect()
+  const base = { bubbles: true, cancelable: true, composed: true, button: 0, view: doc.defaultView }
+  const pointer = { ...base, pointerId: 1, pointerType: 'mouse', isPrimary: true }
+  const at = (x: number, y: number) => ({ clientX: x, clientY: y })
+  const down = at(from.left + from.width / 2, from.top + from.height / 2)
+  const target = () => doc.elementFromPoint(to.x, to.y) ?? doc
+  const pressed = start.dispatchEvent(
+    new PointerEvent('pointerdown', { ...pointer, ...down, buttons: 1 }),
+  )
+  if (pressed) start.dispatchEvent(new MouseEvent('mousedown', { ...base, ...down, buttons: 1 }))
+  const send = (type: 'move' | 'up') => {
+    const buttons = type === 'move' ? 1 : 0
+    const point = at(to.x, to.y)
+    target().dispatchEvent(new PointerEvent(`pointer${type}`, { ...pointer, ...point, buttons }))
+    if (pressed)
+      target().dispatchEvent(new MouseEvent(`mouse${type}`, { ...base, ...point, buttons }))
+  }
+  send('move')
+  if (holdMs > 0) await new Promise(resolve => setTimeout(resolve, holdMs))
+  send('up')
+}
+
 /** Drags the fill handle of a grid to the center of a box (a cell), and drops it there. */
 export function dragFillHandle(grid: HTMLElement, to: BoundingBox): void {
   const handle = grid.querySelector<HTMLElement>('.lt-fill-handle')

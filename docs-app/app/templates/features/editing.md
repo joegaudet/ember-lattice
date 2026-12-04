@@ -75,6 +75,11 @@ Add `cellSelectionFeature` to the table. A press on a cell selects it. Shift and
 the range. Ctrl and a press add a range. Drag the fill handle at the corner of a range to fill
 the next cells with the series.
 
+A drag can go past the edge of the view. Hold the pointer at an edge or outside the grid: the
+grid scrolls, and the range grows to the cell at the edge. The scroll is faster when the pointer
+is farther past the edge. The fill handle, the row drag and the column move scroll in the same
+way. A column resize does not scroll. In RTL, the left edge is the inline end.
+
 `rangeSummary(table)` gives the `count`, `numericCount`, `sum` and `average` of the selected
 cells. The example shows it above the grid.
 

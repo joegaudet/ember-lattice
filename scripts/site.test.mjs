@@ -57,7 +57,7 @@ describe('docs/site page', () => {
   it('#big-data: has a card for each 1.1 feature that is built', () => {
     const body = sections.find(([, id]) => id === 'big-data')?.[2] ?? ''
     const cards = [...body.matchAll(/data-slot="card-title">\s*([^<]*?)\s*</g)].map(m => m[1])
-    assert.deepEqual(cards, ['Safe copy'])
+    assert.deepEqual(cards, ['Safe copy', 'Long drags'])
   })
 
   for (const [, id, body] of sections) {

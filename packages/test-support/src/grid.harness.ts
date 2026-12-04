@@ -10,13 +10,24 @@ import {
 } from '@harnessed-ts/core'
 import type { EnvConfig, Query, Selector, WaitOptions } from '@harnessed-ts/core'
 import { LazyQuery } from './lazy-query.ts'
-import { liveText, sendClipboard, sendKey, withRefusal } from './in-page.ts'
-import type { ClipboardResult } from './in-page.ts'
+import { dragPointer, liveText, sendClipboard, sendKey, withRefusal } from './in-page.ts'
+import type { ClipboardResult, DragPoint } from './in-page.ts'
 
 /** The modifier keys for `GridHarness.press`, with the names of `KeyboardEventInit`. */
 export type Modifiers = Pick<KeyboardEventInit, 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'>
 
 export type SortDirection = 'ascending' | 'descending' | 'none'
+
+/** The end of a drag: a cell, or a point in client coordinates (also outside the grid). */
+export type DragTarget = CellPosition | DragPoint
+
+export interface DragOptions {
+  /**
+   * How long the pointer stays at the target before the release, in ms. While it stays at an
+   * edge, the grid scrolls (ADR 0029). Default 0.
+   */
+  holdMs?: number
+}
 
 export interface CellPosition {
   /** The 0-based data row. */
@@ -472,6 +483,29 @@ export class GridHarness extends ComponentHarness {
   }
 
   /**
+   * A drag of a cell range with the pointer: a press on the `from` cell, a move to `to`, a hold
+   * of `holdMs` ms, and a release. `to` can be a point outside the grid: the grid scrolls at the
+   * edge, and the range grows to the cell at the edge (ADR 0029). Needs an in-page driver.
+   */
+  async dragRange(from: CellPosition, to: DragTarget, options: DragOptions = {}): Promise<void> {
+    const start = await this.#cellAt(from)
+    await dragPointer(start, await this.#pointOf(to), options.holdMs)
+    await this.self.waitFor('visible')
+  }
+
+  /**
+   * A drag of a row by its drag handle (`meta.lattice.rowDrag`) to a cell or a point, with a hold
+   * of `holdMs` ms before the drop. Needs an in-page driver.
+   */
+  async dragRow(rowIndex: number, to: DragTarget, options: DragOptions = {}): Promise<void> {
+    const row = await this.#rowElement(rowIndex)
+    const handle = row.querySelector('.lt-row-drag-handle')
+    if (handle === null) throw new Error(`${PREFIX} row ${rowIndex} has no drag handle.`)
+    await dragPointer(handle, await this.#pointOf(to), options.holdMs)
+    await this.self.waitFor('visible')
+  }
+
+  /**
    * A copy, as Ctrl+C does: a real `copy` event on the element with the focus. The result has
    * the clipboard text, or the reason when the grid refused the copy (ADR 0028). A refused copy
    * writes nothing, so `handled` is false. Needs an in-page driver.
@@ -516,6 +550,20 @@ export class GridHarness extends ComponentHarness {
       )
     }
     await this.self.waitFor('visible')
+  }
+
+  async #cellAt(position: CellPosition): Promise<HTMLElement> {
+    const row = await this.#rowElement(position.rowIndex)
+    const id = (await this.#columnId(position.column)) ?? position.column
+    const cell = row.querySelector<HTMLElement>(`[data-column-id="${CSS.escape(id)}"]`)
+    if (cell === null) throw new Error(`${PREFIX} the cell ${position.column} is not rendered.`)
+    return cell
+  }
+
+  async #pointOf(to: DragTarget): Promise<DragPoint> {
+    if ('x' in to) return to
+    const box = (await this.#cellAt(to)).getBoundingClientRect()
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
   }
 
   async #rowElement(rowIndex: number): Promise<HTMLElement> {
