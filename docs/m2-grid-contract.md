@@ -513,3 +513,34 @@ ADR 0026 has the decisions.
   start. The fill is the same edit as the fill handle (`@editing.fill`), one undo step. A row
   number cell is not a source and not a target. The fill handle stays `aria-hidden`: these keys
   are its keyboard path.
+
+## 13. M13: copy, drags, selection scope and the renderer seam (proposed, 2026-12-04)
+
+ADRs 0028 to 0033 have the decisions. The plan is in `docs/m13-plan.md`. Nothing in this section
+is built yet.
+
+- **Grid args (new):**
+
+  | Arg                     | Type                                                | ADR  |
+  | ----------------------- | --------------------------------------------------- | ---- |
+  | `@copyLimit`            | `number` (cells)                                    | 0028 |
+  | `@onCopyRefused`        | `(reason: CopyRefusal) => void`                     | 0028 |
+  | `@onCellHover`          | `(target: { row, column, bounds } \| null) => void` | 0032 |
+  | `@onVisibleRangeChange` | `(range: GridVisibleRange) => void`                 | 0032 |
+  | `@renderer`             | `GridRendererFactory` (default: the DOM renderer)   | 0033 |
+
+- **Column meta (new):** `meta.lattice.cellTone(row, column)` gives `accent`, `positive`,
+  `caution`, `critical`, `muted` or undefined. The cell gets `data-lt-tone`. The theme has
+  `--lt-tone-<tone>-bg` and `--lt-tone-<tone>-fg`.
+- **`GridStateHandle` (new):** `cellBounds(rowId, columnId)` gives a `DOMRect` relative to
+  `.lt-grid-root`, or null. `selectAllMatching()` sets an `all` selection scope.
+- **Changed:** `GridContextMenuApi.copyText` gives `{ text } | { refused: CopyRefusal }`.
+- **Row model (new, optional):** `GridRowModel.loadRange(start, end)` gives a promise that
+  resolves when the rows of the range are loaded or failed.
+- **Keys:** with `@rowModel`, Shift+click and Shift+arrows extend the range (ADR 0031).
+  Shift+click on a row checkbox selects the rows between it and the last toggled row (ADR 0030).
+- **ARIA:** the header checkbox has `aria-checked="mixed"` when some rows are selected. A copy
+  refusal and a cleared `all` scope are announced in `grid.messages`.
+- **Harnesses (new):** `GridHarness.copy()`, `dragRange(from, to)`, `hover(row, column)`,
+  `selectAll()`, `headerCheckboxState()`; `CellHarness.tone()`;
+  `StatusBarHarness.selectedCount()`.
