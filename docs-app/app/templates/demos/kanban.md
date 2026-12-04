@@ -1,16 +1,16 @@
 # Kanban
 
 A board of 30 tasks in three lanes. Drag a card to a different lane to change the status of
-the task. With the keyboard, focus a card, push Space, move it with the arrow keys, and push
-Space again.
+the task. With the keyboard, focus a card. Press Space. Move the card with the arrow keys.
+Press Space again.
 
 <Example @name="demos-kanban" @title="Drag to change the status" @fullWidth={{true}} />
 
 ## How it works
 
-The board does not change the items. On a move, the app changes its data at once, and sends
-the change to the server as a protocol `update` op. If the server does not save it, the card
-goes back.
+The board does not change the items. On a move, the app changes its data at once. Then it
+sends the change to the server as a protocol `update` op. If the server does not save the
+change, the card goes back.
 
 ```ts
 move = async (task: Task, toLane: TaskStatus, toIndex: number) => {

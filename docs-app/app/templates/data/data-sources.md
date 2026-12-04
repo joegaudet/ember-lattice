@@ -21,7 +21,7 @@ interface DataSource<Row> {
 body. `GET` sends it as JSON in the `q` query param.
 
 In the example, a function in the page acts as the server. It checks the request against the
-allow-list and answers it. Sort a column, and see the new request:
+allow-list and answers it. Sort a column to see the new request:
 
 <Example @name="data-fetch" @title="fetch and the wire protocol" @fullWidth={{true}} />
 
@@ -36,13 +36,14 @@ const source = fetchDataSource({
 ```
 
 An HTTP error, or a body with no `rows` array, rejects with `FetchDataSourceError`. The row
-model marks the block failed, and `retryFailed()` loads it again.
+model marks the block failed. `retryFailed()` loads the block again.
 
 ## Rows in memory
 
 `arrayDataSource(rows, allowList)` answers each request with the reference evaluator of the
-protocol, so it gives the same answers as a server that passes the conformance suite. Its `push(tx)` sends a transaction to the
-subscribers. Use it for tests, demos and small sets. Most examples in this guide use it.
+protocol. Thus it gives the same answers as a server that passes the conformance suite. Its
+`push(tx)` sends a transaction to the subscribers. Use it for tests, demos and small sets. Most
+examples in this guide use it.
 
 ## WarpDrive
 
@@ -87,7 +88,7 @@ The adapter rejects an offset range. Use it with `CursorRowModel`.
 
 ## AG Grid servers
 
-`@ember-lattice/data-ag-grid` wraps a server that speaks the AG Grid server-side row model
+`@ember-lattice/data-ag-grid` wraps a server that uses the AG Grid server-side row model
 protocol. Use it to move an AG Grid app to Lattice and keep the server as it is. Read
 [Migrate from AG Grid](/migrate/ag-grid.md).
 

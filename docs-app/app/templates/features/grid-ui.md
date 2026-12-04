@@ -1,8 +1,8 @@
 # Grid UI
 
-`@ember-lattice/ui` has the chrome around a grid: filter UIs, the quick filter, the advanced
-filter builder, the column menu, the context menu, the columns panel, the side bar, the status
-bar, the toolbar and find.
+`@ember-lattice/ui` has the chrome around a grid. It has filter UIs, the quick filter, the
+advanced filter builder, the column menu and the context menu. It also has the columns panel,
+the side bar, the status bar, the toolbar and find.
 
 ## Configure the table
 
@@ -27,12 +27,12 @@ so the rows agree.
   `Number.MAX_SAFE_INTEGER`. The filter value is the decimal text, because the protocol values
   have no `bigint`. Text such as `1.5` sets no filter and marks the input invalid.
 - A column with `meta.columnType` (from `columnType()` in `@ember-lattice/column-types`) and no
-  `meta.latticeUi.filter` gets the filter of its type: number types get the number filter,
-  `bigint` the BigInt filter, `date` and `datetime` the date filter, `enum` the set filter, and
-  other types the text filter. The ops list is the `filterOps` of the type (with no list ops). The
-  input reads through the type `parse`, so `1,500` is 1500. The set filter shows the type labels.
-  The floating filter also reads through the type `parse`: `>= 1,500`. The typed filter function
-  of `columnType()` reads a tree of leaves, so a set filter with "(Blanks)" filters too.
+  `meta.latticeUi.filter` gets the filter of its type. Number types get the number filter, and
+  `bigint` gets the BigInt filter. `date` and `datetime` get the date filter, and `enum` gets the
+  set filter. Other types get the text filter. The ops list is the `filterOps` of the type (with no
+  list ops). The input reads through the type `parse`, so `1,500` is 1500. The set filter shows the
+  type labels. The floating filter also reads through the type `parse`: `>= 1,500`. The typed filter
+  function of `columnType()` reads a tree of leaves, so a set filter with "(Blanks)" filters too.
 
 ## Filters, the quick filter and the status bar
 
@@ -43,8 +43,8 @@ so the rows agree.
 - `QuickFilter` searches the text of every column.
 - `GridColumnMenu` in `meta.lattice.header` puts a menu button in the header cell. The button is
   not a tab stop. Press F2 on a header to reach it. The menu sorts, pins, hides and groups. On a
-  column that can resize, "Autosize this column" and "Autosize all columns" size the columns to
-  their rendered content.
+  column that can resize, the menu has "Autosize this column" and "Autosize all columns". These
+  items size the columns to their rendered content.
 - `StatusBar` counts the total, the filtered and the selected rows.
 
 ### Test the filters
@@ -80,36 +80,37 @@ assert.true(await menu.isOpen())
 
 - Put `SideBar` in the `sideBar` block of the grid. It has a columns panel (an APG tree) and a
   filters panel.
-- The columns panel has three zones: Row groups, Values and Column labels (the pivot columns),
-  and a "Pivot mode" checkbox. Drag a column to a zone, or press Alt+G, Alt+V or Alt+P on it. A
-  value has an aggregate select and a "Show as" select: no calculation, % of grand total, % of
-  row total or % of column total. The ✕ button removes a column from a zone. Press Alt+ArrowUp or
-  Alt+ArrowDown on a zone chip to move it in its zone. The row group order is the group order.
+- The columns panel has three zones: Row groups, Values and Column labels (the pivot columns). It
+  also has a "Pivot mode" checkbox. Drag a column to a zone, or press Alt+G, Alt+V or Alt+P on it. A
+  value has an aggregate select and a "Show as" select. The "Show as" options are no calculation,
+  % of grand total, % of row total or % of column total. The ✕ button removes a column from a
+  zone. Press Alt+ArrowUp or Alt+ArrowDown on a zone chip to move it in its zone. The row group
+  order is the group order.
 - The zone state is a `PivotState`: the `rowGroupCols`, `valueCols`, `pivotCols` and `pivotMode`
   of the wire request. Give `@pivot` and `@onPivotChange` to keep the state for a server row
-  model, and send it in the request (`fromAgGrid` reads it). With no `@pivot`, the panel writes
+  model. Send the state in the request (`fromAgGrid` reads it). With no `@pivot`, the panel writes
   the `grouping` and `columnPivoting` state of the client table (`applyPivotState`). The Values
   and Column labels zones show when there is `@pivot` or the table has `columnPivotingFeature`.
 - A group row and the root total aggregate a column in the Values zone with the zone aggregate.
   A `sum` of a typed column with an exact sum (money, decimal) uses the type sum. Other columns
   aggregate with their `aggregationFn`.
-- `pivotView(table)` gives the table for the grid: in pivot mode, a table of the pivot result
-  (a column for each row group, then the pivot header groups and value columns); out of pivot
-  mode, the table itself:
+- `pivotView(table)` gives the table for the grid. In pivot mode, it gives a table of the pivot
+  result. That table has a column for each row group, then the pivot header groups and value
+  columns. Out of pivot mode, it gives the table itself:
 
   ```hbs
   <LatticeGrid @table={{pivotView table}} @label='Orders' />
   ```
 
-- `FindModel` searches the text of each visible cell. Give it to the grid as `@find`: each match
-  gets `data-find-match`. Give the grid handle to `FindBar` as `@grid`, and the grid scrolls to
-  the current match.
+- `FindModel` searches the text of each visible cell. Give it to the grid as `@find`. Each match
+  then gets `data-find-match`. Give the grid handle to `FindBar` as `@grid`. Then the grid scrolls
+  to the current match.
 
 ### Test the side bar and find
 
 `SideBarHarness` opens the panels. `columns()` gives the `ColumnsPanelHarness`, and
-`filters()` gives the filters panel. `FindBarHarness` types in the find bar, and the grid
-harness reads the mark of each cell. The Test tab of the example above has the full test:
+`filters()` gives the filters panel. `FindBarHarness` types in the find bar. The grid harness
+reads the mark of each cell. The Test tab of the example above has the full test:
 
 ```ts
 const sideBar = new SideBarHarness(ember())
@@ -124,7 +125,7 @@ await findBar.pressEnter()
 assert.strictEqual(await findBar.matchCount(), '2 of 25')
 ```
 
-In the columns panel, `item(label)` gives a tree item, and `zone(name)` gives the "Row groups",
+In the columns panel, `item(label)` gives a tree item. `zone(name)` gives the "Row groups",
 "Values" or "Column labels" zone. A chip in a zone has the aggregate, "Show as", remove and
 move actions:
 
@@ -151,11 +152,11 @@ assert.deepEqual(await panel.zone('Row groups').columns(), ['Region'])
 
 The set filter shows its values in a `LatticeList`, so a long list is virtual.
 
-`GroupFilter` is the filter of a group column. It shows the filter of a source column: by default
-a grouped column, with a select when there is more than one. `@sourceColumns`, `@setFilter` and
-`@getFilter` give the source columns and the filter value to another owner.
+`GroupFilter` is the filter of a group column. It shows the filter of a source column, by default a
+grouped column. When there is more than one, it also shows a select. `@sourceColumns`, `@setFilter`
+and `@getFilter` give the source columns and the filter value to another owner.
 
-For the group keys option, give a column the engine `filterFn_groupKeys`, and give
+For the group keys option, give a column the engine `filterFn_groupKeys`. Then give
 `groupKeysFilter(table, columnId)` to the group filter:
 
 ```hbs
@@ -165,15 +166,15 @@ For the group keys option, give a column the engine `filterFn_groupKeys`, and gi
 ```
 
 The source filters stay in the group keys filter. The table gets one filter: the group key paths
-of the rows that pass, to the deepest filtered group level. The paths follow a change of the filters and
-of the table data. Call `destroy()` on it when the group filter goes away. The UI is the filter of the source
-column (for example its set filter), not a tree of the groups.
+of the rows that pass. The paths go to the deepest filtered group level. The paths follow a
+change of the filters and of the table data. Call `destroy()` on the group keys filter when the
+group filter goes away. The UI is the filter of the source column (for example its set filter),
+not a group tree.
 
-`EditableHeader` goes in `meta.lattice.headerLabel`. It shows the label and a rename button (not
-a tab stop: press F2 on the header to reach it). A click, Enter or F2 opens a text input in place
-of the label. Enter calls
-`meta.latticeUi.onRename(columnId, name)`, and Escape closes the input with no change. The app
-writes the new `header` in its column defs.
+`EditableHeader` goes in `meta.lattice.headerLabel`. It shows the label and a rename button. The
+button is not a tab stop: press F2 on the header to reach it. A click, Enter or F2 opens a text
+input in place of the label. Enter calls `meta.latticeUi.onRename(columnId, name)`, and Escape
+closes the input with no change. The app writes the new `header` in its column defs.
 
 ### Test the other components
 

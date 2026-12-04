@@ -1,7 +1,7 @@
 # Grid
 
-`LatticeGrid` shows a table from `@ember-lattice/core`. It virtualizes the rows and the columns,
-and it uses the WAI-ARIA grid pattern. Use it for tables and data grids.
+`LatticeGrid` shows a table from `@ember-lattice/core`. It virtualizes the rows and the columns.
+It uses the WAI-ARIA grid pattern. Use it for tables and data grids.
 
 <Example @name="surfaces-grid" @title="1,000 orders: sort, pin, select" @fullWidth={{true}} />
 
@@ -26,8 +26,8 @@ to select its row.
 | `@find`           | A `FindModel`. Read [Grid UI](/features/grid-ui.md).                            |
 | `@floatingFilter` | A component for the floating filter row.                                        |
 
-The grid also has two named blocks: `sideBar`, for a side bar beside the grid, and
-`contextMenu`, for a menu on a right click.
+The grid also has two named blocks. `sideBar` is for a side bar beside the grid. `contextMenu`
+is for a menu on a right click.
 
 ## Cells
 
@@ -45,14 +45,14 @@ The grid reuses row elements when you scroll. Thus a component cell has two kind
 
 - `'full'` (the default for a component). The grid keys the component by its row ID. When a
   different row comes into the slot, the grid makes a new component. A `@tracked` field goes
-  away when its row leaves the view. Keep state that must stay in `@state`, the cell state
-  store of the grid.
+  away when its row leaves the view. To keep state, put it in `@state`, the cell state store of
+  the grid.
 - `'cheap'`. The grid does not key the component. The component gets a different row when its
   slot gets a different row. Use `'cheap'` only for a component with no state of its own, for
   example a sparkline.
 
-In development, the grid warns one time when a table has more than 100,000 rows and a column
-has a full cell component.
+In development, the grid warns about a column with a full cell component. It warns one time,
+and only when the table has more than 100,000 rows.
 
 ## Size
 
@@ -62,7 +62,7 @@ scales the scroll range (ADR 0003). The wheel and the keys still move by the sam
 ## Testing
 
 `@ember-lattice/test-support` has `GridHarness`. It reads only the grid DOM and the ARIA
-attributes, so a test works the grid as a user does. Read [Installation](/start/installation.md)
+attributes. Thus a test uses the grid as a user does. Read [Installation](/start/installation.md)
 to set up the harnesses. This is a part of the guide's test of the example above
 (`docs-app/tests/examples/surfaces-grid-test.gts`):
 

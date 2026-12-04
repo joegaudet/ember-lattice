@@ -1,6 +1,6 @@
 # @ember-lattice/protocol
 
-The wire protocol, version 1: types, JSON Schema, the request parser, the reference evaluator, the conformance suite and the AG Grid translator. Plain TypeScript. For examples, read [its guide page](/data/protocol.md).
+The wire protocol, version 1: types, JSON Schema, the request parser and the reference evaluator. The package also has the conformance suite and the AG Grid translator. Plain TypeScript. For examples, read [its guide page](/data/protocol.md).
 
 ```bash
 pnpm add @ember-lattice/protocol

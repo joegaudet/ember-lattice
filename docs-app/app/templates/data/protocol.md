@@ -1,9 +1,9 @@
 # The Protocol
 
 The Lattice wire protocol, version 1, is one request and one response for every row model and
-every server. `@ember-lattice/protocol` has the types, a JSON Schema for each message, the
-request parser, a reference evaluator and a conformance suite. It is plain TypeScript, with no
-Ember and no runtime dependencies. ADR 0005 has every rule.
+every server. `@ember-lattice/protocol` has the types and a JSON Schema for each message. It
+also has the request parser, a reference evaluator and a conformance suite. It is plain
+TypeScript, with no Ember and no runtime dependencies. ADR 0005 has every rule.
 
 ## The request
 
@@ -25,9 +25,9 @@ interface RowsRequest {
 
 - An offset range (`start`, `end`) is for the infinite and server models. A cursor range
   (`after`, `before`, `limit`) is for deep scroll and lists.
-- The filter is one typed tree. The op list is closed: `eq`, `ne`, `lt`, `lte`, `gt`, `gte`,
-  `in`, `notIn`, `contains`, `startsWith`, `endsWith`, `blank`, `notBlank`, `between` and
-  `inRange`.
+- The filter is one typed tree. The op list is closed. The ops are `eq`, `ne`, `lt`, `lte`,
+  `gt`, `gte`, `in`, `notIn`, `contains`, `startsWith`, `endsWith`, `blank`, `notBlank`,
+  `between` and `inRange`.
 - When `keys.length < by.length`, the request is for group rows. Else it is for leaf rows.
 - With `tree`, the request is for one level of tree data. `keys` is the path of row keys from a
   root to the parent row. Empty `keys` gives the roots. `tree` cannot have group levels, a pivot
@@ -99,9 +99,10 @@ const result = parseRowsRequest(JSON.parse(body), columns)
 if (!result.ok) return reply(400, { errors: result.errors })
 ```
 
-Limit the body size before you parse it. The parser also has hard limits: a filter depth of 16,
-256 filter nodes, 1,000 items in a list, 16 sort items, 10,000 rows in one page, 200
-distinct pivot values, and a tree depth of 16.
+Limit the body size before you parse it. The parser also has hard limits. A filter has a maximum
+depth of 16 and a maximum of 256 nodes. A list has a maximum of 1,000 items, and a sort has a
+maximum of 16 items. A page has a maximum of 10,000 rows. A pivot has a maximum of 200 distinct
+values, and a tree has a maximum depth of 16.
 
 ## Edits and live changes
 

@@ -34,8 +34,8 @@ stays correct when rows and columns move.
 
 IronCalc is an MIT formula engine in WebAssembly. ADR 0006 has the results: 176 of 178 common
 functions, and 99.81% of 71,661 formula cells match Excel. Load it in a worker, so a recalc
-never blocks the page. ADR 0017 measured 100,000 formula cells: a median of 83 ms from an edit
-to the paint, with no long task.
+never blocks the page. ADR 0017 measured 100,000 formula cells. The median time from an edit to
+the paint was 83 ms, with no long task.
 
 IronCalc recalculates the full workbook on each edit. Load a large sheet from a snapshot, not
 cell by cell.
@@ -55,16 +55,19 @@ the cell description too, for example "Locked: Ann is editing this cell."
 
 Give the sheet a `CollabSession` as `@collab`. The server keeps an op log for each document, and
 it sends each op to every client. A client shows its own edit at once, then rebases it on the
-server ops. Each user has a colour, a cursor and a selection. A paste or a fill is one
-undo step for the session. The Node, Rails and Python servers
-each have a doc server. See [the collaborative sheet demo](/demos/collab-sheet.md).
+server ops. Each user has a colour, a cursor and a selection. A paste or a fill is one undo step
+for the session.
+
+The Node, Rails and Python servers each have a doc server. See
+[the collaborative sheet demo](/demos/collab-sheet.md).
 
 ## Testing
 
 `@ember-lattice/test-support` has `SheetHarness`. Find the sheet by the name of its grid
 (`@label`). A cell is an A1 ref, as the user sees it. The harness reads the formula bar, the
-function list, the tabs, the merges, the notes, the validation marks and the marks of other
-users. It types into the editor, fills from the keyboard and pastes, as a user does.
+function list, the tabs, the merges and the notes. It also reads the validation marks and the
+marks of other users. It types into the editor, fills from the keyboard and pastes, as a user
+does.
 
 ```ts
 import { ember } from '@harnessed-ts/ember'

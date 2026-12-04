@@ -39,7 +39,7 @@ its height at any time.
 
 Give `@onLoadMore` and `@onLoadPrevious` for a feed or a chat. While a load function runs, the
 list sets `aria-busy="true"` and shows a status row at that edge. When the list adds items at the
-start, the list keeps the items in view at the same place (a scroll anchor).
+start, a scroll anchor keeps the visible items at the same place.
 
 ## Testing
 

@@ -1,8 +1,8 @@
 # Custom editors
 
 A task tracker with 12 tasks. Click a cell to edit it. Each editor and each cell is a Joinery
-component: a combobox for the status and the owner, a tag input with chips, a star rating, a
-calendar and a progress bar.
+component. The status and the owner use a combobox. The other components are a tag input with
+chips, a star rating, a calendar and a progress bar.
 
 <Example @name="demos-custom-editors" @title="Click a cell to edit it" @fullWidth={{true}} />
 
@@ -19,8 +19,8 @@ calendar and a progress bar.
 An editor is a component. Give it as `editor` in `meta.lattice`. The grid gives it these args:
 
 - `@id`: put it on the real input. The grid moves the focus to the element with this ID. When
-  that element cannot take the focus (a fieldset), the focus goes to its checked item or to its
-  first control.
+  that element cannot take the focus (a fieldset), the focus goes to its checked item or first
+  control.
 - `@label`: the accessible name of the editor, the column header.
 - `@value` and `@onChange`: the value in the editor, and the function that changes it.
 - `@invalid`: true when the value is not valid.
@@ -63,9 +63,10 @@ const columns = [
   Escape to close its list. The grid saves or cancels only on the next key.
 - An editor with `editMode: 'popup'` in `meta.lattice` opens under the cell. It can be larger
   than the cell, as the calendar and the tag input are. When it does not fit under the cell, it
-  opens over the cell, or it moves up into the view.
-- A popover of a Joinery component stays in the editor, so a click in it does not end the edit.
+  opens over the cell or moves up into the view.
+- A popover of a Joinery component stays in the editor. Thus a click in the popover does not end
+  the edit.
 - `cell` in `meta.lattice` is the component that shows the value. It gets `@value`, which is the
   new value at once, also while the save waits.
-- `editTrigger` in `meta.lattice` changes the trigger of one column: `singleClick`,
-  `doubleClick` or `none` (only Enter, F2 and a typed key).
+- `editTrigger` in `meta.lattice` changes the trigger of one column. The values are
+  `singleClick`, `doubleClick` or `none` (only Enter, F2 and a typed key).

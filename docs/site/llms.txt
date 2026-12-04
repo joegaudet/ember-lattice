@@ -2,14 +2,15 @@
 
 > One grid for every collection, for Ember 6.12 and later. Lists, feeds, tables, boards and
 > spreadsheets come from one engine. The engine is a port of TanStack Table and TanStack
-> Virtual to Ember-native code, with the AG Grid feature set under the MIT license.
+> Virtual to Ember-native code. It adds the features of AG Grid Community and Enterprise, under
+> the MIT license.
 
 Install `@ember-lattice/core`, `@ember-lattice/ember` and `@ember-lattice/theme`, and
 `@ember-joinery/ember` for the tokens. Add more packages when you need them:
 `@ember-lattice/data` (server row models), `@ember-lattice/ui` (filters, menus, side bar),
-`@ember-lattice/editing`, `@ember-lattice/state`, `@ember-lattice/export`,
-`@ember-lattice/charts`, `@ember-lattice/sheet`, `@ember-lattice/collab` and
-`@ember-lattice/protocol`. The servers are `@ember-lattice/server` (Node), the gem
+`@ember-lattice/editing` and `@ember-lattice/state`. Other optional packages are
+`@ember-lattice/export`, `@ember-lattice/charts`, `@ember-lattice/sheet`, `@ember-lattice/collab`
+and `@ember-lattice/protocol`. The servers are `@ember-lattice/server` (Node), the gem
 `lattice-grid` (Rails) and the PyPI package `lattice-grid` (Python).
 
 Guide: https://joegaudet.com/ember-lattice/guide/

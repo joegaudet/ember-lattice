@@ -6,7 +6,7 @@
     <title>Lattice: one grid for every collection, for Ember</title>
     <meta
       name="description"
-      content="Lattice shows lists, feeds, tables, boards and spreadsheets in Ember from one engine. AG Grid features under MIT, one server protocol with Node, Rails and Python servers, and an IronCalc sheet with live collaboration."
+      content="Lattice shows lists, feeds, tables, boards and spreadsheets in Ember from one engine. AG Grid features under MIT. One server protocol, with Node, Rails and Python servers. An IronCalc sheet with live collaboration."
     />
     <link rel="canonical" href="https://joegaudet.com/ember-lattice/" />
     <meta property="og:type" content="website" />
@@ -530,8 +530,8 @@
         </h2>
         <p>
           Each surface reads the same table: the same columns, row models, sorts, filters and state.
-          Thus one data set can show as a table, a list or a board, and an edit on the board is an
-          edit of the data.
+          Thus one data set can show as a table, a list or a board. An edit on the board is an edit
+          of the data.
         </p>
         <div class="features four">
           <article class="jn-card group/card" data-slot="card" data-size="default">
@@ -540,8 +540,8 @@
                 <code>LatticeGrid</code>
               </h3>
               <p class="jn-card-description" data-slot="card-description">
-                Tables and data grids, with every grid feature. Rows and columns are virtual, and
-                any gts component can be a cell.
+                Tables and data grids, with every grid feature. Rows and columns are virtual. Any
+                gts component can be a cell.
               </p>
             </div>
           </article>
@@ -779,9 +779,9 @@
           >
         </h2>
         <p>
-          The Lattice protocol is one request for rows: a range or a cursor, sorts, one filter tree,
-          groups, aggregates and pivots. Three server packages answer it from SQL, and all three
-          pass the same conformance suite.
+          The Lattice protocol is one request for rows. The request has a range or a cursor, sorts,
+          one filter tree, groups, aggregates and pivots. Three server packages answer it from SQL.
+          All three pass the same conformance suite.
         </p>
         <div class="jn-table-container" data-slot="table-container">
           <table class="jn-table site-table" data-slot="table">
@@ -823,17 +823,17 @@
         </div>
         <ul class="checklist">
           <li>
-            Each server allow-lists every column, aggregate function and op. That is the trust
-            boundary.
+            Each server allow-lists every column, aggregate function and op. The allow-list is the
+            trust boundary.
           </li>
           <li>Each value goes to the database as a bound parameter, never into the SQL text.</li>
           <li>Keyset paging for a cursor, and a count only when the request asks for one.</li>
           <li>Group rows, pivot columns and server-side tree data.</li>
         </ul>
         <p>
-          On the client, one <code>DataSource</code> interface has adapters for <code>fetch</code>,
-          WarpDrive, GraphQL Relay connections and an existing AG Grid server-side row model
-          backend. Read <a href="guide/data/protocol.md">the protocol</a> and
+          The client has one <code>DataSource</code> interface. It has adapters for
+          <code>fetch</code>, WarpDrive, GraphQL Relay connections and an existing AG Grid
+          server-side row model backend. Read <a href="guide/data/protocol.md">the protocol</a> and
           <a href="guide/data/servers.md">the servers</a>.
         </p>
       </section>
@@ -880,16 +880,17 @@
             <div class="jn-card-header group/card-header" data-slot="card-header">
               <h3 class="jn-card-title jn-font-heading" data-slot="card-title">See who is there</h3>
               <p class="jn-card-description" data-slot="card-description">
-                Each user has a colour, a cursor and a selection. The others see them as outlines
-                with a name, over the same socket.
+                Each user has a colour, a cursor and a selection. Other users see the cursor and the
+                selection as outlines with a name, over the same socket.
               </p>
             </div>
           </article>
         </div>
         <p>
-          The sheet stores each reference by row and column ID, so it stays correct when rows and
-          columns move. The sheet also has number formats, conditional formats, data validation,
-          notes and named ranges. Read <a href="guide/surfaces/sheet.md">the sheet page</a>.
+          The sheet stores each reference by row and column ID. Thus a reference stays correct when
+          rows and columns move. The sheet also has number formats, conditional formats, data
+          validation, notes and named ranges. Read
+          <a href="guide/surfaces/sheet.md">the sheet page</a>.
         </p>
       </section>
 
@@ -963,8 +964,8 @@
         </div>
         <p>
           All rules are in the <code>lattice</code> cascade layer, inside <code>:where()</code>. One
-          class of your own CSS wins. Light, dark and high contrast work in each preset. Read
-          <a href="guide/design/styles.md">styles</a>.
+          class of your own CSS overrides a Lattice rule. Light, dark and high contrast work in each
+          preset. Read <a href="guide/design/styles.md">styles</a>.
         </p>
       </section>
 
@@ -994,7 +995,7 @@
           <li>The focused row stays in the DOM when it scrolls out of view.</li>
           <li>A list is a <code>list</code>, a <code>feed</code> or a <code>listbox</code>.</li>
           <li>
-            On a board, Space picks up a card, the arrow keys move it, and a live region says each
+            On a board, Space picks up a card. The arrow keys move the card. A live region says each
             step.
           </li>
           <li>Right-to-left layouts swap the arrow keys and the pinned sides.</li>
@@ -1014,7 +1015,7 @@
         </h2>
         <p>
           Lattice renders only the rows and columns in view. These numbers come from the ADRs in the
-          repository. Each one names its machine and its conditions.
+          repository. Each ADR names its machine and its conditions.
         </p>
         <div class="jn-table-container" data-slot="table-container">
           <table class="jn-table site-table" data-slot="table">
@@ -1147,8 +1148,8 @@ const table = constructTable({
         </h2>
         <p>
           Lattice is one of the tools on the
-          <a href="https://joegaudet.com/ember-workbench/">Ember Workbench</a>. It uses most of its
-          siblings.
+          <a href="https://joegaudet.com/ember-workbench/">Ember Workbench</a>. It uses most of the
+          other tools.
         </p>
         <div class="features three">
           <article class="jn-card group/card" data-slot="card" data-size="default">
@@ -1237,7 +1238,7 @@ const table = constructTable({
                 <a href="https://joegaudet.com/benchdog/">Benchdog</a>
               </h3>
               <p class="jn-card-description" data-slot="card-description">
-                Feature flags for Ember and the server, from the same bench.
+                Feature flags for Ember and the server.
               </p>
             </div>
           </article>

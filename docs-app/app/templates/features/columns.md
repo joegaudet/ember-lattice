@@ -12,10 +12,10 @@ const columns = [
 ]
 ```
 
-Put the grid options of a column in `meta.lattice`: `format`, `align`, `cell`, `cellKind`,
-`header` (a component in the header cell, after the label) and `headerLabel` (a component in
-place of the label text, for example an editable header). Other packages add their own keys:
-`editor` (editing) and `latticeUi.filter` (the filter UI).
+Put the grid options of a column in `meta.lattice`: `format`, `align`, `cell` and `cellKind`.
+The `header` option is a component in the header cell, after the label. The `headerLabel` option
+is a component in place of the label text, for example an editable header. Other packages add
+their own keys: `editor` (editing) and `latticeUi.filter` (the filter UI).
 
 ## Types
 
@@ -24,10 +24,11 @@ the accessor, the sort function names and the filter function names against your
 add your own keys to `ColumnMeta` or `TableMeta`, use a `declare module` augmentation. The
 README of `@ember-lattice/core` shows how.
 
-`@ember-lattice/column-types` has built-in column types (money, percent, enum and others, with
-a format, a parse and a default filter). `columnType(type, def)` sets `meta.columnType`, and the
-grid shows `type.format(value, @locale)` in each cell of the column. `meta.lattice.format`
-wins. Without `@locale`, the grid uses the owner locale of `setLatticeLocale`.
+`@ember-lattice/column-types` has built-in column types, for example money, percent and enum.
+Each type has a format, a parse and a default filter. `columnType(type, def)` sets
+`meta.columnType`, and the grid shows `type.format(value, @locale)` in each cell of the column.
+`meta.lattice.format` overrides the type format. Without `@locale`, the grid uses the owner
+locale of `setLatticeLocale`.
 
 ```hbs
 <LatticeGrid @table={{this.table}} @label='Orders' @locale='de-DE' />
@@ -49,7 +50,7 @@ const columns = autoColumns(rows, { types: [numberType, textType] })
 
 A column def with `columns` gives a group header row. Pinned columns stay at the inline start or
 the inline end when the grid scrolls. Drag the separator at the end of a header to resize its
-column, or focus the separator and press ArrowLeft or ArrowRight (10 px).
+column. You can also focus the separator and press ArrowLeft or ArrowRight (10 px).
 
 <Example @name="columns-groups-pinning" @title="Header groups, pinned columns and resize" @fullWidth={{true}} />
 
@@ -82,12 +83,12 @@ for each one. Read [Grid UI](/features/grid-ui.md).
 ## Aligned grids
 
 Grids with the same `@aligned` handle have the same horizontal scroll, and the same column
-sizes, order and visibility. Use it for a totals grid under a main grid:
+sizes, order and visibility. Use this alignment for a totals grid under a main grid:
 
 ```hbs
 <LatticeGrid @table={{this.orders}} @label='Orders' @aligned={{this.alignment}} />
 <LatticeGrid @table={{this.totals}} @label='Totals' @aligned={{this.alignment}} />
 ```
 
-Make the handle with `LatticeGrid.alignment()`. Only the column IDs that both tables have are
-aligned.
+Make the handle with `LatticeGrid.alignment()`. The grids align only the column IDs that both
+tables have.

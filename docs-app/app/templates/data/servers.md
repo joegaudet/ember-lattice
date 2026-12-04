@@ -3,9 +3,9 @@
 Three server packages answer the Lattice protocol from SQL. All three pass the same conformance
 suite and follow the same rules:
 
-1. Allow-list every column, aggregate function and op. This is the trust boundary.
+1. Allow-list every column, aggregate function and op. The allow-list is the trust boundary.
 2. Bind every value as a parameter. A client string never goes into the SQL text.
-3. Group rows when `keys.length < by.length`, else leaf rows.
+3. Answer with group rows when `keys.length < by.length`, else with leaf rows.
 4. Pivot with `FILTER (WHERE ...)` on Postgres, and `CASE` on other databases.
 5. Use keyset paging when the request has a cursor.
 6. Count only when the request asks for it, or for the last page.
@@ -36,7 +36,7 @@ app.post('/orders/rows', async (req, res, next) => {
 ```
 
 On Postgres, set the session time zone to UTC (`options: '-c TimeZone=UTC'` in the `pg` pool).
-The MySQL SQL is not tested against a server yet.
+No test runs the MySQL SQL against a server yet.
 
 ## Rails
 
@@ -90,5 +90,5 @@ The source can be a `Table` or a `Select`. Use a `Select` to limit the rows that
 ## A live demo server
 
 The guide has no hosted server (ADR 0025). The examples and [the demos](/demos/every-collection.md)
-answer each request in the page: the real protocol code (`parseRowsRequest` and the reference
+answer each request in the page. The real protocol code (`parseRowsRequest` and the reference
 `evaluate`) runs in a Web Worker.
