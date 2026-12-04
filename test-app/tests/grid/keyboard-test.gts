@@ -1,4 +1,4 @@
-// LatticeGrid: one tab stop and the APG grid keys (docs/m2-grid-contract.md, section 3).
+// LatticeGrid: one tab stop and the APG grid keys (docs/prd/2026-12-01-m2-grid-contract/index.html, section 3).
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import {

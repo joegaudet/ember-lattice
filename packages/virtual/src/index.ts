@@ -1,6 +1,6 @@
 // The virtualizer, ported from TanStack Virtual (see PORT_MAP.md).
 export * from './core/index.ts'
-// Spike S3: scaled scroll above the browser element height cap (docs/adr/0003-scaled-scroll.md).
+// Spike S3: scaled scroll above the browser element height cap (docs/adr/0003-scaled-scroll/index.html).
 export * from './scaled-scroll.ts'
 // The Ember bridge.
 export { VirtualizerState } from './ember/virtualizer-state.ts'

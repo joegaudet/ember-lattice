@@ -28,6 +28,6 @@ export default class Rows extends Component {
 `VirtualScroll` modifier attaches the scroll element and detaches it when the element goes.
 
 Lists that are taller than 10M px use scaled scroll. See
-[ADR 0003](../../docs/adr/0003-scaled-scroll.md).
+[ADR 0003](https://joegaudet.com/ember-lattice/docs/adr/0003-scaled-scroll/index.html).
 
 The port from TanStack Virtual is in [PORT_MAP.md](PORT_MAP.md).

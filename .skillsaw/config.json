@@ -1,0 +1,11 @@
+{
+  "livery": {
+    "name": "Lattice",
+    "logo": "docs/site/logo.svg",
+    "accent": "#a21caf",
+    "accentDark": "#f0abfc"
+  },
+  "tracker": {
+    "pagesUrl": "https://joegaudet.com/ember-lattice"
+  }
+}

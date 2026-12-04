@@ -1,6 +1,6 @@
 # S13: Joinery CSS cost under the grid
 
-Status: research, 2026-12-02. Risk S13 in `docs/plan.md` section 11.
+Status: research, 2026-12-02. Risk S13 in `docs/prd/2026-12-01-lattice-plan/index.html` section 11.
 
 ## Summary
 
@@ -296,7 +296,7 @@ All **measured**. No change is larger than the noise (about 5%).
 - A possible name: `data-lt-slot`. Places to change:
   `packages/ember/src/grid/lattice-grid.gts` (lines 325 and 412),
   `test-app/tests/grid/recycling-test.gts`,
-  `test-app/tests/test-support/grid-harness-test.gts`, and `docs/m2-grid-contract.md`
+  `test-app/tests/test-support/grid-harness-test.gts`, and `docs/prd/2026-12-01-m2-grid-contract/index.html`
   (line 63).
 
 **C2. Bench.** The bench page loads all the test app CSS. Thus the `scroll-1m` numbers

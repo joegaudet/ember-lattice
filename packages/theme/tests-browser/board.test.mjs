@@ -1,4 +1,4 @@
-// The board styles (docs/m3-list-board-contract.md sections 2 and 6) on fixtures/board.html.
+// The board styles (docs/prd/2026-12-01-m3-list-board-contract/index.html sections 2 and 6) on fixtures/board.html.
 import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'

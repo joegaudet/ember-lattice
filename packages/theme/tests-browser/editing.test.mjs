@@ -1,4 +1,4 @@
-// The editing styles (docs/m2-grid-contract.md section 8) on fixtures/editing.html: the range,
+// The editing styles (docs/prd/2026-12-01-m2-grid-contract/index.html section 8) on fixtures/editing.html: the range,
 // the fill handle, dirty cells, find matches and the overlay editor.
 import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'

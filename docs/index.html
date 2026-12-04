@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="skillsaw:tree" content="1">
+<title>Lattice knowledge base</title>
+<!-- skillsaw:style --><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQiPgogIDx0aXRsZSBpZD0idCI+TGF0dGljZTwvdGl0bGU+CiAgPHN0eWxlPgogICAgLmEgeyBzdG9wLWNvbG9yOiAjZDk0NmVmOyB9CiAgICAuYiB7IHN0b3AtY29sb3I6ICM3MDFhNzU7IH0KICAgIC5kIHsgY29sb3I6ICM0YTA0NGU7IH0KICAgIEBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsKICAgICAgLmEgeyBzdG9wLWNvbG9yOiAjZTg3OWY5OyB9CiAgICAgIC5iIHsgc3RvcC1jb2xvcjogIzg2MTk4ZjsgfQogICAgICAuZCB7IGNvbG9yOiAjNTgwYTVlOyB9CiAgICB9CiAgPC9zdHlsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBjbGFzcz0iYSIgb2Zmc2V0PSIwIi8+CiAgICAgIDxzdG9wIGNsYXNzPSJiIiBvZmZzZXQ9IjEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImgiIGN4PSIxNiIgY3k9IjQiIHI9IjU0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjI2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjY1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40IiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjYiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMC4zNCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZiIgeDE9IjAiIHkxPSIxMiIgeDI9IjAiIHkyPSI1MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmFlOGZmIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJvIiB4MT0iMCIgeTE9IjEyIiB4Mj0iMCIgeTI9IjUyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZkZTY4YSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNTAlIj4KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjEuOCIgc3RkRGV2aWF0aW9uPSIxLjUiIGZsb29kLWNvbG9yPSIjMDAwIiBmbG9vZC1vcGFjaXR5PSIwLjMiLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNCIgZmlsbD0idXJsKCNnKSIvPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSJ1cmwoI2gpIi8+CiAgPHJlY3QgeD0iMC43NSIgeT0iMC43NSIgd2lkdGg9IjYyLjUiIGhlaWdodD0iNjIuNSIgcng9IjEzLjI1IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjcikiIHN0cm9rZS13aWR0aD0iMS41Ii8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEuNSAtMS43NSkiPgogICAgPGcgb3BhY2l0eT0iMC40NSI+PHBhdGggZD0iTTE1IDE1IDQ5IDQ5TTM0IDE0IDUwIDMwTTE0IDM0IDMwIDUwIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZikiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPgogICAgPGcgZmlsdGVyPSJ1cmwoI3MpIj4KICAgICAgPGcgY2xhc3M9ImQiIG9wYWNpdHk9IjAuODgiPjxnIGlkPSJlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMC4yMSAwLjI1KSI+CiAgICAgIDxwYXRoIGQ9Ik00OSAxNSAxNSA0OU0zMCAxNCAxNCAzME01MCAzNCAzNCA1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjQzIDAuNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMC42NCAwLjc1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjg2IDEpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuMDcgMS4yNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4yOSAxLjUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuNSAxLjc1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjcxIDIpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuOTMgMi4yNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi4xNCAyLjUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuMzYgMi43NSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi41NyAzKSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjc5IDMuMjUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMgMy41KSIvPjxnIGlkPSJlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMC4yMSAwLjI1KSI+CiAgICAgIDxyZWN0IHg9IjI3IiB5PSIyNyIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMiIgdHJhbnNmb3JtPSJyb3RhdGUoNDUgMzIgMzIpIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L2c+PHVzZSBocmVmPSIjZTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuNDMgMC41KSIvPjx1c2UgaHJlZj0iI2UxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjY0IDAuNzUpIi8+PHVzZSBocmVmPSIjZTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuODYgMSkiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4wNyAxLjI1KSIvPjx1c2UgaHJlZj0iI2UxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjI5IDEuNSkiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS41IDEuNzUpIi8+PHVzZSBocmVmPSIjZTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuNzEgMikiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS45MyAyLjI1KSIvPjx1c2UgaHJlZj0iI2UxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjE0IDIuNSkiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi4zNiAyLjc1KSIvPjx1c2UgaHJlZj0iI2UxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjU3IDMpIi8+PHVzZSBocmVmPSIjZTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuNzkgMy4yNSkiLz48dXNlIGhyZWY9IiNlMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMyAzLjUpIi8+PC9nPgogICAgICA8cGF0aCBkPSJNNDkgMTUgMTUgNDlNMzAgMTQgMTQgMzBNNTAgMzQgMzQgNTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNmKSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgICAgPHJlY3QgeD0iMjciIHk9IjI3IiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHJ4PSIyIiB0cmFuc2Zvcm09InJvdGF0ZSg0NSAzMiAzMikiIGZpbGw9InVybCgjbykiLz4KICAgIDwvZz4KICAgIDxwYXRoIGNsYXNzPSJkIiBkPSJNNDYuNSAxNy41IDM3IDI3TTI3IDM3IDE3LjUgNDYuNU0yOC41IDE1LjUgMTUuNSAyOC41TTQ4LjUgMzUuNSAzNS41IDQ4LjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utb3BhY2l0eT0iMC4yNiIgc3Ryb2tlLXdpZHRoPSIwLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDwvZz4KPC9zdmc+"><style>
+:root{--accent:#a21caf;--font-sans:-apple-system, "Segoe UI", system-ui, sans-serif;--font-serif:"Iowan Old Style", Georgia, serif;--font-mono:ui-monospace, "SF Mono", Menlo, monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#f0abfc}}
+:root[data-theme="dark"]{--accent:#f0abfc}
+/* skillsaw base styles. `skillsaw <kind> build` inlines this file into each artifact, after the
+   livery variables (--accent and the three font stacks). Each tint comes from --accent, so one
+   colour themes the page. Layout: a paper canvas, one document sheet, a sticky contents rail. */
+:root{
+  --paper:#f4f3f0;--surface:#ffffff;--surface-2:#faf9f7;--line:#eceae6;--line-strong:#dcdad5;
+  --muted:#5b5b5b;--text:#2e2e2e;--ink:#181818;
+  --accent-soft:color-mix(in oklab,var(--accent) 12%,var(--surface));
+  --accent-line:color-mix(in oklab,var(--accent) 38%,var(--surface));
+  --accent-strong:color-mix(in oklab,var(--accent) 86%,var(--ink));
+  --accent-ink:color-mix(in oklab,var(--accent) 62%,var(--ink));
+  --ok-bg:#e6f4ec;--ok:#157347;--warn-bg:#fbf1dd;--warn:#a05a12;--bad-bg:#fbeae8;--bad:#b42318;--info-bg:#e6eefb;--info:#1f5bb8;
+  --shadow-subtle:0 1px 0 rgba(24,24,24,.04),0 1px 2px rgba(24,24,24,.06);
+  --shadow-pop:0 1px 0 rgba(24,24,24,.06),0 12px 32px rgba(24,24,24,.12);
+  --focus-ring:0 0 0 2px var(--surface),0 0 0 4px var(--accent);
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
+  --radius-sm:4px;--radius-md:8px;--radius-pill:9999px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
+
+.shell{max-width:1180px;margin:0 auto;padding-block:var(--space-10);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-8);align-items:start}
+.shell.single{grid-template-columns:minmax(0,1fr)}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--space-6));display:flex;flex-direction:column;gap:var(--space-1);max-height:calc(100vh - var(--space-12));overflow-y:auto}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);padding-block:var(--space-4)}.toc{display:none}}
+.toc .overline{margin-bottom:var(--space-2)}
+.toc a{font-size:14px;color:var(--text);text-decoration:none;padding:6px var(--space-3);border-radius:var(--radius-sm)}
+.toc a:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.toc a.sub{padding-left:var(--space-6);font-size:13px}
+.toc a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.toc a:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-subtle);padding:var(--space-12) var(--space-12) var(--space-10);min-width:0}
+@media (max-width:640px){.sheet{padding:var(--space-6) var(--space-4)}}
+.sheet section>*{max-width:740px}
+.sheet section>.wide,.sheet section>figure,.sheet section>.table-wrap,.sheet section>.grid,.sheet section>.tabs,.sheet section>.tab-panel{max-width:none}
+
+/* brand bar: the livery logo and the light / dark toggle */
+.brand{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-8);padding-bottom:var(--space-4);border-bottom:1px solid var(--line)}
+.brand-logo{display:inline-flex;align-items:center;gap:var(--space-3);color:var(--ink);min-width:0}
+.brand-mark{display:inline-flex}
+.brand-mark svg,.brand-mark img{height:28px;width:auto;display:block}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme-toggle{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer;white-space:nowrap}
+.theme-toggle:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+
+.overline{font:500 12px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+h2{font-size:24px;line-height:1.3;font-weight:600;color:var(--ink);margin:var(--space-12) 0 var(--space-3);padding-top:var(--space-8);border-top:1px solid var(--line);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h3{font-size:19px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-8) 0 var(--space-2);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h4{font-size:15px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-6) 0 var(--space-2)}
+p,li{margin:0 0 var(--space-4)}
+li{margin-bottom:var(--space-2)}
+strong{color:var(--ink);font-weight:600}
+a{color:var(--accent-strong)}
+a:hover{color:var(--accent-ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}
+code{font:400 .86em/1.4 var(--font-mono);background:var(--line);color:var(--ink);padding:1px 5px;border-radius:var(--radius-sm);overflow-wrap:anywhere}
+pre{font:400 13px/1.5 var(--font-mono);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);overflow-x:auto}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.lead{font-size:18px;color:var(--text)}
+.foot{margin-top:var(--space-12);padding-top:var(--space-4);border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+/* header metadata */
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--space-3) var(--space-6);margin:var(--space-6) 0 0;padding:var(--space-4) 0 0;border-top:1px solid var(--line)}
+.meta div{min-width:0}
+.meta dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.meta dd{margin:2px 0 0;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.meta dd a{display:inline-block;margin-right:var(--space-2)}
+
+/* status tags: put data-status on the tag's parent */
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:1px 10px;border-radius:24px;white-space:nowrap;font-weight:600;background:var(--line);color:var(--text)}
+[data-status="in-review"] .tag,[data-status="proposed"] .tag,[data-status="open"] .tag{background:var(--info-bg);color:var(--info)}
+[data-status="approved"] .tag{background:var(--accent-soft);color:var(--accent-ink)}
+[data-status="building"] .tag,[data-status="warn"] .tag,[data-status="closed"] .tag{background:var(--warn-bg);color:var(--warn)}
+[data-status="shipped"] .tag,[data-status="accepted"] .tag,[data-status="applied"] .tag,[data-status="pass"] .tag,[data-status="up"] .tag{background:var(--ok-bg);color:var(--ok)}
+[data-status="superseded"] .tag,[data-status="fail"] .tag,[data-status="down"] .tag{background:var(--bad-bg);color:var(--bad)}
+
+/* callouts and state markers */
+.state{display:inline-block;font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-sm);vertical-align:2px;margin-right:var(--space-2)}
+.state.current{background:var(--line);color:var(--muted)}
+.state.proposed{background:var(--accent-soft);color:var(--accent-strong)}
+.callout{border:1px solid var(--line-strong);border-left:4px solid var(--accent);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin:var(--space-4) 0;background:var(--surface-2)}
+.callout.warn{border-left-color:var(--warn)}
+.callout.bad{border-left-color:var(--bad)}
+.callout.ok{border-left-color:var(--ok)}
+.callout>:last-child{margin-bottom:0}
+
+/* tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:var(--space-4) 0 var(--space-6)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--surface-2);color:var(--muted);font-weight:600;text-align:left;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line-strong);white-space:nowrap}
+td{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);vertical-align:top;color:var(--text)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The interview record on a phone: each row is a small card, with the question, then the answer,
+   then the source. Three columns do not fit in 390 px. */
+@media (max-width:640px){
+  table.interview,table.interview tbody,table.interview tr,table.interview td{display:block}
+  table.interview thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  table.interview tr{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line)}
+  table.interview tr:last-child{border-bottom:0}
+  table.interview td{padding:0;border:0;overflow-wrap:anywhere}
+  table.interview td:first-child{font-weight:600;color:var(--ink);margin-bottom:var(--space-1)}
+  table.interview td:nth-child(3){margin-top:var(--space-2);font-size:13px;color:var(--muted)}
+  table.interview td:nth-child(3)::before{content:"Source: ";font-weight:600}
+}
+
+/* cards and grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-3);margin:var(--space-4) 0 var(--space-6)}
+.card{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);background:var(--surface);min-width:0;scroll-margin-top:var(--space-6)}
+.card>:last-child{margin-bottom:0}
+.card h3,.card h4{margin-top:0}
+.card:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.id{font:600 12px/1.5 var(--font-mono);background:var(--accent-soft);color:var(--accent-ink);padding:2px 8px;border-radius:var(--radius-sm);margin-right:var(--space-2);vertical-align:1px;white-space:nowrap}
+
+/* tabs: .tabs > button[data-tab="x"], then .tab-panel[data-tab="x"] */
+.tabs{display:flex;flex-wrap:wrap;gap:var(--space-1);border-bottom:1px solid var(--line-strong);margin:var(--space-6) 0 var(--space-4)}
+.tabs button{font:500 14px/1 var(--font-sans);color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;margin-bottom:-1px;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--accent-ink);border-bottom-color:var(--accent);font-weight:600}
+
+/* form controls for filters */
+.filter,select.filter{font:400 14px/1.4 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:8px 12px;max-width:100%}
+
+figure{margin:var(--space-6) 0}
+figcaption{font-size:13px;color:var(--muted);margin-top:var(--space-2)}
+img{max-width:100%;height:auto}
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media print{.toc,.theme-toggle,.tabs{display:none}.shell{display:block;padding:0}.sheet{border:0;box-shadow:none;padding:0}body{background:#fff}}
+
+/* Knowledge base styles. `skillsaw tree build` inlines this file after base.css. Colour comes from
+   --accent and its tints only. */
+.kb-main{max-width:1040px;margin:var(--space-8) auto}
+.kb-kinds ul{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);list-style:none;margin:0 0 var(--space-6);padding:0;font-size:14px}
+.kb-note,.kb-gsum{color:var(--muted);font-size:14px}
+.kb-controls{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);align-items:end;margin:0 0 var(--space-4);font-size:14px}
+.kb-controls label{display:flex;flex-direction:column;gap:2px;color:var(--muted)}
+.kb-group{margin:var(--space-6) 0}
+.kb-group h3{border-bottom:1px solid var(--line);padding-bottom:var(--space-1)}
+.kb-node{margin:var(--space-1) 0;border-left:3px solid var(--accent-soft);padding-left:var(--space-3)}
+.kb-node>summary{cursor:pointer;line-height:1.6}
+.kb-node>summary a{font-weight:600;color:var(--ink);text-decoration:none}
+.kb-node>summary a:hover{color:var(--accent-strong);text-decoration:underline}
+.kb-kind{font:500 12px/1.5 var(--font-mono);color:var(--accent-ink);background:var(--accent-soft);border-radius:var(--radius-sm);padding:0 6px}
+.kb-sub,.kb-count{font-size:13px;color:var(--muted);margin-left:var(--space-2)}
+.kb-body{padding-left:var(--space-4)}
+.kb-lead,.kb-also,.kb-replaced{margin:var(--space-1) 0;font-size:14px;max-width:740px}
+.kb-also,.kb-replaced{color:var(--muted)}
+.kb-node[data-old]>summary,.kb-node[data-old]>.kb-body>.kb-lead{opacity:.6}
+.kb-node[hidden],.kb-group[hidden]{display:none}
+</style><!-- /skillsaw:style -->
+</head>
+<body class="kb"><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://ember-workbench.dev/knowledge-base/">Ember Workbench</a></li><li><span aria-current="page">Knowledge base</span></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><!-- /skillsaw:crumbs -->
+<!-- `skillsaw tree build` writes this page from the pages and tree.json. Do not edit it: edit tree.json, then build. -->
+<main class="sheet kb-main">
+<header>
+  <div class="overline">Knowledge base</div>
+  <h1>Lattice knowledge base</h1>
+  <p class="lead">30 pages in 1 group.</p>
+  <dl class="meta">
+  <div><dt>Status</dt><dd data-meta="status" data-status="current"><span class="tag">Current</span></dd></div>
+  <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
+  <div><dt>Last change</dt><dd data-meta="date">2026-12-04</dd></div>
+  </dl>
+</header>
+<nav class="kb-kinds" aria-label="Indexes of each kind"><ul><li><a href="https://joegaudet.com/ember-lattice/docs/adr/index.html">Architecture decision records</a></li><li><a href="https://joegaudet.com/ember-lattice/docs/prd/index.html">Product requirements</a></li></ul></nav>
+<section id="tree" class="wide">
+  <h2>The tree</h2>
+  <div class="kb-controls" hidden>
+    <label>Search <input type="search" name="q" autocomplete="off"></label>
+    <label>Status <select name="status"><option value="">All</option><option value="accepted">accepted</option><option value="proposed">proposed</option><option value="shipped">shipped</option></select></label>
+    <label>Kind <select name="kind"><option value="">All</option><option value="adr">ADR</option><option value="prd">PRD</option></select></label>
+    <button type="button" data-open="1">Expand all</button>
+    <button type="button" data-open="">Collapse all</button>
+  </div>
+<section class="kb-group" id="group-plan" aria-labelledby="group-plan-h">
+<h3 id="group-plan-h">Plan</h3>
+<p class="kb-gsum">The plan of Lattice, its milestone contracts and the decisions that it gave.</p>
+<details class="kb-node" open data-kind="prd" data-status="shipped" data-text="lattice: plan lattice is one ember grid for every collection: lists, feeds, tables, boards and spreadsheets.">
+<summary><span class="kb-kind">PRD</span> <a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-lattice-plan/index.html">Lattice: plan</a> <span class="tag">Shipped</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span> <span class="kb-count">2 PRDs · 27 ADRs</span></summary>
+<div class="kb-body"><p class="kb-lead">Lattice is one Ember grid for every collection: lists, feeds, tables, boards and spreadsheets.</p>
+<div class="kb-children">
+<details class="kb-node" open data-kind="prd" data-status="shipped" data-text="m2 contract: the grid surface this file is the contract between the three m2 tracks: the grid surface (@ember-lattice/ember), the theme (@ember-lattice/theme) and the harnesses (@ember-lattice/test-support).">
+<summary><span class="kb-kind">PRD</span> <a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-m2-grid-contract/index.html">M2 contract: the Grid surface</a> <span class="tag">Shipped</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">This file is the contract between the three M2 tracks: the Grid surface (@ember-lattice/ember), the theme (@ember-lattice/theme) and the harnesses (@ember-lattice/test-support).</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="prd" data-status="shipped" data-text="m3 contract: the list and board surfaces this file is the contract for the two m3 tracks: the list surface and the board surface, both in @ember-lattice/ember.">
+<summary><span class="kb-kind">PRD</span> <a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-m3-list-board-contract/index.html">M3 contract: the List and Board surfaces</a> <span class="tag">Shipped</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">This file is the contract for the two M3 tracks: the List surface and the Board surface, both in @ember-lattice/ember.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="reactivity atoms (spike s1) the writable atom holds one raw glimmer tag (createtag, consumetag, dirtytag from @glimmer/validator).">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0001-reactivity-atoms/index.html">Reactivity atoms (spike S1)</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">The writable Atom holds one raw Glimmer tag (createTag, consumeTag, dirtyTag from @glimmer/validator).</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="row recycling (spike s2) use the hybrid renderer.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0002-row-recycling/index.html">Row recycling (spike S2)</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">Use the hybrid renderer.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="proposed" data-text="scaled scroll (spike s3) safe_max is 10,000,000 px.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0003-scaled-scroll/index.html">Scaled scroll (spike S3)</a> <span class="tag">Proposed</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">SAFE_MAX is 10,000,000 px.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="pinned columns, column virtualization, rtl and sticky group rows (spike s4) use one scroll container.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0004-pinned-columns-rtl/index.html">Pinned columns, column virtualization, RTL and sticky group rows (spike S4)</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">Use one scroll container.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="proposed" data-text="the lattice wire protocol, version 1 the package exports typescript types for rowsrequest, rowsresponse, filternode, rowop, transaction, mutateresult and columnschema.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0005-wire-protocol/index.html">The Lattice wire protocol, version 1</a> <span class="tag">Proposed</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">The package exports TypeScript types for RowsRequest, RowsResponse, FilterNode, RowOp, Transaction, MutateResult and ColumnSchema.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="proposed" data-text="client formula engine: ironcalc (spike s5) keep ironcalc as the default engine (formula-ironcalc).">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0006-formula-engine-ironcalc/index.html">Client formula engine: IronCalc (spike S5)</a> <span class="tag">Proposed</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">Keep IronCalc as the default engine (formula-ironcalc).</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="proposed" data-text="server formula runtime: one ironcalc wasi module (spike s6) the server packages run one ironcalc module built for wasm32-wasip1.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0007-server-formula-runtime/index.html">Server formula runtime: one IronCalc WASI module (spike S6)</a> <span class="tag">Proposed</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">The server packages run one IronCalc module built for wasm32-wasip1.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="the bench harness (spike s11) bench/run.mjs is a playwright script (the library, not the test runner).">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0008-bench-harness/index.html">The bench harness (spike S11)</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">bench/run.mjs is a Playwright script (the library, not the test runner).</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="the upstream diff (spike s12) pnpm upstream:diff runs scripts/upstream-diff.mjs.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0009-upstream-diff/index.html">The upstream diff (spike S12)</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">pnpm upstream:diff runs scripts/upstream-diff.mjs.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="proposed" data-text="row models and block loading datasource&lt;row&gt; is the interface of plan 5.1.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0010-row-models/index.html">Row models and block loading</a> <span class="tag">Proposed</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">DataSource&lt;Row&gt; is the interface of plan 5.1.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="state and views (milestone m5) the state is json with a version.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0011-state-and-views/index.html">State and views (milestone M5)</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">The state is JSON with a version.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="editing (milestone m6) the grid has one plug-in seam, @editing.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0012-editing/index.html">Editing (milestone M6)</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">The Grid has one plug-in seam, @editing.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="grid ui (milestone m7, part 1) each filter value is a filternode.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0013-grid-ui/index.html">Grid UI (milestone M7, part 1)</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">Each filter value is a FilterNode.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="proposed" data-text="export and charts (milestone m8) one model for all writers.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0014-export-and-charts/index.html">Export and charts (milestone M8)</a> <span class="tag">Proposed</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">One model for all writers.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="proposed" data-text="sheet model, id references and the ironcalc adapter (milestone m10, part 1) @ember-lattice/formula (plain typescript): the formulaengine interface, the op and change types, a1 and r1c1 parsing, the stored id form, and the shared conformance suite.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0015-sheet-model/index.html">Sheet model, ID references and the IronCalc adapter (milestone M10, part 1)</a> <span class="tag">Proposed</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">@ember-lattice/formula (plain TypeScript): the FormulaEngine interface, the op and change types, A1 and R1C1 parsing, the stored ID form, and the shared conformance suite.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="proposed" data-text="collaboration: the op log server and the client session (milestone m11, part 1) the server (createdocserver in @ember-lattice/server) runs the submits of one doc one at a time.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0016-collaboration/index.html">Collaboration: the op log server and the client session (milestone M11, part 1)</a> <span class="tag">Proposed</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">The server (createDocServer in @ember-lattice/server) runs the submits of one doc one at a time.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="proposed" data-text="the sheet surface (milestone m10, part 2) latticesheet (packages/sheet/src/surface/) takes @workbook, @label, @editing, @collab and @rowheight.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0017-sheet-surface/index.html">The Sheet surface (milestone M10, part 2)</a> <span class="tag">Proposed</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">LatticeSheet (packages/sheet/src/surface/) takes @workbook, @label, @editing, @collab and @rowHeight.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="grid row features one list of rows.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0018-grid-row-features/index.html">Grid row features</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">One list of rows.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="proposed" data-text="engine parity: column types, flex, auto-size, bigint, group filter, pivot, calculated columns and the value cache @ember-lattice/column-types has no dependency on @ember-lattice/core.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0019-engine-parity/index.html">Engine parity: column types, flex, auto-size, BigInt, group filter, pivot, calculated columns and the value cache</a> <span class="tag">Proposed</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">@ember-lattice/column-types has no dependency on @ember-lattice/core.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="the ironcalc wasi module: a ci artifact with a batch call the shim is a rust crate in wasm/ironcalc-wasi, not a spike.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0020-ironcalc-wasi-module/index.html">The IronCalc WASI module: a CI artifact with a batch call</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">The shim is a Rust crate in wasm/ironcalc-wasi, not a spike.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="proposed" data-text="the marquetry catalog entries (@ember-lattice/marquetry) @ember-lattice/marquetry (packages/marquetry) holds the entries.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0021-marquetry-catalog/index.html">The Marquetry catalog entries (@ember-lattice/marquetry)</a> <span class="tag">Proposed</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">@ember-lattice/marquetry (packages/marquetry) holds the entries.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="proposed" data-text="server-side tree data in the wire protocol rowsrequest.tree?: { keys: scalar[] } asks for one level of the tree.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0022-server-tree-data/index.html">Server-side tree data in the wire protocol</a> <span class="tag">Proposed</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">RowsRequest.tree?: { keys: Scalar[] } asks for one level of the tree.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="grid column sizing, aligned grids, external filter, notes and hooks flex widths.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0023-grid-columns-and-hooks/index.html">Grid column sizing, aligned grids, external filter, notes and hooks</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">Flex widths.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="locale text the map is in @ember-lattice/core (src/i18n/).">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0024-locale-text/index.html">Locale text</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">The map is in @ember-lattice/core (src/i18n/).</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="the live demos run in the browser the demos run fully in the browser, with no hosted server.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0025-demos-in-the-browser/index.html">The live demos run in the browser</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">The demos run fully in the browser, with no hosted server.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="grid hooks, round 2 header slots get a narrow grid api.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0026-grid-hooks-round-2/index.html">Grid hooks, round 2</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">Header slots get a narrow grid API.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="column defs of any value type (anyvalue) anyvalue is a brand interface (&#39;~latticeanyvalue&#39;), exported from @ember-lattice/core.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0027-column-def-any-value/index.html">Column defs of any value type (AnyValue)</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">AnyValue is a brand interface (&#39;~latticeAnyValue&#39;), exported from @ember-lattice/core.</p>
+</div>
+</details>
+</div></div>
+</details>
+</section>
+</section>
+<section id="whats-new">
+  <h2>What's new</h2>
+  <p class="kb-note">The changes of the 30 days up to the newest change, newest first.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Page</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0001-reactivity-atoms/index.html">Reactivity atoms (spike S1)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0001-reactivity-atoms.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0002-row-recycling/index.html">Row recycling (spike S2)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0002-row-recycling.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0003-scaled-scroll/index.html">Scaled scroll (spike S3)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0003-scaled-scroll.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0004-pinned-columns-rtl/index.html">Pinned columns, column virtualization, RTL and sticky group rows (spike S4)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0004-pinned-columns-rtl.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0005-wire-protocol/index.html">The Lattice wire protocol, version 1</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0005-wire-protocol.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0006-formula-engine-ironcalc/index.html">Client formula engine: IronCalc (spike S5)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0006-formula-engine-ironcalc.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0007-server-formula-runtime/index.html">Server formula runtime: one IronCalc WASI module (spike S6)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0007-server-formula-runtime.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0008-bench-harness/index.html">The bench harness (spike S11)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0008-bench-harness.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0009-upstream-diff/index.html">The upstream diff (spike S12)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0009-upstream-diff.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0010-row-models/index.html">Row models and block loading</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0010-row-models.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0011-state-and-views/index.html">State and views (milestone M5)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0011-state-and-views.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0012-editing/index.html">Editing (milestone M6)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0012-editing.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0013-grid-ui/index.html">Grid UI (milestone M7, part 1)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0013-grid-ui.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0014-export-and-charts/index.html">Export and charts (milestone M8)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0014-export-and-charts.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0015-sheet-model/index.html">Sheet model, ID references and the IronCalc adapter (milestone M10, part 1)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0015-sheet-model.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0016-collaboration/index.html">Collaboration: the op log server and the client session (milestone M11, part 1)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0016-collaboration.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0017-sheet-surface/index.html">The Sheet surface (milestone M10, part 2)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0017-sheet-surface.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0018-grid-row-features/index.html">Grid row features</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0018-grid-row-features.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0019-engine-parity/index.html">Engine parity: column types, flex, auto-size, BigInt, group filter, pivot, calculated columns and the value cache</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0019-engine-parity.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0020-ironcalc-wasi-module/index.html">The IronCalc WASI module: a CI artifact with a batch call</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0020-ironcalc-wasi-module.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0021-marquetry-catalog/index.html">The Marquetry catalog entries (@ember-lattice/marquetry)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0021-marquetry-catalog.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0022-server-tree-data/index.html">Server-side tree data in the wire protocol</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0022-server-tree-data.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0023-grid-columns-and-hooks/index.html">Grid column sizing, aligned grids, external filter, notes and hooks</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0023-grid-columns-and-hooks.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0024-locale-text/index.html">Locale text</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0024-locale-text.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0025-demos-in-the-browser/index.html">The live demos run in the browser</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0025-demos-in-the-browser.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0026-grid-hooks-round-2/index.html">Grid hooks, round 2</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0026-grid-hooks-round-2.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0027-column-def-any-value/index.html">Column defs of any value type (AnyValue)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0027-column-def-any-value.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-lattice-plan/index.html">Lattice: plan</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/plan.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-lattice-plan/index.html">Lattice: plan</a></td><td>Joe Gaudet (agent)</td><td>Status Shipped: version 1.0.0 of the Lattice packages is on npm (@ember-lattice/core 1.0.0, tag v1.0.0). The Markdown file says &quot;M0 in progress&quot; (2026-12-01).</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-m2-grid-contract/index.html">M2 contract: the Grid surface</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/m2-grid-contract.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-m2-grid-contract/index.html">M2 contract: the Grid surface</a></td><td>Joe Gaudet (agent)</td><td>Status Shipped: the Grid surface of this contract is in version 1.0.0 of @ember-lattice/ember on npm (tag v1.0.0).</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-m3-list-board-contract/index.html">M3 contract: the List and Board surfaces</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/m3-list-board-contract.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-m3-list-board-contract/index.html">M3 contract: the List and Board surfaces</a></td><td>Joe Gaudet (agent)</td><td>Status Shipped: the List and Board surfaces of this contract are in version 1.0.0 of @ember-lattice/ember on npm (tag v1.0.0).</td></tr>
+<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0001-reactivity-atoms/index.html">Reactivity atoms (spike S1)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0002-row-recycling/index.html">Row recycling (spike S2)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0003-scaled-scroll/index.html">Scaled scroll (spike S3)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0004-pinned-columns-rtl/index.html">Pinned columns, column virtualization, RTL and sticky group rows (spike S4)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0005-wire-protocol/index.html">The Lattice wire protocol, version 1</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0006-formula-engine-ironcalc/index.html">Client formula engine: IronCalc (spike S5)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0007-server-formula-runtime/index.html">Server formula runtime: one IronCalc WASI module (spike S6)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0008-bench-harness/index.html">The bench harness (spike S11)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0009-upstream-diff/index.html">The upstream diff (spike S12)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0010-row-models/index.html">Row models and block loading</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0011-state-and-views/index.html">State and views (milestone M5)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0012-editing/index.html">Editing (milestone M6)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0013-grid-ui/index.html">Grid UI (milestone M7, part 1)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0014-export-and-charts/index.html">Export and charts (milestone M8)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0015-sheet-model/index.html">Sheet model, ID references and the IronCalc adapter (milestone M10, part 1)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0016-collaboration/index.html">Collaboration: the op log server and the client session (milestone M11, part 1)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0017-sheet-surface/index.html">The Sheet surface (milestone M10, part 2)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="changelog">
+  <h2>Changes</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody>
+<tr><td>2026-12-04</td><td>Joe Gaudet</td><td>Built from 30 pages.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<p class="foot">Built by skillsaw from the pages and tree.json.</p>
+</main>
+<!-- skillsaw:script --><script>
+window.SKILLSAW={"brand":"\u003cspan class=\"brand-mark\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-labelledby=\"t\">\n  \u003ctitle id=\"t\">Lattice\u003c/title>\n  \u003cstyle>\n    .a { stop-color: #d946ef; }\n    .b { stop-color: #701a75; }\n    .d { color: #4a044e; }\n    @media (prefers-color-scheme: dark) {\n      .a { stop-color: #e879f9; }\n      .b { stop-color: #86198f; }\n      .d { color: #580a5e; }\n    }\n  \u003c/style>\n  \u003cdefs>\n    \u003clinearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      \u003cstop class=\"a\" offset=\"0\"/>\n      \u003cstop class=\"b\" offset=\"1\"/>\n    \u003c/linearGradient>\n    \u003cradialGradient id=\"h\" cx=\"16\" cy=\"4\" r=\"54\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0.26\"/>\n      \u003cstop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"0\"/>\n    \u003c/radialGradient>\n    \u003clinearGradient id=\"r\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0.65\"/>\n      \u003cstop offset=\"0.4\" stop-color=\"#fff\" stop-opacity=\"0\"/>\n      \u003cstop offset=\"0.6\" stop-color=\"#000\" stop-opacity=\"0\"/>\n      \u003cstop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0.34\"/>\n    \u003c/linearGradient>\n    \u003clinearGradient id=\"f\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"52\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\"/>\n      \u003cstop offset=\"1\" stop-color=\"#fae8ff\"/>\n    \u003c/linearGradient>\n    \u003clinearGradient id=\"o\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"52\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fde68a\"/>\n      \u003cstop offset=\"1\" stop-color=\"#f59e0b\"/>\n    \u003c/linearGradient>\n    \u003cfilter id=\"s\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"150%\">\n      \u003cfeDropShadow dx=\"0\" dy=\"1.8\" stdDeviation=\"1.5\" flood-color=\"#000\" flood-opacity=\"0.3\"/>\n    \u003c/filter>\n  \u003c/defs>\n  \u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#g)\"/>\n  \u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#h)\"/>\n  \u003crect x=\"0.75\" y=\"0.75\" width=\"62.5\" height=\"62.5\" rx=\"13.25\" fill=\"none\" stroke=\"url(#r)\" stroke-width=\"1.5\"/>\n  \u003cg transform=\"translate(-1.5 -1.75)\">\n    \u003cg opacity=\"0.45\">\u003cpath d=\"M15 15 49 49M34 14 50 30M14 34 30 50\" fill=\"none\" stroke=\"url(#f)\" stroke-width=\"5\" stroke-linecap=\"round\"/>\u003c/g>\n    \u003cg filter=\"url(#s)\">\n      \u003cg class=\"d\" opacity=\"0.88\">\u003cg id=\"e0\" transform=\"translate(0.21 0.25)\">\n      \u003cpath d=\"M49 15 15 49M30 14 14 30M50 34 34 50\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\"/>\u003c/g>\u003cuse href=\"#e0\" transform=\"translate(0.43 0.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(0.64 0.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(0.86 1)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.07 1.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.29 1.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.5 1.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.71 2)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.93 2.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.14 2.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.36 2.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.57 3)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.79 3.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(3 3.5)\"/>\u003cg id=\"e1\" transform=\"translate(0.21 0.25)\">\n      \u003crect x=\"27\" y=\"27\" width=\"10\" height=\"10\" rx=\"2\" transform=\"rotate(45 32 32)\" fill=\"currentColor\"/>\u003c/g>\u003cuse href=\"#e1\" transform=\"translate(0.43 0.5)\"/>\u003cuse href=\"#e1\" transform=\"translate(0.64 0.75)\"/>\u003cuse href=\"#e1\" transform=\"translate(0.86 1)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.07 1.25)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.29 1.5)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.5 1.75)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.71 2)\"/>\u003cuse href=\"#e1\" transform=\"translate(1.93 2.25)\"/>\u003cuse href=\"#e1\" transform=\"translate(2.14 2.5)\"/>\u003cuse href=\"#e1\" transform=\"translate(2.36 2.75)\"/>\u003cuse href=\"#e1\" transform=\"translate(2.57 3)\"/>\u003cuse href=\"#e1\" transform=\"translate(2.79 3.25)\"/>\u003cuse href=\"#e1\" transform=\"translate(3 3.5)\"/>\u003c/g>\n      \u003cpath d=\"M49 15 15 49M30 14 14 30M50 34 34 50\" fill=\"none\" stroke=\"url(#f)\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n      \u003crect x=\"27\" y=\"27\" width=\"10\" height=\"10\" rx=\"2\" transform=\"rotate(45 32 32)\" fill=\"url(#o)\"/>\n    \u003c/g>\n    \u003cpath class=\"d\" d=\"M46.5 17.5 37 27M27 37 17.5 46.5M28.5 15.5 15.5 28.5M48.5 35.5 35.5 48.5\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\"0.26\" stroke-width=\"0.8\" stroke-linecap=\"round\"/>\n  \u003c/g>\n\u003c/svg>\u003c/span>\u003cspan class=\"brand-name\">Lattice\u003c/span>","name":"Lattice"}</script>
+<script>
+// skillsaw base runtime. `skillsaw <kind> build` inlines this file into each artifact.
+// It adds the brand bar, the light / dark toggle, the contents rail and the tabs.
+// Data comes from window.SKILLSAW = { brand: "<html of the logo>", name: "<project name>" }.
+(() => {
+  const root = document.documentElement;
+  const data = window.SKILLSAW || {};
+
+  // ---------- theme ----------
+  const KEY = 'skillsaw-theme';
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  try { const t = localStorage.getItem(KEY); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch (e) {}
+
+  function themeButton() {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-toggle';
+    const label = () => {
+      btn.textContent = isDark() ? '☀ Light' : '☾ Dark';
+      btn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+    };
+    btn.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      label();
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      document.dispatchEvent(new CustomEvent('skillsaw:theme', { detail: next }));
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+    label();
+    return btn;
+  }
+
+  // ---------- brand bar ----------
+  function brandBar() {
+    const sheet = document.querySelector('main.sheet');
+    if (!sheet || sheet.querySelector(':scope > .brand')) return;
+    const bar = document.createElement('div');
+    bar.className = 'brand';
+    const logo = document.createElement('span');
+    logo.className = 'brand-logo';
+    logo.innerHTML = data.brand || ''; // built by the CLI from the livery; the logo SVG is sanitised there
+    bar.append(logo, themeButton());
+    sheet.prepend(bar);
+  }
+
+  // ---------- contents rail ----------
+  function contents() {
+    const nav = document.querySelector('nav.toc');
+    if (!nav || nav.children.length) return;
+    const heads = [...document.querySelectorAll('main.sheet section[id] > h2')];
+    if (!heads.length) return;
+    const over = document.createElement('div');
+    over.className = 'overline';
+    over.textContent = 'Contents';
+    nav.append(over);
+    const links = heads.map((h) => {
+      const a = document.createElement('a');
+      a.href = '#' + h.parentElement.id;
+      a.textContent = h.textContent;
+      nav.append(a);
+      return a;
+    });
+    if (!('IntersectionObserver' in window)) return;
+    const seen = new Set();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+      const first = heads.findIndex((h) => seen.has(h.parentElement));
+      links.forEach((a, i) => a.classList.toggle('on', i === first));
+    }, { rootMargin: '-10% 0px -60% 0px' });
+    heads.forEach((h) => io.observe(h.parentElement));
+  }
+
+  // ---------- tabs ----------
+  // <div class="tabs" data-group="g"><button data-tab="a">A</button>…</div>
+  // <div class="tab-panel" data-group="g" data-tab="a">…</div>
+  function tabs() {
+    document.querySelectorAll('.tabs').forEach((bar) => {
+      const group = bar.dataset.group || '';
+      const buttons = [...bar.querySelectorAll('button[data-tab]')];
+      const panels = [...document.querySelectorAll('.tab-panel')].filter((p) => (p.dataset.group || '') === group);
+      bar.setAttribute('role', 'tablist');
+      const show = (name) => {
+        buttons.forEach((b) => { b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(b.dataset.tab === name)); });
+        panels.forEach((p) => { p.hidden = p.dataset.tab !== name; });
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+      const start = buttons.find((b) => b.getAttribute('aria-selected') === 'true') || buttons[0];
+      if (start) show(start.dataset.tab);
+    });
+  }
+
+  const start = () => { brandBar(); contents(); tabs(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+<script>
+// The filters of the knowledge base. With no script, the full tree shows and the controls stay hidden.
+(() => {
+  const tree = document.getElementById('tree');
+  const bar = tree && tree.querySelector('.kb-controls');
+  if (!bar) return;
+  bar.hidden = false;
+  const q = bar.querySelector('[name=q]');
+  const status = bar.querySelector('[name=status]');
+  const kind = bar.querySelector('[name=kind]');
+  const nodes = [...tree.querySelectorAll('details.kb-node')];
+  const childrenOf = n => [...n.querySelectorAll(':scope > .kb-body > .kb-children > details.kb-node')];
+  function apply() {
+    const t = q.value.trim().toLowerCase();
+    const s = status.value;
+    const k = kind.value;
+    const any = Boolean(t || s || k);
+    const hit = n =>
+      (!t || n.dataset.text.includes(t)) && (!s || n.dataset.status === s) && (!k || n.dataset.kind === k);
+    // Reverse document order: each child before its parent, so an ancestor of a match stays visible.
+    for (const n of nodes.slice().reverse()) {
+      const self = hit(n);
+      const below = childrenOf(n).some(c => !c.hidden);
+      n.hidden = !(self || below);
+      if (any && below) n.open = true;
+    }
+    for (const g of tree.querySelectorAll('.kb-group')) g.hidden = !g.querySelector('details.kb-node:not([hidden])');
+  }
+  for (const el of [q, status, kind]) el.addEventListener('input', apply);
+  for (const b of bar.querySelectorAll('button[data-open]'))
+    b.addEventListener('click', () => nodes.forEach(n => (n.open = Boolean(b.dataset.open))));
+})();
+</script><!-- /skillsaw:script -->
+</body>
+</html>

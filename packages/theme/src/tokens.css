@@ -1,4 +1,4 @@
-/* Lattice grid tokens on top of the Joinery tokens. See docs/m2-grid-contract.md section 4. */
+/* Lattice grid tokens on top of the Joinery tokens. See docs/prd/2026-12-01-m2-grid-contract/index.html section 4. */
 @layer lattice {
   /*
    * One rule for the grid, the list and the board, so all have the same tokens. The grid root

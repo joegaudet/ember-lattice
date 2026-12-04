@@ -1,4 +1,4 @@
-// LatticeList: the DOM, the ARIA and the measured heights of docs/m3-list-board-contract.md,
+// LatticeList: the DOM, the ARIA and the measured heights of docs/prd/2026-12-01-m3-list-board-contract/index.html,
 // section 1.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
