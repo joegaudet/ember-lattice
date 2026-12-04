@@ -75,6 +75,11 @@ export class InfiniteRowModel<
     return this.cache.blockOf(index)?.state === BlockState.Failed
   }
 
+  /** Load the rows `start` to `end` (exclusive), also outside the view (ADR 0028). */
+  loadRange(start: number, end: number): Promise<void> {
+    return this.cache.hold(start, end)
+  }
+
   private onLoad(block: Block<Row>, length: number, count: number | undefined) {
     if (count !== undefined) this.count = count
     else if (length < this.blockSize) this.count = block.start + length

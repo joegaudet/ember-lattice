@@ -78,6 +78,33 @@ the next cells with the series.
 `rangeSummary(table)` gives the `count`, `numericCount`, `sum` and `average` of the selected
 cells. The example shows it above the grid.
 
+### A copy that cannot be wrong
+
+Ctrl+C, Ctrl+X and the menu Copy copy all the cells of the ranges, or they copy nothing. The grid
+refuses a copy for one of these reasons (`CopyRefusal`):
+
+| Reason       | When                                                                          |
+| ------------ | ----------------------------------------------------------------------------- |
+| `notLoaded`  | A row in a range is not loaded (with `@rowModel`).                            |
+| `failed`     | The load of a row in a range failed.                                          |
+| `tooLarge`   | The ranges have more cells than `@copyLimit`. The default is 100,000 cells.   |
+| `manyRanges` | The ranges do not share the same rows or the same columns. Opt-in: see below. |
+
+A refused copy writes nothing to the clipboard. The grid announces the reason in its live region
+and calls `@onCopyRefused(reason)`. With `notLoaded`, the grid also asks the row model to load the
+rows of the ranges (`GridRowModel.loadRange`). Copy again when the rows load.
+
+By default, a copy of many ranges puts the ranges one after the other, as in 1.0. Give
+`@refuseManyRanges={{true}}` to refuse ranges that do not share the same rows or the same
+columns, as a spreadsheet does.
+
+The `contextMenu` block gets `tryCopyText(withHeaders)`. It gives `{ text }` or `{ refused }`.
+`copyText` keeps its 1.0 type: it gives an empty string for a refused copy.
+
+Press Ctrl+A in the grid, then Ctrl+C. The first copy is refused while the rows load:
+
+<Example @name="editing-copy-guard" @title="A copy over rows that are not loaded" @fullWidth={{true}} />
+
 ## Batch edit
 
 Give `batch: true`. The controller stages each edit: the cell shows the new value and has
@@ -103,11 +130,13 @@ live region of the grid reads it.
 ## Testing
 
 `@ember-lattice/test-support` has `GridEditHarness` and `RowEditorHarness`. `GridEditHarness` is
-a `GridHarness` with the edit actions: `edit`, `openEditor`, `copy`, `cut`, `paste`,
+a `GridHarness` with the edit actions: `edit`, `openEditor`, `cut`, `paste`,
 `dragFill`, `fillDown`, `fillRight`, `undo` and `redo`. The editor control has the column header
 label as its name. For a composite editor, `pressInEditor`, `typeInEditor` and `clickInEditor`
 work in the open editor. `editorState` and `editorErrors` read it. `RowEditorHarness` is the
-group of a full-row edit, named `Edit row N`.
+group of a full-row edit, named `Edit row N`. `GridHarness.copy()` sends a real copy event. It
+gives the clipboard `text`, or the `refused` reason of a refused copy. `liveMessage()` reads the
+announcement.
 
 ```ts
 import { ember } from '@harnessed-ts/ember'

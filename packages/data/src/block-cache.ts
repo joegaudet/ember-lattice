@@ -29,6 +29,10 @@ export class BlockCache<Row> {
   readonly blocks: LruMap<number, Block<Row>>
 
   private options: BlockCacheOptions<Row>
+  /** The blocks that `hold` asked for: a view change does not abort them while they load. */
+  private held = new Set<number>()
+  /** The promise of each load in flight. It resolves when the block is loaded or failed. */
+  private loads = new Map<Block<Row>, Promise<void>>()
 
   constructor(options: BlockCacheOptions<Row>) {
     this.options = options
@@ -58,7 +62,9 @@ export class BlockCache<Row> {
     const wanted = new Set<number>()
     for (let b = Math.floor(start / size); b * size < Math.max(end, start + 1); b++) wanted.add(b)
     for (const block of [...this.blocks.values()]) {
-      if (block.busy && !wanted.has(block.index)) this.blocks.delete(block.index)
+      if (block.busy && !wanted.has(block.index) && !this.held.has(block.index)) {
+        this.blocks.delete(block.index)
+      }
     }
     for (const b of wanted) {
       let block = this.blocks.get(b)
@@ -68,7 +74,36 @@ export class BlockCache<Row> {
       } else this.blocks.touch(b)
       if (block.state === BlockState.Idle || block.state === BlockState.Stale) this.load(block)
     }
-    this.blocks.evict(wanted)
+    this.blocks.evict(new Set([...wanted, ...this.held]))
+  }
+
+  /**
+   * Load the rows `start` to `end` (exclusive), also outside the view (ADR 0028). The blocks
+   * stay in the cache while they load, and a view change does not abort them. The promise
+   * resolves when each block is loaded or failed. A range of more than `maxBlocks` blocks can
+   * evict its first blocks when the last blocks load.
+   */
+  hold(start: number, end: number): Promise<void> {
+    const size = this.options.blockSize
+    const indexes: number[] = []
+    for (let b = Math.floor(start / size); b * size < Math.max(end, start + 1); b++) indexes.push(b)
+    const waits: Promise<void>[] = []
+    for (const b of indexes) {
+      let block = this.blocks.get(b)
+      if (!block) {
+        block = new Block<Row>(b, b * size)
+        this.blocks.set(b, block)
+      } else this.blocks.touch(b)
+      this.held.add(b)
+      if (block.state === BlockState.Idle || block.state === BlockState.Stale) this.load(block)
+      else if (block.state === BlockState.Failed) continue
+      const wait = this.loads.get(block)
+      if (wait) waits.push(wait)
+    }
+    this.blocks.evict(this.held)
+    return Promise.all(waits).then(() => {
+      for (const b of indexes) this.held.delete(b)
+    })
   }
 
   load(block: Block<Row>) {
@@ -76,7 +111,7 @@ export class BlockCache<Row> {
     if (!signal) return
     const request = this.options.request(block)
     this.options.onPending?.(1)
-    this.options
+    const done = this.options
       .fetch(request, signal)
       .then(
         response => {
@@ -88,12 +123,17 @@ export class BlockCache<Row> {
           if (!signal.aborted) block.failWith(error)
         },
       )
-      .finally(() => this.options.onPending?.(-1))
+      .finally(() => {
+        this.loads.delete(block)
+        this.options.onPending?.(-1)
+      })
+    this.loads.set(block, done)
   }
 
   /** Mark every loaded block stale. With `purge`, drop them all. */
   refresh(purge: boolean) {
     if (purge) {
+      this.held.clear()
       this.blocks.clear()
       return
     }

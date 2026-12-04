@@ -10,7 +10,8 @@ import {
 } from '@harnessed-ts/core'
 import type { EnvConfig, Query, Selector, WaitOptions } from '@harnessed-ts/core'
 import { LazyQuery } from './lazy-query.ts'
-import { sendKey } from './in-page.ts'
+import { liveText, sendClipboard, sendKey, withRefusal } from './in-page.ts'
+import type { ClipboardResult } from './in-page.ts'
 
 /** The modifier keys for `GridHarness.press`, with the names of `KeyboardEventInit`. */
 export type Modifiers = Pick<KeyboardEventInit, 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'>
@@ -468,6 +469,23 @@ export class GridHarness extends ComponentHarness {
       await new Promise(resolve => requestAnimationFrame(resolve))
       await this.self.waitFor('visible', options)
     } while (grid.querySelector(`.lt-body [role="row"][aria-rowindex="${rowAria}"]`) === null)
+  }
+
+  /**
+   * A copy, as Ctrl+C does: a real `copy` event on the element with the focus. The result has
+   * the clipboard text, or the reason when the grid refused the copy (ADR 0028). A refused copy
+   * writes nothing, so `handled` is false. Needs an in-page driver.
+   */
+  async copy(): Promise<ClipboardResult> {
+    const grid = gridElement(this._scope)
+    const result = sendClipboard('copy')
+    await this.self.waitFor('visible')
+    return withRefusal(grid, result)
+  }
+
+  /** The text of the grid message in the live region: for example a refused copy or paste. */
+  async liveMessage(): Promise<string> {
+    return liveText(gridElement(this._scope), 'message')
   }
 
   /**
