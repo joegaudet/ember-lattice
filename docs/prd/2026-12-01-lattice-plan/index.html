@@ -352,7 +352,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <div><dt>Created</dt><dd data-meta="created"><time>2026-12-01</time></dd></div>
     <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-03</time></dd></div>
     <div><dt>One-pager</dt><dd data-meta="one-pager">None</dd></div>
-    <div><dt>Related</dt><dd data-meta="related"><a href="../../adr/0001-reactivity-atoms/index.html">ADR-0001</a>, <a href="../../adr/0002-row-recycling/index.html">ADR-0002</a>, <a href="../../adr/0003-scaled-scroll/index.html">ADR-0003</a>, <a href="../../adr/0004-pinned-columns-rtl/index.html">ADR-0004</a>, <a href="../../adr/0005-wire-protocol/index.html">ADR-0005</a>, <a href="../../adr/0006-formula-engine-ironcalc/index.html">ADR-0006</a>, <a href="../../adr/0007-server-formula-runtime/index.html">ADR-0007</a>, <a href="../../adr/0008-bench-harness/index.html">ADR-0008</a>, <a href="../../adr/0009-upstream-diff/index.html">ADR-0009</a>, <a href="../../adr/0010-row-models/index.html">ADR-0010</a>, <a href="../../adr/0011-state-and-views/index.html">ADR-0011</a>, <a href="../../adr/0012-editing/index.html">ADR-0012</a>, <a href="../../adr/0013-grid-ui/index.html">ADR-0013</a>, <a href="../../adr/0014-export-and-charts/index.html">ADR-0014</a>, <a href="../../adr/0015-sheet-model/index.html">ADR-0015</a>, <a href="../../adr/0016-collaboration/index.html">ADR-0016</a>, <a href="../../adr/0017-sheet-surface/index.html">ADR-0017</a>, <a href="../../adr/0018-grid-row-features/index.html">ADR-0018</a>, <a href="../../adr/0019-engine-parity/index.html">ADR-0019</a>, <a href="../../adr/0020-ironcalc-wasi-module/index.html">ADR-0020</a>, <a href="../../adr/0021-marquetry-catalog/index.html">ADR-0021</a>, <a href="../../adr/0022-server-tree-data/index.html">ADR-0022</a>, <a href="../../adr/0023-grid-columns-and-hooks/index.html">ADR-0023</a>, <a href="../../adr/0024-locale-text/index.html">ADR-0024</a>, <a href="../../adr/0025-demos-in-the-browser/index.html">ADR-0025</a>, <a href="../../adr/0026-grid-hooks-round-2/index.html">ADR-0026</a>, <a href="../../adr/0027-column-def-any-value/index.html">ADR-0027</a></dd></div>
+    <div><dt>Related</dt><dd data-meta="related"><a href="../../adr/0001-reactivity-atoms/index.html">ADR-0001</a>, <a href="../../adr/0002-row-recycling/index.html">ADR-0002</a>, <a href="../../adr/0003-scaled-scroll/index.html">ADR-0003</a>, <a href="../../adr/0004-pinned-columns-rtl/index.html">ADR-0004</a>, <a href="../../adr/0005-wire-protocol/index.html">ADR-0005</a>, <a href="../../adr/0006-formula-engine-ironcalc/index.html">ADR-0006</a>, <a href="../../adr/0007-server-formula-runtime/index.html">ADR-0007</a>, <a href="../../adr/0008-bench-harness/index.html">ADR-0008</a>, <a href="../../adr/0009-upstream-diff/index.html">ADR-0009</a>, <a href="../../adr/0010-row-models/index.html">ADR-0010</a>, <a href="../../adr/0011-state-and-views/index.html">ADR-0011</a>, <a href="../../adr/0012-editing/index.html">ADR-0012</a>, <a href="../../adr/0013-grid-ui/index.html">ADR-0013</a>, <a href="../../adr/0014-export-and-charts/index.html">ADR-0014</a>, <a href="../../adr/0015-sheet-model/index.html">ADR-0015</a>, <a href="../../adr/0016-collaboration/index.html">ADR-0016</a>, <a href="../../adr/0017-sheet-surface/index.html">ADR-0017</a>, <a href="../../adr/0018-grid-row-features/index.html">ADR-0018</a>, <a href="../../adr/0019-engine-parity/index.html">ADR-0019</a>, <a href="../../adr/0020-ironcalc-wasi-module/index.html">ADR-0020</a>, <a href="../../adr/0021-marquetry-catalog/index.html">ADR-0021</a>, <a href="../../adr/0022-server-tree-data/index.html">ADR-0022</a>, <a href="../../adr/0023-grid-columns-and-hooks/index.html">ADR-0023</a>, <a href="../../adr/0024-locale-text/index.html">ADR-0024</a>, <a href="../../adr/0025-demos-in-the-browser/index.html">ADR-0025</a>, <a href="../../adr/0026-grid-hooks-round-2/index.html">ADR-0026</a>, <a href="../../adr/0027-column-def-any-value/index.html">ADR-0027</a>, <a href="../../adr/0028-copy-refusal/index.html">ADR-0028 A copy that cannot be wrong</a>, <a href="../../adr/0029-drag-edge-scroll/index.html">ADR-0029 Scroll at the edge during a drag</a>, <a href="../../adr/0030-selection-scope/index.html">ADR-0030 The selection scope</a>, <a href="../../adr/0031-range-extend-with-row-model/index.html">ADR-0031 Range extend with a row model</a>, <a href="../../adr/0032-renderer-seam-and-overlay-hooks/index.html">ADR-0032 The renderer seam and the overlay hooks</a>, <a href="../../adr/0033-canvas-renderer/index.html">ADR-0033 The canvas renderer (spike S14)</a></dd></div>
   </dl>
 </header>
 
@@ -361,6 +361,20 @@ ul.assumptions li::marker{color:var(--accent-strong)}
 <p>Date: 2026-12-01. Status: M0 in progress.</p>
 <p><strong>Changes</strong></p>
 <ul>
+<li>2026-12-04: Decided open questions 9 to 13 of M13 (1.1). A copy of many ranges is refused only
+with the grid arg <code>@refuseManyRanges</code>; the default stays the 1.0 behavior, and 1.1 is a minor
+release (9). A change of the filter, the search or the grouping clears an <code>all</code> selection
+scope and announces it; a sort does not (10). A Shift row range across rows that are not
+loaded loads them up to <code>@rowRangeLoadLimit</code> (default 10,000 rows); above the limit, the grid
+refuses the range and announces it (11). The default <code>@copyLimit</code> is 100,000 cells (12). The
+canvas renderer is a new package, <code>@ember-lattice/canvas</code> (13). 1.1 does not break a 1.0
+public API: the menu <code>copyText</code> keeps its 1.0 type, and a new method, <code>tryCopyText</code>, gives
+<code>{ text } | { refused }</code> (<a href="../../adr/0028-copy-refusal/index.html">ADR 0028</a> changed). ADRs 0028 to 0033 are accepted.</li>
+<li>2026-12-04: Proposed M13 (1.1): a copy that cannot be wrong, scroll at the edge during a
+drag, Shift+click range extend with a row model, the renderer seam with overlay hooks and
+cell tones, the selection scope (select all on a server), and a canvas renderer. The plan is
+the <a href="../2026-12-04-m13-plan/index.html">M13 plan</a>. ADRs 0028 to 0033 are proposed. Spike S14 is new. Open
+questions 9 to 13 are new.</li>
 <li>2026-12-02: <a href="../../adr/0025-demos-in-the-browser/index.html">ADR 0025</a>: the five live demos run fully in the browser on GitHub Pages, with no
 hosted server. The demo server is the real protocol code (<code>parseRowsRequest</code> and <code>evaluate</code>)
 in a Web Worker, with latency. The collaborative sheet uses the real <code>createDocServer</code> in a
@@ -1464,6 +1478,12 @@ tests, <code>test:examples</code>, <code>bench</code>, plus <code>bundle exec rs
 <td>Joinery data-table rebuilt on Lattice; Marquetry catalog; all perf gates; screen-reader pass; docs site; Jig stories; live demos; release with <code>oss-release</code>.</td>
 <td>Parity matrix is fully green. Site is live. Packages are on npm, RubyGems and PyPI.</td>
 </tr>
+<tr>
+<td>M13</td>
+<td>1.1</td>
+<td>Safe copy, drag edge scroll, range extend with a row model, renderer seam, overlay hooks, cell tones, selection scope on the client and the three servers, canvas renderer. See the <a href="../2026-12-04-m13-plan/index.html">M13 plan</a>.</td>
+<td>Each item has harness tests, a guide example and a story. Spike S14 passes its gate. The servers pass the new conformance cases.</td>
+</tr>
 </tbody></table>
 </div>
 <h4 id="md-121-parallel-tracks">12.1 Parallel tracks</h4>
@@ -1797,6 +1817,13 @@ tests, <code>test:examples</code>, <code>bench</code>, plus <code>bundle exec rs
 <td>Measure in the bench with and without Joinery CSS. Report the <code>:has()</code> rules to Joinery, with a trace. Use <code>contain</code> on the grid root if it helps after the upstream fix.</td>
 <td>Document the cost and a scoped Joinery import.</td>
 </tr>
+<tr>
+<td>S14</td>
+<td>A canvas renderer through the renderer seam</td>
+<td>A canvas costs component cells and harness reads.</td>
+<td>Paint the bench fixture through the seam. Continue only at 60 fps and 2× faster than the DOM (<a href="../../adr/0033-canvas-renderer/index.html">ADR 0033</a>).</td>
+<td></td>
+</tr>
 </tbody></table>
 </div>
 <hr>
@@ -1823,6 +1850,23 @@ floor acceptable for 1.0, with 6.12 on a slower path?</li>
 <li><strong>Sheet recalc gate.</strong> Decided 2026-12-01: the gate is &quot;the UI never blocks&quot; and recalc
 &lt; 300 ms at 100k formula cells in the worker, with a busy hint. Then add dependency-based
 recalc to IronCalc upstream (Rust) and tighten the gate to &lt; 100 ms.</li>
+<li><strong>Copy of many ranges.</strong> <a href="../../adr/0028-copy-refusal/index.html">ADR 0028</a> can refuse a copy of ranges that do not share rows or
+columns. This changes 1.0 behavior. Is it the default, or opt-in with a grid
+arg? Decided 2026-12-04: opt-in, with the grid arg <code>@refuseManyRanges</code>. The default stays
+the 1.0 behavior, and 1.1 is a minor release.</li>
+<li><strong>Select all after a query change.</strong> <a href="../../adr/0030-selection-scope/index.html">ADR 0030</a> clears an <code>all</code> scope when the filter, the
+search or the grouping changes. Is this right, or does the scope keep its own query? Decided
+2026-12-04: a change of the filter, the search or the grouping clears an <code>all</code> scope and
+announces it. A sort does not clear it.</li>
+<li><strong>Shift range across rows that are not loaded.</strong> Above a limit, does the range become an
+<code>all</code> scope of an index range, or does the grid refuse it and announce it? Decided 2026-12-04:
+the grid loads the rows up to a limit (<code>@rowRangeLoadLimit</code>, default 10,000 rows). Above the
+limit, the grid refuses the range and announces it.</li>
+<li><strong>Copy limit.</strong> What is the default <code>@copyLimit</code>? The proposal is 100,000 cells. Decided
+2026-12-04: 100,000 cells.</li>
+<li><strong>Canvas package.</strong> Is the canvas renderer a new package (<code>@ember-lattice/canvas</code>, the
+proposal), or part of <code>@ember-lattice/ember</code> with a lazy import? Decided 2026-12-04: a new
+package, <code>@ember-lattice/canvas</code>.</li>
 </ol>
 </section>
 
@@ -1843,6 +1887,7 @@ recalc to IronCalc upstream (Rust) and tighten the gate to &lt; 100 ms.</li>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody><tr><td class="num">2026-12-03</td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
 <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Converted from docs/plan.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet</td><td>M13 (1.1): the M13 milestone, spike S14, the Changes entries and open questions 9 to 13, from docs/plan.md at commit dd5e42c. The maintainer decided questions 9 to 13. The M13 plan is a child page.</td></tr>
 <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Status Shipped: version 1.0.0 of the Lattice packages is on npm (@ember-lattice/core 1.0.0, tag v1.0.0). The Markdown file says &quot;M0 in progress&quot; (2026-12-01).</td></tr></tbody>
   </table></div>
 </section>
