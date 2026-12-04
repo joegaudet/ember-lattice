@@ -105,8 +105,14 @@ export class GridContextMenu extends Component<GridContextMenuSignature> {
     void waitForPromise(navigator.clipboard.writeText(text))
   }
 
-  copy = () => this.write(this.args.menu.copyText(false))
-  copyWithHeaders = () => this.write(this.args.menu.copyText(true))
+  /** A refused copy (ADR 0028) writes nothing: the grid announces the reason. */
+  private copyWith(withHeaders: boolean) {
+    const result = this.args.menu.tryCopyText(withHeaders)
+    if ('text' in result) this.write(result.text)
+  }
+
+  copy = () => this.copyWith(false)
+  copyWithHeaders = () => this.copyWith(true)
 
   paste = () => {
     const menu = this.args.menu

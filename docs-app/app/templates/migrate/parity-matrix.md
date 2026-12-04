@@ -96,7 +96,7 @@ applicable to Lattice.
 | Validation (C)              | done    | `test-app/tests/editing/cell-edit-test.gts`      | Standard Schema.                                                                                                          |
 | Undo and redo (C)           | done    | `test-app/tests/editing/batch-undo-test.gts`     | —                                                                                                                         |
 | Batch edit (E)              | done    | `test-app/tests/editing/batch-undo-test.gts`     | —                                                                                                                         |
-| Clipboard (E)               | done    | `test-app/tests/editing/clipboard-fill-test.gts` | —                                                                                                                         |
+| Clipboard (E)               | done    | `test-app/tests/editing/clipboard-fill-test.gts` | A copy is complete or refused, with a reason (`test-app/tests/editing/clipboard-test.gts`, ADR 0028).                     |
 | Formulas (E)                | done    | `test-app/tests/sheet/lattice-sheet-test.gts`    | The Sheet (M10, ADR 0017) on IronCalc: formula bar with function help, fill, frozen panes, merges, collaboration.         |
 
 ## Output and UI

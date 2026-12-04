@@ -66,11 +66,16 @@ export function sendDoubleClick(target: Element): void {
   target.dispatchEvent(new MouseEvent('dblclick', { ...init, detail: 2 }))
 }
 
+/** Why a grid refused a copy (ADR 0028): the same values as `CopyRefusal` of the grid. */
+export type CopyRefusalReason = 'notLoaded' | 'failed' | 'tooLarge' | 'manyRanges'
+
 /** The clipboard data after a copy or a cut, and whether the grid handled the event. */
 export interface ClipboardResult {
   text: string
   html: string
   handled: boolean
+  /** The reason when the grid refused the copy (`data-lt-copy-refused` on the grid). */
+  refused?: CopyRefusalReason
 }
 
 /**
@@ -89,6 +94,25 @@ export function sendClipboard(type: 'copy' | 'cut' | 'paste', text?: string): Cl
     html: data.getData('text/html'),
     handled: event.defaultPrevented,
   }
+}
+
+/**
+ * Adds the reason of a refused copy to a clipboard result: `data-lt-copy-refused` on the grid.
+ * Read it after the grid renders again.
+ */
+export function withRefusal(grid: Element, result: ClipboardResult): ClipboardResult {
+  const refused = grid.closest('.lt-grid')?.getAttribute('data-lt-copy-refused')
+  return isRefusal(refused) ? { ...result, refused } : result
+}
+
+const REFUSALS: readonly string[] = ['notLoaded', 'failed', 'tooLarge', 'manyRanges']
+const isRefusal = (value: string | null | undefined): value is CopyRefusalReason =>
+  value !== null && value !== undefined && REFUSALS.includes(value)
+
+/** The text of a part of the live region of a grid: `message` or `edit`. */
+export function liveText(grid: Element, part: string): string {
+  const root = grid.closest('.lt-grid-root')
+  return root?.querySelector(`.lt-live [data-live="${part}"]`)?.textContent?.trim() ?? ''
 }
 
 /** Drags the fill handle of a grid to the center of a box (a cell), and drops it there. */

@@ -2,6 +2,7 @@
 // types: a table with any feature set fits, and a member of a feature that the table does not
 // have is optional. The grid checks for each optional member before it uses the feature.
 import type { ComponentLike } from '@glint/template'
+import type { CopyRefusal } from './copy-plan.ts'
 import type { CellData, RowData, TableFeatures } from '@ember-lattice/core'
 import type { CellState } from './cell-state.ts'
 
@@ -101,8 +102,16 @@ export interface GridContextMenuApi {
   selection: ReadonlyArray<GridRange>
   /** Tell the grid that the menu closed. */
   close: () => void
-  /** The selected cells (or the active cell) as TSV, with the header labels first if asked. */
+  /**
+   * The selected cells (or the active cell) as TSV, with the header labels first if asked. A
+   * refused copy (ADR 0028) gives an empty string: use `tryCopyText` to get the reason.
+   */
   copyText: (withHeaders?: boolean) => string
+  /**
+   * The selected cells as TSV, or the reason when the grid refuses the copy (ADR 0028). The grid
+   * announces a refusal and calls `@onCopyRefused`. The menu Copy item uses it.
+   */
+  tryCopyText: (withHeaders?: boolean) => { text: string } | { refused: CopyRefusal }
   /** Pastes TSV at the start of the selection, through `@editing`. */
   pasteText: (text: string) => Promise<void>
 }
@@ -387,6 +396,12 @@ export interface GridRowModel {
   rowAt(index: number): GridRow | undefined
   /** True when the load of the row failed. */
   failedAt?(index: number): boolean
+  /**
+   * Load the rows from `start` to `end` (exclusive), also outside the view. The promise
+   * resolves when each row is loaded or failed. The grid calls it after a copy is refused with
+   * `notLoaded` (ADR 0028).
+   */
+  loadRange?(start: number, end: number): Promise<void>
   /** The grid calls this after a render with the rows in view (`end` is exclusive). */
   setRange(start: number, end: number): void
   /** A value that changes with the query (sort, filter, group). */

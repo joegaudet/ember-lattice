@@ -7,10 +7,12 @@ import {
   byLabel,
   dragFillHandle,
   headerNameOf,
+  liveText,
   PREFIX,
   pageDocument,
   sendClipboard,
   sendKey,
+  withRefusal,
 } from '../in-page.ts'
 import type { ClipboardResult } from '../in-page.ts'
 
@@ -188,16 +190,6 @@ export class GridEditHarness extends GridHarness {
     return this.#live('edit')
   }
 
-  /** The text of the grid message in the live region: for example a refused paste. */
-  async liveMessage(): Promise<string> {
-    return this.#live('message')
-  }
-
-  /** A copy of the range of the active cell, as Ctrl+C does. */
-  async copy(): Promise<ClipboardResult> {
-    return this.#clipboard('copy')
-  }
-
   /** A cut of the range of the active cell, as Ctrl+X does. */
   async cut(): Promise<ClipboardResult> {
     return this.#clipboard('cut')
@@ -266,12 +258,11 @@ export class GridEditHarness extends GridHarness {
   async #clipboard(type: 'copy' | 'cut' | 'paste', text?: string): Promise<ClipboardResult> {
     const result = sendClipboard(type, text)
     await this.self.waitFor('visible')
-    return result
+    return type === 'paste' ? result : withRefusal(this.#grid(), result)
   }
 
   #live(part: string): string {
-    const root = this.#grid().closest('.lt-grid-root')
-    return root?.querySelector(`.lt-live [data-live="${part}"]`)?.textContent?.trim() ?? ''
+    return liveText(this.#grid(), part)
   }
 
   #headerRows(): number {

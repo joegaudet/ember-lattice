@@ -320,6 +320,19 @@ export class ServerRowModel<
     return node.cache.blockOf(local)?.state === BlockState.Failed
   }
 
+  /** Load the rows `start` to `end` (exclusive) of each level in the range (ADR 0028). */
+  loadRange(start: number, end: number): Promise<void> {
+    const ranges = new Map<GroupNode<Row>, [number, number]>()
+    for (let i = start; i < Math.max(end, start + 1); i++) {
+      const { node, local } = this.locate(i)
+      const r = ranges.get(node)
+      ranges.set(node, r ? [Math.min(r[0], local), Math.max(r[1], local + 1)] : [local, local + 1])
+    }
+    return Promise.all([...ranges].map(([node, [from, to]]) => node.cache.hold(from, to))).then(
+      () => undefined,
+    )
+  }
+
   levelAt(index: number): number {
     return this.locate(index).node.level + 1
   }

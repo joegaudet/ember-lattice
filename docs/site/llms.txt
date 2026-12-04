@@ -37,3 +37,10 @@ Source: https://github.com/joegaudet/ember-lattice
    slower.
 7. On a server, allow-list every column, aggregate function and op. Never put a client string
    into SQL.
+
+## Built for big data (1.1)
+
+- Safe copy: a copy is complete, or the grid refuses it with a reason (`notLoaded`, `failed`,
+  `tooLarge`, `manyRanges`). `@onCopyRefused` gets the reason. `@copyLimit` (default 100,000
+  cells) sets the largest copy. `@refuseManyRanges` refuses ranges that do not share rows or
+  columns. A refused copy of rows that are not loaded loads them: copy again.

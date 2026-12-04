@@ -1,5 +1,6 @@
 // Data sources and server-mode tables for the row model tests and the demos.
 import {
+  cellSelectionFeature,
   columnFilteringFeature,
   columnGroupingFeature,
   columnSizingFeature,
@@ -63,6 +64,34 @@ export function makeServerTable(grouping: string[] = []) {
     manualFiltering: true,
     manualGrouping: true,
     initialState: { grouping },
+  })
+}
+
+/** The server features and cell ranges: a grid range over rows that are not all loaded. */
+export const rangeServerFeatures = tableFeatures({
+  coreReactivityFeature: emberReactivityBindings(),
+  cellSelectionFeature,
+  columnFilteringFeature,
+  columnGroupingFeature,
+  columnSizingFeature,
+  globalFilteringFeature,
+  rowSortingFeature,
+})
+
+/** A server-mode table with cell ranges (`makeServerTable` with `cellSelectionFeature`). */
+export function makeServerRangeTable() {
+  const columns: Array<ColumnDef<typeof rangeServerFeatures, Person>> = [
+    { id: 'name', accessorKey: 'name', header: 'Name', size: 160 },
+    { id: 'team', accessorKey: 'team', header: 'Team', size: 100 },
+    { id: 'salary', accessorKey: 'salary', header: 'Salary', size: 100 },
+  ]
+  return constructTable({
+    features: rangeServerFeatures,
+    columns,
+    data: [],
+    manualSorting: true,
+    manualFiltering: true,
+    manualGrouping: true,
   })
 }
 

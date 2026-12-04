@@ -58,6 +58,8 @@ allow-list.
 | CSV and Excel export                        | `toCsv` and `toXlsx` (`@ember-lattice/export`)            |
 | Sparklines                                  | `LineSparkline` and others (`@ember-lattice/charts`)      |
 | Themes (Quartz, Alpine)                     | The Joinery themes, and the Lattice presets               |
+| `processCellForClipboard`                   | `meta.lattice.format` gives the copied text               |
+| A copy over rows that are not loaded        | Refused: `@onCopyRefused` and `@copyLimit` (ADR 0028)     |
 
 ## Gaps
 

@@ -44,6 +44,7 @@ describe('docs/site page', () => {
         'parity',
         'servers',
         'sheet',
+        'big-data',
         'themes',
         'accessibility',
         'performance',
@@ -51,6 +52,12 @@ describe('docs/site page', () => {
         'siblings',
       ],
     )
+  })
+
+  it('#big-data: has a card for each 1.1 feature that is built', () => {
+    const body = sections.find(([, id]) => id === 'big-data')?.[2] ?? ''
+    const cards = [...body.matchAll(/data-slot="card-title">\s*([^<]*?)\s*</g)].map(m => m[1])
+    assert.deepEqual(cards, ['Safe copy'])
   })
 
   for (const [, id, body] of sections) {

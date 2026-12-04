@@ -33,6 +33,8 @@ export type {
   PinSide,
 } from './grid/types.ts'
 export { GridStateHandle } from './grid/state-host.ts'
+export { DEFAULT_COPY_LIMIT } from './grid/copy-plan.ts'
+export type { CopyRefusal } from './grid/copy-plan.ts'
 export type { GridCellRef, GridHostState, GridScrollOffset } from './grid/state-host.ts'
 export { selectionColumn } from './grid/selection.gts'
 export type { SelectionColumnDef } from './grid/selection.gts'
