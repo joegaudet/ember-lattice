@@ -19,6 +19,10 @@
     "prd/2026-12-01-m3-list-board-contract": {
       "parent": "prd/2026-12-01-lattice-plan",
       "order": 2
+    },
+    "prd/2026-12-04-m13-plan": {
+      "parent": "prd/2026-12-01-lattice-plan",
+      "order": 3
     }
   },
   "published": {},

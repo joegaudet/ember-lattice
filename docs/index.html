@@ -184,7 +184,7 @@ img{max-width:100%;height:auto}
 <header>
   <div class="overline">Knowledge base</div>
   <h1>Lattice knowledge base</h1>
-  <p class="lead">30 pages in 1 group.</p>
+  <p class="lead">37 pages in 1 group.</p>
   <dl class="meta">
   <div><dt>Status</dt><dd data-meta="status" data-status="current"><span class="tag">Current</span></dd></div>
   <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
@@ -196,7 +196,7 @@ img{max-width:100%;height:auto}
   <h2>The tree</h2>
   <div class="kb-controls" hidden>
     <label>Search <input type="search" name="q" autocomplete="off"></label>
-    <label>Status <select name="status"><option value="">All</option><option value="accepted">accepted</option><option value="proposed">proposed</option><option value="shipped">shipped</option></select></label>
+    <label>Status <select name="status"><option value="">All</option><option value="accepted">accepted</option><option value="approved">approved</option><option value="proposed">proposed</option><option value="shipped">shipped</option></select></label>
     <label>Kind <select name="kind"><option value="">All</option><option value="adr">ADR</option><option value="prd">PRD</option></select></label>
     <button type="button" data-open="1">Expand all</button>
     <button type="button" data-open="">Collapse all</button>
@@ -205,7 +205,7 @@ img{max-width:100%;height:auto}
 <h3 id="group-plan-h">Plan</h3>
 <p class="kb-gsum">The plan of Lattice, its milestone contracts and the decisions that it gave.</p>
 <details class="kb-node" open data-kind="prd" data-status="shipped" data-text="lattice: plan lattice is one ember grid for every collection: lists, feeds, tables, boards and spreadsheets.">
-<summary><span class="kb-kind">PRD</span> <a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-lattice-plan/index.html">Lattice: plan</a> <span class="tag">Shipped</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span> <span class="kb-count">2 PRDs · 27 ADRs</span></summary>
+<summary><span class="kb-kind">PRD</span> <a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-lattice-plan/index.html">Lattice: plan</a> <span class="tag">Shipped</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span> <span class="kb-count">3 PRDs · 33 ADRs</span></summary>
 <div class="kb-body"><p class="kb-lead">Lattice is one Ember grid for every collection: lists, feeds, tables, boards and spreadsheets.</p>
 <div class="kb-children">
 <details class="kb-node" open data-kind="prd" data-status="shipped" data-text="m2 contract: the grid surface this file is the contract between the three m2 tracks: the grid surface (@ember-lattice/ember), the theme (@ember-lattice/theme) and the harnesses (@ember-lattice/test-support).">
@@ -216,6 +216,11 @@ img{max-width:100%;height:auto}
 <details class="kb-node" open data-kind="prd" data-status="shipped" data-text="m3 contract: the list and board surfaces this file is the contract for the two m3 tracks: the list surface and the board surface, both in @ember-lattice/ember.">
 <summary><span class="kb-kind">PRD</span> <a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-m3-list-board-contract/index.html">M3 contract: the List and Board surfaces</a> <span class="tag">Shipped</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
 <div class="kb-body"><p class="kb-lead">This file is the contract for the two M3 tracks: the List surface and the Board surface, both in @ember-lattice/ember.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="prd" data-status="approved" data-text="m13 plan: safe copy, long drags, selection scope and the canvas renderer (1.1) lattice 1.1 adds a safe copy, scroll at the edge during a drag, range extend with a row model, the renderer seam with overlay hooks and cell tones, the selection scope on the client and the servers…">
+<summary><span class="kb-kind">PRD</span> <a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-04-m13-plan/index.html">M13 plan: safe copy, long drags, selection scope and the canvas renderer (1.1)</a> <span class="tag">Approved</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">Lattice 1.1 adds a safe copy, scroll at the edge during a drag, range extend with a row model, the renderer seam with overlay hooks and cell tones, the selection scope on the client and the servers…</p><p class="kb-also">Also cites: <a href="https://joegaudet.com/ember-lattice/docs/adr/0028-copy-refusal/index.html">A copy that cannot be wrong</a></p><p class="kb-also">Also cites: <a href="https://joegaudet.com/ember-lattice/docs/adr/0029-drag-edge-scroll/index.html">Scroll at the edge during a drag</a></p><p class="kb-also">Also cites: <a href="https://joegaudet.com/ember-lattice/docs/adr/0030-selection-scope/index.html">The selection scope</a></p><p class="kb-also">Also cites: <a href="https://joegaudet.com/ember-lattice/docs/adr/0031-range-extend-with-row-model/index.html">Range extend with a row model</a></p><p class="kb-also">Also cites: <a href="https://joegaudet.com/ember-lattice/docs/adr/0032-renderer-seam-and-overlay-hooks/index.html">The renderer seam and the overlay hooks</a></p><p class="kb-also">Also cites: <a href="https://joegaudet.com/ember-lattice/docs/adr/0033-canvas-renderer/index.html">The canvas renderer (spike S14)</a></p>
 </div>
 </details>
 <details class="kb-node" open data-kind="adr" data-status="accepted" data-text="reactivity atoms (spike s1) the writable atom holds one raw glimmer tag (createtag, consumetag, dirtytag from @glimmer/validator).">
@@ -353,6 +358,36 @@ img{max-width:100%;height:auto}
 <div class="kb-body"><p class="kb-lead">AnyValue is a brand interface (&#39;~latticeAnyValue&#39;), exported from @ember-lattice/core.</p>
 </div>
 </details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="a copy that cannot be wrong ctrl+c and the menu copy use one function, plancopy, that gives the full text or a refusal with a reason.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0028-copy-refusal/index.html">A copy that cannot be wrong</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">Ctrl+C and the menu Copy use one function, planCopy, that gives the full text or a refusal with a reason.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="scroll at the edge during a drag every pointer drag in the grid scrolls at the edge of the view, through one requestanimationframe helper and the pure function edgescrolldelta.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0029-drag-edge-scroll/index.html">Scroll at the edge during a drag</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">Every pointer drag in the grid scrolls at the edge of the view, through one requestAnimationFrame helper and the pure function edgeScrollDelta.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="the selection scope a new lattice feature, rowselectionscope, adds an all selection with exceptions, and the protocol and the three servers get selectionscope.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0030-selection-scope/index.html">The selection scope</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">A new Lattice feature, rowSelectionScope, adds an all selection with exceptions, and the protocol and the three servers get SelectionScope.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="range extend with a row model with @rowmodel, the grid range is a range of display indexes, so shift+click and shift+arrows extend it across rows that are not loaded.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0031-range-extend-with-row-model/index.html">Range extend with a row model</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">With @rowModel, the grid range is a range of display indexes, so Shift+click and Shift+arrows extend it across rows that are not loaded.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="the renderer seam and the overlay hooks the dom render moves behind a gridrenderer interface, and the overlay hooks and cell tones use that seam.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0032-renderer-seam-and-overlay-hooks/index.html">The renderer seam and the overlay hooks</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">The DOM render moves behind a GridRenderer interface, and the overlay hooks and cell tones use that seam.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="the canvas renderer (spike s14) a canvas renderer, @ember-lattice/canvas, paints cheap cells through the renderer seam, after spike s14 passes its gate.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0033-canvas-renderer/index.html">The canvas renderer (spike S14)</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<div class="kb-body"><p class="kb-lead">A canvas renderer, @ember-lattice/canvas, paints cheap cells through the renderer seam, after spike S14 passes its gate.</p>
+</div>
+</details>
 </div></div>
 </details>
 </section>
@@ -390,29 +425,29 @@ img{max-width:100%;height:auto}
 <tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0025-demos-in-the-browser/index.html">The live demos run in the browser</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0025-demos-in-the-browser.md to this page. The text is the text of the Markdown file.</td></tr>
 <tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0026-grid-hooks-round-2/index.html">Grid hooks, round 2</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0026-grid-hooks-round-2.md to this page. The text is the text of the Markdown file.</td></tr>
 <tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0027-column-def-any-value/index.html">Column defs of any value type (AnyValue)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0027-column-def-any-value.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0028-copy-refusal/index.html">A copy that cannot be wrong</a></td><td>Joe Gaudet</td><td>Status in the Markdown file: proposed, 2026-12-04 (commit dd5e42c).</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0028-copy-refusal/index.html">A copy that cannot be wrong</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0028-copy-refusal.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0028-copy-refusal/index.html">A copy that cannot be wrong</a></td><td>Joe Gaudet</td><td>Accepted. The maintainer decided open questions 9 and 12. The menu copyText keeps its 1.0 type, and the new method tryCopyText gives the refusal.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0029-drag-edge-scroll/index.html">Scroll at the edge during a drag</a></td><td>Joe Gaudet</td><td>Status in the Markdown file: proposed, 2026-12-04 (commit dd5e42c).</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0029-drag-edge-scroll/index.html">Scroll at the edge during a drag</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0029-drag-edge-scroll.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0029-drag-edge-scroll/index.html">Scroll at the edge during a drag</a></td><td>Joe Gaudet</td><td>Accepted.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0030-selection-scope/index.html">The selection scope</a></td><td>Joe Gaudet</td><td>Status in the Markdown file: proposed, 2026-12-04 (commit dd5e42c).</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0030-selection-scope/index.html">The selection scope</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0030-selection-scope.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0030-selection-scope/index.html">The selection scope</a></td><td>Joe Gaudet</td><td>Accepted. The maintainer decided open questions 10 and 11.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0031-range-extend-with-row-model/index.html">Range extend with a row model</a></td><td>Joe Gaudet</td><td>Status in the Markdown file: proposed, 2026-12-04 (commit dd5e42c).</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0031-range-extend-with-row-model/index.html">Range extend with a row model</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0031-range-extend-with-row-model.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0031-range-extend-with-row-model/index.html">Range extend with a row model</a></td><td>Joe Gaudet</td><td>Accepted.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0032-renderer-seam-and-overlay-hooks/index.html">The renderer seam and the overlay hooks</a></td><td>Joe Gaudet</td><td>Status in the Markdown file: proposed, 2026-12-04 (commit dd5e42c).</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0032-renderer-seam-and-overlay-hooks/index.html">The renderer seam and the overlay hooks</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0032-renderer-seam-and-overlay-hooks.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0032-renderer-seam-and-overlay-hooks/index.html">The renderer seam and the overlay hooks</a></td><td>Joe Gaudet</td><td>Accepted.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0033-canvas-renderer/index.html">The canvas renderer (spike S14)</a></td><td>Joe Gaudet</td><td>Status in the Markdown file: proposed, 2026-12-04 (commit dd5e42c).</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0033-canvas-renderer/index.html">The canvas renderer (spike S14)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0033-canvas-renderer.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0033-canvas-renderer/index.html">The canvas renderer (spike S14)</a></td><td>Joe Gaudet</td><td>Accepted. The maintainer decided open question 13.</td></tr>
 <tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-lattice-plan/index.html">Lattice: plan</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/plan.md to this page. The text is the text of the Markdown file.</td></tr>
 <tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-lattice-plan/index.html">Lattice: plan</a></td><td>Joe Gaudet (agent)</td><td>Status Shipped: version 1.0.0 of the Lattice packages is on npm (@ember-lattice/core 1.0.0, tag v1.0.0). The Markdown file says &quot;M0 in progress&quot; (2026-12-01).</td></tr>
+<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-lattice-plan/index.html">Lattice: plan</a></td><td>Joe Gaudet (agent)</td><td>Added M13 (1.1) from docs/plan.md at commit dd5e42c: the Changes entry, the M13 milestone, spike S14 and open questions 9 to 13. The maintainer decided questions 9 to 13 on 2026-12-04.</td></tr>
 <tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-m2-grid-contract/index.html">M2 contract: the Grid surface</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/m2-grid-contract.md to this page. The text is the text of the Markdown file.</td></tr>
 <tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-m2-grid-contract/index.html">M2 contract: the Grid surface</a></td><td>Joe Gaudet (agent)</td><td>Status Shipped: the Grid surface of this contract is in version 1.0.0 of @ember-lattice/ember on npm (tag v1.0.0).</td></tr>
-<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-m3-list-board-contract/index.html">M3 contract: the List and Board surfaces</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/m3-list-board-contract.md to this page. The text is the text of the Markdown file.</td></tr>
-<tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-m3-list-board-contract/index.html">M3 contract: the List and Board surfaces</a></td><td>Joe Gaudet (agent)</td><td>Status Shipped: the List and Board surfaces of this contract are in version 1.0.0 of @ember-lattice/ember on npm (tag v1.0.0).</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0001-reactivity-atoms/index.html">Reactivity atoms (spike S1)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0002-row-recycling/index.html">Row recycling (spike S2)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0003-scaled-scroll/index.html">Scaled scroll (spike S3)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0004-pinned-columns-rtl/index.html">Pinned columns, column virtualization, RTL and sticky group rows (spike S4)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0005-wire-protocol/index.html">The Lattice wire protocol, version 1</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0006-formula-engine-ironcalc/index.html">Client formula engine: IronCalc (spike S5)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0007-server-formula-runtime/index.html">Server formula runtime: one IronCalc WASI module (spike S6)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0008-bench-harness/index.html">The bench harness (spike S11)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0009-upstream-diff/index.html">The upstream diff (spike S12)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0010-row-models/index.html">Row models and block loading</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0011-state-and-views/index.html">State and views (milestone M5)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0012-editing/index.html">Editing (milestone M6)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0013-grid-ui/index.html">Grid UI (milestone M7, part 1)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0014-export-and-charts/index.html">Export and charts (milestone M8)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0015-sheet-model/index.html">Sheet model, ID references and the IronCalc adapter (milestone M10, part 1)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0016-collaboration/index.html">Collaboration: the op log server and the client session (milestone M11, part 1)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0017-sheet-surface/index.html">The Sheet surface (milestone M10, part 2)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -421,7 +456,7 @@ img{max-width:100%;height:auto}
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody>
-<tr><td>2026-12-04</td><td>Joe Gaudet</td><td>Built from 30 pages.</td></tr>
+<tr><td>2026-12-04</td><td>Joe Gaudet</td><td>Built from 37 pages.</td></tr>
     </tbody>
   </table></div>
 </section>

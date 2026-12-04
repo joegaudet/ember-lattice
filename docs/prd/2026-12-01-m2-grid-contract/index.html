@@ -815,6 +815,84 @@ number cell is not a source and not a target. The fill handle stays <code>aria-h
 are its keyboard path.</p>
 </li>
 </ul>
+<h3 id="md-13-m13-copy-drags-selection-scope-and-the-renderer-seam-accepted-2026-12-04">13. M13: copy, drags, selection scope and the renderer seam (accepted, 2026-12-04)</h3>
+<p>ADRs 0028 to 0033 have the decisions. The plan is the <a href="../../prd/2026-12-04-m13-plan/index.html">M13 plan</a> page. Each item is built in its
+own step of M13.</p>
+<ul>
+<li><p><strong>Grid args (new):</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Arg</th>
+<th>Type</th>
+<th>ADR</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@copyLimit</code></td>
+<td><code>number</code> (cells, default 100,000)</td>
+<td>0028</td>
+</tr>
+<tr>
+<td><code>@copyManyRanges</code></td>
+<td><code>&#39;join&#39;</code> (default) | <code>&#39;refuse&#39;</code></td>
+<td>0028</td>
+</tr>
+<tr>
+<td><code>@rowRangeLoadLimit</code></td>
+<td><code>number</code> (rows, default 10,000)</td>
+<td>0030</td>
+</tr>
+<tr>
+<td><code>@onCopyRefused</code></td>
+<td><code>(reason: CopyRefusal) =&gt; void</code></td>
+<td>0028</td>
+</tr>
+<tr>
+<td><code>@onCellHover</code></td>
+<td><code>(target: { row, column, bounds } | null) =&gt; void</code></td>
+<td>0032</td>
+</tr>
+<tr>
+<td><code>@onVisibleRangeChange</code></td>
+<td><code>(range: GridVisibleRange) =&gt; void</code></td>
+<td>0032</td>
+</tr>
+<tr>
+<td><code>@renderer</code></td>
+<td><code>GridRendererFactory</code> (default: the DOM renderer)</td>
+<td>0033</td>
+</tr>
+</tbody></table>
+</div>
+</li>
+<li><p><strong>Column meta (new):</strong> <code>meta.lattice.cellTone(row, column)</code> gives <code>accent</code>, <code>positive</code>,
+<code>caution</code>, <code>critical</code>, <code>muted</code> or undefined. The cell gets <code>data-lt-tone</code>. The theme has
+<code>--lt-tone-&lt;tone&gt;-bg</code> and <code>--lt-tone-&lt;tone&gt;-fg</code>.</p>
+</li>
+<li><p><strong><code>GridStateHandle</code> (new):</strong> <code>cellBounds(rowId, columnId)</code> gives a <code>DOMRect</code> relative to
+<code>.lt-grid-root</code>, or null. <code>selectAllMatching()</code> sets an <code>all</code> selection scope.</p>
+</li>
+<li><p><strong>Not changed:</strong> <code>GridContextMenuApi.copyText</code> keeps its 1.0 type (<code>string</code>). It gives an
+empty string on a refusal.</p>
+</li>
+<li><p><strong><code>GridContextMenuApi</code> (new):</strong> <code>tryCopyText(withHeaders?)</code> gives
+<code>{ text } | { refused: CopyRefusal }</code>.</p>
+</li>
+<li><p><strong>Row model (new, optional):</strong> <code>GridRowModel.loadRange(start, end)</code> gives a promise that
+resolves when the rows of the range are loaded or failed.</p>
+</li>
+<li><p><strong>Keys:</strong> with <code>@rowModel</code>, Shift+click and Shift+arrows extend the range (<a href="../../adr/0031-range-extend-with-row-model/index.html">ADR 0031</a>).
+Shift+click on a row checkbox selects the rows between it and the last toggled row (<a href="../../adr/0030-selection-scope/index.html">ADR 0030</a>).</p>
+</li>
+<li><p><strong>ARIA:</strong> the header checkbox has <code>aria-checked=&quot;mixed&quot;</code> when some rows are selected. A copy
+refusal and a cleared <code>all</code> scope are announced in <code>grid.messages</code>.</p>
+</li>
+<li><p><strong>Harnesses (new):</strong> <code>GridHarness.copy()</code>, <code>dragRange(from, to)</code>, <code>hover(row, column)</code>,
+<code>selectAll()</code>, <code>headerCheckboxState()</code>; <code>CellHarness.tone()</code>;
+<code>StatusBarHarness.selectedCount()</code>.</p>
+</li>
+</ul>
 </section>
 
 <section id="ui">
@@ -1150,7 +1228,8 @@ keeps its own state there, so it stays correct when slots recycle.</p>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody><tr><td class="num">2026-12-03</td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
 <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Converted from docs/m2-grid-contract.md to this page. The text is the text of the Markdown file.</td></tr>
-<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Status Shipped: the Grid surface of this contract is in version 1.0.0 of @ember-lattice/ember on npm (tag v1.0.0).</td></tr></tbody>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Status Shipped: the Grid surface of this contract is in version 1.0.0 of @ember-lattice/ember on npm (tag v1.0.0).</td></tr>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Added section 13 (M13) from the Markdown file docs/m2-grid-contract.md at commit dd5e42c, with the decisions of the maintainer of 2026-12-04.</td></tr></tbody>
   </table></div>
 </section>
 
