@@ -32,8 +32,8 @@ corner. Hover or focus shows the note under the cell, outside the grid, with
 
 ## Selection
 
-Add `rowSelectionFeature` and put `selectionColumn()` first in the columns. The selection is
-table state: `rowSelection`, a map of row IDs.
+Add `rowSelectionFeature`. Put `selectionColumn()` first in the columns. The selection is table
+state: `rowSelection`, a map of row IDs.
 
 <Example @name="rows-selection" @title="Row selection" @fullWidth={{true}} />
 

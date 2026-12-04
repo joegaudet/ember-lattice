@@ -3,11 +3,11 @@
 ## The state
 
 `gridState(table, host?)` reads the state of a grid as JSON. `applyGridState(table, state, host?)`
-sets it back. The state has a schema version, `v`, and these keys: `columnOrder`,
+sets it back. The state has a schema version, `v`. It also has these keys: `columnOrder`,
 `columnPinning`, `columnSizing`, `columnVisibility`, `sorting`, `columnFilters`,
 `globalFilter`, `grouping`, `expanded`, `rowSelection`, `pagination`, `scroll` and
-`activeCell`. The table has a key only when its feature is registered. The last two keys come
-from the Grid, through a `stateHost`.
+`activeCell`. The state has a key only when the table has the feature of that key. The last two
+keys come from the Grid, through a `stateHost`.
 
 ## Save and load
 
@@ -15,7 +15,7 @@ from the Grid, through a `stateHost`.
 Then it saves each change to all the stores, after a debounce of 300 ms. A store keeps only the
 keys that are different from the defaults.
 
-In the example, sort a column, hide the customer column, and click "Reload the grid". The new
+In the example, sort a column. Hide the customer column. Then click "Reload the grid". The new
 table gets its state back from the store.
 
 <Example @name="state-views" @title="The state comes back after a reload" @fullWidth={{true}} />
@@ -43,12 +43,12 @@ controller declares.
 - `saveView(key, { name, scope: 'shared', state })` saves a view for everyone. Only an explicit
   call does this.
 
-`resolveState({ url, personal, shared, defaults })` gives the state to show. The first layer
-that is available wins as a whole: the URL, then the personal view, then the shared view. Thus a
-shared link shows the same grid to each person.
+`resolveState({ url, personal, shared, defaults })` gives the state to show. The first available
+layer gives the full state. The order is the URL, then the personal view, then the shared view.
+Thus a shared link shows the same grid to each person.
 
 ## Migrations
 
 `migrate(state)` upgrades an old state one version at a time. Then it checks each key. It drops
-an unknown key or a key with a bad value, and it shows a warning. It never drops the full state
-for one bad key, and it never throws, because the input can come from a URL.
+an unknown key or a key with a bad value, and it shows a warning. The input can come from a URL.
+Thus the migration never drops the full state for one bad key, and never throws.

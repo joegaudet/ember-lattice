@@ -8,8 +8,8 @@ the board. This example is under the page `h1`, so it sets `@headingLevel` to 2.
 
 <Example @name="surfaces-board" @title="Orders by status" @fullWidth={{true}} />
 
-Drag a card to a different lane. Or focus a card, press Space to pick it up, press an arrow key
-to move it, and press Space to drop it.
+Drag a card to a different lane. Or focus a card. Press Space to pick it up. Press an arrow key
+to move it. Press Space to drop it.
 
 ## A move is an edit
 
@@ -67,8 +67,8 @@ app styles the content of each card.
 ## Testing
 
 `@ember-lattice/test-support` has `BoardHarness`. It moves a card with the keyboard or with the
-pointer, and it reads the lanes. Read [Installation](/start/installation.md) to set up the harnesses.
-This is a part of the guide's test of the example above
+pointer. It also reads the lanes. Read [Installation](/start/installation.md) to set up the
+harnesses. This is a part of the guide's test of the example above
 (`docs-app/tests/examples/surfaces-board-test.gts`):
 
 ```ts

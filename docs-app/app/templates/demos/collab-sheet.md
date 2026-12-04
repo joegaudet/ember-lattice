@@ -1,7 +1,7 @@
 # Collab Sheet
 
-A shared budget. Open this page in a second window of the same browser, and put the two
-windows side by side. Edit a cell in one window. The other window shows the new value, the
+A shared budget. Open this page in a second window of the same browser. Put the two windows
+side by side. Edit a cell in one window. The other window shows the new value, the
 formulas computed again, and your cursor with your name.
 
 The sheet loads IronCalc, about 2 MB of WebAssembly, the first time. The server runs in your
@@ -42,8 +42,8 @@ scope.addEventListener('connect', event => {
 
 Some browsers, for example Chrome on Android, have no SharedWorker. Then one window gets a Web
 Lock and runs the server in a worker. The other windows talk to it on a BroadcastChannel. When
-that window closes, the next window gets the lock and starts the server again from its copy of
-the doc.
+that window closes, the next window gets the lock. The new window starts the server again from
+its copy of the doc.
 
 In production, a WebSocket connects each session to the server. `attachSocket` of
-`@ember-lattice/server` does that. Read [Sheet](/surfaces/sheet.md).
+`@ember-lattice/server` makes that connection. Read [Sheet](/surfaces/sheet.md).

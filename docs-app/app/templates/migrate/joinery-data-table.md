@@ -17,7 +17,7 @@ same. The move is mostly a change of imports and of the template.
 | No keyboard model of its own               | The APG grid keyboard: one tab stop, arrow keys            |
 
 The table options stay: `data`, `columns`, `getRowId`, `initialState`, and the features and
-row models that you use. Change `createTable(() => ({ ... }))` to `constructTable({ ... })`, and
+row models that you use. Change `createTable(() => ({ ... }))` to `constructTable({ ... })`. Then
 add `coreReactivityFeature: emberReactivityBindings()` to the features.
 
 ## An example
@@ -33,13 +33,13 @@ For data from a server, use a row model in place of pages. Read
 
 ## What you get
 
-The data table has no virtualization, no infinite or server row model, no cell editing, no 2-D
-keyboard navigation and no saved state. Lattice adds all of them.
+The data table has no virtualization, no infinite or server row model and no cell editing. It
+also has no 2-D keyboard navigation and no saved state. Lattice adds all of them.
 
 ## Tests
 
 Change `DataTableHarness` to `GridHarness`. The grid harness finds the grid by its
-`aria-label`, and reads the headers, the cells, the sort and the active cell:
+`aria-label`. It reads the headers, the cells, the sort and the active cell:
 
 ```ts
 const grid = GridHarness.named(ember(), 'Payments')

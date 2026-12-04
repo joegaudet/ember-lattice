@@ -7,8 +7,8 @@ posts. Scroll up to load newer posts. The list keeps your place when posts load 
 
 ## How it works
 
-The list has the `feed` role, so each post is an article and Page Down and Page Up move
-between posts. `@onLoadMore` and `@onLoadPrevious` load a page at each end.
+The list has the `feed` role, so each post is an article. Page Down and Page Up move between
+posts. `@onLoadMore` and `@onLoadPrevious` load a page at each end.
 
 ```hbs
 <LatticeList
@@ -19,8 +19,9 @@ between posts. `@onLoadMore` and `@onLoadPrevious` load a page at each end.
 />
 ```
 
-The server pages with cursors. Each answer has a cursor for each end of the page: `next` for
-the posts after it, and `prev` for the posts before it. The page keeps the outer cursors.
+The server pages with cursors. Each answer has a cursor for each end of the page. `next` is
+the cursor for the posts after the page. `prev` is the cursor for the posts before the page. The
+page keeps the outer cursors.
 
 ```ts
 loadOlder = () => this.older && this.page({ after: this.older, limit: PAGE }, 'end')

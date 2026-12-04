@@ -21,8 +21,8 @@ request. `toAgGrid` translates the reply back:
 
 <Example @name="migrate-ag-grid" @title="An AG Grid request in the Lattice protocol" @fullWidth={{true}} />
 
-The translated request is not trusted yet. The server must still call `parseRowsRequest` with
-its allow-list.
+Do not trust the translated request yet. The server must still call `parseRowsRequest` with its
+allow-list.
 
 ### What the translator does not map
 

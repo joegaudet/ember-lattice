@@ -6,9 +6,9 @@ The numbers in the text, the plurals and the column type formats follow one loca
 
 ## Set the locale for the app
 
-Call `setLatticeLocale` with the owner of the app. Each Lattice surface of that owner reads it.
-The app needs no config and no service. Call it again to change the text: the surfaces render
-again.
+Call `setLatticeLocale` with the owner of the app. Each Lattice surface of that owner reads the
+locale. The app needs no config and no service. Call it again to change the text: the surfaces
+render again.
 
 ```ts
 import { setLatticeLocale } from '@ember-lattice/core'
@@ -40,7 +40,7 @@ component and for the parts that it renders.
 <Toolbar @table={{table}} @localeText={{this.toolbarText}} />
 ```
 
-A plain class has no owner. Give the owner to `EditController` and the controller messages use
+A plain class has no owner. Give the owner to `EditController`. Then the controller messages use
 the owner text:
 
 ```ts

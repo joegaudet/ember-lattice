@@ -138,5 +138,6 @@ applicable to Lattice.
 
 ## How the matrix stays true
 
-The plan (section 13) asks for one row for each AG Grid module, with a link to its test and its
-guide page. CI must fail when a row says "done" and has no test. That check is not built yet.
+The plan (section 13) asks for one row for each AG Grid module. It also asks for a link to the
+test and the guide page of each row. CI must fail when a row says "done" and has no test. That
+check does not exist yet.

@@ -2,7 +2,7 @@
 
 A row model gives the grid its rows. Without `@rowModel`, the grid shows the rows of the table
 (the client row model). With `@rowModel`, it shows the rows of a model from
-`@ember-lattice/data`, and rows that are not loaded show as skeleton rows.
+`@ember-lattice/data`. Rows that are not loaded show as skeleton rows.
 
 | Model              | Use it for                                                              |
 | ------------------ | ----------------------------------------------------------------------- |
@@ -41,8 +41,9 @@ left the view. The example shows each request:
 ## Server
 
 The server model loads the group rows of a level first. A group row loads its own rows when it
-opens, each group with its own block cache. Read [Rows](/features/rows.md) for an example. It
-also has the grand total, and the Grid shows the pivot result columns of a pivot request.
+opens. Each group has its own block cache. Read [Rows](/features/rows.md) for an example. The
+server model also has the grand total. The Grid shows the pivot result columns of a pivot
+request.
 
 ## Viewport
 
@@ -51,9 +52,9 @@ pushes their changes. Click the button to push a change, as a server does:
 
 <Example @name="data-viewport" @title="Pushed changes" @fullWidth={{true}} />
 
-The grid changes the row in place. ADR 0010 has the measured result: the viewport model applied
-2,000 updates in two seconds (1,000 a second) with 0 dropped frames out of 121, in the test
-browser.
+The grid changes the row in place. ADR 0010 has the measured result. In the test browser, the
+viewport model applied 2,000 updates in two seconds (1,000 a second). There were 0 dropped frames
+out of 121.
 
 Call `disconnect()` on a viewport model to stop its live updates.
 

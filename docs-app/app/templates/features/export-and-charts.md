@@ -16,7 +16,7 @@ download(new Blob([csv], { type: 'text/csv' }), 'orders.csv')
 
 - The quotes follow RFC 4180.
 - `safe` is on by default. It puts `'` before text that starts with `=`, `+`, `-`, `@`, a tab
-  or a CR, so a spreadsheet does not run the text as a formula.
+  or a CR. Thus a spreadsheet does not run the text as a formula.
 - `fromTable` options: `visibleOnly` (default `true`), `selectedOnly`, `formatted` (default
   `true`) and `totals`.
 
