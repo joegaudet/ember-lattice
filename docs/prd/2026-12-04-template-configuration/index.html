@@ -386,7 +386,8 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <li>Open: <code>@type</code> gives the format of a type only. Its sort, filter and aggregation need <code>@columnDef=&#123;&#123;columnType type (hash)}}</code>. A later change can give each type its column def.</li>
     <li>Open: <code>FindModel</code> takes the table in its constructor. The guide example makes it in <code>onTable</code> of the state handle.</li>
     <li>69 Jig stories use the template form. The find, pivot and show-values-as stories keep the engine form: <code>FindModel</code> and <code>pivotView</code> need a table first.</li>
-    <li>WI-10: <code>DemoColumns</code> is the template form of <code>makeTable</code>. 17 grid test files use it. The tests of the M2 contract keep the engine form.</li>
+    <li>WI-10: each fixture builder of the tests has a template-form wrapper, for example <code>DemoColumns</code> and <code>OrderColumns</code>. The tests of the engine keep the engine form, and so do the tests that need <code>FindModel</code> or the client pivot.</li>
+    <li>WI-10: some tests still make a table inline, for example the column sizing and rich select tests. A later change can move them.</li>
     <li>Open: the toolbar and status bar regions have no layout CSS. An app sets the height of the grid under a toolbar.</li>
     <li>Open: the default features of the grid cannot be removed. Row selection is always on.</li>
   </ul>
@@ -1207,7 +1208,8 @@ import StatusBadge from './status-badge.gts'
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the review of 2026-12-04 and an audit of the Lattice packages.</td></tr>
-<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Status Building: Joe Gaudet approved the plan. The FW-1 result, the DEC-3 change (ADR 0029, proposed) and the changes during the build, in the Summary.</td></tr></tbody>
+<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Status Building: Joe Gaudet approved the plan. The FW-1 result, the DEC-3 change (ADR 0029, proposed) and the changes during the build, in the Summary.</td></tr>
+<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>WI-1 to WI-11 are built. The full gate passes: 598 Ember tests, 126 guide tests, 2550 Vitest tests. The open items are in the Summary.</td></tr></tbody>
   </table></div>
 </section>
 
