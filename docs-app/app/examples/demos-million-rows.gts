@@ -2,17 +2,12 @@ import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { registerDestructor } from '@ember/destroyable'
 import { Badge, Card, Label, Spinner, Switch } from '@ember-joinery/ember'
-import {
-  columnGroupingFeature,
-  columnSizingFeature,
-  constructTable,
-  emberReactivityBindings,
-  rowExpandingFeature,
-  rowSortingFeature,
-  tableFeatures,
-} from '@ember-lattice/core'
+import { columnGroupingFeature, rowExpandingFeature } from '@ember-lattice/core'
 import { ServerRowModel } from '@ember-lattice/data'
+import type { TOC } from '@ember/component/template-only'
 import { LatticeGrid } from '@ember-lattice/ember'
+import type { GridColumns } from '@ember-lattice/ember'
+import type { Transaction } from '@ember-lattice/protocol'
 import {
   TRADE_AGGREGATE,
   TRADE_ALLOW_LIST,
@@ -22,13 +17,9 @@ import {
 } from './demos/datasets.ts'
 import { workerSource } from './demos/worker-source.ts'
 
-const features = tableFeatures({
-  coreReactivityFeature: emberReactivityBindings(),
-  columnGroupingFeature,
-  columnSizingFeature,
-  rowExpandingFeature,
-  rowSortingFeature,
-})
+// The server groups, sorts and sums the rows. The grouping is table state.
+const features = { columnGroupingFeature, rowExpandingFeature }
+const initialState = { grouping: [...TRADE_GROUP_BY] }
 
 const count = new Intl.NumberFormat('en-US')
 const price = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -37,42 +28,37 @@ const money = (value: unknown) => (value == null ? '' : price.format(Number(valu
 const signed = (value: unknown) =>
   value == null ? '' : `${Number(value) > 0 ? '+' : ''}${price.format(Number(value))}`
 
-// Manual mode: the server groups, sorts and sums, not the table.
-const makeTable = () =>
-  constructTable({
-    features,
-    data: [] as Trade[],
-    manualGrouping: true,
-    manualSorting: true,
-    initialState: { grouping: [...TRADE_GROUP_BY] },
-    columns: [
-      { id: 'region', accessorKey: 'region', header: 'Region', size: 180 },
-      { id: 'desk', accessorKey: 'desk', header: 'Desk', size: 100 },
-      { id: 'symbol', accessorKey: 'symbol', header: 'Symbol', size: 100 },
-      { id: 'side', accessorKey: 'side', header: 'Side', size: 80 },
-      {
-        id: 'qty',
-        accessorKey: 'qty',
-        header: 'Quantity',
-        size: 130,
-        meta: { lattice: { format: number, align: 'end' } },
-      },
-      {
-        id: 'price',
-        accessorKey: 'price',
-        header: 'Price',
-        size: 100,
-        meta: { lattice: { format: money, align: 'end' } },
-      },
-      {
-        id: 'change',
-        accessorKey: 'change',
-        header: 'Change',
-        size: 100,
-        meta: { lattice: { format: signed, align: 'end' } },
-      },
-    ],
-  })
+/** The columns of both grids. A component can render the declarations that a grid yields. */
+const TradeColumns: TOC<{ Args: { g: GridColumns } }> = <template>
+  <@g.Column @id='region' @label='Region' @size={{180}} @sortable={{true}} />
+  <@g.Column @id='desk' @label='Desk' @size={{100}} @sortable={{true}} />
+  <@g.Column @id='symbol' @label='Symbol' @size={{100}} @sortable={{true}} />
+  <@g.Column @id='side' @label='Side' @size={{80}} @sortable={{true}} />
+  <@g.Column
+    @id='qty'
+    @label='Quantity'
+    @size={{130}}
+    @sortable={{true}}
+    @format={{number}}
+    @align='end'
+  />
+  <@g.Column
+    @id='price'
+    @label='Price'
+    @size={{100}}
+    @sortable={{true}}
+    @format={{money}}
+    @align='end'
+  />
+  <@g.Column
+    @id='change'
+    @label='Change'
+    @size={{100}}
+    @sortable={{true}}
+    @format={{signed}}
+    @align='end'
+  />
+</template>
 
 interface Signature {
   Args: {
@@ -90,29 +76,29 @@ export default class MillionRows extends Component<Signature> {
   @tracked readyMs = 0
 
   source = workerSource<Trade>('trades', this.args.rows ?? 1_000_000, TRADE_ALLOW_LIST)
-  table = makeTable()
-  rows = new ServerRowModel({
+  makeRows = ServerRowModel.forGrid({
     source: this.source,
-    table: this.table,
     blockSize: 100,
     aggregate: TRADE_AGGREGATE,
   })
-  pivotTable = makeTable()
-  pivotRows = new ServerRowModel({
+  makePivotRows = ServerRowModel.forGrid({
     source: this.source,
-    table: this.pivotTable,
     blockSize: 100,
     aggregate: TRADE_AGGREGATE,
     pivot: TRADE_PIVOT,
   })
+
+  /** The row model of the grid in view. The grid makes it from its table. */
+  model: { applyTransactionAsync(tx: Transaction<Trade>): Promise<void> } | undefined
+  rows = (table: object) => (this.model = this.makeRows(table))
+  pivotRows = (table: object) => (this.model = this.makePivotRows(table))
 
   constructor(owner: unknown, args: Signature['Args']) {
     super(owner as never, args)
     // A pushed change goes to the rows of its group, with the other changes of the frame.
     const stop = this.source.subscribe!(tx => {
       this.updates += tx.update?.length ?? 0
-      void this.rows.applyTransactionAsync(tx)
-      void this.pivotRows.applyTransactionAsync(tx)
+      void this.model?.applyTransactionAsync(tx)
     })
     void this.source.ready.then(ready => {
       if (this.isDestroying) return
@@ -160,13 +146,26 @@ export default class MillionRows extends Component<Signature> {
       <c.Content>
         <div class='demo-frame demo-frame-tall'>
           {{#if this.pivot}}
+            {{! The server adds a column for each pivot key, after the declared columns. }}
             <LatticeGrid
-              @table={{this.pivotTable}}
               @rowModel={{this.pivotRows}}
+              @features={{features}}
+              @initialState={{initialState}}
               @label='Trades by side'
-            />
+              as |g|
+            >
+              <TradeColumns @g={{g}} />
+            </LatticeGrid>
           {{else}}
-            <LatticeGrid @table={{this.table}} @rowModel={{this.rows}} @label='Trades' />
+            <LatticeGrid
+              @rowModel={{this.rows}}
+              @features={{features}}
+              @initialState={{initialState}}
+              @label='Trades'
+              as |g|
+            >
+              <TradeColumns @g={{g}} />
+            </LatticeGrid>
           {{/if}}
         </div>
       </c.Content>

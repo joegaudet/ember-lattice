@@ -2,46 +2,42 @@ import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { Button } from '@ember-joinery/ember'
-import {
-  columnSizingFeature,
-  constructTable,
-  emberReactivityBindings,
-  tableFeatures,
-} from '@ember-lattice/core'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { fromTable, toCsv } from '@ember-lattice/export'
 import { makeOrders, money } from './data/orders.ts'
+import type { Order } from './data/orders.ts'
+
+const orders = makeOrders(4)
+const orderId = (order: Order) => String(order.id)
 
 export default class ExportCsv extends Component {
   @tracked csv = ''
 
-  table = constructTable({
-    features: tableFeatures({
-      coreReactivityFeature: emberReactivityBindings(),
-      columnSizingFeature,
-    }),
-    data: makeOrders(4),
-    getRowId: order => String(order.id),
-    columns: [
-      { id: 'id', accessorKey: 'id', header: 'Order', size: 80 },
-      { id: 'customer', accessorKey: 'customer', header: 'Customer', size: 180 },
-      {
-        id: 'total',
-        accessorKey: 'total',
-        header: 'Total',
-        size: 110,
-        meta: { lattice: { format: money, align: 'end' } },
-      },
-    ],
-  })
+  // The grid handle gives the table of the grid to an action.
+  grid = LatticeGrid.stateHost()
 
   // `fromTable` reads the visible columns and the rows in display order, with the cell text
   // that the grid shows. In an app, give the text to `download(blob, 'orders.csv')`.
-  export = () => (this.csv = toCsv(fromTable(this.table), { eol: '\n' }))
+  export = () => {
+    const table = this.grid.table
+    if (table) this.csv = toCsv(fromTable(table), { eol: '\n' })
+  }
 
   <template>
     <div class='demo'>
-      <div class='demo-frame'><LatticeGrid @table={{this.table}} @label='Orders' /></div>
+      <div class='demo-frame'>
+        <LatticeGrid
+          @data={{orders}}
+          @getRowId={{orderId}}
+          @stateHost={{this.grid}}
+          @label='Orders'
+          as |g|
+        >
+          <g.Column @id='id' @label='Order' @size={{80}} />
+          <g.Column @id='customer' @label='Customer' @size={{180}} />
+          <g.Column @id='total' @label='Total' @size={{110}} @format={{money}} @align='end' />
+        </LatticeGrid>
+      </div>
       <div class='demo-controls'>
         <Button data-test-export {{on 'click' this.export}}>Export CSV</Button>
       </div>

@@ -4,30 +4,43 @@
 advanced filter builder, the column menu and the context menu. It also has the columns panel,
 the side bar, the status bar, the toolbar and find.
 
-## Configure the table
+## Configure the grid
 
 Every filter UI writes a filter node of the Lattice protocol as the column filter value. One
-filter function, `node`, applies all of them:
+filter function, `node`, applies all of them. Give the features of the UI as `@features`, and
+the quick filter function as a table option:
 
 ```ts
 import { globalFilterFn, latticeFilterFns } from '@ember-lattice/ui'
 
-const features = tableFeatures({
+const features = {
   // ...the filtering, faceting and global filtering features and row models
   filterFns: latticeFilterFns,
-})
-const table = constructTable({ features, columns, data, globalFilterFn })
+}
+const options = { globalFilterFn }
 ```
 
-Give each column `filterFn: 'node'`, and the filter UI in `meta.latticeUi.filter`: `text`,
-`number`, `bigint`, `date` or `set`. The client filter and the server use the same filter grammar,
-so the rows agree.
+```hbs
+<LatticeGrid
+  @data={{this.orders}}
+  @features={{features}}
+  @tableOptions={{options}}
+  @label='Orders'
+  as |g|
+>
+  <g.Column @id='customer' @label='Customer' @filterFn='node' @filter='text' />
+</LatticeGrid>
+```
+
+Give each column `@filterFn='node'`, and the filter UI as `@filter`: `text`, `number`,
+`bigint`, `date` or `set`. The client filter and the server use the same filter grammar, so the
+rows agree.
 
 - A `bigint` filter has the number ops. It takes integer text only, and compares exactly past
   `Number.MAX_SAFE_INTEGER`. The filter value is the decimal text, because the protocol values
   have no `bigint`. Text such as `1.5` sets no filter and marks the input invalid.
-- A column with `meta.columnType` (from `columnType()` in `@ember-lattice/column-types`) and no
-  `meta.latticeUi.filter` gets the filter of its type. Number types get the number filter, and
+- A column with `@type` (a type of `@ember-lattice/column-types`) and no `@filter` gets the
+  filter of its type. Number types get the number filter, and
   `bigint` gets the BigInt filter. `date` and `datetime` get the date filter, and `enum` gets the
   set filter. Other types get the text filter. The ops list is the `filterOps` of the type (with no
   list ops). The input reads through the type `parse`, so `1,500` is 1500. The set filter shows the
@@ -40,12 +53,14 @@ so the rows agree.
 
 - Give `GridFloatingFilter` to the grid as `@floatingFilter`. It adds a filter row under the
   headers. A number or a date filter takes an op prefix: `>= 10`, `< 2026-11-15`.
-- `QuickFilter` searches the text of every column.
-- `GridColumnMenu` in `meta.lattice.header` puts a menu button in the header cell. The button is
+- `QuickFilter` searches the text of every column. Put it in the `toolbar` block of the grid,
+  and give it the table of the block.
+- `GridColumnMenu` as `@headerEnd` of a column puts a menu button in the header cell. The button is
   not a tab stop. Press F2 on a header to reach it. The menu sorts, pins, hides and groups. On a
   column that can resize, the menu has "Autosize this column" and "Autosize all columns". These
   items size the columns to their rendered content.
-- `StatusBar` counts the total, the filtered and the selected rows.
+- `StatusBar` counts the total, the filtered and the selected rows. Put it in the `statusBar`
+  block of the grid.
 
 ### Test the filters
 
@@ -78,8 +93,9 @@ assert.true(await menu.isOpen())
 
 <Example @name="ui-side-bar-find" @title="Side bar and find" @fullWidth={{true}} />
 
-- Put `SideBar` in the `sideBar` block of the grid. It has a columns panel (an APG tree) and a
-  filters panel.
+- Put `SideBar` in the `sideBar` block of the grid, with the table of the block:
+  `<:sideBar as |grid|><SideBar @table={{grid.table}} /></:sideBar>`. It has a columns panel (an
+  APG tree) and a filters panel.
 - The columns panel has three zones: Row groups, Values and Column labels (the pivot columns). It
   also has a "Pivot mode" checkbox. Drag a column to a zone, or press Alt+G, Alt+V or Alt+P on it. A
   value has an aggregate select and a "Show as" select. The "Show as" options are no calculation,
@@ -96,15 +112,18 @@ assert.true(await menu.isOpen())
   aggregate with their `aggregationFn`.
 - `pivotView(table)` gives the table for the grid. In pivot mode, it gives a table of the pivot
   result. That table has a column for each row group, then the pivot header groups and value
-  columns. Out of pivot mode, it gives the table itself:
+  columns. Out of pivot mode, it gives the table itself. The pivot table is the engine form:
+  the app gives it to the grid as `@table`. Read [Engine API](/features/engine-api.md).
 
   ```hbs
-  <LatticeGrid @table={{pivotView table}} @label='Orders' />
+  <LatticeGrid @table={{pivotView this.table}} @label='Orders' />
   ```
 
-- `FindModel` searches the text of each visible cell. Give it to the grid as `@find`. Each match
-  then gets `data-find-match`. Give the grid handle to `FindBar` as `@grid`. Then the grid scrolls
-  to the current match.
+- `FindModel` searches the text of each visible cell. It needs the table of the grid. Give the
+  grid a handle from `LatticeGrid.stateHost()` as `@stateHost`. Then make the model in
+  `handle.onTable(table => ...)`, as the example does.
+- Give the model to the grid as `@find`. Each match then gets `data-find-match`. Give the grid
+  handle to `FindBar` as `@grid`. Then the grid scrolls to the current match.
 
 ### Test the side bar and find
 
@@ -171,10 +190,10 @@ change of the filters and of the table data. Call `destroy()` on the group keys 
 group filter goes away. The UI is the filter of the source column (for example its set filter),
 not a group tree.
 
-`EditableHeader` goes in `meta.lattice.headerLabel`. It shows the label and a rename button. The
-button is not a tab stop: press F2 on the header to reach it. A click, Enter or F2 opens a text
-input in place of the label. Enter calls `meta.latticeUi.onRename(columnId, name)`, and Escape
-closes the input with no change. The app writes the new `header` in its column defs.
+`EditableHeader` goes in the `@headerLabel` of a column. It shows the label and a rename
+button. The button is not a tab stop: press F2 on the header to reach it. A click, Enter or F2
+opens a text input in place of the label. Enter calls `@onRename(columnId, name)` of the column,
+and Escape closes the input with no change. The app changes the `@label` of the column.
 
 ### Test the other components
 

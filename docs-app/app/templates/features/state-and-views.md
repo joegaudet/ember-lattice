@@ -11,17 +11,21 @@ keys come from the Grid, through a `stateHost`.
 
 ## Save and load
 
-`persistGridState(table, { key, stores })` loads the state from the first store that has one.
+`persistGridState(handle, { key, stores })` loads the state from the first store that has one.
 Then it saves each change to all the stores, after a debounce of 300 ms. A store keeps only the
 keys that are different from the defaults.
 
+Make the handle with `LatticeGrid.stateHost()`, and give it to the grid as `@stateHost`. The
+handle gets the table when the grid makes it. The handle also keeps the scroll and the active
+cell. In the engine form, give the table in place of the handle.
+
 In the example, sort a column. Hide the customer column. Then click "Reload the grid". The new
-table gets its state back from the store.
+grid gets its state back from the store.
 
 <Example @name="state-views" @title="The state comes back after a reload" @fullWidth={{true}} />
 
 Call `persistGridState` before the grid renders. A sync store (the URL, localStorage) then
-applies before the first read of the table.
+applies after the first render of the grid, before the first paint.
 
 ## Stores
 

@@ -44,19 +44,25 @@ layout slower. Read [Performance](/design/performance.md).
 
 ## The first grid
 
-A grid needs a table and a label. Make the table with `constructTable`. Give it the
-`emberReactivityBindings()` feature, so that Ember tracks the table state. Then render
-`LatticeGrid`:
+A grid needs data, a label and its columns. Give the rows as `@data`. Declare each column in the
+block of the grid with `<g.Column>`. The grid makes the table from the declarations:
 
 <Example @name="start-first-grid" @title="The first grid" @fullWidth={{true}} />
+
+`@id` is the column ID. It is also the key of the value in a row, unless you give `@field`.
+`@label` is the header text. A new array in `@data` shows the new rows.
 
 Three rules apply to every grid:
 
 1. **Give the grid a parent with a height.** The grid fills its parent. A parent with no height
    gives a grid with no height, and the grid cannot virtualize its rows.
 2. **Give the grid a label.** `@label` is the accessible name of the grid.
-3. **Give the table only the features that you use.** A table without a feature does not show
-   that feature. The grid reads the features of the table.
+3. **Ask for each feature on the column.** A column sorts only with `@sortable={{true}}`, and
+   resizes only with `@resizable={{true}}`. A feature that the grid does not have by default
+   goes in `@features`. Read [Columns](/features/columns.md).
+
+The grid can also show a table that your app makes with `constructTable`. Read
+[Engine API](/features/engine-api.md) for when to do this.
 
 ## Testing
 
@@ -78,5 +84,5 @@ await assert.harness(grid.cell(0, 'customer')).readsAs('Ada Lovelace')
 ## Next steps
 
 - [The Grid surface](/surfaces/grid.md): sorting, pinning, selection and the keyboard.
-- [Columns](/features/columns.md): column defs, header groups, sizes and order.
+- [Columns](/features/columns.md): column declarations, header groups, sizes and order.
 - [Row models](/data/row-models.md): data from a server.

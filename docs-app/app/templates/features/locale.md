@@ -37,7 +37,9 @@ Each component with text takes a `@localeText` arg. It replaces the owner text f
 component and for the parts that it renders.
 
 ```hbs
-<Toolbar @table={{table}} @localeText={{this.toolbarText}} />
+<:toolbar as |grid|>
+  <Toolbar @table={{grid.table}} @localeText={{this.toolbarText}} />
+</:toolbar>
 ```
 
 A plain class has no owner. Give the owner to `EditController`. Then the controller messages use
@@ -77,10 +79,12 @@ grid, as before. The pinned columns and the keys follow the direction.
 ## Limits
 
 - The row numbers and the board lane counts show Latin digits in each locale.
-- A column with no `header` shows its ID. An auto column makes its header from the data key
-  with English casing (`owner_name` gives `Owner name`). Give a `header` to translate it.
-- `rowNumberColumn` and `selectionColumn` have no owner. Give `locale: latticeLocale(owner)`
-  or a `header` to translate their header.
+- In the engine form, a column with no `header` shows its ID.
+- An auto column makes its header from the data key with English casing (`owner_name` gives
+  `Owner name`). Declare the column with a `@label` to translate it.
+- `<g.SelectionColumn>` and `<g.RowNumberColumn>` get the locale of the grid. In the engine
+  form, `rowNumberColumn` and `selectionColumn` have no owner. Give them
+  `locale: latticeLocale(owner)` or a `header` to translate their header.
 
 ## Keys
 

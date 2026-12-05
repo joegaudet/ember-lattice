@@ -1,63 +1,65 @@
 import Component from '@glimmer/component'
+import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { Button } from '@ember-joinery/ember'
-import {
-  columnSizingFeature,
-  constructTable,
-  createPaginatedRowModel,
-  createSortedRowModel,
-  emberReactivityBindings,
-  rowPaginationFeature,
-  rowSelectionFeature,
-  rowSortingFeature,
-  sortFn_basic,
-  tableFeatures,
-} from '@ember-lattice/core'
-import { LatticeGrid, selectionColumn } from '@ember-lattice/ember'
+import { createPaginatedRowModel, rowPaginationFeature } from '@ember-lattice/core'
+import { LatticeGrid } from '@ember-lattice/ember'
+import type { GridState } from '@ember-lattice/ember'
 import { makeOrders, money } from './data/orders.ts'
+import type { Order } from './data/orders.ts'
 
-// The same TanStack v9 words as @ember-joinery/data-table: features, row models, column defs.
-const features = tableFeatures({
-  coreReactivityFeature: emberReactivityBindings(),
-  columnSizingFeature,
-  rowPaginationFeature,
-  rowSelectionFeature,
-  rowSortingFeature,
-  sortedRowModel: createSortedRowModel(),
-  paginatedRowModel: createPaginatedRowModel(),
-  sortFns: { basic: sortFn_basic },
-})
+const orders = makeOrders()
+const orderId = (order: Order) => String(order.id)
+const PAGE_SIZE = 10
+const PAGE_COUNT = Math.ceil(orders.length / PAGE_SIZE)
+
+// The grid has sorting and row selection. Pages need the pagination feature and its row model.
+const features = { rowPaginationFeature, paginatedRowModel: createPaginatedRowModel() }
 
 export default class MigrateDataTable extends Component {
-  table = constructTable({
-    features,
-    data: makeOrders(),
-    getRowId: order => String(order.id),
-    initialState: { pagination: { pageIndex: 0, pageSize: 10 } },
-    columns: [
-      selectionColumn(),
-      { id: 'id', accessorKey: 'id', header: 'Order', size: 80, sortFn: 'basic' },
-      { id: 'customer', accessorKey: 'customer', header: 'Customer', size: 180, sortFn: 'basic' },
-      {
-        id: 'total',
-        accessorKey: 'total',
-        header: 'Total',
-        size: 110,
-        sortFn: 'basic',
-        meta: { lattice: { format: money, align: 'end' } },
-      },
-    ],
-  })
+  /** The page is table state. The app keeps it and gives it to the grid. */
+  @tracked pageIndex = 0
+
+  get state(): GridState {
+    return { pagination: { pageIndex: this.pageIndex, pageSize: PAGE_SIZE } }
+  }
+
+  /** A new sort goes back to the first page. The app keeps the page of the grid. */
+  onStateChange = (state: GridState) => {
+    this.pageIndex = (state['pagination'] as { pageIndex: number }).pageIndex
+  }
 
   get page() {
-    return `Page ${this.table.atoms.pagination.get().pageIndex + 1} of ${this.table.getPageCount()}`
+    return `Page ${this.pageIndex + 1} of ${PAGE_COUNT}`
   }
-  previous = () => this.table.previousPage()
-  next = () => this.table.nextPage()
+  previous = () => (this.pageIndex = Math.max(this.pageIndex - 1, 0))
+  next = () => (this.pageIndex = Math.min(this.pageIndex + 1, PAGE_COUNT - 1))
 
   <template>
     <div class='demo'>
-      <div class='demo-frame'><LatticeGrid @table={{this.table}} @label='Payments' /></div>
+      <div class='demo-frame'>
+        <LatticeGrid
+          @data={{orders}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @state={{this.state}}
+          @onStateChange={{this.onStateChange}}
+          @label='Payments'
+          as |g|
+        >
+          <g.SelectionColumn />
+          <g.Column @id='id' @label='Order' @size={{80}} @sortable={{true}} />
+          <g.Column @id='customer' @label='Customer' @size={{180}} @sortable={{true}} />
+          <g.Column
+            @id='total'
+            @label='Total'
+            @size={{110}}
+            @sortable={{true}}
+            @format={{money}}
+            @align='end'
+          />
+        </LatticeGrid>
+      </div>
       <div class='demo-controls'>
         <Button
           @variant='outline'

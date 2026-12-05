@@ -3,15 +3,21 @@
 ## CSV
 
 `fromTable(table)` reads the visible columns, with their header groups, and the rows in display
-order. Each cell has its value and the text that the grid shows. `toCsv` writes the CSV.
+order. Each cell has its value and the text that the grid shows. `toCsv` writes the CSV. To get
+the table of a grid, give the grid a handle from `LatticeGrid.stateHost()` as `@stateHost`. Then
+read `handle.table`.
 
 <Example @name="export-csv" @title="Export CSV" @fullWidth={{true}} />
 
 ```ts
 import { download, fromTable, toCsv } from '@ember-lattice/export'
 
-const csv = toCsv(fromTable(table), { delimiter: ',', bom: true })
-download(new Blob([csv], { type: 'text/csv' }), 'orders.csv')
+// The handle has the table after the first render of the grid.
+const table = this.grid.table
+if (table) {
+  const csv = toCsv(fromTable(table), { delimiter: ',', bom: true })
+  download(new Blob([csv], { type: 'text/csv' }), 'orders.csv')
+}
 ```
 
 - The quotes follow RFC 4180.
@@ -48,7 +54,8 @@ cell value is an array of numbers.
 <Example @name="charts-sparklines" @title="Sparkline cells" @fullWidth={{true}} />
 
 Each sparkline is an SVG with `role="img"`. Its label tells the minimum, the maximum and the
-last value. A sparkline keeps no state, so `cellKind: 'cheap'` is correct.
+last value. Give a sparkline as `@cell` of a column. A sparkline keeps no state, so
+`@cellKind='cheap'` is correct.
 
 ## Charts
 

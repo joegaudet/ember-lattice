@@ -3,18 +3,18 @@
 ## Cell editing
 
 Make an `EditController`. Give it to the grid as `@editing`. Give each editable column an
-`editor` in `meta.lattice`. The editor is a Formwright control name (`input`, `number`, `date`,
-`select`, `checkbox`) or a component.
+`@editor`. The editor is a Formwright control name (`input`, `number`, `date`, `select`,
+`checkbox`) or a component. An `<:editor>` block in the declaration also makes an editor.
 
-A column with `meta.columnType` (from `columnType()` in `@ember-lattice/column-types`) can use
-the editor of its type. Give it `editable: true` in `meta.lattice`, and no `editor`. A `number`
+A column with `@type` (a type of `@ember-lattice/column-types`) can use the editor of its type.
+Give it `@editable={{true}}`, and no `@editor`. A `number`
 type gets the number control. `date` and `datetime` get the date controls, and `boolean` gets a
 checkbox. `enum` gets a select of the type values with the type labels. `text` and `email` get an
 input.
 
 `money`, `decimal` and `percent` get a text input with the plain text of the value. The text
-reads back through the type `parse`. Other types have no default editor. Without a column
-`parse`, a typed key and a paste read through the type `parse`.
+reads back through the type `parse`. Other types have no default editor. Without `@parse` on
+the column, a typed key and a paste read through the type `parse`.
 
 <Example @name="editing-cells" @title="Edit, undo, redo and ranges" @fullWidth={{true}} />
 
@@ -38,45 +38,46 @@ handle: the same edit, and one undo step. In a range of one row, Ctrl+D copies t
 In a range of one column, Ctrl+R copies the column at the inline start.
 
 - `@editTrigger` on the grid is the pointer action that opens an editor. The values are
-  `doubleClick` (the default), `singleClick` or `none` (only the keys). `editTrigger` in
-  `meta.lattice` changes it for one column.
+  `doubleClick` (the default), `singleClick` or `none` (only the keys). `@editTrigger` on a
+  column changes it for that column.
 - To open an editor from app code, give the grid a `@stateHost` (`LatticeGrid.stateHost()`).
   Then call `startEditing(rowId, columnId)` on the state host. The cell becomes the active cell,
   scrolls into view, and the editor gets the focus, with any `@editTrigger`. The call gives false
   when the cell is not editable.
 - With `@stopEditingWhenCellsLoseFocus`, the edit saves when the focus leaves the editor.
-- A component as `editor` gets `@id`, `@label`, `@value`, `@onChange` and `@invalid`. Put `@id`
-  on its input. The [custom editors demo](/demos/custom-editors.md) has Joinery editors.
+- A component as `@editor` gets `@id`, `@label`, `@value`, `@onChange` and `@invalid`. Put `@id`
+  on its input. An `<:editor>` block gets the same values. The
+  [custom editors demo](/demos/custom-editors.md) has Joinery editors.
 - The editor is in an overlay above the cell, outside `role="grid"`.
 - The save is optimistic. The cell shows the new value at once. When the save fails, the value
   goes back, and the edit has no undo step.
-- `schema` in `meta.lattice` validates each value: a typed value, a paste and a fill. Give a
+- `@schema` on a column validates each value: a typed value, a paste and a fill. Give a
   Standard Schema, for example a Zod schema.
-- `parse` makes a value from the text of a key or a paste.
+- `@parse` on a column makes a value from the text of a key or a paste.
 
 ### Rich select
 
-`RichSelect` is an editor for a long list of values. Give it as the `editor`. Give the values as
-`options`. It is an APG combobox with a listbox:
+`RichSelect` is an editor for a long list of values. Give it as `@editor`. Give the values as
+`@options`. It is an APG combobox with a listbox:
 
 - The text filters the list. The first match is the value.
 - The arrow keys, Home, End, PageUp and PageDown move the value. Enter saves it.
 - The list is virtual: only the visible options are in the DOM.
-- `search` in `meta.lattice` loads the values for a text from a server (a promise). The editor
+- `@search` on the column loads the values for a text from a server (a promise). The editor
   ignores a late result of an old text.
-- `optionComponent` in `meta.lattice` renders each option. It gets `@option` and `@active`.
+- `@optionComponent` on the column renders each option. It gets `@option` and `@active`.
 
 With a data source from `@ember-lattice/data`, give its `mutate` in place of `onCellEdit`. The
 controller sends one `update` op for each value.
 
 ## Ranges, the clipboard and the fill handle
 
-Add `cellSelectionFeature` to the table. A press on a cell selects it. Shift and a press extend
+Add `cellSelectionFeature` in `@features`. A press on a cell selects it. Shift and a press extend
 the range. Ctrl and a press add a range. Drag the fill handle at the corner of a range to fill
 the next cells with the series.
 
 `rangeSummary(table)` gives the `count`, `numericCount`, `sum` and `average` of the selected
-cells. The example shows it above the grid.
+cells. The example shows it in the `toolbar` block, which gets the table of the grid.
 
 ## Batch edit
 
@@ -94,8 +95,8 @@ changed values as one undo step. Escape cancels all fields.
 
 <Example @name="editing-row" @title="Full-row edit" @fullWidth={{true}} />
 
-For popup edit, give `editMode: 'popup'` in `meta.lattice` of a column. The editor then opens
-under the cell, not over it.
+For popup edit, give a column `@editMode='popup'`. The editor then opens under the cell, not
+over it.
 
 After each save, the controller puts a message in `message`, for example `Saved Customer`. The
 live region of the grid reads it.

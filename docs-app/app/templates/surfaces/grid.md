@@ -1,7 +1,8 @@
 # Grid
 
-`LatticeGrid` shows a table from `@ember-lattice/core`. It virtualizes the rows and the columns.
-It uses the WAI-ARIA grid pattern. Use it for tables and data grids.
+`LatticeGrid` shows rows in columns. Give it the rows as `@data`, and declare the columns in its
+block. It virtualizes the rows and the columns. It uses the WAI-ARIA grid pattern. Use it for
+tables and data grids.
 
 <Example @name="surfaces-grid" @title="1,000 orders: sort, pin, select" @fullWidth={{true}} />
 
@@ -11,48 +12,85 @@ to select its row.
 
 ## Arguments
 
-| Argument          | Meaning                                                                         |
-| ----------------- | ------------------------------------------------------------------------------- |
-| `@table`          | Required. A table from `constructTable`.                                        |
-| `@label`          | Required. The accessible name of the grid.                                      |
-| `@rowHeight`      | The row height in px. Default: the `--lt-row-height` CSS property.              |
-| `@density`        | `compact`, `normal` or `comfortable`. It sets `data-lt-density`.                |
-| `@overscan`       | The number of rows outside the view on each side. Default: 4.                   |
-| `@getRowId`       | The ID of a row. Default: the table row ID.                                     |
-| `@onCellActivate` | Called on Enter or a double click on a data cell, with `{ row, column }`.       |
-| `@rowModel`       | A row model from `@ember-lattice/data`. Read [Row models](/data/row-models.md). |
-| `@editing`        | An `EditController`. Read [Editing](/features/editing.md).                      |
-| `@stateHost`      | A handle from `LatticeGrid.stateHost()`, for the scroll and the active cell.    |
-| `@find`           | A `FindModel`. Read [Grid UI](/features/grid-ui.md).                            |
-| `@floatingFilter` | A component for the floating filter row.                                        |
+| Argument          | Meaning                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------- |
+| `@data`           | The rows. The grid makes its table from the declarations of its block.                      |
+| `@label`          | Required. The accessible name of the grid.                                                  |
+| `@features`       | More engine features, with their row models. Read the list below.                           |
+| `@initialState`   | The table state of the first render, for example `{ sorting: [...] }`.                      |
+| `@state`          | The controlled table state, by slice. Give `@onStateChange` too.                            |
+| `@onStateChange`  | Called with the whole table state after each change of a slice.                             |
+| `@tableOptions`   | More table options, for a feature that has no argument.                                     |
+| `@getRowId`       | The ID of a data row. Default: the index of the row.                                        |
+| `@rowHeight`      | The row height in px. Default: the `--lt-row-height` CSS property.                          |
+| `@density`        | `compact`, `normal` or `comfortable`. It sets `data-lt-density`.                            |
+| `@overscan`       | The number of rows outside the view on each side. Default: 4.                               |
+| `@onCellActivate` | Called on Enter or a double click on a data cell, with `{ row, column }`.                   |
+| `@rowModel`       | A row model from `@ember-lattice/data`. Read [Row models](/data/row-models.md).             |
+| `@editing`        | An `EditController`. Read [Editing](/features/editing.md).                                  |
+| `@stateHost`      | A handle from `LatticeGrid.stateHost()`. It gives app code the table.                       |
+| `@find`           | A `FindModel`. Read [Grid UI](/features/grid-ui.md).                                        |
+| `@floatingFilter` | A component for the floating filter row.                                                    |
+| `@table`          | The engine form: a table from `constructTable`. Read [Engine API](/features/engine-api.md). |
 
-The grid also has two named blocks. `sideBar` is for a side bar beside the grid. `contextMenu`
-is for a menu on a right click.
+The grid has sizing, resizing, sorting, visibility, order, pinning and row selection. Add other
+features in `@features`, for example `columnFilteringFeature` with `createFilteredRowModel()`.
+
+## Blocks
+
+The block of the grid declares the columns:
+
+- `<g.Column>`: one column. Read [Columns](/features/columns.md).
+- `<g.ColumnGroup>`: a header over the columns in its block.
+- `<g.SelectionColumn>`: a checkbox column for row selection.
+- `<g.RowNumberColumn>`: a column with the row number.
+
+The grid also has named blocks. `toolbar` goes above the grid, and `statusBar` goes under it.
+`sideBar` goes beside the grid. `contextMenu` is for a menu on a right click. Each of the first
+three gets the grid API, with its `table`. When the grid has a named block, put the declarations
+in the `columns` block:
+
+```hbs
+<LatticeGrid @data={{this.orders}} @label='Orders'>
+  <:columns as |g|>
+    <g.Column @id='customer' @label='Customer' />
+  </:columns>
+  <:statusBar as |grid|><StatusBar @table={{grid.table}} /></:statusBar>
+</LatticeGrid>
+```
 
 ## Cells
 
-A cell with no component shows one text node. Give `meta.lattice.format` to make the text:
+A cell with no block shows one text node. Give `@format` to make the text:
 
-```ts
-{ id: 'total', accessorKey: 'total', header: 'Total',
-  meta: { lattice: { format: value => `$${value}`, align: 'end' } } }
+```hbs
+<g.Column @id='total' @label='Total' @format={{this.money}} @align='end' />
 ```
 
-A cell can also be a component. Give `meta.lattice.cell`. The component gets `@cell`, `@row`,
+A `<:cell>` block gives the content of each cell. It gets `text`, `value`, `data` (the row of
+`@data`), `row`, `column`, `cell` and `state`:
+
+```hbs
+<g.Column @id='customer' @label='Customer'>
+  <:cell as |c|><a href='/customers/{{c.data.id}}'>{{c.text}}</a></:cell>
+</g.Column>
+```
+
+A cell can also be a component. Give it as `@cell`. The component gets `@cell`, `@row`,
 `@column`, `@value` and `@state`.
 
-The grid reuses row elements when you scroll. Thus a component cell has two kinds:
+The grid reuses row elements when you scroll. Thus cell content has two kinds (`@cellKind`):
 
-- `'full'` (the default for a component). The grid keys the component by its row ID. When a
-  different row comes into the slot, the grid makes a new component. A `@tracked` field goes
-  away when its row leaves the view. To keep state, put it in `@state`, the cell state store of
+- `'full'` (the default for a block or a component). The grid keys the content by its row ID.
+  When a different row comes into the slot, the grid makes new content. A `@tracked` field goes
+  away when its row leaves the view. To keep state, put it in `state`, the cell state store of
   the grid.
-- `'cheap'`. The grid does not key the component. The component gets a different row when its
-  slot gets a different row. Use `'cheap'` only for a component with no state of its own, for
-  example a sparkline.
+- `'cheap'`. The grid does not key the content. The content gets a different row when its slot
+  gets a different row. Use `'cheap'` only for content with no state of its own, for example a
+  sparkline.
 
-In development, the grid warns about a column with a full cell component. It warns one time,
-and only when the table has more than 100,000 rows.
+In development, the grid warns about a column with full cell content. It warns one time, and
+only when the table has more than 100,000 rows.
 
 ## Size
 
