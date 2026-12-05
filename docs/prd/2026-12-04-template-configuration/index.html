@@ -371,6 +371,15 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <li><code>@rowModel</code> takes a function that makes the model from the table of the grid (<code>forGrid</code>). The grid then puts its table in manual mode. The pivot columns of the server row model are its <code>addedColumns</code>, after the declared columns.</li>
     <li><code>@tableOptions</code> gives a table option that has no arg, for example <code>globalFilterFn</code>. The guide examples needed it.</li>
     <li>NFR-3 passes, but <code>@ember-lattice/ember</code> now imports the default features. An app in the engine form also carries them: about 7.7 KB gzip.</li>
+    <li><code>LatticeBoard</code> picks its form from <code>@lanes</code>. With <code>@lanes</code>, the block is the card. With no <code>@lanes</code>, the block holds <code>b.Lane</code> and <code>b.Card</code>.</li>
+    <li><code>@getItemId</code> of the board is optional. The default is the <code>id</code> key of the item, as text.</li>
+    <li>A <code>&lt;:header&gt;</code> block of a lane replaces the text of the lane title. The heading element and its id stay.</li>
+    <li><code>LatticeChart</code> takes <code>@data</code>: plain rows, so a chart needs no table in code. FR-11 did not name it.</li>
+    <li><code>&lt;c.Category&gt;</code> takes <code>@label</code>, because rows from <code>@data</code> have no column header.</li>
+    <li>The guide has no engine-form chart example. The charts page links to the Engine API page.</li>
+    <li><code>LatticeChart</code> has no pie type. A pie can use <code>c.Series</code> when it comes.</li>
+    <li>The chrome blocks and the state handle give <code>GridEngineTable</code>, the engine table type. <code>@ember-lattice/ui</code> and <code>persistGridState</code> read more than <code>GridTable</code>.</li>
+    <li><code>GridRowModel&lt;T&gt;</code> has the row type. Each row model has its own <code>forGrid</code>, so the grid gets its row type from <code>@rowModel</code>.</li>
   </ul>
 </section>
 

@@ -538,6 +538,32 @@ The card goes back, and the board announces the cancel. It does not move the foc
 card text.</li>
 <li>Open items: none.</li>
 </ul>
+<h3 id="md-7-the-template-form-2026-12-05">7. The template form (2026-12-05)</h3>
+<p><a href="../../adr/0028-template-is-the-configuration/index.html">ADR 0028</a> adds a second form of the board. The block declares the lanes and the card:</p>
+<pre><code class="language-hbs">&lt;LatticeBoard
+  @items={{this.tasks}}
+  @label=&#39;Tasks&#39;
+  @laneOf={{this.statusOf}}
+  @onMove={{this.move}}
+  as |b|
+&gt;
+  &lt;b.Lane @key=&#39;todo&#39; @label=&#39;To do&#39; /&gt;
+  &lt;b.Lane @key=&#39;done&#39; @label=&#39;Done&#39;&gt;
+    &lt;:header as |lane|&gt;{{lane.label}} ({{lane.count}})&lt;/:header&gt;
+  &lt;/b.Lane&gt;
+  &lt;b.Card as |task|&gt;&lt;TaskCard @task={{task}} /&gt;&lt;/b.Card&gt;
+&lt;/LatticeBoard&gt;
+</code></pre>
+<ul>
+<li>With <code>@lanes</code>, the block is the card, as in section 2. With no <code>@lanes</code>, the block holds the declarations.</li>
+<li><code>b.Lane</code> gives the key and the label of one lane. The lanes show in template order.</li>
+<li>The DOM is the DOM of section 2.</li>
+<li>A <code>&lt;:header&gt;</code> block gets the key, the label and the count. It replaces the text of the lane title. The heading element and its id stay.</li>
+<li><code>@getItemId</code> is optional. The default is the <code>id</code> key of the item, as text.</li>
+<li>Two declarations of one lane key are an error.</li>
+<li>The board renders its block again in each card, and in each lane title that has a header. Put only declarations in the block.</li>
+<li><code>BoardHarness</code> reads the same DOM, so its tests run on both forms.</li>
+</ul>
 </section>
 
 <section id="ui">
@@ -622,7 +648,8 @@ cards, one drag. Report the numbers.</li>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody><tr><td class="num">2026-12-03</td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
 <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Converted from docs/m3-list-board-contract.md to this page. The text is the text of the Markdown file.</td></tr>
-<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Status Shipped: the List and Board surfaces of this contract are in version 1.0.0 of @ember-lattice/ember on npm (tag v1.0.0).</td></tr></tbody>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Status Shipped: the List and Board surfaces of this contract are in version 1.0.0 of @ember-lattice/ember on npm (tag v1.0.0).</td></tr>
+<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Section 7: the template form of the board (ADR 0028).</td></tr></tbody>
   </table></div>
 </section>
 
