@@ -1,7 +1,8 @@
 # Release Lattice
 
-Lattice publishes to npm, PyPI and RubyGems.org only through OIDC trusted publishing. No
-registry token is stored in GitHub.
+Lattice publishes to npm, PyPI and RubyGems.org through OIDC trusted publishing. On npm, an
+optional `NPM_TOKEN` secret publishes a package that has no trust setting yet. No PyPI or
+RubyGems.org token is stored in GitHub.
 
 `.github/workflows/release.yml` and `scripts/release-kit/` come from the Ember Workbench release
 kit. Do not edit them. Change `release-kit.json`, then run
