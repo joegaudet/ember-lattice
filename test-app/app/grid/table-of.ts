@@ -7,6 +7,7 @@ import type { UiColumn, UiTable } from '@ember-lattice/ui'
 import { rangeSummary } from '@ember-lattice/editing'
 import type { DemoTable } from './fixtures.ts'
 import type { SalesTable } from '../charts/fixtures.ts'
+import type { ServerTable } from '../data/fixtures.ts'
 import type { ItemTable } from '../editing/fixtures.ts'
 import type { OrderTable } from '../ui/fixtures.ts'
 
@@ -53,6 +54,14 @@ export function orderTable(host: GridStateHandle): OrderTable {
  */
 export function salesTable(host: GridStateHandle): SalesTable {
   return renderedTable(host) as unknown as SalesTable
+}
+
+/**
+ * The table of a server grid (`<PersonColumns>` and `@features={{serverFeatures}}` of the data
+ * fixtures), for a test that writes the sort or the filters. It throws before the grid renders.
+ */
+export function serverTable(host: GridStateHandle): ServerTable {
+  return renderedTable(host) as unknown as ServerTable
 }
 
 /** The table of the grid of the handle. It throws before the grid renders. */
