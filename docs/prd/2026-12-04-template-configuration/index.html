@@ -380,6 +380,11 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <li><code>LatticeChart</code> has no pie type. A pie can use <code>c.Series</code> when it comes.</li>
     <li>The chrome blocks and the state handle give <code>GridEngineTable</code>, the engine table type. <code>@ember-lattice/ui</code> and <code>persistGridState</code> read more than <code>GridTable</code>.</li>
     <li><code>GridRowModel&lt;T&gt;</code> has the row type. Each row model has its own <code>forGrid</code>, so the grid gets its row type from <code>@rowModel</code>.</li>
+    <li>The grid disconnects a row model that it made from a <code>@rowModel</code> function. It does this when the grid goes, or when a new function replaces the model.</li>
+    <li><code>g.SelectionColumn</code> and <code>g.RowNumberColumn</code> take <code>@pinned</code> and <code>@hidden</code>. The guide pinned the selection column by its internal ID before.</li>
+    <li>The guide has a new Engine API page. It is the one guide page that shows <code>constructTable</code>. A guard test (<code class="path">scripts/guide-template-form.test.mjs</code>) keeps it so.</li>
+    <li>Open: <code>@type</code> gives the format of a type only. Its sort, filter and aggregation need <code>@columnDef=&#123;&#123;columnType type (hash)}}</code>. A later change can give each type its column def.</li>
+    <li>Open: <code>FindModel</code> takes the table in its constructor. The guide example makes it in <code>onTable</code> of the state handle.</li>
   </ul>
 </section>
 
