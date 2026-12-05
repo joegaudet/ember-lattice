@@ -332,8 +332,14 @@ test('pages.yml builds the guide, the stories and the Joinery tokens, then check
   assert.match(deploy, /path: docs\/site$/m)
   const paths = block(source, 'on')
   const watched = ['docs/site/**', 'docs-app/**', 'test-app/**', 'scripts/site-*.mjs']
-  // The skillsaw knowledge base: site:build copies it into docs/site/docs.
-  watched.push('docs/adr/**', 'docs/prd/**', 'docs/index.html')
+  // The skillsaw knowledge base: site:docs writes it as one bundle into docs/site/docs.
+  watched.push(
+    'docs/adr/**',
+    'docs/prd/**',
+    'docs/index.html',
+    'docs/tree.json',
+    '.skillsaw/config.json',
+  )
   for (const path of watched) {
     assert.ok(paths.includes(`- '${path}'`), path)
   }
@@ -349,7 +355,7 @@ test('site:build puts the Jig stories in docs/site/stories and the knowledge bas
   )
   assert.equal(
     scripts['site:docs'],
-    'rm -rf docs/site/docs && mkdir -p docs/site/docs && cp -R docs/adr docs/prd docs/index.html docs/site/docs/',
+    'npx -y @skillsaw/cli@0.5 publish tree --assets files --out docs/site/docs',
   )
   assert.equal(scripts['site:css'], 'node scripts/site-css.mjs')
   assert.equal(scripts['site:check'], 'node scripts/site-links.mjs')

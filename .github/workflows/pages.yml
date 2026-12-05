@@ -5,8 +5,8 @@ name: pages
 # docs/site/index.html is the landing page, with the Joinery tokens in docs/site/joinery
 # (`pnpm site:css`). The guide build writes docs/site/guide and docs/site/404.html, so the deep
 # links of the guide load. `pnpm site:build` builds the Jig stories of test-app into
-# docs/site/stories, and copies the skillsaw knowledge base (docs/adr, docs/prd and
-# docs/index.html) into docs/site/docs (`pnpm site:docs`). `pnpm site:check` then checks that
+# docs/site/stories, and writes the skillsaw knowledge base as one bundle into docs/site/docs
+# (`pnpm site:docs`, with `skillsaw publish tree`). `pnpm site:check` then checks that
 # each local link of the landing page resolves, before the upload.
 #
 # The deploy works only when the Pages source of the repository is "GitHub Actions"
@@ -19,6 +19,8 @@ on:
       - 'docs/adr/**'
       - 'docs/prd/**'
       - 'docs/index.html'
+      - 'docs/tree.json'
+      - '.skillsaw/config.json'
       - 'docs-app/**'
       - 'test-app/**'
       - 'scripts/site-*.mjs'
