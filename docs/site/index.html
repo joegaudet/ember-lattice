@@ -49,13 +49,6 @@
       onload="this.media = 'all'"
     />
     <!-- site.css first: it puts its layer below the layer of Joinery. -->
-    <!-- Code blocks are dark in both schemes, like an editor, so one theme. -->
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
-      integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A"
-      crossorigin="anonymous"
-    />
     <link rel="stylesheet" href="site.css" />
     <!-- The CSS of Joinery, as an app imports it (`pnpm site:css` copies it in). -->
     <link rel="stylesheet" href="joinery/tokens.css" />
@@ -611,21 +604,23 @@
           the content of a cell is next to its column. The grid needs no JS object.
         </p>
         <p class="label-above">Columns, cells and a toolbar in one template</p>
-        <pre><code class="language-handlebars">&lt;LatticeGrid @data={{this.orders}} @label='Orders'&gt;
-  &lt;:columns as |g|&gt;
-    &lt;g.SelectionColumn /&gt;
-    &lt;g.Column @id='name' @label='Name' @sortable={{true}} /&gt;
-    &lt;g.Column @id='status' @label='Status'&gt;
-      &lt;:cell as |c|&gt;&lt;Badge&gt;{{c.text}}&lt;/Badge&gt;&lt;/:cell&gt;
-    &lt;/g.Column&gt;
-    {{#if this.showTotal}}
-      &lt;g.Column @id='total' @label='Total' @format={{money}} /&gt;
-    {{/if}}
-  &lt;/:columns&gt;
-  &lt;:toolbar as |grid|&gt;
-    &lt;QuickFilter @table={{grid.table}} /&gt;
-  &lt;/:toolbar&gt;
-&lt;/LatticeGrid&gt;</code></pre>
+        <pre
+          data-lang="handlebars"
+        ><code><span class="line"><span style="color:#F0F3F6">&#x3C;</span><span style="color:#72F088">LatticeGrid</span><span style="color:#F0F3F6"> @</span><span style="color:#91CBFF">data={{</span><span style="color:#FFB757">this.orders</span><span style="color:#91CBFF">}}</span><span style="color:#F0F3F6"> @</span><span style="color:#91CBFF">label=</span><span style="color:#ADDCFF">'Orders'</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">  &#x3C;</span><span style="color:#72F088">:columns</span><span style="color:#F0F3F6"> as |g|></span></span>
+<span class="line"><span style="color:#F0F3F6">    &#x3C;</span><span style="color:#72F088">g</span><span style="color:#F0F3F6">.SelectionColumn /></span></span>
+<span class="line"><span style="color:#F0F3F6">    &#x3C;</span><span style="color:#72F088">g</span><span style="color:#F0F3F6">.Column @</span><span style="color:#91CBFF">id</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'name'</span><span style="color:#F0F3F6"> @</span><span style="color:#91CBFF">label=</span><span style="color:#ADDCFF">'Name'</span><span style="color:#F0F3F6"> @</span><span style="color:#91CBFF">sortable={{</span><span style="color:#FFB757">true</span><span style="color:#91CBFF">}}</span><span style="color:#F0F3F6"> /></span></span>
+<span class="line"><span style="color:#F0F3F6">    &#x3C;</span><span style="color:#72F088">g</span><span style="color:#F0F3F6">.Column @</span><span style="color:#91CBFF">id</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'status'</span><span style="color:#F0F3F6"> @</span><span style="color:#91CBFF">label=</span><span style="color:#ADDCFF">'Status'</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">      &#x3C;</span><span style="color:#72F088">:cell</span><span style="color:#F0F3F6"> as |c|>&#x3C;</span><span style="color:#72F088">Badge</span><span style="color:#F0F3F6">></span><span style="color:#91CBFF">{{</span><span style="color:#FFB757">c.text</span><span style="color:#91CBFF">}}</span><span style="color:#F0F3F6">&#x3C;/</span><span style="color:#72F088">Badge</span><span style="color:#F0F3F6">>&#x3C;/</span><span style="color:#72F088">:cell</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">    &#x3C;/</span><span style="color:#72F088">g</span><span style="color:#F0F3F6">.Column></span></span>
+<span class="line"><span style="color:#91CBFF">    {{</span><span style="color:#FF9492">#if</span><span style="color:#FFB757"> this.showTotal</span><span style="color:#91CBFF">}}</span></span>
+<span class="line"><span style="color:#F0F3F6">      &#x3C;</span><span style="color:#72F088">g</span><span style="color:#F0F3F6">.Column @</span><span style="color:#91CBFF">id</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'total'</span><span style="color:#F0F3F6"> @</span><span style="color:#91CBFF">label=</span><span style="color:#ADDCFF">'Total'</span><span style="color:#F0F3F6"> @</span><span style="color:#91CBFF">format={{</span><span style="color:#FFB757">money</span><span style="color:#91CBFF">}}</span><span style="color:#F0F3F6"> /></span></span>
+<span class="line"><span style="color:#91CBFF">    {{</span><span style="color:#FF9492">/if</span><span style="color:#91CBFF">}}</span></span>
+<span class="line"><span style="color:#F0F3F6">  &#x3C;/</span><span style="color:#72F088">:columns</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">  &#x3C;</span><span style="color:#72F088">:toolbar</span><span style="color:#F0F3F6"> as |grid|></span></span>
+<span class="line"><span style="color:#F0F3F6">    &#x3C;</span><span style="color:#72F088">QuickFilter</span><span style="color:#F0F3F6"> @</span><span style="color:#91CBFF">table={{</span><span style="color:#FFB757">grid.table</span><span style="color:#91CBFF">}}</span><span style="color:#F0F3F6"> /></span></span>
+<span class="line"><span style="color:#F0F3F6">  &#x3C;/</span><span style="color:#72F088">:toolbar</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">&#x3C;/</span><span style="color:#72F088">LatticeGrid</span><span style="color:#F0F3F6">></span></span></code></pre>
         <ul class="points">
           <li>
             A tracked change of <code>@data</code> shows at once. The app does not call
@@ -1019,11 +1014,13 @@
           </div>
           <div>
             <p class="label-above">Tokens, as CSS</p>
-            <pre><code class="language-css">.orders {
-  --lt-row-height: 28px;
-  --lt-header-bg: var(--muted);
-  --lt-range-bg: color-mix(in oklab, var(--primary) 8%, transparent);
-}</code></pre>
+            <pre
+              data-lang="css"
+            ><code><span class="line"><span style="color:#91CBFF">.orders</span><span style="color:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#FFB757">  --lt-row-height</span><span style="color:#F0F3F6">: </span><span style="color:#91CBFF">28</span><span style="color:#FF9492">px</span><span style="color:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#FFB757">  --lt-header-bg</span><span style="color:#F0F3F6">: </span><span style="color:#91CBFF">var</span><span style="color:#F0F3F6">(</span><span style="color:#FFB757">--muted</span><span style="color:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#FFB757">  --lt-range-bg</span><span style="color:#F0F3F6">: </span><span style="color:#91CBFF">color-mix</span><span style="color:#F0F3F6">(</span><span style="color:#FFB757">in</span><span style="color:#FFB757"> oklab</span><span style="color:#F0F3F6">, </span><span style="color:#91CBFF">var</span><span style="color:#F0F3F6">(</span><span style="color:#FFB757">--primary</span><span style="color:#F0F3F6">) </span><span style="color:#91CBFF">8</span><span style="color:#FF9492">%</span><span style="color:#F0F3F6">, </span><span style="color:#91CBFF">transparent</span><span style="color:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#F0F3F6">}</span></span></code></pre>
           </div>
         </div>
         <p>
@@ -1161,29 +1158,35 @@
           Lattice needs ember-source 6.12 or later, with Embroider and Vite. Install the engine, the
           surfaces and the theme, and the Joinery tokens.
         </p>
-        <pre><code>pnpm add @ember-lattice/core @ember-lattice/ember @ember-lattice/theme
-pnpm add @ember-joinery/ember</code></pre>
+        <pre
+          data-lang="bash"
+        ><code><span class="line"><span style="color:#FFB757">pnpm</span><span style="color:#ADDCFF"> add</span><span style="color:#ADDCFF"> @ember-lattice/core</span><span style="color:#ADDCFF"> @ember-lattice/ember</span><span style="color:#ADDCFF"> @ember-lattice/theme</span></span>
+<span class="line"><span style="color:#FFB757">pnpm</span><span style="color:#ADDCFF"> add</span><span style="color:#ADDCFF"> @ember-joinery/ember</span></span></code></pre>
         <div class="pair">
           <div>
             <p class="label-above">Load the styles</p>
-            <pre><code class="language-css">@import '@ember-joinery/ember/tokens.css';
-@import '@ember-joinery/ember/themes/zinc.css';
-@import '@ember-joinery/ember/joinery.css';
-@import '@ember-lattice/theme/lattice.css';</code></pre>
+            <pre
+              data-lang="css"
+            ><code><span class="line"><span style="color:#FF9492">@import</span><span style="color:#ADDCFF"> '@ember-joinery/ember/tokens.css'</span><span style="color:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#FF9492">@import</span><span style="color:#ADDCFF"> '@ember-joinery/ember/themes/zinc.css'</span><span style="color:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#FF9492">@import</span><span style="color:#ADDCFF"> '@ember-joinery/ember/joinery.css'</span><span style="color:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#FF9492">@import</span><span style="color:#ADDCFF"> '@ember-lattice/theme/lattice.css'</span><span style="color:#F0F3F6">;</span></span></code></pre>
           </div>
           <div>
             <p class="label-above">The first grid</p>
-            <pre><code class="language-typescript">import { LatticeGrid } from '@ember-lattice/ember'
-
-&lt;template&gt;
-  &lt;div class='orders'&gt;
-    &lt;LatticeGrid @data={{orders}} @label='Orders' as |g|&gt;
-      &lt;g.Column @id='id' @label='Order' /&gt;
-      &lt;g.Column @id='customer' @label='Customer' @sortable={{true}} /&gt;
-      &lt;g.Column @id='total' @label='Total' @align='end' /&gt;
-    &lt;/LatticeGrid&gt;
-  &lt;/div&gt;
-&lt;/template&gt;</code></pre>
+            <pre
+              data-lang="glimmer-ts"
+            ><code><span class="line"><span style="color:#FF9492">import</span><span style="color:#F0F3F6"> { LatticeGrid } </span><span style="color:#FF9492">from</span><span style="color:#ADDCFF"> '@ember-lattice/ember'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F3F6">&#x3C;</span><span style="color:#72F088">template</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">  &#x3C;</span><span style="color:#72F088">div</span><span style="color:#91CBFF"> class</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'orders'</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">    &#x3C;</span><span style="color:#FFB757">LatticeGrid</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">data</span><span style="color:#F0F3F6">=</span><span style="color:#FF9492">{{</span><span style="color:#91CBFF">orders</span><span style="color:#FF9492">}}</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">label</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'Orders'</span><span style="color:#FF9492"> as</span><span style="color:#91CBFF"> |g|</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">      &#x3C;</span><span style="color:#FFB757">g.Column</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">id</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'id'</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">label</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'Order'</span><span style="color:#F0F3F6"> /></span></span>
+<span class="line"><span style="color:#F0F3F6">      &#x3C;</span><span style="color:#FFB757">g.Column</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">id</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'customer'</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">label</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'Customer'</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">sortable</span><span style="color:#F0F3F6">=</span><span style="color:#FF9492">{{</span><span style="color:#ADDCFF">true</span><span style="color:#FF9492">}}</span><span style="color:#F0F3F6"> /></span></span>
+<span class="line"><span style="color:#F0F3F6">      &#x3C;</span><span style="color:#FFB757">g.Column</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">id</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'total'</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">label</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'Total'</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">align</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'end'</span><span style="color:#F0F3F6"> /></span></span>
+<span class="line"><span style="color:#F0F3F6">    &#x3C;/</span><span style="color:#FFB757">LatticeGrid</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">  &#x3C;/</span><span style="color:#72F088">div</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">&#x3C;/</span><span style="color:#72F088">template</span><span style="color:#F0F3F6">></span></span></code></pre>
           </div>
         </div>
         <p>
@@ -1341,26 +1344,6 @@ pnpm add @ember-joinery/ember</code></pre>
 </footer>
     <!-- /workbench-footer -->
 
-    <script
-      src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"
-      integrity="sha384-06z5D//U/xpvxZHuUz92xBvq3DqBBFi7Up53HRrbV7Jlv7Yvh/MZ7oenfUe9iCEt"
-      crossorigin="anonymous"
-    ></script>
-    <script
-      src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"
-      integrity="sha384-PeOqKNW/piETaCg8rqKFy+Pm6KEk7e36/5YZE5XO/OaFdO+/Aw3O8qZ9qDPKVUgx"
-      crossorigin="anonymous"
-    ></script>
-    <script
-      src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup-templating.min.js"
-      integrity="sha384-LMCbF6eKAywctm2tlnguxYpyYDf0/Z3ecx60ugk8J/pydfawrC24sn2gumP8MWBN"
-      crossorigin="anonymous"
-    ></script>
-    <script
-      src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-handlebars.min.js"
-      integrity="sha384-ztX0VXoOKuZtIC5fdYHz1UPQzBgLQ+IS5Q3mhfHTv2vLoKSRSU0r15sc/9cnlWp5"
-      crossorigin="anonymous"
-    ></script>
     <script src="site.js"></script>
   </body>
 </html>
