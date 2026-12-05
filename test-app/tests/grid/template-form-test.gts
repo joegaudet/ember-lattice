@@ -364,6 +364,23 @@ module('Grid | template form', function (hooks) {
     await a11yAuditChecked()
   })
 
+  test('a built-in column takes @pinned and @hidden', async function (assert) {
+    const data = orders(2)
+    await render(
+      <template>
+        <LatticeGrid @data={{data}} @label="Orders" @rowHeight={{32}} as |g|>
+          <g.Column @id="customer" @label="Customer" />
+          <g.RowNumberColumn @hidden={{true}} />
+          <g.Column @id="id" @label="Order" @pinned="start" />
+          <g.SelectionColumn @pinned="start" />
+        </LatticeGrid>
+      </template>,
+    )
+    assert.deepEqual(headerIds(), ['id', '__lattice_select', 'customer'], 'template order')
+    assert.dom(header('__lattice_select')).hasAttribute('data-pinned', 'start')
+    await a11yAuditChecked()
+  })
+
   test('@initialState, @state and @onStateChange', async function (assert) {
     const data = orders(5)
     class Model {

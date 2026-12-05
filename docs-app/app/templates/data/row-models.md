@@ -31,8 +31,9 @@ const rows = InfiniteRowModel.forGrid({ source, blockSize: 100 })
 </LatticeGrid>
 ```
 
-With a `@rowModel`, `@data` is optional. The grid does not disconnect the model. Call
-`disconnect()` on a viewport model when your component goes away, as the viewport example does.
+With a `@rowModel`, `@data` is optional. The grid owns a model that it makes from the function.
+It calls `disconnect()` on that model when the grid goes, or when a new function replaces it. A
+model that you give as an object is yours: call `disconnect()` on it when your component goes.
 
 ## Manual mode
 
@@ -68,7 +69,7 @@ The grid changes the row in place. ADR 0010 has the measured result. In the test
 viewport model applied 2,000 updates in two seconds (1,000 a second). There were 0 dropped frames
 out of 121.
 
-Call `disconnect()` on a viewport model to stop its live updates.
+`disconnect()` stops the live updates of a viewport model.
 
 ## Refresh and transactions
 

@@ -43,7 +43,8 @@ the table in both forms.
 
 Each model has `refresh({ purge })`, `retryFailed()`, `applyTransaction(tx)` and
 `applyTransactionAsync(tx)`. The async form applies all the transactions of one frame in one
-update. Call `disconnect()` on a viewport model to stop its live updates.
+update. `disconnect()` stops the live updates of a viewport model. A grid calls it on a model
+that it made with `forGrid`.
 
 ## Column filters
 

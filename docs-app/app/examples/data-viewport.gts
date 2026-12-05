@@ -1,5 +1,4 @@
 import Component from '@glimmer/component'
-import { registerDestructor } from '@ember/destroyable'
 import { on } from '@ember/modifier'
 import { Button } from '@ember-joinery/ember'
 import { arrayDataSource, ViewportRowModel } from '@ember-lattice/data'
@@ -10,14 +9,8 @@ export default class DataViewport extends Component {
   source = arrayDataSource(makeOrders(1000), ORDER_ALLOW_LIST)
 
   // The grid tells the source which rows are in view. The source pushes changes to those rows.
-  makeRows = ViewportRowModel.forGrid({ source: this.source })
-
-  /** The grid makes the model from its table. The live updates stop with the example. */
-  rows = (table: object) => {
-    const model = this.makeRows(table)
-    registerDestructor(this, () => model.disconnect())
-    return model
-  }
+  // The grid makes the model from its table, and stops its live updates when the grid goes.
+  rows = ViewportRowModel.forGrid({ source: this.source })
 
   /** What a server does on a live change: it pushes a transaction to its clients. */
   tick = () => {

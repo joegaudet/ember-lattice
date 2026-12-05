@@ -6,21 +6,19 @@ import type { Order } from './data/orders.ts'
 const orders = makeOrders(1000)
 const orderId = (order: Order) => String(order.id)
 
-// The selection column and the order stay at the inline start when the grid scrolls.
-// `__lattice_select` is the ID of the selection column.
-const initialState = { columnPinning: { start: ['__lattice_select', 'id'], end: [] } }
-
 <template>
   <div class='demo-frame'>
-    <LatticeGrid
-      @data={{orders}}
-      @getRowId={{orderId}}
-      @initialState={{initialState}}
-      @label='Orders'
-      as |g|
-    >
-      <g.SelectionColumn />
-      <g.Column @id='id' @label='Order' @size={{80}} @sortable={{true}} @resizable={{true}} />
+    <LatticeGrid @data={{orders}} @getRowId={{orderId}} @label='Orders' as |g|>
+      {{! The selection column and the order stay at the inline start when the grid scrolls. }}
+      <g.SelectionColumn @pinned='start' />
+      <g.Column
+        @id='id'
+        @label='Order'
+        @size={{80}}
+        @sortable={{true}}
+        @resizable={{true}}
+        @pinned='start'
+      />
       <g.Column
         @id='customer'
         @label='Customer'

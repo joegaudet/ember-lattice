@@ -435,4 +435,9 @@ export interface GridRowModel<T = unknown> {
    * columns of the server row model. A grid in the template form adds them to its table.
    */
   readonly addedColumns?: ReadonlyArray<object>
+  /**
+   * Stops the live updates and the requests in flight. The grid calls it for a model that it made
+   * from a `@rowModel` function: when the grid goes, or when a new function replaces the model.
+   */
+  disconnect?(): void
 }

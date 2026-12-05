@@ -45,6 +45,8 @@ The block of the grid declares the columns:
 - `<g.SelectionColumn>`: a checkbox column for row selection.
 - `<g.RowNumberColumn>`: a column with the row number.
 
+The two built-in columns take `@label`, `@size`, `@pinned` and `@hidden`, as `<g.Column>` does.
+
 The grid also has named blocks. `toolbar` goes above the grid, and `statusBar` goes under it.
 `sideBar` goes beside the grid. `contextMenu` is for a menu on a right click. Each of the first
 three gets the grid API, with its `table`. When the grid has a named block, put the declarations

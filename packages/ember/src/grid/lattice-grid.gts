@@ -865,7 +865,11 @@ export default class LatticeGrid<T = unknown>
     if (!is.function(model)) return model
     return this.builtModel.get(model, () => model(this.table))
   }
-  private builtModel = new ForRef<(table: GridTable) => GridRowModel, GridRowModel>()
+  // The grid owns a model that it made, so it disconnects it. The getter runs in a render, so the
+  // disconnect runs after the render.
+  private builtModel = new ForRef<(table: GridTable) => GridRowModel, GridRowModel>(model =>
+    queueMicrotask(() => model.disconnect?.()),
+  )
 
   /**
    * The columns of the table that the grid owns: the declarations, then the columns that the row
@@ -3421,6 +3425,7 @@ export default class LatticeGrid<T = unknown>
     super.willDestroy()
     // A flex frame that is still to run finds no scroller and does nothing.
     this._leaveAlignment?.()
+    this.builtModel.clear()
   }
 
   // Reorder -------------------------------------------------------------------------------------

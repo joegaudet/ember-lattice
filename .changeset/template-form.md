@@ -20,6 +20,9 @@ The grid also takes `@features`, `@initialState`, `@state`, `@onStateChange` and
   table type. The components of `@ember-lattice/ui` and `persistGridState` take it.
 - `GridRowModel<T>` has the row type, and `forGrid` of each row model keeps the row type of its
   source. The grid gets its row type from `@rowModel`, as it does from `@data`.
+- The grid disconnects a row model that it made from a `@rowModel` function: when the grid goes,
+  or when a new function replaces the model.
+- `g.SelectionColumn` and `g.RowNumberColumn` take `@pinned` and `@hidden`.
 - The editing args (`@editor`, `@editable`, `@schema`, `@parse`, `@options`) and the filter arg
   (`@filter`) are args of `g.Column`.
 

@@ -29,19 +29,36 @@ export class SameForKey<T> {
   }
 }
 
-/** The value that `make` gives for a key. A new key makes the value again. */
+/**
+ * The value that `make` gives for a key. A new key makes the value again. `release` gets the old
+ * value when a new key replaces it, and at `clear`.
+ */
 export class ForRef<K, T> {
   #made = false
   #key: K | undefined
   #value: T | undefined
+  #release: ((value: T) => void) | undefined
+
+  constructor(release?: (value: T) => void) {
+    this.#release = release
+  }
 
   get(key: K, make: () => T): T {
     if (!this.#made || key !== this.#key) {
+      if (this.#made) this.#release?.(this.#value as T)
       this.#key = key
       this.#value = make()
       this.#made = true
     }
     return this.#value as T
+  }
+
+  /** Releases the value, if there is one. The next `get` makes a new value. */
+  clear(): void {
+    if (this.#made) this.#release?.(this.#value as T)
+    this.#made = false
+    this.#key = undefined
+    this.#value = undefined
   }
 }
 

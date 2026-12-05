@@ -91,7 +91,14 @@ export interface LatticeColumnGroupSignature<T = unknown> {
 }
 
 export interface LatticeBuiltInColumnSignature {
-  Args: { label?: string; size?: number }
+  Args: {
+    label?: string
+    size?: number
+    /** Pins the column at the start or the end, at the first render (`columnPinning`). */
+    pinned?: 'start' | 'end'
+    /** Hides the column at the first render (`columnVisibility`). */
+    hidden?: boolean
+  }
 }
 
 /** The declarations that the grid yields. */
@@ -219,7 +226,17 @@ type BuiltInArgs = LatticeBuiltInColumnSignature['Args'] &
 class BuiltInDeclaration extends Component<{ Args: BuiltInArgs }> implements Declaration {
   readonly marker = marker()
   readonly children = null
-  readonly columnArgs = null
+
+  /** The args for the initial state: `@pinned` and `@hidden`. */
+  get columnArgs(): LatticeColumnArgs {
+    const { pinned, hidden } = this.args
+    return {
+      id: this.columnDef.id,
+      label: this.args.label ?? '',
+      ...(pinned && { pinned }),
+      ...(hidden && { hidden }),
+    }
+  }
 
   constructor(owner: Owner, args: BuiltInArgs) {
     super(owner, args)

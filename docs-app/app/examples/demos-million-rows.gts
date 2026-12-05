@@ -29,7 +29,7 @@ const signed = (value: unknown) =>
   value == null ? '' : `${Number(value) > 0 ? '+' : ''}${price.format(Number(value))}`
 
 /** The columns of both grids. A component can render the declarations that a grid yields. */
-const TradeColumns: TOC<{ Args: { g: GridColumns } }> = <template>
+const TradeColumns: TOC<{ Args: { g: GridColumns<Trade> } }> = <template>
   <@g.Column @id='region' @label='Region' @size={{180}} @sortable={{true}} />
   <@g.Column @id='desk' @label='Desk' @size={{100}} @sortable={{true}} />
   <@g.Column @id='symbol' @label='Symbol' @size={{100}} @sortable={{true}} />
