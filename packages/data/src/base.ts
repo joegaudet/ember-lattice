@@ -26,18 +26,6 @@ export abstract class BaseRowModel<TFeatures extends TableFeatures, Row extends 
     for (const tx of list) this.applyTransaction(tx)
   })
 
-  /**
-   * A function that makes the model from a table, for `@rowModel` of a grid in the template form:
-   * the grid makes the table from its declarations, then calls the function (ADR 0028). The grid
-   * gives that table the `manual*` options. Give it the features of the query in `@features`.
-   */
-  static forGrid<Options extends { table: unknown }, Model>(
-    this: new (options: Options) => Model,
-    options: Omit<Options, 'table'>,
-  ): (table: object) => Model {
-    return table => new this({ ...options, table } as Options)
-  }
-
   constructor(options: RowModelOptions<TFeatures, Row>) {
     this.source = options.source
     // The same cast as the core row models: the public table is the internal table.

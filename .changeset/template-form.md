@@ -16,6 +16,10 @@ The grid also takes `@features`, `@initialState`, `@state`, `@onStateChange` and
   `ServerRowModel.forGrid({ source })`. The pivot columns of the server row model go after the
   declared columns.
 - `persistGridState` takes the `@stateHost` handle and waits for the table of the grid.
+- The chrome blocks and the `@stateHost` handle give the table as `GridEngineTable`, the engine
+  table type. The components of `@ember-lattice/ui` and `persistGridState` take it.
+- `GridRowModel<T>` has the row type, and `forGrid` of each row model keeps the row type of its
+  source. The grid gets its row type from `@rowModel`, as it does from `@data`.
 - The editing args (`@editor`, `@editable`, `@schema`, `@parse`, `@options`) and the filter arg
   (`@filter`) are args of `g.Column`.
 

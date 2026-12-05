@@ -31,6 +31,18 @@ export class InfiniteRowModel<
   @tracked private seen = 0
   private key: string | null = null
 
+  /**
+   * A function that makes the model from a table, for `@rowModel` of a grid in the template form:
+   * the grid makes the table from its declarations, then calls the function (ADR 0028). The grid
+   * gives that table the `manual*` options. Give it the features of the query in `@features`.
+   * The model has the row type of `source`, so the grid has it too.
+   */
+  static forGrid<TFeatures extends TableFeatures, Row extends object>(
+    options: Omit<InfiniteRowModelOptions<TFeatures, Row>, 'table'>,
+  ): (table: object) => InfiniteRowModel<TFeatures, Row> {
+    return table => new this({ ...options, table } as InfiniteRowModelOptions<TFeatures, Row>)
+  }
+
   constructor(options: InfiniteRowModelOptions<TFeatures, Row>) {
     super(options)
     this.blockSize = options.blockSize ?? 100

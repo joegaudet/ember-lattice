@@ -190,7 +190,8 @@ describe('persistGridState with a state host (the template form)', () => {
     const persist = persistGridState(host, { key: 'k', stores: [store], ...quiet })
     const table = makeTable()
     attach(table)
-    expect(table.atoms.grouping.get()).toEqual(['a'], 'before the next render')
+    // Before the next render.
+    expect(table.atoms.grouping.get()).toEqual(['a'])
     await persist.ready
     table.setGrouping(['b'])
     await vi.advanceTimersByTimeAsync(300)

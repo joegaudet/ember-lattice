@@ -5,6 +5,7 @@ export type {
   GridCell,
   GridColumn,
   GridChromeApi,
+  GridEngineTable,
   GridContextMenuApi,
   GridContextTarget,
   GridColumnType,

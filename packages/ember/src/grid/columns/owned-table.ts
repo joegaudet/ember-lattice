@@ -16,6 +16,7 @@ import {
   sortFns,
   tableFeatures,
 } from '@ember-lattice/core'
+import is from '@sindresorhus/is'
 import type { GridTable } from '../types.ts'
 
 /**
@@ -54,7 +55,7 @@ export interface OwnedTableSource {
 type Updater = unknown | ((old: unknown) => unknown)
 
 const apply = (updater: Updater, old: unknown) =>
-  typeof updater === 'function' ? (updater as (o: unknown) => unknown)(old) : updater
+  is.function(updater) ? (updater as (o: unknown) => unknown)(old) : updater
 
 const capital = (key: string) => key.charAt(0).toUpperCase() + key.slice(1)
 

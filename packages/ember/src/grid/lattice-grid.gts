@@ -54,6 +54,7 @@ import type { CellPosition } from './keyboard.ts'
 import type {
   GridCell,
   GridChromeApi,
+  GridEngineTable,
   GridContextMenuApi,
   GridContextTarget,
   GridEditCell,
@@ -145,7 +146,7 @@ export interface LatticeGridSignature<T = unknown> {
      * give a function that makes the model from the table that the grid owns, for example
      * `ServerRowModel.forGrid({ source })`. `@data` is then optional.
      */
-    rowModel?: GridRowModel | ((table: GridTable) => GridRowModel)
+    rowModel?: GridRowModel<T> | ((table: GridTable) => GridRowModel<T>)
     /**
      * The handle that saves and restores the scroll offset and the active cell, from
      * `LatticeGrid.stateHost()`. Give the same handle to `persistGridState` as `host`.
@@ -821,9 +822,17 @@ export default class LatticeGrid<T = unknown>
   /** What the chrome blocks get: the table and the grid root. */
   @cached get chromeApi(): GridChromeApi {
     return {
-      table: this.table,
+      table: this.engineTable,
       root: () => this._element?.closest('.lt-grid-root') ?? null,
     }
+  }
+
+  /**
+   * The table for the chrome blocks and the state handle. `@table` is a table from
+   * `constructTable`, and the grid makes its own table with `constructTable`.
+   */
+  get engineTable(): GridEngineTable {
+    return this.table as GridEngineTable
   }
 
   // The template form: the declarations of the block, and the table that the grid owns.
