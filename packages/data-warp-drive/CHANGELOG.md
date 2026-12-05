@@ -1,5 +1,13 @@
 # @ember-lattice/data-warp-drive
 
+## 1.1.0
+
+### Patch Changes
+
+- Updated dependencies [f931851]
+  - @ember-lattice/data@1.1.0
+  - @ember-lattice/core@1.1.0
+
 ## 1.0.0
 
 ### Major Changes
