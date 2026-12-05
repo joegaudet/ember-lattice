@@ -17,7 +17,8 @@ import { LatticeGrid } from '@ember-lattice/ember'
 import { EditController } from '@ember-lattice/editing'
 import { GridEditHarness, GridHarness } from '@ember-lattice/test-support'
 import { ember } from '@harnessed-ts/ember'
-import { makeTaskTable } from 'test-app/editing/joinery-editors'
+import { EditableTasks, taskId } from 'test-app/editing/joinery-editors'
+import TaskColumns from 'test-app/editing/task-columns'
 import ItemColumns from 'test-app/editing/item-columns'
 import { EditableItems, itemId, keepRanges, rangeFeatures } from 'test-app/editing/fixtures'
 
@@ -29,13 +30,24 @@ module('Editing | custom editors', function (hooks) {
   setupRenderingTest(hooks)
 
   test('a combobox editor opens on a single click; Enter picks, then Enter saves', async function (assert) {
-    const { table, onCellEdit, data } = makeTaskTable({ status: { editTrigger: 'singleClick' } })
-    const editing = new EditController({ onCellEdit })
+    const tasks = new EditableTasks()
+    const trigger = { status: 'singleClick' } as const
+    const editing = new EditController({ onCellEdit: tasks.onCellEdit })
     const grid = GridHarness.named(ember(), 'Tasks')
     const editor = GridEditHarness.named(ember(), 'Tasks')
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Tasks" @rowHeight={{40}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{tasks.rows}}
+          @getRowId={{taskId}}
+          @features={{rangeFeatures}}
+          @label="Tasks"
+          @rowHeight={{40}}
+          @editing={{editing}}
+          as |g|
+        >
+          <TaskColumns @g={{g}} @trigger={{trigger}} />
+        </LatticeGrid>
       </template>,
     )
     assert.dom(cell(0, 'status')).hasText('To do', 'the renderer shows the value')
@@ -46,23 +58,33 @@ module('Editing | custom editors', function (hooks) {
     await editor.typeInEditor('Don')
     await editor.pressInEditor('Enter')
     assert.true(await editor.isEditorOpen(), 'the first Enter picks the item')
-    assert.strictEqual(data()[0]!.status, 'To do')
+    assert.strictEqual(tasks.rows[0]!.status, 'To do')
     await editor.pressInEditor('Enter')
     assert.false(await editor.isEditorOpen(), 'the second Enter saves')
-    assert.strictEqual(data()[0]!.status, 'Done')
+    assert.strictEqual(tasks.rows[0]!.status, 'Done')
     assert.dom(cell(0, 'status')).hasText('Done')
     assert.dom(cell(1, 'status')).isFocused('the focus moves down')
     await a11yAuditChecked()
   })
 
   test('Escape closes the open list first, then cancels the edit', async function (assert) {
-    const { table, onCellEdit, data } = makeTaskTable()
-    const editing = new EditController({ onCellEdit })
+    const tasks = new EditableTasks()
+    const editing = new EditController({ onCellEdit: tasks.onCellEdit })
     const grid = GridHarness.named(ember(), 'Tasks')
     const editor = GridEditHarness.named(ember(), 'Tasks')
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Tasks" @rowHeight={{40}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{tasks.rows}}
+          @getRowId={{taskId}}
+          @features={{rangeFeatures}}
+          @label="Tasks"
+          @rowHeight={{40}}
+          @editing={{editing}}
+          as |g|
+        >
+          <TaskColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await grid.cell(1, 'status').doubleClick()
@@ -73,19 +95,29 @@ module('Editing | custom editors', function (hooks) {
     assert.true(await editor.isEditorOpen(), 'the edit stays open')
     await editor.pressInEditor('Escape')
     assert.false(await editor.isEditorOpen(), 'the second Escape cancels')
-    assert.strictEqual(data()[1]!.status, 'Doing')
+    assert.strictEqual(tasks.rows[1]!.status, 'Doing')
     assert.dom(cell(1, 'status')).isFocused('the focus goes back to the cell')
     await a11yAuditChecked()
   })
 
   test('a tag input with chips in a popup editor: Backspace removes a chip, Enter saves', async function (assert) {
-    const { table, onCellEdit, data } = makeTaskTable()
-    const editing = new EditController({ onCellEdit })
+    const tasks = new EditableTasks()
+    const editing = new EditController({ onCellEdit: tasks.onCellEdit })
     const grid = GridHarness.named(ember(), 'Tasks')
     const editor = GridEditHarness.named(ember(), 'Tasks')
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Tasks" @rowHeight={{40}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{tasks.rows}}
+          @getRowId={{taskId}}
+          @features={{rangeFeatures}}
+          @label="Tasks"
+          @rowHeight={{40}}
+          @editing={{editing}}
+          as |g|
+        >
+          <TaskColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     assert.dom(cell(2, 'tags')).hasText('ops design')
@@ -96,19 +128,29 @@ module('Editing | custom editors', function (hooks) {
     await editor.pressInEditor('Backspace')
     await editor.pressInEditor('Enter')
     assert.false(await editor.isEditorOpen())
-    assert.deepEqual(data()[2]!.tags, ['ops'])
+    assert.deepEqual(tasks.rows[2]!.tags, ['ops'])
     assert.dom(cell(2, 'tags')).hasText('ops')
     await a11yAuditChecked()
   })
 
   test('a star rating: the focus goes to the checked star; Enter saves the new rating', async function (assert) {
-    const { table, onCellEdit, data } = makeTaskTable()
-    const editing = new EditController({ onCellEdit })
+    const tasks = new EditableTasks()
+    const editing = new EditController({ onCellEdit: tasks.onCellEdit })
     const grid = GridHarness.named(ember(), 'Tasks')
     const editor = GridEditHarness.named(ember(), 'Tasks')
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Tasks" @rowHeight={{40}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{tasks.rows}}
+          @getRowId={{taskId}}
+          @features={{rangeFeatures}}
+          @label="Tasks"
+          @rowHeight={{40}}
+          @editing={{editing}}
+          as |g|
+        >
+          <TaskColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await grid.cell(1, 'rating').doubleClick()
@@ -118,18 +160,28 @@ module('Editing | custom editors', function (hooks) {
     await click(stars[1]!)
     await editor.pressInEditor('Enter')
     assert.false(await editor.isEditorOpen())
-    assert.strictEqual(data()[1]!.rating, 2)
+    assert.strictEqual(tasks.rows[1]!.rating, 2)
     await a11yAuditChecked()
   })
 
   test('a calendar in a popup editor: it is wider than the cell, and Enter on a day saves it', async function (assert) {
-    const { table, onCellEdit, data } = makeTaskTable()
-    const editing = new EditController({ onCellEdit })
+    const tasks = new EditableTasks()
+    const editing = new EditController({ onCellEdit: tasks.onCellEdit })
     const grid = GridHarness.named(ember(), 'Tasks')
     const editor = GridEditHarness.named(ember(), 'Tasks')
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Tasks" @rowHeight={{40}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{tasks.rows}}
+          @getRowId={{taskId}}
+          @features={{rangeFeatures}}
+          @label="Tasks"
+          @rowHeight={{40}}
+          @editing={{editing}}
+          as |g|
+        >
+          <TaskColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await grid.cell(0, 'due').doubleClick()
@@ -144,19 +196,29 @@ module('Editing | custom editors', function (hooks) {
     await focus(day)
     await triggerKeyEvent(day, 'keydown', 'Enter')
     assert.false(await editor.isEditorOpen())
-    assert.strictEqual(data()[0]!.due, '2026-03-20')
+    assert.strictEqual(tasks.rows[0]!.due, '2026-03-20')
     await a11yAuditChecked()
   })
 
   test('a renderer shows the optimistic value while the save waits', async function (assert) {
-    const { table, onCellEdit, holdSaves, data } = makeTaskTable()
+    const tasks = new EditableTasks()
     let release = () => {}
-    holdSaves(new Promise<void>(resolve => (release = resolve)))
-    const editing = new EditController({ onCellEdit })
+    tasks.holdSaves(new Promise<void>(resolve => (release = resolve)))
+    const editing = new EditController({ onCellEdit: tasks.onCellEdit })
     const editor = GridEditHarness.named(ember(), 'Tasks')
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Tasks" @rowHeight={{40}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{tasks.rows}}
+          @getRowId={{taskId}}
+          @features={{rangeFeatures}}
+          @label="Tasks"
+          @rowHeight={{40}}
+          @editing={{editing}}
+          as |g|
+        >
+          <TaskColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const progress = () => cell(0, 'done').querySelector('[role="progressbar"]')
@@ -167,10 +229,10 @@ module('Editing | custom editors', function (hooks) {
     const saved = editor.pressInEditor('Enter')
     await waitUntil(() => progress()?.getAttribute('aria-valuenow') === '75')
     assert.dom(progress()).hasAria('valuenow', '75', 'the renderer shows the new value')
-    assert.strictEqual(data()[0]!.done, 0, 'the save waits')
+    assert.strictEqual(tasks.rows[0]!.done, 0, 'the save waits')
     release()
     await saved
-    assert.strictEqual(data()[0]!.done, 75)
+    assert.strictEqual(tasks.rows[0]!.done, 75)
     await a11yAuditChecked()
   })
 
@@ -210,12 +272,23 @@ module('Editing | custom editors', function (hooks) {
   })
 
   test('a click on the content of a renderer (the stars of a rating) opens the editor', async function (assert) {
-    const { table, onCellEdit } = makeTaskTable({ rating: { editTrigger: 'singleClick' } })
-    const editing = new EditController({ onCellEdit })
+    const tasks = new EditableTasks()
+    const trigger = { rating: 'singleClick' } as const
+    const editing = new EditController({ onCellEdit: tasks.onCellEdit })
     const editor = GridEditHarness.named(ember(), 'Tasks')
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Tasks" @rowHeight={{40}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{tasks.rows}}
+          @getRowId={{taskId}}
+          @features={{rangeFeatures}}
+          @label="Tasks"
+          @rowHeight={{40}}
+          @editing={{editing}}
+          as |g|
+        >
+          <TaskColumns @g={{g}} @trigger={{trigger}} />
+        </LatticeGrid>
       </template>,
     )
     const star = cell(0, 'rating').querySelector<HTMLElement>('input, svg, label')
@@ -227,12 +300,22 @@ module('Editing | custom editors', function (hooks) {
   })
 
   test('a popup editor that fits neither under nor over the cell moves into the view', async function (assert) {
-    const { table, onCellEdit } = makeTaskTable()
-    const editing = new EditController({ onCellEdit })
+    const tasks = new EditableTasks()
+    const editing = new EditController({ onCellEdit: tasks.onCellEdit })
     await render(
       <template>
         <div style="block-size: 260px">
-          <LatticeGrid @table={{table}} @label="Tasks" @rowHeight={{40}} @editing={{editing}} />
+          <LatticeGrid
+            @data={{tasks.rows}}
+            @getRowId={{taskId}}
+            @features={{rangeFeatures}}
+            @label="Tasks"
+            @rowHeight={{40}}
+            @editing={{editing}}
+            as |g|
+          >
+            <TaskColumns @g={{g}} />
+          </LatticeGrid>
         </div>
       </template>,
     )
