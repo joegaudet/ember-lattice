@@ -1586,11 +1586,14 @@ export default class LatticeGrid
     )
   }
 
-  /** Give the column virtualizer the center column sizes and the pinned widths. */
+  /**
+   * Give the column virtualizer the center column sizes and the pinned widths. The table is an
+   * argument only so that a new `@table` runs the modifier again.
+   */
   syncCols = modifier(
     (
       _el: HTMLElement,
-      [sizes, startWidth, endWidth, rtl]: [ReadonlyArray<number>, number, number, boolean],
+      [sizes, startWidth, endWidth, rtl]: [ReadonlyArray<number>, number, number, boolean, unknown],
     ) => {
       this.colState.setOptions({
         ...colOptions(sizes, startWidth, endWidth, rtl),
@@ -1598,6 +1601,7 @@ export default class LatticeGrid
       })
       this.colState.virtualizer.measure()
       // A new size, visibility or order of a column changes the free width of the flex columns.
+      // A new table has the sizes of its column defs: it needs its own flex pass.
       this.scheduleFlex()
     },
   )
@@ -2846,7 +2850,7 @@ export default class LatticeGrid
 
   private resize(column: GridColumn, size: number) {
     // A resize takes a flex column out of flex, so the next flex pass keeps its size.
-    this._fixedFlex.add(column.id)
+    this.flexState().fixed.add(column.id)
     const next = Math.round(clamp(size, MIN_COLUMN_SIZE, MAX_COLUMN_SIZE))
     this.args.table.setColumnSizing?.(old => ({ ...old, [column.id]: next }))
   }
@@ -2908,14 +2912,30 @@ export default class LatticeGrid
 
   // Flex widths and auto-size (contract section 11, ADR 0019) ---------------------------------
 
-  /** The flex columns that a resize or an auto-size took out of flex. */
-  private _fixedFlex = new Set<string>()
-  /** The width and the fixed sizes of the last flex pass: the same input needs no pass. */
-  private _flexKey = ''
+  /**
+   * The flex state of each table. `fixed`: the flex columns that a resize or an auto-size took
+   * out of flex. `key`: the width and the fixed sizes of the last flex pass, because the same
+   * input needs no pass. A new `@table` has its own sizes, so it gets its own state and a pass.
+   */
+  private _flex = new WeakMap<GridTable, { fixed: Set<string>; key: string }>()
   private _flexFrame = 0
 
+  /**
+   * The flex state of the current `@table`. The state is not tracked, so a modifier can make it
+   * in the render transaction.
+   */
+  private flexState() {
+    const table = this.args.table
+    let state = this._flex.get(table)
+    if (!state) {
+      state = { fixed: new Set(), key: '' }
+      this._flex.set(table, state)
+    }
+    return state
+  }
+
   private isFlex = (column: GridColumn) =>
-    (column.columnDef.flex ?? 0) > 0 && !this._fixedFlex.has(column.id)
+    (column.columnDef.flex ?? 0) > 0 && !this.flexState().fixed.has(column.id)
 
   /** The table as core `applyFlexWidths` and `autoSizeColumns` read it. */
   private get sizingTable() {
@@ -2957,8 +2977,9 @@ export default class LatticeGrid
     if (!scroller || !this.args.table.setColumnSizing || !all.some(this.isFlex)) return
     const width = scroller.clientWidth
     const key = `${width}:${all.map(c => (this.isFlex(c) ? c.id : sizeOf(c))).join()}`
-    if (width <= 0 || key === this._flexKey) return
-    this._flexKey = key
+    const flex = this.flexState()
+    if (width <= 0 || key === flex.key) return
+    flex.key = key
     applyFlexWidths(this.sizingTable, width)
   }
 
@@ -2977,7 +2998,7 @@ export default class LatticeGrid
   autoSizeColumns(columnIds?: ReadonlyArray<string>) {
     if (!this.args.table.setColumnSizing) return
     const sizes = autoSizeEngine(this.sizingTable, c => this.measureColumn(c.id), columnIds)
-    for (const id of Object.keys(sizes)) this._fixedFlex.add(id)
+    for (const id of Object.keys(sizes)) this.flexState().fixed.add(id)
   }
 
   /**
@@ -3247,6 +3268,7 @@ export default class LatticeGrid
             this.columns.startWidth
             this.columns.endWidth
             this.rtl
+            @table
           }}
         >
           <div class='lt-sizer' style={{this.sizerStyle}}>
