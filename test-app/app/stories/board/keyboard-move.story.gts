@@ -1,19 +1,12 @@
 // LatticeBoard: issues in three lanes. Drag a card, or pick it up with Space and move it with
 // the arrow keys. Each story render gets new data, so a move does not stay for the next render.
+// The board declares its lanes in the template (`<b.Lane>`) and its card content (`<b.Card>`).
 import Component from '@glimmer/component'
 import { LatticeBoard } from '@ember-lattice/ember'
 import { createStoryActions, createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { press, query, until } from '../play.ts'
-import {
-  IssueBoard,
-  IssueCard,
-  STATUSES,
-  issueId,
-  makeIssues,
-  statusLabel,
-  statusOf,
-} from 'test-app/board/fixtures'
+import { IssueBoard, IssueCard, makeIssues, statusOf } from 'test-app/board/fixtures'
 import type { Issue, Status } from 'test-app/board/fixtures'
 import ListStyles from 'test-app/list/list-styles'
 import BoardStyles from 'test-app/board/board-styles'
@@ -34,15 +27,15 @@ class IssuesBoard extends Component<{ Args: { label: string; onMove: OnMove } }>
     <LatticeBoard
       @items={{this.data.issues}}
       @label={{@label}}
-      @getItemId={{issueId}}
-      @lanes={{STATUSES}}
       @laneOf={{statusOf}}
-      @laneLabel={{statusLabel}}
       @onMove={{this.move}}
       @estimateSize={{40}}
-      as |issue|
+      as |b|
     >
-      <IssueCard @issue={{issue}} />
+      <b.Lane @key="todo" @label="To do" />
+      <b.Lane @key="doing" @label="Doing" />
+      <b.Lane @key="done" @label="Done" />
+      <b.Card as |issue|><IssueCard @issue={{issue}} /></b.Card>
     </LatticeBoard>
   </template>
 }

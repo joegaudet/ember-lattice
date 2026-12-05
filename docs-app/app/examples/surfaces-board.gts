@@ -1,12 +1,11 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
+import { Badge } from '@ember-joinery/ember'
 import { LatticeBoard } from '@ember-lattice/ember'
-import { makeOrders, STATUS_LABELS, STATUSES } from './data/orders.ts'
+import { makeOrders } from './data/orders.ts'
 import type { Order, Status } from './data/orders.ts'
 
-const idOf = (order: Order) => String(order.id)
 const statusOf = (order: Order) => order.status
-const statusLabel = (status: Status) => STATUS_LABELS[status]
 const cardLabel = (order: Order) => `Order ${order.id}`
 
 export default class SurfacesBoard extends Component {
@@ -23,23 +22,31 @@ export default class SurfacesBoard extends Component {
 
   <template>
     <div class='demo-frame demo-board'>
+      {{! Each b.Lane declares one lane, in order. b.Card gives the content of each card. }}
       <LatticeBoard
         @items={{this.orders}}
         @label='Orders by status'
-        @getItemId={{idOf}}
-        @lanes={{STATUSES}}
         @laneOf={{statusOf}}
-        @laneLabel={{statusLabel}}
         @cardLabel={{cardLabel}}
         @onMove={{this.move}}
         @estimateSize={{56}}
         @headingLevel={{2}}
-        as |order|
+        as |b|
       >
-        <div class='demo-card'>
-          <strong>Order {{order.id}}</strong>
-          <span>{{order.customer}}</span>
-        </div>
+        <b.Lane @key='new' @label='New' />
+        <b.Lane @key='packed' @label='Packed' />
+        <b.Lane @key='shipped' @label='Shipped'>
+          <:header as |lane|>
+            {{lane.label}}
+            <Badge @variant='secondary'>{{lane.count}} orders</Badge>
+          </:header>
+        </b.Lane>
+        <b.Card as |order|>
+          <div class='demo-card'>
+            <strong>Order {{order.id}}</strong>
+            <span>{{order.customer}}</span>
+          </div>
+        </b.Card>
       </LatticeBoard>
     </div>
   </template>

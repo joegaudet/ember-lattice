@@ -68,6 +68,38 @@ module('Test support | ChartHarness', function (hooks) {
     ])
     await a11yAuditChecked()
   })
+
+  test('seriesColors reads the color of each series: a bar or area fill, a line stroke', async function (assert) {
+    const table = makeSalesTable()
+    const columns = ['sales', 'cost']
+    await render(
+      <template>
+        <div class="solid">
+          <LatticeChart @table={{table}} @columns={{columns}} @type="bar" @label="Bars" />
+          <LatticeChart @table={{table}} @columns={{columns}} @type="area" @label="Areas" />
+          <LatticeChart @table={{table}} @type="line" @label="Lines" as |c|>
+            <c.Series @column="sales" @color="rgb(1, 2, 3)" />
+            <c.Series @column="cost" @color="rgb(4, 5, 6)" />
+          </LatticeChart>
+        </div>
+      </template>,
+    )
+    const probe = document.createElement('span')
+    document.querySelector('#ember-testing')!.append(probe)
+    const colorOf = (css: string) => {
+      probe.style.color = css
+      return getComputedStyle(probe).color
+    }
+    const tokens = [colorOf('var(--chart-1)'), colorOf('var(--chart-2)')]
+    probe.remove()
+    assert.deepEqual(await ChartHarness.named(ember(), 'Bars').seriesColors(), tokens)
+    assert.deepEqual(await ChartHarness.named(ember(), 'Areas').seriesColors(), tokens)
+    assert.deepEqual(await ChartHarness.named(ember(), 'Lines').seriesColors(), [
+      'rgb(1, 2, 3)',
+      'rgb(4, 5, 6)',
+    ])
+    await a11yAuditChecked()
+  })
 })
 
 module('Test support | SparklineHarness', function (hooks) {

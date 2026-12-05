@@ -4,21 +4,53 @@
 `LatticeList` with `@role="listbox"`. The contract is `docs/prd/2026-12-01-m3-list-board-contract/index.html`,
 section 2.
 
+The template form (ADR 0028) declares the lanes and the card in the block:
+
 ```hbs
 <LatticeBoard
   @items={{this.issues}}
   @label='Issues by status'
-  @getItemId={{this.idOf}}
+  @laneOf={{this.statusOf}}
+  @onMove={{this.move}}
+  @estimateSize={{88}}
+  as |b|
+>
+  <b.Lane @key='todo' @label='To do' />
+  <b.Lane @key='done' @label='Done'>
+    <:header as |lane|>{{lane.label}} ({{lane.count}})</:header>
+  </b.Lane>
+  <b.Card as |issue|><IssueCard @issue={{issue}} /></b.Card>
+</LatticeBoard>
+```
+
+- `<b.Lane @key @label>` declares one lane, in template order. `@label` is the lane name: the
+  title, the name of the lane listbox and the text of the announcements.
+- The optional `<:header>` block replaces the label and the count in the lane title. It gets
+  `key`, `label` and `count`. The title element stays a heading with its ID.
+- `<b.Card>` gives the content of each card and of the drag preview.
+- The declarations render no element. The board renders the block before `div.lt-board`, then
+  again in each lane title with a `<:header>` block and in each card (`declarations.gts`). So
+  put only declarations in the block.
+- A lane in an `{{#if}}` block takes its place in the template. Two lanes with one key fail.
+
+The engine form gives `@lanes` and `@laneLabel`. The block is then the content of each card:
+
+```hbs
+<LatticeBoard
+  @items={{this.issues}}
+  @label='Issues by status'
   @lanes={{this.statuses}}
   @laneOf={{this.statusOf}}
   @laneLabel={{this.statusLabel}}
   @onMove={{this.move}}
-  @estimateSize={{88}}
   as |issue|
 >
   <IssueCard @issue={{issue}} />
 </LatticeBoard>
 ```
+
+The board picks the form from `@lanes`: with `@lanes`, the block is a card; with no `@lanes`,
+the block holds the declarations. The two forms make the same DOM.
 
 ## Arguments
 
@@ -26,10 +58,10 @@ section 2.
 | --------------- | ------------------------------------------------------------------------------------------------------ |
 | `@items`        | All the items of the board.                                                                            |
 | `@label`        | Required. The accessible name of the board.                                                            |
-| `@getItemId`    | Required. The ID of an item.                                                                           |
-| `@lanes`        | The lane keys, in order. An item with a lane key that is not here is not shown.                        |
+| `@getItemId`    | The ID of an item. The default is the `id` key of the item, as text.                                   |
+| `@lanes`        | The engine form: the lane keys, in order. An item with a lane key that is not here is not shown.       |
 | `@laneOf`       | The lane key of an item.                                                                               |
-| `@laneLabel`    | The label of a lane. The lane title and the lane listbox use it.                                       |
+| `@laneLabel`    | The engine form: the label of a lane. The default is the key as text.                                  |
 | `@onMove`       | `(item, toLane, toIndex, fromLane)`. The board calls it when a card drops.                             |
 | `@estimateSize` | The card height in px before the lane measures a card.                                                 |
 | `@cardLabel`    | `item => string`. The card name in the announcements. The default is the card text.                    |
@@ -89,7 +121,7 @@ picked up has the `data-picked-up` attribute.
 | ------------------------ | ------------------------------------------------------------------- |
 | `.lt-board`              | The board. Give it `position: relative`: the preview is in it.      |
 | `.lt-board-lane`         | A lane. Give it a fixed `inline-size` and `position: relative`.     |
-| `.lt-board-lane-title`   | The lane title. `.lt-board-lane-count` holds the number of cards.   |
+| `.lt-board-lane-title`   | The title: the label and `.lt-board-lane-count`, or `<:header>`.    |
 | `.lt-board-card`         | A wrapper around the card block, in the listbox option.             |
 | `.lt-board-drop-line`    | The drop line. The board sets `inset-block-start` in the lane.      |
 | `.lt-board-drag-preview` | The card under the pointer. The board sets its place and its width. |

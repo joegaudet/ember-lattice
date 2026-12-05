@@ -19,10 +19,10 @@ const SERIES: Record<ChartSeriesKind, string> = {
  * The chart data is read from its data table, as a screen reader gets it. The reads need an
  * in-page driver (`@harnessed-ts/ember`, `@harnessed-ts/dom`).
  *
- * shortcut: `xTicks`, `yTicks`, `seriesCount` and `barCount` read the drawing that
- * `@ember-joinery/chart` makes (recharts class names, `data-test-jn-part`): the data table has no
- * pixels, no thinned ticks and no series kind. Use the Joinery chart harness when test-support
- * can depend on Joinery.
+ * shortcut: `xTicks`, `yTicks`, `seriesCount`, `barCount` and `seriesColors` read the drawing
+ * that `@ember-joinery/chart` makes (recharts class names, `data-test-jn-part`): the data table
+ * has no pixels, no thinned ticks, no series kind and no colors. Use the Joinery chart harness
+ * when test-support can depend on Joinery.
  */
 @Harness({ host: role('figure') })
 export class ChartHarness extends ComponentHarness {
@@ -92,6 +92,24 @@ export class ChartHarness extends ComponentHarness {
   /** The number of drawn bars: one for each row and bar series. */
   async barCount(): Promise<number> {
     return this.#svg().querySelectorAll('.recharts-bar-rectangle').length
+  }
+
+  /**
+   * The color of each series, in order, as the browser computes it (`rgb(…)`): the fill of the
+   * first bar of a bar series or of the area of an area series, and the stroke of a line. A
+   * series with no drawn shape gives ''.
+   */
+  async seriesColors(): Promise<string[]> {
+    const series = this.#svg().querySelectorAll('.recharts-bar, .recharts-area, .recharts-line')
+    return [...series].map(el => {
+      const line = el.classList.contains('recharts-line')
+      const shape = el.querySelector(
+        line ? '.recharts-line-curve' : '.recharts-bar-rectangle path, .recharts-area-area',
+      )
+      if (shape === null) return ''
+      const style = getComputedStyle(shape)
+      return line ? style.stroke : style.fill
+    })
   }
 
   #texts(selector: string): string[] {
