@@ -29,6 +29,22 @@ export class SameForKey<T> {
   }
 }
 
+/** The value that `make` gives for a key. A new key makes the value again. */
+export class ForRef<K, T> {
+  #made = false
+  #key: K | undefined
+  #value: T | undefined
+
+  get(key: K, make: () => T): T {
+    if (!this.#made || key !== this.#key) {
+      this.#key = key
+      this.#value = make()
+      this.#made = true
+    }
+    return this.#value as T
+  }
+}
+
 /**
  * The anchor elements of the `<:cell>` blocks, by key. The block content of a cell renders into
  * its anchor. An anchor has no box: the content is the content of the cell.

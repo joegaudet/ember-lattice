@@ -4,6 +4,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { tracked } from '@glimmer/tracking'
+import { hash } from '@ember/helper'
 import {
   click,
   find,
@@ -421,6 +422,26 @@ module('Grid | template form', function (hooks) {
     assert.dom(header('customer')).doesNotHaveAria('sort')
     assert.dom(`${header('customer')} .lt-resize-handle`).doesNotExist()
     assert.dom(`${header('total')} .lt-resize-handle`).exists()
+    await a11yAuditChecked()
+  })
+
+  test('@tableOptions gives a table option that has no arg', async function (assert) {
+    const data = orders(3)
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @tableOptions={{hash enableSorting=false}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <g.Column @id="total" @label="Total" @sortable={{true}} />
+        </LatticeGrid>
+      </template>,
+    )
+    await click(header('total'))
+    assert.dom(header('total')).doesNotHaveAria('sort', 'the table option wins over the column')
     await a11yAuditChecked()
   })
 

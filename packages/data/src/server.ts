@@ -2,7 +2,7 @@
 // group, aggregate and pivot, the grand total and transactions by route (group path).
 import { cached, tracked } from '@glimmer/tracking'
 import is from '@sindresorhus/is'
-import type { AnyValue, ColumnDef, ExpandedState, TableFeatures } from '@ember-lattice/core'
+import type { ColumnDef, ExpandedState, TableFeatures } from '@ember-lattice/core'
 import {
   GROUP_COUNT_KEY,
   type Aggregate,
@@ -103,10 +103,11 @@ export class ServerRowModel<
   /** The expanded state when the table has no row expanding feature. */
   @tracked private ownExpanded: Record<string, boolean> = {}
   /**
-   * The column defs of the table before the pivot columns.
-   * shortcut: read once; an app `setOptions` that changes the columns is lost at the next pivot change. Read them per change if apps do that.
+   * The columns that the model adds after the columns of the table: one header group for each
+   * pivot key. A template-form grid reads them, because its table reads its columns from the
+   * declarations (ADR 0028).
    */
-  private baseColumns: ReadonlyArray<ColumnDef<TFeatures, Row, AnyValue>>
+  @tracked addedColumns: ReadonlyArray<ColumnDef<TFeatures, Row>> = []
 
   constructor(options: ServerRowModelOptions<TFeatures, Row>) {
     super(options)
@@ -114,7 +115,6 @@ export class ServerRowModel<
     this.blockSize = options.blockSize ?? 100
     this.maxBlocks = options.maxBlocks ?? 10
     checkBlockOptions(this.blockSize, this.maxBlocks)
-    this.baseColumns = this.table.options.columns
     this.root = this.node([], 0)
   }
 
@@ -267,7 +267,12 @@ export class ServerRowModel<
     const pivot = [...groups].map(([header, leaves], i) =>
       asColumnDef<TFeatures, Row>({ id: `pivot:${i}`, header, columns: leaves }),
     )
-    this.table.setOptions(old => ({ ...old, columns: [...this.baseColumns, ...pivot] }))
+    // The columns of the table now, without the pivot columns of the last change: an app can
+    // change the columns after the model is made.
+    const added = new Set<object>(this.addedColumns)
+    const base = this.table.options.columns.filter(column => !added.has(column))
+    this.addedColumns = pivot
+    this.table.setOptions(old => ({ ...old, columns: [...base, ...pivot] }))
   }
 
   /** The display rows of a node: its own rows and the rows of its expanded children. */

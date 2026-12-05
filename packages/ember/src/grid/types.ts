@@ -102,7 +102,20 @@ export interface GridContextTarget {
 }
 
 /** What the `contextMenu` block of `LatticeGrid` gets. */
+/**
+ * What the chrome blocks of the grid get: `<:toolbar>`, `<:statusBar>` and `<:sideBar>`. With
+ * `@data`, the grid owns the table, so the chrome gets it here (ADR 0028).
+ */
+export interface GridChromeApi {
+  /** The table of the grid: `@table`, or the table that the grid makes from `@data`. */
+  table: GridTable
+  /** The grid root, `div.lt-grid-root`, after the first render. Null before. */
+  root: () => Element | null
+}
+
 export interface GridContextMenuApi {
+  /** The table of the grid. */
+  table: GridTable
   /** The cell of the open request, or null. */
   target: GridContextTarget | null
   /** The current ranges (0-based display indexes), or the active cell when there is no range. */
@@ -407,4 +420,9 @@ export interface GridRowModel {
   toggleGroup?(index: number): void
   /** The grand total: a row pinned to the bottom of the grid, after the last row. */
   readonly totalRow?: GridRow
+  /**
+   * The column defs that the model adds after the columns of the table, for example the pivot
+   * columns of the server row model. A grid in the template form adds them to its table.
+   */
+  readonly addedColumns?: ReadonlyArray<object>
 }

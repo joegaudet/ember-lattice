@@ -198,6 +198,49 @@ module('Data | server row model', function (hooks) {
     await a11yAuditChecked()
   })
 
+  test('a pivot change keeps a column that the app added after the model', async function (assert) {
+    const source = peopleSource(30)
+    source.auto = true
+    const table = makeServerTable(['team'])
+    const sum = { column: 'salary', fn: 'sum' } as const
+    const model = new ServerRowModel({
+      source,
+      table,
+      blockSize: 20,
+      aggregate: [sum],
+      pivot: { by: ['team'], values: [sum] },
+    })
+    await render(
+      <template>
+        <div style="block-size: 300px">
+          <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{ROW_H}} />
+        </div>
+      </template>,
+    )
+    await waitUntil(() => findAll('.lt-header-row').length === 2)
+    assert.dom('.lt-grid').hasAria('colcount', '6')
+
+    // The app adds a column after the row model: the model must not keep a copy of the columns.
+    const double = {
+      id: 'double',
+      header: 'Double',
+      accessorFn: (p: { salary: number }) => p.salary * 2,
+    }
+    table.setOptions(old => ({
+      ...old,
+      columns: [...old.columns.slice(0, 3), double, ...old.columns.slice(3)],
+    }))
+    await settled()
+    assert.dom('.lt-grid').hasAria('colcount', '7', 'the new column and the three pivot columns')
+
+    // A filter changes the pivot columns: one team is left.
+    table.setColumnFilters([{ id: 'team', value: ['blue'] }])
+    await waitUntil(() => find('.lt-grid')?.getAttribute('aria-colcount') !== '7')
+    assert.dom('.lt-grid').hasAria('colcount', '5', 'four columns and one pivot column')
+    assert.dom('.lt-header-cell[data-column-id="double"]').exists('the column of the app stays')
+    await a11yAuditChecked()
+  })
+
   test('the total row stays at the bottom of the view while the rows scroll', async function (assert) {
     const source = peopleSource(300)
     source.auto = true

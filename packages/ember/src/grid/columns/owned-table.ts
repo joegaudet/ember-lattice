@@ -44,6 +44,8 @@ export interface OwnedTableSource {
   columns(): ReadonlyArray<object>
   state(): GridState | undefined
   features: Record<string, unknown> | undefined
+  /** More table options, for a feature that has no arg (`@tableOptions`). */
+  options: Record<string, unknown> | undefined
   initialState: GridState
   getRowId: ((data: never, index: number) => string) | undefined
   onStateChange(): ((state: GridState) => void) | undefined
@@ -68,6 +70,7 @@ function makeLive(options: object, source: OwnedTableSource) {
 export function makeOwnedTable(source: OwnedTableSource): GridTable {
   const features = tableFeatures({ ...DEFAULT_GRID_FEATURES, ...source.features })
   const table = constructTable({
+    ...source.options,
     features,
     data: [],
     columns: [],

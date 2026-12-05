@@ -4,6 +4,7 @@ export { CellState, CellStateStore } from './grid/cell-state.ts'
 export type {
   GridCell,
   GridColumn,
+  GridChromeApi,
   GridContextMenuApi,
   GridContextTarget,
   GridColumnType,

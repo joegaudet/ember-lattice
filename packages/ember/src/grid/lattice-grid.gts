@@ -32,7 +32,7 @@ import { autoColumns } from './auto-columns.ts'
 import { ColumnRegistry } from './columns/registry.ts'
 import { duplicateIds, initialStateOf, missingFeatures } from './columns/column-def.ts'
 import { DEFAULT_GRID_FEATURES, makeOwnedTable } from './columns/owned-table.ts'
-import { Anchors, Once, SameForKey } from './columns/memo.ts'
+import { Anchors, ForRef, Once, SameForKey } from './columns/memo.ts'
 import type { GridState } from './columns/owned-table.ts'
 import {
   DeclareMode,
@@ -53,6 +53,7 @@ import type { GridHostState, GridStateTarget } from './state-host.ts'
 import type { CellPosition } from './keyboard.ts'
 import type {
   GridCell,
+  GridChromeApi,
   GridContextMenuApi,
   GridContextTarget,
   GridEditCell,
@@ -127,14 +128,24 @@ export interface LatticeGridSignature<T = unknown> {
     /** The number of rows outside the view on each side. Default: 4. */
     overscan?: number
     /**
+     * More options of the table that the grid makes, for a feature that has no arg: for example
+     * `globalFilterFn` or `autoResetCellSelection`. The grid reads them when it makes the table.
+     * With `@table`, give the options to `constructTable`.
+     */
+    tableOptions?: Record<string, unknown>
+    /**
      * The ID of a row. With `@data`: the ID of a data row, as the table option `getRowId`. With
      * `@table`: the ID of a grid row. Default: the table row ID.
      */
     getRowId?: (row: never) => string
     /** Called on Enter or a double click on a data cell that does not open an editor. */
     onCellActivate?: (target: { row: GridRow; column: GridColumn }) => void
-    /** A row model from `@ember-lattice/data`. Default: the rows of the table. */
-    rowModel?: GridRowModel
+    /**
+     * A row model from `@ember-lattice/data`. Default: the rows of the table. In the template form,
+     * give a function that makes the model from the table that the grid owns, for example
+     * `ServerRowModel.forGrid({ source })`. `@data` is then optional.
+     */
+    rowModel?: GridRowModel | ((table: GridTable) => GridRowModel)
     /**
      * The handle that saves and restores the scroll offset and the active cell, from
      * `LatticeGrid.stateHost()`. Give the same handle to `persistGridState` as `host`.
@@ -177,7 +188,14 @@ export interface LatticeGridSignature<T = unknown> {
      */
     columns: [GridColumns<T>]
     /** The side bar, at the inline end of `div.lt-grid-root`, outside `role=grid`. */
-    sideBar: []
+    /**
+     * Before `div.lt-grid-root`, in `div.lt-toolbar-region`: a toolbar (`Toolbar` of
+     * `@ember-lattice/ui`, for example). It gets the grid API.
+     */
+    toolbar: [GridChromeApi]
+    /** After `div.lt-grid-root`, in `div.lt-status-bar-region`: a status bar. It gets the grid API. */
+    statusBar: [GridChromeApi]
+    sideBar: [GridChromeApi]
     /** A context menu, in `.lt-overlay`. It gets the request target and the grid actions. */
     contextMenu: [GridContextMenuApi]
   }
@@ -407,6 +425,15 @@ const colOptions = (
 
 const or = (a: unknown, b: unknown) => Boolean(a) || Boolean(b)
 const NO_CELLS: ReadonlyArray<BlockCell> = []
+/** The options of a table whose rows come from a `@rowModel`: the server does the work. */
+const MANUAL_OPTIONS = {
+  manualSorting: true,
+  manualFiltering: true,
+  manualGrouping: true,
+  manualPagination: true,
+}
+/** The data of an owned table with no `@data` (a `@rowModel` function): one array, so the memos hold. */
+const NO_DATA: ReadonlyArray<unknown> = Object.freeze([])
 /** The template form: the column has an `<:editor>` block. */
 const editorBlockOf = (column: GridColumn) => column.columnDef.meta?.lattice?.editorBlock === true
 
@@ -791,6 +818,14 @@ export default class LatticeGrid<T = unknown>
     return this as unknown as LatticeGrid
   }
 
+  /** What the chrome blocks get: the table and the grid root. */
+  @cached get chromeApi(): GridChromeApi {
+    return {
+      table: this.table,
+      root: () => this._element?.closest('.lt-grid-root') ?? null,
+    }
+  }
+
   // The template form: the declarations of the block, and the table that the grid owns.
   registry = new ColumnRegistry<Declaration>()
   private ownedTable = new Once<GridTable>()
@@ -805,8 +840,31 @@ export default class LatticeGrid<T = unknown>
       assert('LatticeGrid: give @table or @data, not both', this.args.data === undefined)
       return own
     }
-    assert('LatticeGrid: give @table or @data', this.args.data !== undefined)
+    assert(
+      'LatticeGrid: give @table, @data, or a @rowModel function',
+      this.args.data !== undefined || is.function(this.args.rowModel),
+    )
     return this.ownedTable.get(() => this.makeTable())
+  }
+
+  /**
+   * The row model: `@rowModel`, or the model that the `@rowModel` function makes from the table.
+   * The grid calls the function again only when it changes.
+   */
+  get rowModel(): GridRowModel | undefined {
+    const model = this.args.rowModel
+    if (!is.function(model)) return model
+    return this.builtModel.get(model, () => model(this.table))
+  }
+  private builtModel = new ForRef<(table: GridTable) => GridRowModel, GridRowModel>()
+
+  /**
+   * The columns of the table that the grid owns: the declarations, then the columns that the row
+   * model adds (the pivot columns of the server row model).
+   */
+  @cached get ownedColumns(): ReadonlyArray<object> {
+    const added = this.rowModel?.addedColumns ?? []
+    return added.length === 0 ? this.declaredColumns : [...this.declaredColumns, ...added]
   }
 
   /**
@@ -846,17 +904,19 @@ export default class LatticeGrid<T = unknown>
 
   /** The auto columns change only when the keys of the first rows change. */
   @cached private get autoColumns(): ReadonlyArray<object> {
-    const columns = autoColumns(this.args.data ?? [])
+    const columns = autoColumns(this.args.data ?? NO_DATA)
     return this.autoMemo.get(columns.map(column => column.id).join('\u0000'), columns)
   }
   private autoMemo = new SameForKey<ReadonlyArray<object>>()
 
   private makeTable(): GridTable {
     return makeOwnedTable({
-      data: () => this.args.data ?? [],
-      columns: () => this.declaredColumns,
+      data: () => this.args.data ?? NO_DATA,
+      columns: () => this.ownedColumns,
       state: () => this.args.state,
       features: this.args.features,
+      // With a row model, the server sorts, filters, groups and pages the rows.
+      options: { ...(this.args.rowModel && MANUAL_OPTIONS), ...this.args.tableOptions },
       initialState: { ...initialStateOf(declaredArgs(this.registry)), ...this.args.initialState },
       getRowId: this.args.getRowId as ((data: never, index: number) => string) | undefined,
       onStateChange: () => this.args.onStateChange,
@@ -957,7 +1017,7 @@ export default class LatticeGrid<T = unknown>
   }
 
   @cached get rows(): ReadonlyArray<GridRow> {
-    if (this.args.rowModel) return []
+    if (this.rowModel) return []
     const { top, center, bottom } = this.pinnedRows
     // shortcut: the external filter runs on the rows of the row model, after the engine groups
     // them, so group rows keep their counts; a core filter step would filter before the groups.
@@ -970,8 +1030,8 @@ export default class LatticeGrid<T = unknown>
   @cached get pinnedRows() {
     const table = this.table
     const none: ReadonlyArray<GridRow> = []
-    const top = this.args.rowModel ? none : (table.getTopRows?.() ?? none)
-    const bottom = this.args.rowModel ? none : (table.getBottomRows?.() ?? none)
+    const top = this.rowModel ? none : (table.getTopRows?.() ?? none)
+    const bottom = this.rowModel ? none : (table.getBottomRows?.() ?? none)
     const center = () =>
       top.length + bottom.length > 0 && table.getCenterRows
         ? table.getCenterRows()
@@ -1007,12 +1067,12 @@ export default class LatticeGrid<T = unknown>
 
   /** The number of body rows: the rows of the row model, or of the table, and detail rows. */
   get rowCount(): number {
-    return this.args.rowModel?.displayCount ?? this.display.rows.length
+    return this.rowModel?.displayCount ?? this.display.rows.length
   }
 
   /** The row at a 0-based index, or undefined when it is not loaded (or a detail row). */
   rowAt(index: number): GridRow | undefined {
-    const model = this.args.rowModel
+    const model = this.rowModel
     return model ? model.rowAt(index) : this.display.rows[index]
   }
 
@@ -1070,7 +1130,7 @@ export default class LatticeGrid<T = unknown>
 
   /** True when the table has the engine cell spanning feature (client rows only). */
   get spanning() {
-    return !this.args.rowModel && this.table.getCellSpanIndex !== undefined
+    return !this.rowModel && this.table.getCellSpanIndex !== undefined
   }
 
   /**
@@ -1208,21 +1268,21 @@ export default class LatticeGrid<T = unknown>
   })
 
   toggleGroup = (index: number) => {
-    const model = this.args.rowModel
+    const model = this.rowModel
     if (model) model.toggleGroup?.(index)
     else this.rowAt(index)?.toggleExpanded?.()
   }
 
   /** True for a row that Enter opens and closes: a group row, or a tree row with sub rows. */
   private isToggleRow(index: number) {
-    const model = this.args.rowModel
+    const model = this.rowModel
     if (model) return model.groupAt?.(index) !== undefined
     return this.rowAt(index)?.getCanExpand?.() ?? false
   }
 
   /** Client rows have levels when the table has the engine expanding feature (ADR 0018). */
   get clientTree() {
-    return !this.args.rowModel && this.table.toggleAllRowsExpanded !== undefined
+    return !this.rowModel && this.table.toggleAllRowsExpanded !== undefined
   }
 
   /** The group of a client group row: the label is the group value and the leaf row count. */
@@ -1508,11 +1568,11 @@ export default class LatticeGrid<T = unknown>
       `transform: translateY(${px(top)}); inline-size: ${px(this.totalWidth)}${measured}`,
     )
     const master = this.display.details.get(index)
-    if (master && !this.args.rowModel) {
+    if (master && !this.rowModel) {
       const id = `detail:${this.rowIdOf(master)}`
       return { row: undefined, master, id, index, held, style }
     }
-    const model = this.args.rowModel
+    const model = this.rowModel
     const level = model?.tree ? model.levelAt?.(index) : undefined
     const row = this.rowAt(index)
     if (!row) {
@@ -2053,7 +2113,7 @@ export default class LatticeGrid<T = unknown>
   @tracked liveMessage = ''
 
   get countMessage() {
-    const count = this.args.rowModel ? this.args.rowModel.rowCount : this.rowCount
+    const count = this.rowModel ? this.rowModel.rowCount : this.rowCount
     return count === null ? '' : this.l.plural('grid.rowCount', count)
   }
 
@@ -2175,7 +2235,7 @@ export default class LatticeGrid<T = unknown>
 
   /** Client rows use the engine ranges. With `@rowModel`, the grid owns one range. */
   get engineRanges() {
-    return this.cellSelectable && !this.args.rowModel
+    return this.cellSelectable && !this.rowModel
   }
 
   /** The grid range with `@rowModel`: two corners as 0-based row and column indexes. */
@@ -2185,7 +2245,7 @@ export default class LatticeGrid<T = unknown>
   @cached get selection(): GridRange[] {
     const ranges = this.engineRanges ? (this.table.getCellSelectionBounds?.() ?? []) : []
     if (ranges.length > 0) return [...ranges]
-    const own = this.args.rowModel ? this._range : null
+    const own = this.rowModel ? this._range : null
     if (own) {
       const [r1, c1] = own.anchor
       const [r2, c2] = own.focus
@@ -2369,7 +2429,7 @@ export default class LatticeGrid<T = unknown>
   get overlayMessage() {
     if (this.args.loading) return this.l.t('grid.loading')
     // A row model with no known count is still in its first load: no "No rows" yet.
-    const count = this.args.rowModel ? this.args.rowModel.rowCount : this.rowCount
+    const count = this.rowModel ? this.rowModel.rowCount : this.rowCount
     return count === 0 ? this.l.t('grid.noRows') : ''
   }
 
@@ -3232,7 +3292,7 @@ export default class LatticeGrid<T = unknown>
     const table = this.table
     return (
       this.args.data === undefined &&
-      !this.args.rowModel &&
+      !this.rowModel &&
       table.getAllLeafColumns().length === 0 &&
       table.getRowModel().rows.length > 0
     )
@@ -3246,7 +3306,7 @@ export default class LatticeGrid<T = unknown>
   /** A table with no columns gets a column for each key of its first rows. */
   private setAutoColumns() {
     const table = this.table
-    if (this.args.rowModel || table.getAllLeafColumns().length > 0) return
+    if (this.rowModel || table.getAllLeafColumns().length > 0) return
     // `setOptions` is not in `GridTable`: its updater type is the table options of the app.
     const setOptions: unknown = Reflect.get(table, 'setOptions')
     if (!is.function(setOptions)) return
@@ -3412,6 +3472,9 @@ export default class LatticeGrid<T = unknown>
     {{~else if (has-block)~}}
       <DeclareMode @registry={{this.registry}} @locale={{this.l}} as |g|>{{yield g}}</DeclareMode>
     {{~/if~}}
+    {{#if (has-block 'toolbar')}}
+      <div class='lt-toolbar-region'>{{yield this.chromeApi to='toolbar'}}</div>
+    {{/if}}
     <div
       class='lt-grid-root'
       dir={{this.dir}}
@@ -3461,7 +3524,7 @@ export default class LatticeGrid<T = unknown>
             this.measured
             this.display
           }}
-          {{this.syncModel @rowModel this.rangeStart this.rangeEnd @rowModel.queryKey}}
+          {{this.syncModel this.rowModel this.rangeStart this.rangeEnd this.rowModel.queryKey}}
           {{this.syncAligned @aligned (if @aligned this.alignedKey)}}
           {{this.syncAutoColumns this.wantsAutoColumns}}
           {{this.syncCols
@@ -3670,7 +3733,7 @@ export default class LatticeGrid<T = unknown>
                 {{/if}}
               {{/each}}
             </div>
-            {{#if @rowModel.totalRow}}
+            {{#if this.rowModel.totalRow}}
               <div class='lt-footer' role='rowgroup' style={{this.footerStyle}}>
                 <div
                   class='lt-row lt-total-row'
@@ -3690,7 +3753,7 @@ export default class LatticeGrid<T = unknown>
                         data-column-id={{slot.column.id}}
                         data-pinned={{isPinned slot.pin}}
                         style={{slot.style}}
-                      >{{totalText @rowModel.totalRow slot this.l}}</div>
+                      >{{totalText this.rowModel.totalRow slot this.l}}</div>
                     {{/if}}
                   {{/each}}
                   {{#if this.layout.tail}}
@@ -3703,7 +3766,7 @@ export default class LatticeGrid<T = unknown>
         </div>
       </div>
       {{#if (has-block 'sideBar')}}
-        <div class='lt-side-bar-region'>{{yield to='sideBar'}}</div>
+        <div class='lt-side-bar-region'>{{yield this.chromeApi to='sideBar'}}</div>
       {{/if}}
       {{#if this.overlayMessage}}
         <div
@@ -3754,6 +3817,7 @@ export default class LatticeGrid<T = unknown>
       >
         {{yield
           (hash
+            table=this.table
             target=this.contextTarget
             selection=this.selection
             close=this.closeMenu
@@ -3839,6 +3903,9 @@ export default class LatticeGrid<T = unknown>
         {{/if}}
       </div>
     </div>
+    {{#if (has-block 'statusBar')}}
+      <div class='lt-status-bar-region'>{{yield this.chromeApi to='statusBar'}}</div>
+    {{/if}}
     {{~! The template form: the <:cell> blocks render into the anchors of their cells. ~}}
     {{~#if this.hasBlockCells~}}
       {{~#if (has-block 'columns')~}}
@@ -3866,13 +3933,13 @@ export default class LatticeGrid<T = unknown>
 
   /** All rows plus the header rows, or -1 when the row model does not know the count (ARIA). */
   get ariaRowCount() {
-    const model = this.args.rowModel
+    const model = this.rowModel
     if (model && model.rowCount === null) return -1
     return this.rowCount + this.headerRowCount + (model?.totalRow ? 1 : 0)
   }
 
   get footerHeight() {
-    return this.args.rowModel?.totalRow ? this.rowHeight : 0
+    return this.rowModel?.totalRow ? this.rowHeight : 0
   }
 
   /** The grand total row is after the last row. */
@@ -3888,7 +3955,7 @@ export default class LatticeGrid<T = unknown>
   }
 
   get role() {
-    return this.args.rowModel?.tree || this.clientTree ? 'treegrid' : 'grid'
+    return this.rowModel?.tree || this.clientTree ? 'treegrid' : 'grid'
   }
 
   get overscan() {

@@ -135,3 +135,52 @@ module('State | persist with the Grid', function (hooks) {
     await a11yAuditChecked()
   })
 })
+
+module('State | persist with a template-form grid', function (hooks) {
+  setupRenderingTest(hooks)
+  keepUrl(hooks)
+
+  test('persistGridState(host) restores the URL state before the first paint, and saves a click', async function (assert) {
+    history.replaceState(
+      history.state,
+      '',
+      `?${KEY}=${encodeState({ v: 1, sorting: [{ id: 'total', desc: true }] })}`,
+    )
+    const host = LatticeGrid.stateHost()
+    const persist = persistGridState(host, {
+      key: KEY,
+      stores: [urlStore(quiet)],
+      wait: 0,
+      ...quiet,
+    })
+    const data = Array.from({ length: 5 }, (_, i) => ({ id: `o${i}`, customer: `C${i}`, total: i }))
+    const errors: string[] = []
+    const onError = (event: ErrorEvent) => errors.push(event.message)
+    window.addEventListener('error', onError)
+    try {
+      await render(
+        <template>
+          <LatticeGrid @data={{data}} @stateHost={{host}} @label="Orders" @rowHeight={{32}} as |g|>
+            <g.Column @id="customer" @label="Customer" @sortable={{true}} />
+            <g.Column @id="total" @label="Total" @sortable={{true}} />
+          </LatticeGrid>
+        </template>,
+      )
+      assert.notStrictEqual(host.table, null, 'the handle has the table of the grid')
+      assert.dom('.lt-header-cell[data-column-id="total"]').hasAria('sort', 'descending')
+      await persist.ready
+
+      await click('.lt-header-cell[data-column-id="customer"]')
+      await persist.flush()
+      assert.strictEqual(decodeState(param()!)?.sorting?.[0]?.id, 'customer', 'the URL follows')
+    } finally {
+      window.removeEventListener('error', onError)
+      persist.stop()
+    }
+    assert.false(
+      errors.some(message => message.includes('You attempted to update')),
+      'no backtracking error',
+    )
+    await a11yAuditChecked()
+  })
+})
