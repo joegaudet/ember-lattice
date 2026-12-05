@@ -1,6 +1,6 @@
 // @ember-lattice/state with a real table, the real URL and localStorage, and the Grid.
 import { module, test } from 'qunit'
-import { setupRenderingTest, setupTest } from 'ember-qunit'
+import { setupRenderingTest } from 'ember-qunit'
 import { click, render, settled } from '@ember/test-helpers'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
@@ -14,8 +14,11 @@ import {
   urlStore,
 } from '@ember-lattice/state'
 import type { StateStore } from '@ember-lattice/state'
-import { makeTable } from 'test-app/grid/fixtures'
-import { everyKey, makeFullTable } from 'test-app/state/fixtures'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows, makeTable } from 'test-app/grid/fixtures'
+import FullColumns from 'test-app/state/full-columns'
+import { FULL_ROWS, everyKey, fullFeatures, fullRowId } from 'test-app/state/fixtures'
+import { fullTable } from 'test-app/grid/table-of'
 
 const KEY = 'orders'
 const quiet = { warn: () => {} }
@@ -29,38 +32,103 @@ function keepUrl(hooks: NestedHooks) {
 }
 
 module('State | persist', function (hooks) {
-  setupTest(hooks)
+  setupRenderingTest(hooks)
   keepUrl(hooks)
 
   test('a reload restores every state key from the URL', async function (assert) {
-    const before = makeFullTable()
+    const before = LatticeGrid.stateHost()
     const first = persistGridState(before, { key: KEY, stores: [urlStore(quiet)], ...quiet })
-    applyGridState(before, everyKey)
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{FULL_ROWS}}
+          @getRowId={{fullRowId}}
+          @features={{fullFeatures}}
+          @stateHost={{before}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <FullColumns @g={{g}} />
+        </LatticeGrid>
+      </template>,
+    )
+    applyGridState(fullTable(before), everyKey)
     await first.flush()
     first.stop()
     assert.ok(param(), 'the URL has the state param')
     assert.deepEqual(decodeState(param()!), everyKey, 'the param holds only the changed keys')
+    const saved = gridState(fullTable(before))
 
-    const after = makeFullTable()
+    const after = LatticeGrid.stateHost()
     const second = persistGridState(after, { key: KEY, stores: [urlStore(quiet)], ...quiet })
-    assert.deepEqual(gridState(after), gridState(before), 'each key is back')
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{FULL_ROWS}}
+          @getRowId={{fullRowId}}
+          @features={{fullFeatures}}
+          @stateHost={{after}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <FullColumns @g={{g}} />
+        </LatticeGrid>
+      </template>,
+    )
+    assert.deepEqual(gridState(fullTable(after)), saved, 'each key is back')
     second.stop()
+    await a11yAuditChecked()
   })
 
   test('a reload restores every state key from localStorage', async function (assert) {
     const store = localStore({ prefix: 'lattice-test:', ...quiet })
     try {
-      const before = makeFullTable()
+      const before = LatticeGrid.stateHost()
       const first = persistGridState(before, { key: KEY, stores: [store], ...quiet })
-      applyGridState(before, everyKey)
+      await render(
+        <template>
+          <LatticeGrid
+            @data={{FULL_ROWS}}
+            @getRowId={{fullRowId}}
+            @features={{fullFeatures}}
+            @stateHost={{before}}
+            @label="Orders"
+            @rowHeight={{32}}
+            as |g|
+          >
+            <FullColumns @g={{g}} />
+          </LatticeGrid>
+        </template>,
+      )
+      applyGridState(fullTable(before), everyKey)
       await first.flush()
       first.stop()
-      const after = makeFullTable()
-      persistGridState(after, { key: KEY, stores: [store], ...quiet }).stop()
-      assert.deepEqual(gridState(after), gridState(before))
+      const saved = gridState(fullTable(before))
+      const after = LatticeGrid.stateHost()
+      const second = persistGridState(after, { key: KEY, stores: [store], ...quiet })
+      await render(
+        <template>
+          <LatticeGrid
+            @data={{FULL_ROWS}}
+            @getRowId={{fullRowId}}
+            @features={{fullFeatures}}
+            @stateHost={{after}}
+            @label="Orders"
+            @rowHeight={{32}}
+            as |g|
+          >
+            <FullColumns @g={{g}} />
+          </LatticeGrid>
+        </template>,
+      )
+      second.stop()
+      assert.deepEqual(gridState(fullTable(after)), saved)
     } finally {
       localStorage.removeItem(`lattice-test:${KEY}`)
     }
+    await a11yAuditChecked()
   })
 
   test('the URL wins over localStorage', async function (assert) {
@@ -68,12 +136,33 @@ module('State | persist', function (hooks) {
     local.save(KEY, { v: 1, grouping: ['a'] })
     history.replaceState(history.state, '', `?${KEY}=${encodeState({ v: 1, grouping: ['b'] })}`)
     try {
-      const table = makeFullTable()
-      persistGridState(table, { key: KEY, stores: [urlStore(quiet), local], ...quiet }).stop()
-      assert.deepEqual(table.atoms.grouping.get(), ['b'])
+      const host = LatticeGrid.stateHost()
+      const persist = persistGridState(host, {
+        key: KEY,
+        stores: [urlStore(quiet), local],
+        ...quiet,
+      })
+      await render(
+        <template>
+          <LatticeGrid
+            @data={{FULL_ROWS}}
+            @getRowId={{fullRowId}}
+            @features={{fullFeatures}}
+            @stateHost={{host}}
+            @label="Orders"
+            @rowHeight={{32}}
+            as |g|
+          >
+            <FullColumns @g={{g}} />
+          </LatticeGrid>
+        </template>,
+      )
+      persist.stop()
+      assert.deepEqual(fullTable(host).atoms.grouping.get(), ['b'])
     } finally {
       localStorage.removeItem(`lattice-test:${KEY}`)
     }
+    await a11yAuditChecked()
   })
 })
 
@@ -82,6 +171,7 @@ module('State | persist with the Grid', function (hooks) {
   keepUrl(hooks)
 
   test('a sort from the URL renders, and a header click saves to the URL, with no write during render', async function (assert) {
+    // The engine form: persistGridState(table) with @table. The next module has the host form.
     history.replaceState(
       history.state,
       '',
@@ -119,14 +209,26 @@ module('State | persist with the Grid', function (hooks) {
   })
 
   test('an async view applies after the first render, with no backtracking error', async function (assert) {
-    const table = makeTable({ rowCount: 20, colCount: 3 })
+    const rows = demoRows(20)
+    const host = LatticeGrid.stateHost()
     const server: StateStore = {
       load: async () => ({ v: 1, sorting: [{ id: 'c2', desc: true }] }),
       save: () => {},
     }
-    const persist = persistGridState(table, { key: KEY, stores: [server], ...quiet })
+    const persist = persistGridState(host, { key: KEY, stores: [server], ...quiet })
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{demoRowId}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} />
+        </LatticeGrid>
+      </template>,
     )
     await persist.ready
     await settled()

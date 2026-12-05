@@ -19,20 +19,43 @@ import {
   SetFilterHarness,
 } from '@ember-lattice/test-support'
 import ListStyles from 'test-app/list/list-styles'
-import { makeOrders } from 'test-app/ui/fixtures'
+import { LatticeGrid } from '@ember-lattice/ember'
+import OrderColumns from 'test-app/ui/order-columns'
+import { features, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
+import type { OrderTable } from 'test-app/ui/fixtures'
+import { orderTable, uiColumn } from 'test-app/grid/table-of'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { setupPageSurface } from './page-surface.ts'
 
-const ids = (table: ReturnType<typeof makeOrders>) => table.getRowModel().rows.map(r => r.id)
+const ids = (table: OrderTable) => table.getRowModel().rows.map(r => r.id)
 
 module('UI | filters', function (hooks) {
   setupRenderingTest(hooks)
   setupPageSurface(hooks)
 
   test('the text filter writes a contains node, and a not-contains node', async function (assert) {
-    const table = makeOrders(10)
+    const rows = orderRows(10)
+    const host = LatticeGrid.stateHost()
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <TextFilter @column={{uiColumn grid.table "customer"}} />
+          </:toolbar>
+        </LatticeGrid>
+      </template>,
+    )
+    const table = orderTable(host)
     const column = table.getColumn('customer')!
-    await render(<template><TextFilter @column={{column}} /></template>)
     const filter = ConditionFilterHarness.named(ember(), 'Customer')
     assert.strictEqual(await filter.count(), 1, 'the group "Filter Customer"')
     await filter.enter('b')
@@ -50,9 +73,28 @@ module('UI | filters', function (hooks) {
   })
 
   test('the number filter parses numbers and has a between range', async function (assert) {
-    const table = makeOrders(10)
+    const rows = orderRows(10)
+    const host = LatticeGrid.stateHost()
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <NumberFilter @column={{uiColumn grid.table "amount"}} />
+          </:toolbar>
+        </LatticeGrid>
+      </template>,
+    )
+    const table = orderTable(host)
     const column = table.getColumn('amount')!
-    await render(<template><NumberFilter @column={{column}} /></template>)
     const filter = ConditionFilterHarness.named(ember(), 'Amount')
     await filter.chooseOp('between')
     assert.true(await filter.hasRange())
@@ -67,9 +109,28 @@ module('UI | filters', function (hooks) {
   })
 
   test('the date filter writes ISO dates', async function (assert) {
-    const table = makeOrders(28)
+    const rows = orderRows(28)
+    const host = LatticeGrid.stateHost()
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <DateFilter @column={{uiColumn grid.table "placed"}} />
+          </:toolbar>
+        </LatticeGrid>
+      </template>,
+    )
+    const table = orderTable(host)
     const column = table.getColumn('placed')!
-    await render(<template><DateFilter @column={{column}} /></template>)
     const filter = ConditionFilterHarness.named(ember(), 'Placed')
     assert.strictEqual(await filter.inputType(), 'date')
     await filter.chooseOp('gte')
@@ -80,14 +141,29 @@ module('UI | filters', function (hooks) {
   })
 
   test('the set filter lists the faceted values with counts, and toggles them', async function (assert) {
-    const table = makeOrders(12)
-    const column = table.getColumn('city')!
+    const rows = orderRows(12)
+    const host = LatticeGrid.stateHost()
     await render(
       <template>
         <ListStyles />
-        <SetFilter @column={{column}} />
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <SetFilter @column={{uiColumn grid.table "city"}} />
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
+    const table = orderTable(host)
+    const column = table.getColumn('city')!
     const filter = SetFilterHarness.named(ember(), 'City')
     assert.deepEqual(await filter.values(), ['(Blanks) (3)', 'Lima (3)', 'Oslo (3)', 'Paris (3)'])
     assert.deepEqual(
@@ -116,12 +192,23 @@ module('UI | filters', function (hooks) {
   })
 
   test('the set filter virtualizes a long list', async function (assert) {
-    const table = makeOrders(500)
-    const column = table.getColumn('sku')!
+    const rows = orderRows(500)
     await render(
       <template>
         <ListStyles />
-        <SetFilter @column={{column}} />
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <SetFilter @column={{uiColumn grid.table "sku"}} />
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
     const rendered = (await SetFilterHarness.named(ember(), 'SKU').renderedIds()).length
@@ -130,14 +217,29 @@ module('UI | filters', function (hooks) {
   })
 
   test('the multi filter combines a text filter and a set filter', async function (assert) {
-    const table = makeOrders(12)
-    const column = table.getColumn('city')!
+    const rows = orderRows(12)
+    const host = LatticeGrid.stateHost()
     await render(
       <template>
         <ListStyles />
-        <MultiFilter @column={{column}} />
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <MultiFilter @column={{uiColumn grid.table "city"}} />
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
+    const table = orderTable(host)
+    const column = table.getColumn('city')!
     const filter = MultiFilterHarness.named(ember(), 'City')
     await filter.condition().enter('o')
     assert.deepEqual(column.getFilterValue(), { column: 'city', op: 'contains', value: 'o' })
@@ -160,9 +262,28 @@ module('UI | filters', function (hooks) {
   })
 
   test('the floating filter edits a simple condition, and shows the current filter', async function (assert) {
-    const table = makeOrders(10)
+    const rows = orderRows(10)
+    const host = LatticeGrid.stateHost()
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <FloatingFilter @column={{uiColumn grid.table "amount"}} />
+          </:toolbar>
+        </LatticeGrid>
+      </template>,
+    )
+    const table = orderTable(host)
     const column = table.getColumn('amount')!
-    await render(<template><FloatingFilter @column={{column}} /></template>)
     const filter = FloatingFilterHarness.named(ember(), 'Amount')
     await filter.enter('>= 70')
     assert.deepEqual(column.getFilterValue(), { column: 'amount', op: 'gte', value: 70 })

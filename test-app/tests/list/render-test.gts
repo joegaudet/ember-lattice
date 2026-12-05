@@ -104,6 +104,7 @@ module('List | render', function (hooks) {
   })
 
   test('lists the rows of a Lattice table with @table', async function (assert) {
+    // The engine form: this test pins the @table arg of LatticeList, which takes an engine table.
     const table = makeTable({ rowCount: 30, colCount: 2 })
     await render(
       <template>

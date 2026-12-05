@@ -5,7 +5,8 @@ import { setupRenderingTest } from 'ember-qunit'
 import { find, findAll, focus, render, scrollTo, triggerKeyEvent } from '@ember/test-helpers'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
-import { makeSalesTable, manySales } from 'test-app/grid/row-fixtures'
+import SaleColumns from 'test-app/grid/sale-columns'
+import { manySales, rowFeatures, saleId } from 'test-app/grid/row-fixtures'
 
 const row = (ariaRow: number) => `.lt-row[aria-rowindex="${ariaRow}"]`
 const cell = (ariaRow: number, col: number) => `${row(ariaRow)} > [aria-colindex="${col}"]`
@@ -14,12 +15,22 @@ module('Grid | pinned rows', function (hooks) {
   setupRenderingTest(hooks)
 
   test('top and bottom rows stay in view, outside the scroll range', async function (assert) {
-    const table = makeSalesTable({
-      data: manySales(1, 50),
-      initialState: { rowPinning: { top: ['s0-3'], bottom: ['s0-7'] } },
-    })
+    const sales = manySales(1, 50)
+    const pinned = { rowPinning: { top: ['s0-3'], bottom: ['s0-7'] } }
     await render(
-      <template><LatticeGrid @table={{table}} @label="Sales" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{sales}}
+          @getRowId={{saleId}}
+          @features={{rowFeatures}}
+          @initialState={{pinned}}
+          @label="Sales"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <SaleColumns @g={{g}} />
+        </LatticeGrid>
+      </template>,
     )
     assert.dom('.lt-grid').hasAria('rowcount', '51')
     assert.dom(row(2)).hasAttribute('data-row-pinned', 'top')

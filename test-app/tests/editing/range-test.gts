@@ -5,9 +5,10 @@ import { render } from '@ember/test-helpers'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { GridEditHarness } from '@ember-lattice/test-support'
-import { rangeSummary } from '@ember-lattice/editing'
 import { ember } from '@harnessed-ts/ember'
-import { makeEditTable } from 'test-app/editing/fixtures'
+import ItemColumns from 'test-app/editing/item-columns'
+import { EditableItems, itemId, keepRanges, rangeFeatures } from 'test-app/editing/fixtures'
+import { itemTable, rangeSummaryOf } from 'test-app/grid/table-of'
 
 const ROW_H = 32
 const grid = () => GridEditHarness.named(ember(), 'Items')
@@ -16,7 +17,7 @@ module('Editing | range selection', function (hooks) {
   setupRenderingTest(hooks)
 
   test('Shift+arrows extend a range from the active cell; aria-selected marks its cells', async function (assert) {
-    const { table } = makeEditTable()
+    const items = new EditableItems()
     await render(
       <template>
         <style>
@@ -25,7 +26,17 @@ module('Editing | range selection', function (hooks) {
             box-shadow: inset 0 0 0 0 1px var(--lt-range-border);
           }
         </style>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const g = grid()
@@ -44,9 +55,23 @@ module('Editing | range selection', function (hooks) {
   })
 
   test('Shift+click extends, Ctrl+click adds a range, and Ctrl+A selects all cells', async function (assert) {
-    const { table } = makeEditTable(3)
+    const items = new EditableItems(3)
+    const host = LatticeGrid.stateHost()
     await render(
-      <template><LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @stateHost={{host}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
+      </template>,
     )
     const g = grid()
     await g.mouseDown(0, 'name')
@@ -56,19 +81,36 @@ module('Editing | range selection', function (hooks) {
     assert.deepEqual(await g.rangeCells(), ['0:name', '0:qty', '1:name', '1:qty', '2:done'])
     await g.cell(0, 'name').focus()
     await g.press('A', { ctrlKey: true })
-    assert.strictEqual(table.getSelectedCellCount(), 3 * 6, 'all cells, also the ones not rendered')
+    assert.strictEqual(
+      itemTable(host).getSelectedCellCount(),
+      3 * 6,
+      'all cells, also the ones not rendered',
+    )
     await a11yAuditChecked()
   })
 
   test('the harness reads a range; rangeSummary gives the count, sum and average', async function (assert) {
-    const { table } = makeEditTable()
+    const items = new EditableItems()
     const g = grid()
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} />
-        {{#let (rangeSummary table) as |sum|}}
-          <output>{{sum.count}} cells, sum {{sum.sum}}, average {{sum.average}}</output>
-        {{/let}}
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+        >
+          <:columns as |columns|>
+            <ItemColumns @g={{columns}} />
+          </:columns>
+          <:statusBar as |api|>
+            {{#let (rangeSummaryOf api.table) as |sum|}}
+              <output>{{sum.count}} cells, sum {{sum.sum}}, average {{sum.average}}</output>
+            {{/let}}
+          </:statusBar>
+        </LatticeGrid>
       </template>,
     )
     await g.cell(0, 'qty').focus()
@@ -83,9 +125,21 @@ module('Editing | range selection', function (hooks) {
   })
 
   test('data-range-edge lists the logical edges of the range that a cell sits on', async function (assert) {
-    const { table } = makeEditTable()
+    const items = new EditableItems()
     await render(
-      <template><LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
+      </template>,
     )
     const g = grid()
     const edge = (row: number, column: string) =>

@@ -7,24 +7,37 @@ import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import './solid.css'
 import { LatticeChart } from '@ember-lattice/charts'
 import { ChartHarness } from '@ember-lattice/test-support'
-import { makeSalesTable } from 'test-app/charts/fixtures'
+import { LatticeGrid } from '@ember-lattice/ember'
+import SalesColumns from 'test-app/charts/sales-columns'
+import { SALES, features, salesId } from 'test-app/charts/fixtures'
+import { salesTable } from 'test-app/grid/table-of'
 
 module('Charts | LatticeChart', function (hooks) {
   setupRenderingTest(hooks)
 
   test('a line chart of the current rows: one line for each column, the first column on x', async function (assert) {
-    const table = makeSalesTable()
     const columns = ['sales', 'cost']
     await render(
       <template>
-        <div class="solid">
-          <LatticeChart
-            @table={{table}}
-            @columns={{columns}}
-            @type="line"
-            @label="Sales by month"
-          />
-        </div>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Monthly sales"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><SalesColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <div class="solid">
+              <LatticeChart
+                @table={{grid.table}}
+                @columns={{columns}}
+                @type="line"
+                @label="Sales by month"
+              />
+            </div>
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
     const chart = ChartHarness.named(ember(), 'Sales by month')
@@ -36,15 +49,28 @@ module('Charts | LatticeChart', function (hooks) {
   })
 
   test('the chart follows the row order of the table', async function (assert) {
-    const table = makeSalesTable()
+    const host = LatticeGrid.stateHost()
     const columns = ['sales']
     await render(
       <template>
-        <div class="solid">
-          <LatticeChart @table={{table}} @columns={{columns}} @type="bar" @label="Sales" />
-        </div>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @stateHost={{host}}
+          @label="Monthly sales"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><SalesColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <div class="solid">
+              <LatticeChart @table={{grid.table}} @columns={{columns}} @type="bar" @label="Sales" />
+            </div>
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
+    const table = salesTable(host)
     const chart = ChartHarness.named(ember(), 'Sales')
     assert.strictEqual(await chart.barCount(), 4)
     table.setSorting([{ id: 'sales', desc: true }])
@@ -54,21 +80,31 @@ module('Charts | LatticeChart', function (hooks) {
   })
 
   test('a selected range: the given row ids and column ids only, with a category column', async function (assert) {
-    const table = makeSalesTable()
     const columns = ['cost']
     const rowIds = ['mar', 'jan']
     await render(
       <template>
-        <div class="solid">
-          <LatticeChart
-            @table={{table}}
-            @columns={{columns}}
-            @rowIds={{rowIds}}
-            @category="month"
-            @type="area"
-            @label="Cost"
-          />
-        </div>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Monthly sales"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><SalesColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <div class="solid">
+              <LatticeChart
+                @table={{grid.table}}
+                @columns={{columns}}
+                @rowIds={{rowIds}}
+                @category="month"
+                @type="area"
+                @label="Cost"
+              />
+            </div>
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
     const chart = ChartHarness.named(ember(), 'Cost')

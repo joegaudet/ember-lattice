@@ -9,20 +9,43 @@ import { fromAgGrid } from '@ember-lattice/protocol'
 import { ColumnsPanel, EMPTY_PIVOT } from '@ember-lattice/ui'
 import type { PivotState } from '@ember-lattice/ui'
 import { ColumnsPanelHarness } from '@ember-lattice/test-support'
-import { makeOrders, makePivotOrders } from 'test-app/ui/fixtures'
+import { LatticeGrid } from '@ember-lattice/ember'
+import OrderColumns from 'test-app/ui/order-columns'
+import { features, makePivotOrders, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
+import type { OrderTable } from 'test-app/ui/fixtures'
+import { orderTable } from 'test-app/grid/table-of'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { setupPageSurface } from './page-surface.ts'
 
 const panel = () => new ColumnsPanelHarness(ember())
-const leafOrder = (table: ReturnType<typeof makeOrders>) => table.getAllLeafColumns().map(c => c.id)
+const leafOrder = (table: OrderTable) => table.getAllLeafColumns().map(c => c.id)
 
 module('UI | columns panel', function (hooks) {
   setupRenderingTest(hooks)
   setupPageSurface(hooks)
 
   test('a tree of the columns: checking an item sets the visibility', async function (assert) {
-    const table = makeOrders(5)
-    await render(<template><ColumnsPanel @table={{table}} /></template>)
+    const rows = orderRows(5)
+    const host = LatticeGrid.stateHost()
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <ColumnsPanel @table={{grid.table}} />
+          </:toolbar>
+        </LatticeGrid>
+      </template>,
+    )
+    const table = orderTable(host)
     const tree = panel()
     assert.strictEqual(await tree.label(), 'Columns')
     assert.deepEqual(await tree.itemIds(), ['who', 'customer', 'city', 'amount', 'placed', 'sku'])
@@ -39,8 +62,27 @@ module('UI | columns panel', function (hooks) {
   })
 
   test('the keyboard moves, toggles, collapses and reorders', async function (assert) {
-    const table = makeOrders(5)
-    await render(<template><ColumnsPanel @table={{table}} /></template>)
+    const rows = orderRows(5)
+    const host = LatticeGrid.stateHost()
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <ColumnsPanel @table={{grid.table}} />
+          </:toolbar>
+        </LatticeGrid>
+      </template>,
+    )
+    const table = orderTable(host)
     const tree = panel()
     await tree.item('Who').focus()
     await tree.item('Who').press('ArrowDown')
@@ -59,8 +101,27 @@ module('UI | columns panel', function (hooks) {
   })
 
   test('drag to reorder, and drag to the row group zone', async function (assert) {
-    const table = makeOrders(5)
-    await render(<template><ColumnsPanel @table={{table}} /></template>)
+    const rows = orderRows(5)
+    const host = LatticeGrid.stateHost()
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <ColumnsPanel @table={{grid.table}} />
+          </:toolbar>
+        </LatticeGrid>
+      </template>,
+    )
+    const table = orderTable(host)
     const tree = panel()
     await tree.item('SKU').dragTo(tree.item('Amount'))
     assert.deepEqual(leafOrder(table), ['customer', 'city', 'sku', 'amount', 'placed'])
@@ -73,17 +134,36 @@ module('UI | columns panel', function (hooks) {
   })
 
   test('the Values and Pivot zones: drag and keyboard give the state of the wire request', async function (assert) {
-    const table = makeOrders(5)
     class Holder {
       @tracked state: PivotState = EMPTY_PIVOT
     }
     const holder = new Holder()
     const onChange = (next: PivotState) => (holder.state = next)
+    const rows = orderRows(5)
+    const host = LatticeGrid.stateHost()
     await render(
       <template>
-        <ColumnsPanel @table={{table}} @pivot={{holder.state}} @onPivotChange={{onChange}} />
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <ColumnsPanel
+              @table={{grid.table}}
+              @pivot={{holder.state}}
+              @onPivotChange={{onChange}}
+            />
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
+    const table = orderTable(host)
     const tree = panel()
     assert.true(await tree.hasZone('Values'))
     assert.true(await tree.hasZone('Column labels'))
@@ -128,6 +208,7 @@ module('UI | columns panel', function (hooks) {
   })
 
   test('with no @pivot, the zones write the client engine: grouping and columnPivoting', async function (assert) {
+    // The engine form: a test of the client pivot of the engine (columnPivotingFeature).
     const table = makePivotOrders(5)
     await render(<template><ColumnsPanel @table={{table}} /></template>)
     const tree = panel()
@@ -147,6 +228,7 @@ module('UI | columns panel', function (hooks) {
     await a11yAuditChecked()
   })
   test('"Show values as" on a Values chip writes the engine showAs', async function (assert) {
+    // The engine form: a test of the client pivot of the engine (columnPivotingFeature).
     const table = makePivotOrders(5)
     await render(<template><ColumnsPanel @table={{table}} /></template>)
     const tree = panel()
@@ -175,8 +257,27 @@ module('UI | columns panel', function (hooks) {
   })
 
   test('Alt+ArrowUp and Alt+ArrowDown on a zone chip move it in the zone', async function (assert) {
-    const table = makeOrders(10)
-    await render(<template><ColumnsPanel @table={{table}} /></template>)
+    const rows = orderRows(10)
+    const host = LatticeGrid.stateHost()
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <ColumnsPanel @table={{grid.table}} />
+          </:toolbar>
+        </LatticeGrid>
+      </template>,
+    )
+    const table = orderTable(host)
     const tree = panel()
     await tree.item('City').press('G', { altKey: true })
     await tree.item('Customer').press('G', { altKey: true })

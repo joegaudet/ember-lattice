@@ -7,7 +7,7 @@ import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridRowDrop, GridRowMove } from '@ember-lattice/ember'
 import DemoColumns from 'test-app/grid/demo-columns'
-import { demoRowId, demoRows, makeTable } from 'test-app/grid/fixtures'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
 
 const row = (label: string, ariaRow: number) =>
   `[aria-label="${label}"] .lt-body .lt-row[aria-rowindex="${ariaRow}"]`
@@ -71,8 +71,9 @@ module('Grid | row drag', function (hooks) {
   })
 
   test('a drop on another grid gives the row to that grid', async function (assert) {
-    const left = makeTable({ rowCount: 5, colCount: 2, lattice: { 0: { rowDrag: true } } })
-    const right = makeTable({ rowCount: 5, colCount: 2 })
+    const left = demoRows(5)
+    const leftArgs = { 0: { rowDrag: true } }
+    const right = demoRows(5)
     const drops: GridRowDrop[] = []
     const onDrop = (drop: GridRowDrop) => drops.push(drop)
     const moves: GridRowMove[] = []
@@ -81,10 +82,28 @@ module('Grid | row drag', function (hooks) {
       <template>
         <div style="display: flex; block-size: 400px">
           <div style="flex: 1">
-            <LatticeGrid @table={{left}} @label="Left" @rowHeight={{32}} @onRowMove={{onMove}} />
+            <LatticeGrid
+              @data={{left}}
+              @getRowId={{demoRowId}}
+              @label="Left"
+              @rowHeight={{32}}
+              @onRowMove={{onMove}}
+              as |g|
+            >
+              <DemoColumns @g={{g}} @count={{2}} @args={{leftArgs}} />
+            </LatticeGrid>
           </div>
           <div style="flex: 1">
-            <LatticeGrid @table={{right}} @label="Right" @rowHeight={{32}} @onRowDrop={{onDrop}} />
+            <LatticeGrid
+              @data={{right}}
+              @getRowId={{demoRowId}}
+              @label="Right"
+              @rowHeight={{32}}
+              @onRowDrop={{onDrop}}
+              as |g|
+            >
+              <DemoColumns @g={{g}} @count={{2}} />
+            </LatticeGrid>
           </div>
         </div>
       </template>,

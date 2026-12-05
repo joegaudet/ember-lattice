@@ -10,7 +10,7 @@ import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { BadgeCell } from 'test-app/grid/demo-grid'
 import DemoColumns from 'test-app/grid/demo-columns'
-import { demoRowId, demoRows, makeTable } from 'test-app/grid/fixtures'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
 
 /** The console warnings that `fn` causes. */
 async function warningsOf(fn: () => Promise<void>) {
@@ -59,17 +59,31 @@ module('Grid | dev warning', function (hooks) {
   })
 
   test('no warning for 100,000 rows, or for cheap cells only', async function (assert) {
-    const full = makeTable({ rowCount: 100_000, colCount: 3, lattice: { 1: { cell: BadgeCell } } })
-    const cheap = makeTable({
-      rowCount: 200_000,
-      colCount: 3,
-      lattice: { 1: { cell: BadgeCell, cellKind: 'cheap' } },
-    })
+    const full = demoRows(100_000)
+    const fullArgs = { 1: { cell: BadgeCell } }
+    const cheap = demoRows(200_000)
+    const cheapArgs = { 1: { cell: BadgeCell, cellKind: 'cheap' as const } }
     const warnings = await warningsOf(async () => {
       await render(
         <template>
-          <LatticeGrid @table={{full}} @label="Full" @rowHeight={{32}} />
-          <LatticeGrid @table={{cheap}} @label="Cheap" @rowHeight={{32}} />
+          <LatticeGrid
+            @data={{full}}
+            @getRowId={{demoRowId}}
+            @label="Full"
+            @rowHeight={{32}}
+            as |g|
+          >
+            <DemoColumns @g={{g}} @count={{3}} @args={{fullArgs}} />
+          </LatticeGrid>
+          <LatticeGrid
+            @data={{cheap}}
+            @getRowId={{demoRowId}}
+            @label="Cheap"
+            @rowHeight={{32}}
+            as |g|
+          >
+            <DemoColumns @g={{g}} @count={{3}} @args={{cheapArgs}} />
+          </LatticeGrid>
         </template>,
       )
     })

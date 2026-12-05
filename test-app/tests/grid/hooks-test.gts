@@ -18,8 +18,9 @@ import { EditController } from '@ember-lattice/editing'
 import { ember } from '@harnessed-ts/ember'
 import { GridHarness } from '@ember-lattice/test-support'
 import DemoColumns from 'test-app/grid/demo-columns'
-import { demoRowId, demoRows, makeTable } from 'test-app/grid/fixtures'
-import { makeEditTable } from 'test-app/editing/fixtures'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
+import ItemColumns from 'test-app/editing/item-columns'
+import { EditableItems, itemId, keepRanges, rangeFeatures } from 'test-app/editing/fixtures'
 import {
   cellSelectionFeature,
   constructTable,
@@ -167,22 +168,37 @@ module('Grid | hooks', function (hooks) {
   })
 
   test('the row editor goes over the row of this grid, not a row of a nested grid', async function (assert) {
-    const inner = makeTable({ rowCount: 5, colCount: 2 })
+    const inner = demoRows(5)
     const Nested: TOC<{ Args: { row: GridRow } }> = <template>
-      <LatticeGrid @table={{inner}} @label="Inner" @rowHeight={{32}} style="block-size: 220px" />
+      <LatticeGrid
+        @data={{inner}}
+        @getRowId={{demoRowId}}
+        @label="Inner"
+        @rowHeight={{32}}
+        style="block-size: 220px"
+        as |g|
+      >
+        <DemoColumns @g={{g}} @count={{2}} />
+      </LatticeGrid>
     </template>
-    const { table, onCellEdit } = makeEditTable(5)
-    const editing = new EditController({ onCellEdit, rowEdit: true })
+    const items = new EditableItems(5)
+    const editing = new EditController({ onCellEdit: items.onCellEdit, rowEdit: true })
     await render(
       <template>
         <div style="block-size: 600px; display: flex; flex-direction: column">
           <LatticeGrid
-            @table={{table}}
+            @data={{items.rows}}
+            @getRowId={{itemId}}
+            @features={{rangeFeatures}}
+            @tableOptions={{keepRanges}}
             @label="Outer"
             @rowHeight={{32}}
             @editing={{editing}}
             @detailRow={{Nested}}
-          />
+            as |g|
+          >
+            <ItemColumns @g={{g}} />
+          </LatticeGrid>
         </div>
       </template>,
     )

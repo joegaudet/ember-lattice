@@ -172,3 +172,6 @@ export function makeEditTable(
   }
   return { table, write, onCellEdit, data: () => data }
 }
+
+/** The table of an item grid: the cell ranges of `editFeatures`. */
+export type ItemTable = ReturnType<typeof makeEditTable>['table']

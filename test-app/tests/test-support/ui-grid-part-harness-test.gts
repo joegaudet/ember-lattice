@@ -15,7 +15,9 @@ import {
 import type { ColumnDef } from '@ember-lattice/core'
 import { EditableHeader, GridContextMenu } from '@ember-lattice/ui'
 import { ContextMenuHarness, EditableHeaderHarness, GridHarness } from '@ember-lattice/test-support'
-import { makeOrders } from 'test-app/ui/fixtures'
+import OrderColumns from 'test-app/ui/order-columns'
+import { features as orderFeatures, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
+import { orderTable } from 'test-app/grid/table-of'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { setupPageSurface } from '../ui/page-surface.ts'
 
@@ -31,14 +33,27 @@ module('test-support | grid part harnesses', function (hooks) {
   setupPageSurface(hooks)
 
   test('ContextMenuHarness opens on a cell and with Shift+F10, and chooses an item', async function (assert) {
-    const table = makeOrders(5)
+    const rows = orderRows(5)
+    const host = LatticeGrid.stateHost()
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}}>
-          <:contextMenu as |menu|><GridContextMenu @menu={{menu}} /></:contextMenu>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{orderFeatures}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:contextMenu as |menu|>
+            <GridContextMenu @menu={{menu}} />
+          </:contextMenu>
         </LatticeGrid>
       </template>,
     )
+    const table = orderTable(host)
     const grid = GridHarness.named(ember(), 'Orders')
     const menu = new ContextMenuHarness(ember())
     assert.false(await menu.isOpen())

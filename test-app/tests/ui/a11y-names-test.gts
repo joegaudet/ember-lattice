@@ -20,7 +20,9 @@ import {
   SideBarHarness,
   StatusBarHarness,
 } from '@ember-lattice/test-support'
-import { makeOrders, makePivotOrders } from 'test-app/ui/fixtures'
+import OrderColumns from 'test-app/ui/order-columns'
+import { features, makePivotOrders, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
+import { orderTable, uiColumn } from 'test-app/grid/table-of'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { inDarkTheme, setupPageSurface } from './page-surface.ts'
 
@@ -34,8 +36,24 @@ module('UI | roles and names', function (hooks) {
   setupPageSurface(hooks)
 
   test('the status bar is a named status', async function (assert) {
-    const table = makeOrders(20)
-    await render(<template><StatusBar @table={{table}} /></template>)
+    const rows = orderRows(20)
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:statusBar as |grid|>
+            <StatusBar @table={{grid.table}} />
+          </:statusBar>
+        </LatticeGrid>
+      </template>,
+    )
     assert.strictEqual(named('status', 'Grid status').length, 1)
     assert.strictEqual(await new StatusBarHarness(ember()).total(), 'Total: 20')
     await a11yAuditChecked()
@@ -43,8 +61,24 @@ module('UI | roles and names', function (hooks) {
   })
 
   test('the side bar is a named region with the tab list and the panel', async function (assert) {
-    const table = makeOrders(5)
-    await render(<template><SideBar @table={{table}} @defaultPanel="columns" /></template>)
+    const rows = orderRows(5)
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:sideBar as |grid|>
+            <SideBar @table={{grid.table}} @defaultPanel="columns" />
+          </:sideBar>
+        </LatticeGrid>
+      </template>,
+    )
     const [region] = named('region', 'Tool panels')
     assert.ok(region, 'a region')
     assert.ok(region?.querySelector('[role="tablist"]'), 'with the tab list')
@@ -55,6 +89,7 @@ module('UI | roles and names', function (hooks) {
   })
 
   test('the columns panel is a named group with the tree, Pivot mode and the zones', async function (assert) {
+    // The engine form: the zones of the columns panel need the client pivot of the engine.
     const table = makePivotOrders(4)
     await render(<template><ColumnsPanel @table={{table}} /></template>)
     const [panel] = named('group', 'Column tools')
@@ -71,9 +106,28 @@ module('UI | roles and names', function (hooks) {
   })
 
   test('the parts of a multi filter have their own names', async function (assert) {
-    const table = makeOrders(10)
+    const rows = orderRows(10)
+    const host = LatticeGrid.stateHost()
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <MultiFilter @column={{uiColumn grid.table "city"}} />
+          </:toolbar>
+        </LatticeGrid>
+      </template>,
+    )
+    const table = orderTable(host)
     const city = table.getColumn('city')!
-    await render(<template><MultiFilter @column={{city}} /></template>)
     assert.strictEqual(named('group', 'Filter City').length, 1, 'one outer group')
     assert.strictEqual(named('group', 'Filter City by condition').length, 1)
     assert.strictEqual(named('group', 'Filter City by values').length, 1)
@@ -86,8 +140,24 @@ module('UI | roles and names', function (hooks) {
   })
 
   test('each group and condition of the advanced filter has a positional name', async function (assert) {
-    const table = makeOrders(10)
-    await render(<template><AdvancedFilterBuilder @table={{table}} /></template>)
+    const rows = orderRows(10)
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <AdvancedFilterBuilder @table={{grid.table}} />
+          </:toolbar>
+        </LatticeGrid>
+      </template>,
+    )
     const builder = new AdvancedFilterHarness(ember())
     const root = await builder.group('root')
     await root.addCondition()
@@ -104,12 +174,21 @@ module('UI | roles and names', function (hooks) {
   })
 
   test('the rename button names the label that shows', async function (assert) {
-    const table = makeOrders(3)
-    const columns = table.getAllLeafColumns()
-    for (const column of columns) {
-      column.columnDef.meta = { ...column.columnDef.meta, lattice: { headerLabel: EditableHeader } }
-    }
-    await render(<template><LatticeGrid @table={{table}} @label="Orders" /></template>)
+    const rows = orderRows(3)
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          as |g|
+        >
+          <OrderColumns @g={{g}} @headerLabel={{EditableHeader}} />
+        </LatticeGrid>
+      </template>,
+    )
     const button = document.querySelector('#ember-testing .lt-header-edit-button')
     const text = document.querySelector('#ember-testing .lt-header-edit-text')?.textContent?.trim()
     assert.strictEqual(button?.getAttribute('aria-label'), `Rename ${text}`)
