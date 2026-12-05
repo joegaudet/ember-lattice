@@ -10,7 +10,7 @@ import type { DemoTable } from './fixtures.ts'
 import type { SalesTable } from '../charts/fixtures.ts'
 import type { ServerTable } from '../data/fixtures.ts'
 import type { FullTable } from '../state/fixtures.ts'
-import type { ItemTable } from '../editing/fixtures.ts'
+import type { ItemTable, rangeFeatures } from '../editing/fixtures.ts'
 import type { OrderTable, features } from '../ui/fixtures.ts'
 
 /** A column of the table of the grid, for the `@column` of a UI filter. It throws when the grid
@@ -39,6 +39,15 @@ export function demoTable(host: GridStateHandle): DemoTable {
  */
 export function itemTable(host: GridStateHandle): ItemTable {
   return renderedTable(host) as unknown as ItemTable
+}
+
+/**
+ * The table of a grid with the cell ranges (`@features={{rangeFeatures}}` of the editing
+ * fixtures) and its own columns, for a test that selects a range. It throws before the grid
+ * renders.
+ */
+export function rangeTable(host: GridStateHandle): Table<typeof rangeFeatures, object> {
+  return renderedTable(host) as unknown as Table<typeof rangeFeatures, object>
 }
 
 /**

@@ -14,7 +14,8 @@ import {
   urlStore,
 } from '@ember-lattice/state'
 import type { StateStore } from '@ember-lattice/state'
-import { makeTable } from 'test-app/grid/fixtures'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows, makeTable } from 'test-app/grid/fixtures'
 import FullColumns from 'test-app/state/full-columns'
 import { FULL_ROWS, everyKey, fullFeatures, fullRowId } from 'test-app/state/fixtures'
 import { fullTable } from 'test-app/grid/table-of'
@@ -170,6 +171,7 @@ module('State | persist with the Grid', function (hooks) {
   keepUrl(hooks)
 
   test('a sort from the URL renders, and a header click saves to the URL, with no write during render', async function (assert) {
+    // The engine form: persistGridState(table) with @table. The next module has the host form.
     history.replaceState(
       history.state,
       '',
@@ -207,14 +209,26 @@ module('State | persist with the Grid', function (hooks) {
   })
 
   test('an async view applies after the first render, with no backtracking error', async function (assert) {
-    const table = makeTable({ rowCount: 20, colCount: 3 })
+    const rows = demoRows(20)
+    const host = LatticeGrid.stateHost()
     const server: StateStore = {
       load: async () => ({ v: 1, sorting: [{ id: 'c2', desc: true }] }),
       save: () => {},
     }
-    const persist = persistGridState(table, { key: KEY, stores: [server], ...quiet })
+    const persist = persistGridState(host, { key: KEY, stores: [server], ...quiet })
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{demoRowId}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} />
+        </LatticeGrid>
+      </template>,
     )
     await persist.ready
     await settled()
