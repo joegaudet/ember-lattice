@@ -25,6 +25,8 @@ export interface LatticeChartCategorySignature {
   Args: {
     /** The ID of the column of the x-axis labels. */
     column: string
+    /** The name of the category: the description and the data table. Default: the column header. */
+    label?: string
   }
 }
 
@@ -88,7 +90,6 @@ export class SeriesDeclaration extends Component<{ Args: SeriesArgs }> implement
 export class CategoryDeclaration extends Component<{ Args: CategoryArgs }> implements DeclaredPart {
   readonly marker = document.createComment('')
   readonly kind = 'category'
-  readonly label = undefined
   readonly color = undefined
 
   constructor(owner: Owner, args: CategoryArgs) {
@@ -103,6 +104,10 @@ export class CategoryDeclaration extends Component<{ Args: CategoryArgs }> imple
 
   get column(): string {
     return this.args.column
+  }
+
+  get label(): string | undefined {
+    return this.args.label
   }
 
   <template>{{~this.marker~}}</template>

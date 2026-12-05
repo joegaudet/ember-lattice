@@ -32,18 +32,18 @@ const column = {
 
 ## LatticeChart
 
-`LatticeChart` draws the rows of a table with `@ember-joinery/chart`. Declare the chart in its
-block: `<c.Category>` gives the column of the x-axis labels, and each `<c.Series>` gives one
-series. The declarations render no element.
+`LatticeChart` draws rows with `@ember-joinery/chart`: plain rows (`@data`) or the rows of a
+table (`@table`). Declare the chart in its block: `<c.Category>` gives the column of the x-axis
+labels, and each `<c.Series>` gives one series. The declarations render no element.
 
 ```gts
 import { LatticeChart } from '@ember-lattice/charts'
 
 <template>
-  <LatticeChart @table={{table}} @type='bar' @label='Sales by month' as |c|>
-    <c.Category @column='month' />
+  <LatticeChart @data={{months}} @type='bar' @label='Sales by month' as |c|>
+    <c.Category @column='month' @label='Month' />
     <c.Series @column='sales' @label='Sales' @color='var(--chart-3)' />
-    <c.Series @column='cost' />
+    <c.Series @column='cost' @label='Cost' />
   </LatticeChart>
 </template>
 ```
@@ -51,13 +51,15 @@ import { LatticeChart } from '@ember-lattice/charts'
 | Declaration            | Effect                                                                 |
 | ---------------------- | ---------------------------------------------------------------------- |
 | `<c.Category @column>` | The column of the x-axis labels. Default: the first other visible one. |
+| `<c.Category @label>`  | The category name. Default: the column header.                         |
 | `<c.Series @column>`   | One series, in template order: the ID of a number column.              |
 | `<c.Series @label>`    | The series name. Default: the column header.                           |
 | `<c.Series @color>`    | The series color, a CSS color. Default: `var(--chart-<n>)`.            |
 
 | Argument    | Effect                                                                  |
 | ----------- | ----------------------------------------------------------------------- |
-| `@table`    | The table. The chart follows its current rows: sort, filter and group.  |
+| `@data`     | The rows. Each column reads the key of its ID.                          |
+| `@table`    | A table, in place of `@data`. The chart follows its current rows.       |
 | `@type`     | `line`, `area` or `bar`.                                                |
 | `@label`    | The caption and the SVG title. It is necessary for accessibility.       |
 | `@rowIds`   | A selected range: only these rows, in table order.                      |

@@ -10,7 +10,7 @@ import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import './solid.css'
 import { LatticeChart } from '@ember-lattice/charts'
 import { ChartHarness } from '@ember-lattice/test-support'
-import { makeSalesTable } from 'test-app/charts/fixtures'
+import { SALES, makeSalesTable } from 'test-app/charts/fixtures'
 
 /** The computed value of a CSS color, as the browser gives the fill of a shape. */
 function colorOf(css: string): string {
@@ -192,6 +192,111 @@ module('Charts | LatticeChart | template form', function (hooks) {
         <LatticeChart @table={{table}} @type="bar" @label="Sales" as |c|>
           <c.Series @column="cost" />
           <c.Series @column="cost" @label="Again" />
+        </LatticeChart>
+      </template>,
+    )
+  })
+})
+
+module('Charts | LatticeChart | template form with @data', function (hooks) {
+  setupRenderingTest(hooks)
+
+  hooks.afterEach(() => resetOnerror())
+
+  test('@data: the chart draws the rows, as a chart of a table with the same columns', async function (assert) {
+    const table = makeSalesTable()
+    await render(
+      <template>
+        <div class="solid">
+          <LatticeChart @table={{table}} @type="bar" @label="Table" as |c|>
+            <c.Category @column="month" />
+            <c.Series @column="sales" />
+            <c.Series @column="cost" />
+          </LatticeChart>
+          <LatticeChart @data={{SALES}} @type="bar" @label="Rows" as |c|>
+            <c.Category @column="month" @label="Month" />
+            <c.Series @column="sales" @label="Sales" />
+            <c.Series @column="cost" @label="Cost" />
+          </LatticeChart>
+        </div>
+      </template>,
+    )
+    const fromTable = ChartHarness.named(ember(), 'Table')
+    const fromRows = ChartHarness.named(ember(), 'Rows')
+    assert.deepEqual(await fromRows.series(), ['Sales', 'Cost'])
+    assert.deepEqual(await fromRows.categories(), await fromTable.categories())
+    assert.deepEqual(await fromRows.values(), await fromTable.values())
+    assert.deepEqual(await fromRows.seriesColors(), await fromTable.seriesColors())
+    assert.strictEqual(
+      await fromRows.description(),
+      'Bar chart of Sales and Cost by Month, 4 points.',
+    )
+    await a11yAuditChecked()
+  })
+
+  test('@data: with no <c.Category>, the category is the first other key of a row', async function (assert) {
+    await render(
+      <template>
+        <div class="solid">
+          <LatticeChart @data={{SALES}} @type="line" @label="Sales" as |c|>
+            <c.Series @column="sales" @label="Sales" />
+          </LatticeChart>
+        </div>
+      </template>,
+    )
+    const chart = ChartHarness.named(ember(), 'Sales')
+    assert.deepEqual(await chart.categories(), ['Jan', 'Feb', 'Mar', 'Apr'])
+    assert.strictEqual(await chart.description(), 'Line chart of Sales by month, 4 points.')
+    await a11yAuditChecked()
+  })
+
+  test('@data: a new array shows', async function (assert) {
+    class Model {
+      @tracked rows = SALES.slice(0, 2)
+    }
+    const model = new Model()
+    await render(
+      <template>
+        <div class="solid">
+          <LatticeChart @data={{model.rows}} @type="bar" @label="Sales" as |c|>
+            <c.Category @column="month" @label="Month" />
+            <c.Series @column="sales" @label="Sales" />
+          </LatticeChart>
+        </div>
+      </template>,
+    )
+    const chart = ChartHarness.named(ember(), 'Sales')
+    assert.deepEqual(await chart.categories(), ['Jan', 'Feb'])
+    model.rows = SALES
+    await settled()
+    assert.deepEqual(await chart.categories(), ['Jan', 'Feb', 'Mar', 'Apr'])
+    await a11yAuditChecked()
+  })
+
+  test('@table and @data together fail', async function (assert) {
+    assert.expect(1)
+    const table = makeSalesTable()
+    setupOnerror(error => {
+      assert.true(String((error as Error).message).includes('give @table or @data, not both'))
+    })
+    await render(
+      <template>
+        <LatticeChart @table={{table}} @data={{SALES}} @type="bar" @label="Sales" as |c|>
+          <c.Series @column="cost" />
+        </LatticeChart>
+      </template>,
+    )
+  })
+
+  test('no @table and no @data fails', async function (assert) {
+    assert.expect(1)
+    setupOnerror(error => {
+      assert.true(String((error as Error).message).includes('give @table or @data'))
+    })
+    await render(
+      <template>
+        <LatticeChart @type="bar" @label="Sales" as |c|>
+          <c.Series @column="cost" />
         </LatticeChart>
       </template>,
     )

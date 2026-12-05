@@ -3,6 +3,9 @@
 // Two forms give the series. The engine form gives `@columns` (and `@category`). The template
 // form (ADR 0028, FR-11) declares them in the block: `<c.Category>` and one `<c.Series>` for each
 // series, with its label and its color (`./declarations.gts`).
+//
+// The rows come from `@table` (for example the table of a grid), or from `@data`: plain rows, and
+// each column reads the key of its id.
 import Component from '@glimmer/component'
 import { cached } from '@glimmer/tracking'
 import { assert } from '@ember/debug'
@@ -38,7 +41,13 @@ export type LatticeChartType = 'line' | 'area' | 'bar'
 
 export interface LatticeChartSignature {
   Args: {
-    table: ChartTable
+    /** The rows of a table: the chart follows its sort, its filter and its groups. */
+    table?: ChartTable
+    /**
+     * The template form: plain rows. Each column reads the key of its id. The row id is the `id`
+     * key, as text, or the index. Give `@table` or `@data`, not both.
+     */
+    data?: ReadonlyArray<object>
     /**
      * The engine form: the ids of the number columns, one series for each. With no `@columns`,
      * the block declares the series (`<c.Series>`).
@@ -92,6 +101,31 @@ export default class LatticeChart extends Component<LatticeChartSignature> {
   // Nothing reads the registry before the declarations block, which renders before the
   // `figure`: a registration writes tracked state (ADR 0028).
 
+  /** `@table`, or with `@data`, a table of the rows. */
+  get table(): ChartTable {
+    const { table, data, label } = this.args
+    assert(`LatticeChart "${label}": give @table or @data, not both`, !table || !data)
+    const rows = table ?? this.rows
+    assert(`LatticeChart "${label}": give @table or @data`, rows !== undefined)
+    return rows
+  }
+
+  /** With `@data`: the rows as a chart table. The columns are the keys of the first row. */
+  @cached get rows(): ChartTable | undefined {
+    const data = this.args.data
+    if (data === undefined) return undefined
+    const rows = data.map((datum, index) => {
+      const record = datum as Record<string, unknown>
+      const id = record['id']
+      return {
+        id: is.string(id) || is.number(id) ? String(id) : String(index),
+        getValue: (key: string) => record[key],
+      }
+    })
+    const columns = Object.keys(data[0] ?? {}).map(id => ({ id, columnDef: {} }))
+    return { getRowModel: () => ({ rows }), getAllLeafColumns: () => columns }
+  }
+
   /** The declarations of one kind, in template order. */
   private declared(kind: DeclaredPart['kind']): DeclaredPart[] {
     return this.registry.items.filter(part => part.kind === kind)
@@ -139,7 +173,7 @@ export default class LatticeChart extends Component<LatticeChartSignature> {
 
   /** The header text of a column, or its id. */
   headerOf = (id: string) => {
-    const header = this.args.table.getAllLeafColumns().find(c => c.id === id)?.columnDef.header
+    const header = this.table.getAllLeafColumns().find(c => c.id === id)?.columnDef.header
     return is.string(header) ? header : id
   }
 
@@ -149,6 +183,8 @@ export default class LatticeChart extends Component<LatticeChartSignature> {
 
   get categoryName(): string {
     const category = this.category
+    const label = this.declared('category')[0]?.label
+    if (label !== undefined) return label
     return category ? this.headerOf(category) : this.l.t('charts.chart.category')
   }
 
@@ -176,7 +212,7 @@ export default class LatticeChart extends Component<LatticeChartSignature> {
   }
 
   get columns() {
-    const table = this.args.table
+    const table = this.table
     return table.getVisibleLeafColumns?.() ?? table.getAllLeafColumns()
   }
 
@@ -210,7 +246,7 @@ export default class LatticeChart extends Component<LatticeChartSignature> {
     const ids = this.args.rowIds ? new Set(this.args.rowIds) : undefined
     const category = this.category
     const series = this.seriesIds
-    return this.args.table
+    return this.table
       .getRowModel()
       .rows.filter(row => !ids || ids.has(row.id))
       .map(row => {

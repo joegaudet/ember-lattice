@@ -52,8 +52,9 @@ last value. A sparkline keeps no state, so `cellKind: 'cheap'` is correct.
 
 ## Charts
 
-`LatticeChart` draws the rows of a table with `@ember-joinery/chart`. It follows the current
-rows of the table: the sort, the filter and the groups.
+`LatticeChart` draws rows with `@ember-joinery/chart`. `@data` gives plain rows. `@table` gives
+the rows of a table, for example the table of a grid. The chart then follows the current rows of
+the table: the sort, the filter and the groups.
 
 Declare the chart in its block. `<c.Category>` gives the column of the x-axis labels. Each
 `<c.Series>` gives one series, in template order. The declarations render no element.
@@ -63,6 +64,7 @@ Declare the chart in its block. `<c.Category>` gives the column of the x-axis la
 | Declaration            | Effect                                                         |
 | ---------------------- | -------------------------------------------------------------- |
 | `<c.Category @column>` | The column of the x-axis labels. Default: the first other one. |
+| `<c.Category @label>`  | The category name. Default: the column header.                 |
 | `<c.Series @column>`   | One series: the ID of a number column.                         |
 | `<c.Series @label>`    | The series name. Default: the column header.                   |
 | `<c.Series @color>`    | The series color, a CSS color. Default: `var(--chart-<n>)`.    |
@@ -72,7 +74,8 @@ Declare the chart in its block. `<c.Category>` gives the column of the x-axis la
 
 | Argument    | Effect                                            |
 | ----------- | ------------------------------------------------- |
-| `@table`    | The table.                                        |
+| `@data`     | The rows. Each column reads the key of its ID.    |
+| `@table`    | A table. Give `@table` or `@data`, not both.      |
 | `@type`     | `line`, `area` or `bar`.                          |
 | `@label`    | The caption and the SVG title. It is necessary.   |
 | `@rowIds`   | Only these rows, for a chart of a selected range. |
@@ -83,14 +86,13 @@ The caption names the figure. The SVG description tells the chart type, the seri
 and the number of points. A data table that only screen readers get holds each value. The
 locale keys `charts.chart.*` give this text.
 
-### The engine form
+### Series from arguments
 
-Give `@columns` in place of the `<c.Series>` declarations. Each column is one series. The
-column header names the series, and the place of the series gives its color. `@category` gives
-the x-axis column. Do not give `@columns` with `<c.Series>`, or `@category` with
-`<c.Category>`.
-
-<Example @name="charts-chart-engine" @title="Series from @columns" @fullWidth={{true}} />
+When code makes the list of series, give `@columns` in place of the `<c.Series>` declarations.
+Each column is one series. The column header of the table names the series, and the place of
+the series gives its color. `@category` gives the x-axis column. Do not give `@columns` with
+`<c.Series>`, or `@category` with `<c.Category>`. [The engine API](/features/engine-api.md)
+shows how to make a table in code.
 
 ### Chart a range
 

@@ -12,3 +12,6 @@ name, and `@color` sets its color. The declarations render no element. `@columns
 
 `ChartHarness.seriesColors()` reads the computed color of each series: the fill of a bar or an
 area, and the stroke of a line.
+
+`LatticeChart` takes `@data`: plain rows, in place of `@table`. Each declared column reads the
+key of its ID. `<c.Category>` takes `@label`.
