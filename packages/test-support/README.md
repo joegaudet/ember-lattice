@@ -180,8 +180,9 @@ full-row edit: `field(name)`, `fieldNames()`, `focusedField()`, `fill(name, valu
 ## Charts
 
 `ChartHarness.named(env, label)` finds a `LatticeChart`, or the chart of a `RangeChart`, by its
-`@label`: `caption()`, `title()`, `description()`, `xTicks()`, `yTicks()`, `seriesCount(kind)`
-and `barCount()`.
+`@label`: `caption()`, `title()`, `description()`, `xTicks()`, `yTicks()`, `seriesCount(kind)`,
+`barCount()` and `seriesColors()`. `series()`, `categories()` and `values()` read the data
+table of the chart.
 
 `SparklineHarness.inCell(env, grid, row, column)` finds the sparkline of a cell, and
 `SparklineHarness.all(env)` finds all sparklines (`count()`, `at(index)`). Each has `role()`,

@@ -55,20 +55,42 @@ last value. A sparkline keeps no state, so `cellKind: 'cheap'` is correct.
 `LatticeChart` draws the rows of a table with `@ember-joinery/chart`. It follows the current
 rows of the table: the sort, the filter and the groups.
 
+Declare the chart in its block. `<c.Category>` gives the column of the x-axis labels. Each
+`<c.Series>` gives one series, in template order. The declarations render no element.
+
 <Example @name="charts-chart" @title="A chart of the rows" @fullWidth={{true}} />
 
-| Argument    | Effect                                                            |
-| ----------- | ----------------------------------------------------------------- |
-| `@table`    | The table.                                                        |
-| `@columns`  | The IDs of the number columns. Each column is one series.         |
-| `@type`     | `line`, `area` or `bar`.                                          |
-| `@label`    | The caption and the SVG title. It is necessary.                   |
-| `@category` | The column of the x-axis labels. Default: the first other column. |
-| `@rowIds`   | Only these rows, for a chart of a selected range.                 |
+| Declaration            | Effect                                                         |
+| ---------------------- | -------------------------------------------------------------- |
+| `<c.Category @column>` | The column of the x-axis labels. Default: the first other one. |
+| `<c.Series @column>`   | One series: the ID of a number column.                         |
+| `<c.Series @label>`    | The series name. Default: the column header.                   |
+| `<c.Series @color>`    | The series color, a CSS color. Default: `var(--chart-<n>)`.    |
+
+- A series in an `{{#if}}` block shows in its place in the template.
+- Two series of the same column are an error.
+
+| Argument    | Effect                                            |
+| ----------- | ------------------------------------------------- |
+| `@table`    | The table.                                        |
+| `@type`     | `line`, `area` or `bar`.                          |
+| `@label`    | The caption and the SVG title. It is necessary.   |
+| `@rowIds`   | Only these rows, for a chart of a selected range. |
+| `@columns`  | The engine form: the IDs of the series columns.   |
+| `@category` | The engine form: the column of the x-axis labels. |
 
 The caption names the figure. The SVG description tells the chart type, the series, the category
 and the number of points. A data table that only screen readers get holds each value. The
 locale keys `charts.chart.*` give this text.
+
+### The engine form
+
+Give `@columns` in place of the `<c.Series>` declarations. Each column is one series. The
+column header names the series, and the place of the series gives its color. `@category` gives
+the x-axis column. Do not give `@columns` with `<c.Series>`, or `@category` with
+`<c.Category>`.
+
+<Example @name="charts-chart-engine" @title="Series from @columns" @fullWidth={{true}} />
 
 ### Chart a range
 
@@ -100,7 +122,8 @@ needs `@range`, and the grid does not give it yet.
 `@ember-lattice/test-support` has `ChartHarness` and `SparklineHarness`. `ChartHarness` finds a
 chart, or the chart of a `RangeChart`, by its `@label`. It reads the caption, the title, the
 description, the axis labels and the series. `series()`, `categories()` and `values()` read the
-data table of the chart. `SparklineHarness` reads the name and the marks of a sparkline.
+data table of the chart. `seriesColors()` reads the computed color of each series.
+`SparklineHarness` reads the name and the marks of a sparkline.
 
 ```ts
 import { ember } from '@harnessed-ts/ember'

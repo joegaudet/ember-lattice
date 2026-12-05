@@ -15,5 +15,10 @@ export type {
   LatticeChartSignature,
   LatticeChartType,
 } from './lattice-chart.gts'
+export type {
+  ChartDeclarations,
+  LatticeChartCategorySignature,
+  LatticeChartSeriesSignature,
+} from './declarations.gts'
 export { RangeChart, rangeChartArgs } from './range-chart.gts'
 export type { ChartRangeTable, RangeChartSignature } from './range-chart.gts'

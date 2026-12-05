@@ -1,5 +1,11 @@
 // An integrated chart: the rows of a Lattice table, drawn by @ember-joinery/chart.
+//
+// Two forms give the series. The engine form gives `@columns` (and `@category`). The template
+// form (ADR 0028, FR-11) declares them in the block: `<c.Category>` and one `<c.Series>` for each
+// series, with its label and its color (`./declarations.gts`).
 import Component from '@glimmer/component'
+import { cached } from '@glimmer/tracking'
+import { assert } from '@ember/debug'
 import { getOwner } from '@ember/owner'
 import { guidFor } from '@ember/object/internals'
 import { htmlSafe } from '@ember/template'
@@ -8,6 +14,8 @@ import { latticeLocale } from '@ember-lattice/core'
 import type { LatticeLocaleTextOverride } from '@ember-lattice/core'
 import { ChartContainer } from '@ember-joinery/chart'
 import type { ChartConfig } from '@ember-joinery/chart'
+import { DeclareMode, chartRegistry } from './declarations.gts'
+import type { ChartDeclarations, DeclaredPart } from './declarations.gts'
 
 /** The parts of a `@ember-lattice/core` table that the chart reads. */
 export interface ChartColumn {
@@ -31,12 +39,18 @@ export type LatticeChartType = 'line' | 'area' | 'bar'
 export interface LatticeChartSignature {
   Args: {
     table: ChartTable
-    /** The ids of the number columns: one series for each. */
-    columns: ReadonlyArray<string>
+    /**
+     * The engine form: the ids of the number columns, one series for each. With no `@columns`,
+     * the block declares the series (`<c.Series>`).
+     */
+    columns?: ReadonlyArray<string>
     type: LatticeChartType
     /** The chart's name: the caption and the SVG title. */
     label: string
-    /** The column of the x-axis labels. Default: the first visible column not in `columns`. */
+    /**
+     * The column of the x-axis labels, or `<c.Category>`. Default: the first visible column that
+     * is not a series.
+     */
     category?: string
     /** A selected range: only these rows, in table order. Default: all the current rows. */
     rowIds?: ReadonlyArray<string>
@@ -45,7 +59,18 @@ export interface LatticeChartSignature {
     /** The locale of the description and the numbers. Default: the owner locale. */
     locale?: string
   }
+  Blocks: {
+    /** The template form: `<c.Category>` and one `<c.Series>` for each series. No element. */
+    default: [ChartDeclarations]
+  }
   Element: HTMLElement
+}
+
+/** The name, the color and the data key of a series. */
+interface SeriesInfo {
+  key: string
+  label: string
+  color: string
 }
 
 /** The data key of the x-axis labels. A column id cannot start with `__lattice`. */
@@ -61,6 +86,53 @@ export default class LatticeChart extends Component<LatticeChartSignature> {
   HIDDEN = HIDDEN
   captionId = `${guidFor(this)}-caption`
 
+  /** The template form: the declarations of the block. */
+  registry = chartRegistry()
+
+  // Nothing reads the registry before the declarations block, which renders before the
+  // `figure`: a registration writes tracked state (ADR 0028).
+
+  /** The declarations of one kind, in template order. */
+  private declared(kind: DeclaredPart['kind']): DeclaredPart[] {
+    return this.registry.items.filter(part => part.kind === kind)
+  }
+
+  /** The ids of the series columns: `@columns`, or the `<c.Series>` declarations. */
+  @cached get seriesIds(): ReadonlyArray<string> {
+    const declared = this.declared('series').map(part => part.column)
+    const columns = this.args.columns
+    if (columns !== undefined) {
+      assert(
+        `LatticeChart "${this.args.label}": give @columns or <c.Series>, not both`,
+        declared.length === 0,
+      )
+      return columns
+    }
+    const twice = declared.filter((id, i) => declared.indexOf(id) !== i)
+    assert(
+      `LatticeChart "${this.args.label}": two series have the column "${twice.join('", "')}"`,
+      twice.length === 0,
+    )
+    return declared
+  }
+
+  /**
+   * The name and the color of each series: the `@label` and the `@color` of its declaration, or
+   * the column header and the chart token of its place.
+   */
+  get seriesInfo(): SeriesInfo[] {
+    const parts = new Map(this.declared('series').map(part => [part.column, part]))
+    const declared = this.args.columns === undefined
+    return this.seriesIds.map((key, i) => {
+      const part = declared ? parts.get(key) : undefined
+      return {
+        key,
+        label: part?.label ?? this.headerOf(key),
+        color: part?.color ?? `var(--chart-${(i % 5) + 1})`,
+      }
+    })
+  }
+
   get l() {
     return latticeLocale(getOwner(this), this.args.localeText, this.args.locale)
   }
@@ -72,7 +144,7 @@ export default class LatticeChart extends Component<LatticeChartSignature> {
   }
 
   get seriesNames(): string[] {
-    return this.args.columns.map(this.headerOf)
+    return this.seriesInfo.map(series => series.label)
   }
 
   get categoryName(): string {
@@ -96,7 +168,7 @@ export default class LatticeChart extends Component<LatticeChartSignature> {
     const number = new Intl.NumberFormat(this.l.locale)
     return this.data.map(datum => ({
       category: String(datum[CATEGORY]),
-      values: this.args.columns.map(id => {
+      values: this.seriesIds.map(id => {
         const value = datum[id]
         return is.number(value) ? number.format(value) : ''
       }),
@@ -108,30 +180,36 @@ export default class LatticeChart extends Component<LatticeChartSignature> {
     return table.getVisibleLeafColumns?.() ?? table.getAllLeafColumns()
   }
 
+  /** The column of the x-axis labels: `@category`, `<c.Category>`, or the first other column. */
   get category() {
-    return this.args.category ?? this.columns.find(c => !this.args.columns.includes(c.id))?.id
+    const declared = this.declared('category')
+    assert(
+      `LatticeChart "${this.args.label}": give @category or <c.Category>, not both`,
+      this.args.category === undefined || declared.length === 0,
+    )
+    assert(`LatticeChart "${this.args.label}": give one <c.Category>`, declared.length <= 1)
+    const series = this.seriesIds
+    return (
+      this.args.category ??
+      declared[0]?.column ??
+      this.columns.find(c => !series.includes(c.id))?.id
+    )
   }
 
   get config(): ChartConfig {
-    const headers = new Map(this.args.table.getAllLeafColumns().map(c => [c.id, c.columnDef]))
     return Object.fromEntries(
-      this.args.columns.map((id, i) => {
-        const header = headers.get(id)?.header
-        return [
-          id,
-          { label: is.string(header) ? header : id, color: `var(--chart-${(i % 5) + 1})` },
-        ]
-      }),
+      this.seriesInfo.map(series => [series.key, { label: series.label, color: series.color }]),
     )
   }
 
   get series() {
-    return this.args.columns.map(key => ({ key, color: `var(--color-${key})` }))
+    return this.seriesIds.map(key => ({ key, color: `var(--color-${key})` }))
   }
 
   get data() {
     const ids = this.args.rowIds ? new Set(this.args.rowIds) : undefined
     const category = this.category
+    const series = this.seriesIds
     return this.args.table
       .getRowModel()
       .rows.filter(row => !ids || ids.has(row.id))
@@ -139,7 +217,7 @@ export default class LatticeChart extends Component<LatticeChartSignature> {
         const datum: Record<string, unknown> = {
           [CATEGORY]: category ? String(row.getValue(category) ?? '') : row.id,
         }
-        for (const id of this.args.columns) {
+        for (const id of series) {
           const value = row.getValue(id)
           datum[id] = is.number(value) ? value : null
         }
@@ -156,6 +234,10 @@ export default class LatticeChart extends Component<LatticeChartSignature> {
   }
 
   <template>
+    {{~! The template form (ADR 0028): the declarations render first, and render no element. ~}}
+    {{~#if (has-block)~}}
+      <DeclareMode @registry={{this.registry}} as |c|>{{yield c}}</DeclareMode>
+    {{~/if~}}
     <figure class='lt-chart' aria-labelledby={{this.captionId}} ...attributes>
       <figcaption class='lt-chart-caption' id={{this.captionId}}>{{@label}}</figcaption>
       <ChartContainer @config={{this.config}} as |chart|>

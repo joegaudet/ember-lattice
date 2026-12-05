@@ -26,10 +26,12 @@ const table = constructTable({
 })
 
 // The chart follows the current rows of the table: its sort, its filter and its groups.
-const COLUMNS = ['total']
-
+// c.Category gives the x-axis labels. Each c.Series gives one series, with its label and color.
 <template>
   <div class='demo'>
-    <LatticeChart @table={{table}} @columns={{COLUMNS}} @type='bar' @label='Total by order' />
+    <LatticeChart @table={{table}} @type='bar' @label='Total by order' as |c|>
+      <c.Category @column='customer' />
+      <c.Series @column='total' @label='Order total' @color='var(--chart-3)' />
+    </LatticeChart>
   </div>
 </template>
