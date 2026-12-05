@@ -14,7 +14,9 @@ import {
   SideBarHarness,
 } from '@ember-lattice/test-support'
 import ListStyles from 'test-app/list/list-styles'
-import { makeOrders } from 'test-app/ui/fixtures'
+import OrderColumns from 'test-app/ui/order-columns'
+import { features, makeOrders, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
+import { orderTable } from 'test-app/grid/table-of'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { setupPageSurface } from './page-surface.ts'
 
@@ -32,10 +34,25 @@ module('UI | on the grid', function (hooks) {
   setupPageSurface(hooks)
 
   test('GridColumnMenu in the header slot: no tab stop, F2 reaches it, a click does not sort', async function (assert) {
-    const table = makeOrders(10, undefined, { headerMenus: true })
+    const rows = orderRows(10)
+    const host = LatticeGrid.stateHost()
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <OrderColumns @g={{g}} @headerMenus={{true}} />
+        </LatticeGrid>
+      </template>,
     )
+    const table = orderTable(host)
     const grid = GridHarness.named(ember(), 'Orders')
     const menu = ColumnMenuHarness.named(ember(), 'Amount', grid)
     assert.false(await menu.isTabStop(), 'not a tab stop')
@@ -49,17 +66,26 @@ module('UI | on the grid', function (hooks) {
   })
 
   test('GridFloatingFilter in the floating row writes the column filter', async function (assert) {
-    const table = makeOrders(20)
+    const rows = orderRows(20)
+    const host = LatticeGrid.stateHost()
     await render(
       <template>
         <LatticeGrid
-          @table={{table}}
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
           @label="Orders"
           @rowHeight={{32}}
           @floatingFilter={{GridFloatingFilter}}
-        />
+          as |g|
+        >
+          <OrderColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
+    const table = orderTable(host)
     const grid = GridHarness.named(ember(), 'Orders')
     assert.strictEqual(
       await grid.self.attribute('aria-rowcount'),
@@ -79,6 +105,7 @@ module('UI | on the grid', function (hooks) {
   })
 
   test('FindBar with @grid marks the matches and scrolls to the current one', async function (assert) {
+    // The engine form: FindModel takes the table when it is made, and the grid takes it as @find.
     const table = makeOrders(500)
     const model = new FindModel(table)
     const handle = LatticeGrid.stateHost()
@@ -114,12 +141,22 @@ module('UI | on the grid', function (hooks) {
   })
 
   test('SideBar in the sideBar block sits beside the grid', async function (assert) {
-    const table = makeOrders(5)
+    const rows = orderRows(5)
     await render(
       <template>
         <ListStyles />
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}}>
-          <:sideBar><SideBar @table={{table}} /></:sideBar>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:sideBar as |grid|>
+            <SideBar @table={{grid.table}} />
+          </:sideBar>
         </LatticeGrid>
       </template>,
     )

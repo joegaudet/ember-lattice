@@ -7,6 +7,7 @@ import type { UiColumn, UiTable } from '@ember-lattice/ui'
 import { rangeSummary } from '@ember-lattice/editing'
 import type { DemoTable } from './fixtures.ts'
 import type { ItemTable } from '../editing/fixtures.ts'
+import type { OrderTable } from '../ui/fixtures.ts'
 
 /** A column of the table of the grid, for the `@column` of a UI filter. It throws when the grid
  * has no column with the ID. */
@@ -34,6 +35,15 @@ export function demoTable(host: GridStateHandle): DemoTable {
  */
 export function itemTable(host: GridStateHandle): ItemTable {
   return renderedTable(host) as unknown as ItemTable
+}
+
+/**
+ * The table of an order grid (`<OrderColumns>` and `@features={{features}}` of the UI fixtures),
+ * for a test that reads or writes the filters, the grouping or the column state. It throws before
+ * the grid renders.
+ */
+export function orderTable(host: GridStateHandle): OrderTable {
+  return renderedTable(host) as unknown as OrderTable
 }
 
 /** The table of the grid of the handle. It throws before the grid renders. */

@@ -6,7 +6,10 @@ import { ember } from '@harnessed-ts/ember'
 import { ColumnsPanel, SideBar } from '@ember-lattice/ui'
 import { ColumnsPanelHarness, SideBarHarness } from '@ember-lattice/test-support'
 import ListStyles from 'test-app/list/list-styles'
-import { makeOrders, makePivotOrders } from 'test-app/ui/fixtures'
+import { LatticeGrid } from '@ember-lattice/ember'
+import OrderColumns from 'test-app/ui/order-columns'
+import { features, makePivotOrders, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
+import { orderTable } from 'test-app/grid/table-of'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { setupPageSurface } from '../ui/page-surface.ts'
 
@@ -15,13 +18,28 @@ module('test-support | panel harnesses', function (hooks) {
   setupPageSurface(hooks)
 
   test('SideBarHarness opens the panels; FiltersPanelHarness gives the filters', async function (assert) {
-    const table = makeOrders(8)
+    const rows = orderRows(8)
+    const host = LatticeGrid.stateHost()
     await render(
       <template>
         <ListStyles />
-        <SideBar @table={{table}} @defaultPanel="filters" />
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:sideBar as |grid|>
+            <SideBar @table={{grid.table}} @defaultPanel="filters" />
+          </:sideBar>
+        </LatticeGrid>
       </template>,
     )
+    const table = orderTable(host)
     const sideBar = new SideBarHarness(ember())
     assert.strictEqual(await sideBar.openPanel(), 'Filters', 'the default panel')
     const filters = sideBar.filters()
@@ -41,6 +59,7 @@ module('test-support | panel harnesses', function (hooks) {
   })
 
   test('ColumnsPanelHarness drives the tree, the zones, the chips and pivot mode', async function (assert) {
+    // The engine form: the pivot zone of the columns panel needs the client pivot of the engine.
     const table = makePivotOrders(6)
     await render(<template><ColumnsPanel @table={{table}} /></template>)
     const panel = new ColumnsPanelHarness(ember())

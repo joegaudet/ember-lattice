@@ -13,7 +13,9 @@ import {
   StatusBarHarness,
   ToolbarHarness,
 } from '@ember-lattice/test-support'
-import { features, makeOrders } from 'test-app/ui/fixtures'
+import { LatticeGrid } from '@ember-lattice/ember'
+import OrderColumns from 'test-app/ui/order-columns'
+import { features, makeOrders, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { setupPageSurface } from './page-surface.ts'
 
@@ -31,6 +33,7 @@ module('UI | locale', function (hooks) {
         'ui.find.next': 'Nächster Treffer',
       },
     })
+    // The engine form: FindModel takes the table when it is made, before a template-form grid.
     const table = makeOrders(1200)
     const model = new FindModel(table)
     await render(
@@ -55,12 +58,24 @@ module('UI | locale', function (hooks) {
 
   test('the @localeText arg replaces the owner text for one component', async function (assert) {
     setLatticeLocale(this.owner, { text: { 'ui.toolbar.label': 'Owner tools' } })
-    const table = makeOrders(5)
+    const rows = orderRows(5)
     const text = { 'ui.toolbar.label': 'Local tools' }
     await render(
       <template>
-        <Toolbar @table={{table}} @localeText={{text}} />
-        <Toolbar @table={{table}} />
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <Toolbar @table={{grid.table}} @localeText={{text}} />
+            <Toolbar @table={{grid.table}} />
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
     const toolbars = new ToolbarHarness(ember())

@@ -30,7 +30,16 @@ import {
   GridHarness,
   SideBarHarness,
 } from '@ember-lattice/test-support'
-import { makeOrders, makePivotOrders } from 'test-app/ui/fixtures'
+import OrderColumns from 'test-app/ui/order-columns'
+import {
+  features,
+  makeOrders,
+  makePivotOrders,
+  orderId,
+  orderOptions,
+  orderRows,
+} from 'test-app/ui/fixtures'
+import { uiColumn } from 'test-app/grid/table-of'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { inDarkTheme, setupPageSurface } from './page-surface.ts'
 
@@ -53,8 +62,24 @@ module('UI | Joinery look', function (hooks) {
   setupPageSurface(hooks)
 
   test('the side bar is a Joinery Tabs; the columns tree shows Joinery checkboxes', async function (assert) {
-    const table = makeOrders(5)
-    await render(<template><SideBar @table={{table}} @defaultPanel="columns" /></template>)
+    const rows = orderRows(5)
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:sideBar as |grid|>
+            <SideBar @table={{grid.table}} @defaultPanel="columns" />
+          </:sideBar>
+        </LatticeGrid>
+      </template>,
+    )
     assert.dom('.lt-side-bar').hasAttribute('data-slot', 'tabs')
     assert.deepEqual(slots('[role="tab"]'), ['tabs-trigger', 'tabs-trigger'])
     assert.dom('[role="tablist"]').hasAttribute('data-slot', 'tabs-list')
@@ -76,6 +101,7 @@ module('UI | Joinery look', function (hooks) {
   })
 
   test('the zones: Pivot mode is a Joinery checkbox, a chip is a badge with Joinery selects and button', async function (assert) {
+    // The engine form: the zones of the columns panel need the client pivot of the engine.
     const table = makePivotOrders(4)
     const pivot = new Pivot()
     await render(
@@ -93,14 +119,26 @@ module('UI | Joinery look', function (hooks) {
   })
 
   test('the filters use Joinery inputs, native selects and checkboxes', async function (assert) {
-    const table = makeOrders(10)
-    const customer = table.getColumn('customer')!
-    const city = table.getColumn('city')!
+    const rows = orderRows(10)
     await render(
       <template>
-        <ConditionFilter @column={{customer}} />
-        <SetFilter @column={{city}} />
-        <FloatingFilter @column={{customer}} />
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            {{#let (uiColumn grid.table "customer") as |customer|}}
+              <ConditionFilter @column={{customer}} />
+              <SetFilter @column={{uiColumn grid.table "city"}} />
+              <FloatingFilter @column={{customer}} />
+            {{/let}}
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
     assert.deepEqual(slots('.lt-condition-filter select'), ['native-select'])
@@ -114,8 +152,24 @@ module('UI | Joinery look', function (hooks) {
   })
 
   test('the advanced filter builder uses Joinery selects and buttons', async function (assert) {
-    const table = makeOrders(10)
-    await render(<template><AdvancedFilterBuilder @table={{table}} /></template>)
+    const rows = orderRows(10)
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <AdvancedFilterBuilder @table={{grid.table}} />
+          </:toolbar>
+        </LatticeGrid>
+      </template>,
+    )
     assert.deepEqual(slots('.lt-advanced-filter select'), ['native-select'])
     assert.deepEqual(slots('.lt-advanced-filter button'), ['button', 'button', 'button', 'button'])
     assert.dom('[data-action="apply"]').hasAttribute('data-variant', 'default')
@@ -124,9 +178,26 @@ module('UI | Joinery look', function (hooks) {
   })
 
   test('the group filter select is a Joinery native select', async function (assert) {
-    const table = makeOrders(10)
-    table.setGrouping(['city', 'customer'])
-    await render(<template><GroupFilter @table={{table}} /></template>)
+    const rows = orderRows(10)
+    const initial = { grouping: ['city', 'customer'] }
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @initialState={{initial}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <GroupFilter @table={{grid.table}} />
+          </:toolbar>
+        </LatticeGrid>
+      </template>,
+    )
     assert.deepEqual(slots('.lt-group-filter > div > select, .lt-group-filter > select'), [
       'native-select',
     ])
@@ -135,6 +206,7 @@ module('UI | Joinery look', function (hooks) {
   })
 
   test('the toolbar and the find bar: Joinery input, buttons and icons', async function (assert) {
+    // The engine form: FindModel takes the table when it is made, before a template-form grid.
     const table = makeOrders(10)
     const model = new FindModel(table)
     await render(
@@ -153,9 +225,24 @@ module('UI | Joinery look', function (hooks) {
   })
 
   test('the column menu is a Joinery dropdown menu with a ghost icon button', async function (assert) {
-    const table = makeOrders(5)
-    const city = table.getColumn('city')!
-    await render(<template><ColumnMenu @column={{city}} /></template>)
+    const rows = orderRows(5)
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <ColumnMenu @column={{uiColumn grid.table "city"}} />
+          </:toolbar>
+        </LatticeGrid>
+      </template>,
+    )
     assert.dom('.lt-column-menu-trigger').hasClass('jn-button')
     assert.dom('.lt-column-menu-trigger').hasAttribute('data-variant', 'ghost')
     assert.dom('.lt-column-menu-trigger svg').exists('an icon, not a ⋮ glyph')
@@ -169,10 +256,18 @@ module('UI | Joinery look', function (hooks) {
   })
 
   test('the context menu has the Joinery context menu look', async function (assert) {
-    const table = makeOrders(5)
+    const rows = orderRows(5)
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}}>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
           <:contextMenu as |menu|>
             <GridContextMenu @menu={{menu}}>
               <:export as |m|><m.Item>Export CSV</m.Item></:export>
@@ -200,11 +295,21 @@ module('UI | Joinery look', function (hooks) {
   })
 
   test('the side bar in a grid puts nothing of Joinery in the rows', async function (assert) {
-    const table = makeOrders(5)
+    const rows = orderRows(5)
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}}>
-          <:sideBar><SideBar @table={{table}} @defaultPanel="filters" /></:sideBar>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:sideBar as |grid|>
+            <SideBar @table={{grid.table}} @defaultPanel="filters" />
+          </:sideBar>
         </LatticeGrid>
       </template>,
     )
