@@ -49,6 +49,12 @@ export const SALES: Sale[] = [
   { id: 's6', region: 'West', city: 'Eugene', amount: 60 },
 ]
 
+/** The ID of a sale, for `@getRowId`. */
+export const saleId = (sale: Sale) => sale.id
+
+/** The table option of tree data, for `@tableOptions`: the child rows of a sale. */
+export const treeOptions = { getSubRows: (sale: Sale) => sale.children }
+
 export const saleColumns: Array<ColumnDef<typeof rowFeatures, Sale>> = [
   { id: 'region', accessorKey: 'region', header: 'Region', size: 120 },
   { id: 'city', accessorKey: 'city', header: 'City', size: 120 },

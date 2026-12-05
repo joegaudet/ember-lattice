@@ -1,21 +1,32 @@
 // LatticeGrid: sticky group rows. Five open groups of 20 rows. While the rows of a group scroll,
 // its group row stays under the header.
-import Component from '@glimmer/component'
+import type { TOC } from '@ember/component/template-only'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { query, until } from '../play.ts'
-import { makeSalesTable, manySales } from 'test-app/grid/row-fixtures'
+import { manySales, rowFeatures, saleId } from 'test-app/grid/row-fixtures'
 import Surface from '../surface.gts'
 import { expect, row, scrollTo, text } from './dom.ts'
 
-class OpenGroups extends Component<{ Args: { label: string } }> {
-  table = makeSalesTable({
-    data: manySales(5, 20),
-    initialState: { grouping: ['region'], expanded: true },
-  })
-  <template><LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}} /></template>
-}
+const sales = manySales(5, 20)
+const openGroups = { grouping: ['region'], expanded: true }
+
+const OpenGroups: TOC<{ Args: { label: string } }> = <template>
+  <LatticeGrid
+    @data={{sales}}
+    @getRowId={{saleId}}
+    @features={{rowFeatures}}
+    @initialState={{openGroups}}
+    @label={{@label}}
+    @rowHeight={{32}}
+    as |g|
+  >
+    <g.Column @id="region" @label="Region" @size={{120}} />
+    <g.Column @id="city" @label="City" @size={{120}} />
+    <g.Column @id="amount" @label="Amount" @size={{100}} @aggregate="sum" />
+  </LatticeGrid>
+</template>
 
 export const story = {
   name: 'Lattice/Grid/Rows/Sticky groups',

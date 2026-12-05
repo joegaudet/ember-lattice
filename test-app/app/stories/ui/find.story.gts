@@ -1,3 +1,6 @@
+// The engine form, on purpose: `FindModel` takes the table when it is made, and the grid takes the
+// model as `@find`. With `@data`, the grid makes the table, so the model cannot exist before the
+// grid. The template form cannot give `@find` (ADR 0028).
 // Find: the find bar searches the cell text. The grid marks each match, marks the current match,
 // and scrolls to it. Each render gets a new table and find model.
 import Component from '@glimmer/component'

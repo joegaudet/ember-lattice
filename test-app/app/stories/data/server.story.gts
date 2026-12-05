@@ -1,6 +1,7 @@
 // The server row model: the server groups the rows. A group row loads its rows only when it
 // expands, and each group has its own block cache. The aggregates show in the group rows, and
-// the grand total row stays at the bottom of the view.
+// the grand total row stays at the bottom of the view. `@initialState` gives the grouping, and
+// `ServerRowModel.forGrid` makes the model from the table that the grid makes.
 import Component from '@glimmer/component'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { ServerRowModel } from '@ember-lattice/data'
@@ -11,7 +12,7 @@ import type { PlayContext } from '@jig-ts/ember'
 import { click, query, until } from '../play.ts'
 import Surface from '../surface.gts'
 import { cellText, delayedSource, rowAt } from './fixtures.ts'
-import { makeServerTable, people, peopleAllowList } from 'test-app/data/fixtures'
+import { people, peopleAllowList, serverFeatures } from 'test-app/data/fixtures'
 
 /** A list of one value: `#each` over it makes a new component when the value changes. */
 const one = <T,>(value: T) => [value]
@@ -19,14 +20,13 @@ const one = <T,>(value: T) => [value]
 class ServerGrid extends Component<{
   Args: { label: string; grouping: string; delay: number; onRequest: (r: RowsRequest) => unknown }
 }> {
-  table = makeServerTable(this.args.grouping === 'none' ? [] : [this.args.grouping])
-  model = new ServerRowModel({
+  initialState = { grouping: this.args.grouping === 'none' ? [] : [this.args.grouping] }
+  model = ServerRowModel.forGrid({
     source: delayedSource(
       arrayDataSource(people(30), peopleAllowList),
       () => this.args.delay,
       request => this.args.onRequest(request),
     ),
-    table: this.table,
     blockSize: 20,
     aggregate: [{ column: 'salary', fn: 'sum' }],
   })
@@ -34,11 +34,17 @@ class ServerGrid extends Component<{
   <template>
     <div style="block-size: 320px">
       <LatticeGrid
-        @table={{this.table}}
         @rowModel={{this.model}}
+        @features={{serverFeatures}}
+        @initialState={{this.initialState}}
         @label={{@label}}
         @rowHeight={{32}}
-      />
+        as |g|
+      >
+        <g.Column @id="name" @label="Name" @size={{160}} />
+        <g.Column @id="team" @label="Team" @size={{100}} />
+        <g.Column @id="salary" @label="Salary" @size={{100}} />
+      </LatticeGrid>
     </div>
   </template>
 }
@@ -90,7 +96,7 @@ export const template = <template>
     @title="Server row model"
     @caption="The server groups the rows. A group loads its rows when it expands. The total row stays at the bottom."
   >
-    {{! A new grouping makes a new table and row model. }}
+    {{! A new grouping makes a new grid, with a new table and row model. }}
     {{#each (one story.props.grouping) as |grouping|}}
       <ServerGrid
         @label={{story.props.label}}

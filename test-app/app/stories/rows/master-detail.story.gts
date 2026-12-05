@@ -7,7 +7,7 @@ import type { GridRow } from '@ember-lattice/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, keyOn, query, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { cell, expect, row, text } from './dom.ts'
 
@@ -18,27 +18,43 @@ const Detail: TOC<{ Args: { row: GridRow } }> = <template>
   </div>
 </template>
 
-class NestedDetail extends Component<{ Args: { row: GridRow } }> {
-  inner = makeTable({ rowCount: 3, colCount: 2 })
-  <template>
-    <div class="detail" style="block-size: 160px; padding: 0.5rem">
-      <LatticeGrid @table={{this.inner}} @label="Lines of {{@row.id}}" @rowHeight={{32}} />
-    </div>
-  </template>
-}
+const orders = demoRows(10)
+const lines = demoRows(3)
+const columns = demoColumns(2)
+
+const NestedDetail: TOC<{ Args: { row: GridRow } }> = <template>
+  <div class="detail" style="block-size: 160px; padding: 0.5rem">
+    <LatticeGrid
+      @data={{lines}}
+      @getRowId={{demoRowId}}
+      @label="Lines of {{@row.id}}"
+      @rowHeight={{32}}
+      as |g|
+    >
+      {{#each columns as |c|}}
+        <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} />
+      {{/each}}
+    </LatticeGrid>
+  </div>
+</template>
 
 class Orders extends Component<{ Args: { label: string; nested: boolean } }> {
-  table = makeTable({ rowCount: 10, colCount: 2 })
   get detail() {
     return this.args.nested ? NestedDetail : Detail
   }
   <template>
     <LatticeGrid
-      @table={{this.table}}
+      @data={{orders}}
+      @getRowId={{demoRowId}}
       @label={{@label}}
       @rowHeight={{32}}
       @detailRow={{this.detail}}
-    />
+      as |g|
+    >
+      {{#each columns as |c|}}
+        <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} />
+      {{/each}}
+    </LatticeGrid>
   </template>
 }
 

@@ -1,3 +1,6 @@
+// The engine form, on purpose: `pivotView` makes a second table with generated pivot columns,
+// and `ColumnsPanel` beside the grid writes the pivot state of the source table. The template form
+// has no declaration for generated columns (ADR 0028).
 // Pivot: the Row groups, Values and Column labels zones of the columns panel write the pivot
 // state. `pivotView` gives the grid the pivot result. Alt+G, Alt+V and Alt+P on a column add it
 // to a zone. Each render gets a new table.

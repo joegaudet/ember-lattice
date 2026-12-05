@@ -1,18 +1,26 @@
 // LatticeGrid: the row number column. It shows the display position of each row and is pinned
-// at the inline start. A sort changes the rows, not the numbers.
-import Component from '@glimmer/component'
-import { LatticeGrid, rowNumberColumn } from '@ember-lattice/ember'
+// at the inline start. A sort changes the rows, not the numbers. `<g.RowNumberColumn />` declares
+// it.
+import type { TOC } from '@ember/component/template-only'
+import { LatticeGrid } from '@ember-lattice/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, query, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { cell, expect, text } from './dom.ts'
 
-class NumberedRows extends Component<{ Args: { label: string } }> {
-  table = makeTable({ rowCount: 100, colCount: 3, before: [rowNumberColumn()] })
-  <template><LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}} /></template>
-}
+const rows = demoRows(100)
+const columns = demoColumns(3)
+
+const NumberedRows: TOC<{ Args: { label: string } }> = <template>
+  <LatticeGrid @data={{rows}} @getRowId={{demoRowId}} @label={{@label}} @rowHeight={{32}} as |g|>
+    <g.RowNumberColumn />
+    {{#each columns as |c|}}
+      <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} @sortable={{true}} />
+    {{/each}}
+  </LatticeGrid>
+</template>
 
 export const story = {
   name: 'Lattice/Grid/Rows/Row numbers',

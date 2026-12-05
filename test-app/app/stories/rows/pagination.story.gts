@@ -1,55 +1,56 @@
 // LatticeGrid with the row pagination feature of the engine. The grid shows one page of rows;
-// the Joinery buttons go to the previous and the next page.
+// the Joinery buttons go to the previous and the next page. The story controls the
+// `pagination` slice of the table state with `@state` and `@onStateChange`.
 import Component from '@glimmer/component'
+import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { LatticeGrid } from '@ember-lattice/ember'
-import {
-  columnSizingFeature,
-  constructTable,
-  createPaginatedRowModel,
-  emberReactivityBindings,
-  rowPaginationFeature,
-  tableFeatures,
-} from '@ember-lattice/core'
+import type { GridState } from '@ember-lattice/ember'
+import { createPaginatedRowModel, rowPaginationFeature } from '@ember-lattice/core'
+import type { PaginationState } from '@ember-lattice/core'
 import { Button } from '@ember-joinery/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, query, until } from '../play.ts'
-import { manySales } from 'test-app/grid/row-fixtures'
-import type { Sale } from 'test-app/grid/row-fixtures'
+import { manySales, saleId } from 'test-app/grid/row-fixtures'
 import Surface from '../surface.gts'
 import { cell, expect, text } from './dom.ts'
 
-const features = tableFeatures({
-  coreReactivityFeature: emberReactivityBindings(),
-  columnSizingFeature,
-  rowPaginationFeature,
-  paginatedRowModel: createPaginatedRowModel(),
-})
+const pageFeatures = { rowPaginationFeature, paginatedRowModel: createPaginatedRowModel() }
+const sales = manySales(1, 45)
 
 class PagedSales extends Component<{ Args: { label: string } }> {
-  table = constructTable({
-    features,
-    columns: [
-      { id: 'city', accessorKey: 'city', header: 'City', size: 140 },
-      { id: 'amount', accessorKey: 'amount', header: 'Amount', size: 100 },
-    ],
-    data: manySales(1, 45),
-    getRowId: (row: Sale) => row.id,
-    initialState: { pagination: { pageIndex: 0, pageSize: 10 } },
-  })
+  @tracked pagination: PaginationState = { pageIndex: 0, pageSize: 10 }
+
+  get state(): GridState {
+    return { pagination: this.pagination }
+  }
+
+  onStateChange = (state: GridState) => {
+    this.pagination = state['pagination'] as PaginationState
+  }
+
+  get pageCount() {
+    return Math.ceil(sales.length / this.pagination.pageSize)
+  }
 
   get page() {
-    return `Page ${this.table.store.state.pagination.pageIndex + 1} of ${this.table.getPageCount()}`
+    return `Page ${this.pagination.pageIndex + 1} of ${this.pageCount}`
   }
+
   get atFirst() {
-    return this.table.store.state.pagination.pageIndex === 0
+    return this.pagination.pageIndex === 0
   }
+
   get atLast() {
-    return this.table.store.state.pagination.pageIndex >= this.table.getPageCount() - 1
+    return this.pagination.pageIndex >= this.pageCount - 1
   }
-  previous = () => this.table.previousPage()
-  next = () => this.table.nextPage()
+
+  goTo = (pageIndex: number) => {
+    this.pagination = { ...this.pagination, pageIndex }
+  }
+  previous = () => this.goTo(this.pagination.pageIndex - 1)
+  next = () => this.goTo(this.pagination.pageIndex + 1)
 
   <template>
     <div style="display: grid; grid-template-rows: auto 1fr; block-size: 100%">
@@ -74,7 +75,19 @@ class PagedSales extends Component<{ Args: { label: string } }> {
           {{this.page}}
         </span>
       </div>
-      <LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}} />
+      <LatticeGrid
+        @data={{sales}}
+        @getRowId={{saleId}}
+        @features={{pageFeatures}}
+        @state={{this.state}}
+        @onStateChange={{this.onStateChange}}
+        @label={{@label}}
+        @rowHeight={{32}}
+        as |g|
+      >
+        <g.Column @id="city" @label="City" @size={{140}} />
+        <g.Column @id="amount" @label="Amount" @size={{100}} />
+      </LatticeGrid>
     </div>
   </template>
 }

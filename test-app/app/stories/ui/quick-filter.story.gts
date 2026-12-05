@@ -1,30 +1,57 @@
 // The quick filter: a search input that writes the global filter after a short wait. It keeps
-// the advanced filter of the table (amount < 200). Each render gets a new table.
-import Component from '@glimmer/component'
+// the advanced filter of the table (amount < 200). The input is in the toolbar block of the
+// grid. Each render gets a new table.
+import type { TOC } from '@ember/component/template-only'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { QuickFilter } from '@ember-lattice/ui'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { fillIn, query, until } from '../play.ts'
-import { makeOrders } from 'test-app/ui/fixtures'
+import { uiTable } from 'test-app/grid/table-of'
+import { features, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
 import { rowIds, same } from './helpers.ts'
 import Surface from '../surface.gts'
 
-class QuickFilterDemo extends Component<{ Args: { label: string; debounce: number } }> {
-  // The advanced filter goes in the initial state: a write in the render is not permitted.
-  table = makeOrders(40, {
-    globalFilter: { advanced: { column: 'amount', op: 'lt', value: 200 } },
-  })
-
-  <template>
-    <Surface @caption="Search all columns. An advanced filter (Amount < 200) also applies.">
-      <QuickFilter @table={{this.table}} @debounce={{@debounce}} />
-      <div style="block-size: 400px">
-        <LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}} />
-      </div>
-    </Surface>
-  </template>
+const rows = orderRows(40)
+// The advanced filter goes in the initial state: a write in the render is not permitted.
+const initialState = {
+  globalFilter: { advanced: { column: 'amount', op: 'lt', value: 200 } },
 }
+
+const QuickFilterDemo: TOC<{ Args: { label: string; debounce: number } }> = <template>
+  <Surface @caption="Search all columns. An advanced filter (Amount < 200) also applies.">
+    <div style="display: grid; grid-template-rows: auto 400px">
+      <LatticeGrid
+        @data={{rows}}
+        @getRowId={{orderId}}
+        @features={{features}}
+        @tableOptions={{orderOptions}}
+        @initialState={{initialState}}
+        @label={{@label}}
+        @rowHeight={{32}}
+      >
+        <:columns as |g|>
+          <g.ColumnGroup @id="who" @label="Who" as |who|>
+            <who.Column @id="customer" @label="Customer" @filterFn="node" @filter="text" />
+            <who.Column @id="city" @label="City" @filterFn="node" @filter="set" />
+          </g.ColumnGroup>
+          <g.Column
+            @id="amount"
+            @label="Amount"
+            @filterFn="node"
+            @filter="number"
+            @sortFn="basic"
+          />
+          <g.Column @id="placed" @label="Placed" @filterFn="node" @filter="date" />
+          <g.Column @id="sku" @label="SKU" @filterFn="node" @filter="set" />
+        </:columns>
+        <:toolbar as |grid|>
+          <QuickFilter @table={{uiTable grid.table}} @debounce={{@debounce}} />
+        </:toolbar>
+      </LatticeGrid>
+    </div>
+  </Surface>
+</template>
 
 export const story = {
   name: 'Lattice/UI/Quick filter',

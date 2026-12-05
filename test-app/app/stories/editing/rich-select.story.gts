@@ -1,15 +1,14 @@
 // Rich select: the combobox editor with a filtered, virtualized list. Enter opens it on a cell,
 // ArrowDown picks the next option, and Enter commits.
 import Component from '@glimmer/component'
-import { constructTable } from '@ember-lattice/core'
-import type { ColumnDef } from '@ember-lattice/core'
+import { tracked } from '@glimmer/tracking'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridRow } from '@ember-lattice/ember'
 import { EditController, RichSelect } from '@ember-lattice/editing'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { keyOn, query, until } from '../play.ts'
-import { editFeatures } from 'test-app/editing/fixtures'
+import { rangeFeatures } from 'test-app/editing/fixtures'
 import { editorOpen, expect } from './helpers.ts'
 import Surface from '../surface.gts'
 
@@ -20,32 +19,16 @@ interface Ticket {
 }
 
 const STATUSES = ['open', 'held', 'closed']
-
-const columns: Array<ColumnDef<typeof editFeatures, Ticket>> = [
-  { id: 'title', header: 'Title', accessorKey: 'title' },
-  {
-    id: 'status',
-    header: 'Status',
-    accessorKey: 'status',
-    meta: { lattice: { editor: RichSelect, options: STATUSES } },
-  },
-]
+const ticketId = (ticket: Ticket) => ticket.id
 
 class RichSelectGrid extends Component<{ Args: { label: string } }> {
-  data: Ticket[] = [
+  @tracked tickets: Ticket[] = [
     { id: 'a', title: 'Fix the login', status: 'open' },
     { id: 'b', title: 'Write the docs', status: 'closed' },
   ]
-  table = constructTable({
-    features: editFeatures,
-    columns,
-    data: this.data,
-    getRowId: (row: Ticket) => row.id,
-  })
   editing = new EditController({
     onCellEdit: (row: GridRow, columnId: string, value: unknown) => {
-      this.data = this.data.map(d => (d.id === row.id ? { ...d, [columnId]: value } : d))
-      this.table.setOptions(old => ({ ...old, data: this.data }))
+      this.tickets = this.tickets.map(t => (t.id === row.id ? { ...t, [columnId]: value } : t))
       return Promise.resolve()
     },
   })
@@ -56,11 +39,17 @@ class RichSelectGrid extends Component<{ Args: { label: string } }> {
     >
       <div style="block-size: 200px">
         <LatticeGrid
-          @table={{this.table}}
+          @data={{this.tickets}}
+          @getRowId={{ticketId}}
+          @features={{rangeFeatures}}
           @label={{@label}}
           @rowHeight={{32}}
           @editing={{this.editing}}
-        />
+          as |g|
+        >
+          <g.Column @id="title" @label="Title" />
+          <g.Column @id="status" @label="Status" @editor={{RichSelect}} @options={{STATUSES}} />
+        </LatticeGrid>
       </div>
     </Surface>
   </template>

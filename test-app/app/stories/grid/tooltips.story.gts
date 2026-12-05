@@ -4,13 +4,12 @@ import { LatticeGrid } from '@ember-lattice/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { hover, keyOn, query, tick, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoRowId, demoRows, valueIn } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { bodyCell, expectEqual } from './helpers.ts'
 
 const tooltip = (value: unknown) => `Value ${String(value)}`
-// The play function ends with no tooltip, so all renders can share the table.
-const table = makeTable({ rowCount: 20, colCount: 3, lattice: { 1: { tooltip } } })
+const rows = demoRows(20)
 
 const tip = (root: HTMLElement) => root.querySelector<HTMLElement>('.lt-tooltip')
 
@@ -47,6 +46,16 @@ export const template = <template>
     @height="360px"
     @caption="Put the pointer on a cell of Column 1, or focus it, to see its tooltip."
   >
-    <LatticeGrid @table={{table}} @label={{story.props.label}} @rowHeight={{32}} />
+    <LatticeGrid
+      @data={{rows}}
+      @getRowId={{demoRowId}}
+      @label={{story.props.label}}
+      @rowHeight={{32}}
+      as |g|
+    >
+      <g.Column @id="c0" @label="Column 0" @value={{valueIn 0}} />
+      <g.Column @id="c1" @label="Column 1" @value={{valueIn 1}} @tooltip={{tooltip}} />
+      <g.Column @id="c2" @label="Column 2" @value={{valueIn 2}} />
+    </LatticeGrid>
   </Surface>
 </template>

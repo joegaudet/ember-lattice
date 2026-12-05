@@ -1,12 +1,14 @@
 // State persistence (@ember-lattice/state): the grid saves its state (the sort, the column
-// widths and more) to a store. "Open a new grid" makes a new table on the same store, and the
-// new grid restores the saved state. The store here keeps the state in memory; an app uses
+// widths and more) to a store. "Open a new grid" makes a new grid on the same store, and the
+// new grid restores the saved state. `persistGridState` gets the state host of the grid, and the
+// host gets the table when the grid makes it. The store here keeps the state in memory; an app uses
 // `urlStore` or `localStore`.
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import type Owner from '@ember/owner'
 import { on } from '@ember/modifier'
 import { LatticeGrid } from '@ember-lattice/ember'
+import type { GridStateHandle } from '@ember-lattice/ember'
 import { persistGridState } from '@ember-lattice/state'
 import type { GridState, StateStore } from '@ember-lattice/state'
 import { Badge, Button } from '@ember-joinery/ember'
@@ -14,19 +16,23 @@ import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, query, until } from '../play.ts'
 import Surface from '../surface.gts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
+import { persistHost } from 'test-app/grid/table-of'
 
 const KEY = 'orders'
 const one = <T,>(value: T) => [value]
 
+const rows = demoRows(50)
+const columns = demoColumns(4)
+
 class View {
-  table = makeTable({ rowCount: 50, colCount: 4 })
+  host: GridStateHandle = LatticeGrid.stateHost()
   persist: ReturnType<typeof persistGridState>
   n: number
 
   constructor(store: StateStore, n: number) {
     this.n = n
-    this.persist = persistGridState(this.table, { key: KEY, stores: [store], wait: 0 })
+    this.persist = persistGridState(persistHost(this.host), { key: KEY, stores: [store], wait: 0 })
   }
 }
 
@@ -79,7 +85,24 @@ class PersistedGrid extends Component<{ Args: { label: string } }> {
         {{! A new view object makes a new grid element. }}
         {{#each (one this.view) as |view|}}
           <div style="block-size: 360px">
-            <LatticeGrid @table={{view.table}} @label={{@label}} @rowHeight={{32}} />
+            <LatticeGrid
+              @data={{rows}}
+              @getRowId={{demoRowId}}
+              @stateHost={{view.host}}
+              @label={{@label}}
+              @rowHeight={{32}}
+              as |g|
+            >
+              {{#each columns as |c|}}
+                <g.Column
+                  @id={{c.id}}
+                  @label={{c.label}}
+                  @value={{c.value}}
+                  @sortable={{true}}
+                  @resizable={{true}}
+                />
+              {{/each}}
+            </LatticeGrid>
           </div>
         {{/each}}
       </:default>
