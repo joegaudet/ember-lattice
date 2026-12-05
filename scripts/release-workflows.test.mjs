@@ -58,9 +58,9 @@ const bootstrap = {
   skip: !existsSync(join(WORKFLOWS, 'bootstrap-publish.yml')) && 'bootstrap-publish.yml is deleted',
 }
 
-// The commands that put a package on the registry.
+// The commands that put a package on a registry: npm, RubyGems.org or PyPI.
 const PUBLISHES =
-  /\bpnpm (run )?release\b|\bnpm publish\b|\bchangeset publish\b|scripts\/publish\.mjs/
+  /\bpnpm (run )?release\b|\bnpm publish\b|\bchangeset publish\b|scripts\/publish\.mjs|\bgem push\b|gh-action-pypi-publish/
 
 test('release.yml runs on pushes to main and v* tags, nothing else', () => {
   const on = block(read('release.yml'), 'on')
@@ -71,7 +71,13 @@ test('release.yml runs on pushes to main and v* tags, nothing else', () => {
 
 test('release.yml publishes only from a v* tag', () => {
   const source = read('release.yml')
-  assert.deepEqual(childKeys(block(source, 'jobs'), '  '), ['version', 'publish'])
+  assert.deepEqual(childKeys(block(source, 'jobs'), '  '), [
+    'version',
+    'publish',
+    'native',
+    'pypi',
+    'rubygems',
+  ])
 
   const publish = job(source, 'publish')
   assert.match(publish, /^ {4}if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m)
@@ -81,6 +87,50 @@ test('release.yml publishes only from a v* tag', () => {
   assert.doesNotMatch(publish, /NPM_TOKEN|NODE_AUTH_TOKEN/)
   // The tag is checked against main and the packages before anything is built.
   assert.ok(publish.indexOf('merge-base --is-ancestor') < publish.indexOf('pnpm release'))
+})
+
+// The gem and the Python package have their own version, so the same v* tag publishes them only
+// when the registry does not list that version yet.
+test('release.yml builds the gem and the Python package from a v* tag, with no publish rights', () => {
+  const native = job(read('release.yml'), 'native')
+  assert.match(native, /^ {4}if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m)
+  assert.doesNotMatch(native, /id-token/)
+  assert.doesNotMatch(native, PUBLISHES)
+  // Only code on main. The tag check comes before the build.
+  assert.ok(native.indexOf('merge-base --is-ancestor') < native.indexOf('cargo build'))
+  // Only the versions that the registries do not list yet.
+  assert.match(native, /https:\/\/pypi\.org\/pypi\/\$name\/\$version\/json/)
+  assert.match(
+    native,
+    /https:\/\/rubygems\.org\/api\/v2\/rubygems\/\$name\/versions\/\$version\.json/,
+  )
+  // ADR 0020: the wheel and the gem contain the IronCalc module.
+  assert.match(native, /cargo build --locked --release --target wasm32-wasip1/)
+  assert.match(native, /python\/lattice-grid\/src\/lattice_grid\/collab\/ironcalc\.wasm/)
+  assert.match(native, /ruby\/lattice-grid\/wasm\//)
+  assert.match(native, /python -m build/)
+  assert.match(native, /gem build/)
+  // A release job never restores a cache that an unprivileged job can write.
+  assert.doesNotMatch(native, /actions\/cache@/)
+})
+
+test('release.yml publishes to PyPI and RubyGems.org with OIDC, each from its environment', () => {
+  const source = read('release.yml')
+
+  const pypi = job(source, 'pypi')
+  assert.match(pypi, /^ {4}needs: native$/m)
+  assert.match(pypi, /^ {4}environment: pypi$/m)
+  assert.match(pypi, /id-token: write/)
+  assert.match(pypi, /uses: pypa\/gh-action-pypi-publish@/)
+  assert.doesNotMatch(pypi, /password:|secrets\./)
+
+  const gems = job(source, 'rubygems')
+  assert.match(gems, /^ {4}needs: native$/m)
+  assert.match(gems, /^ {4}environment: rubygems$/m)
+  assert.match(gems, /id-token: write/)
+  assert.match(gems, /uses: rubygems\/configure-rubygems-credentials@/)
+  assert.match(gems, /gem push/)
+  assert.doesNotMatch(gems, /api-token:|secrets\./)
 })
 
 test("release.yml's version job only opens the version PR, and needs the release App", () => {
