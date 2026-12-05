@@ -210,6 +210,49 @@ module('Grid | template form', function (hooks) {
     await a11yAuditChecked()
   })
 
+  test('a full block cell keeps the anchor of its slot: a new row renders the block again in it', async function (assert) {
+    class Model {
+      @tracked rows = orders(2)
+    }
+    const model = new Model()
+    const byId = (row: Order) => row.id
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{model.rows}}
+          @getRowId={{byId}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <g.Column @id="customer" @label="Customer">
+            <:cell as |c|><span class="full">{{c.text}}</span></:cell>
+          </g.Column>
+        </LatticeGrid>
+      </template>,
+    )
+    const first = '.lt-body .lt-row[aria-rowindex="2"]'
+    const second = '.lt-body .lt-row[aria-rowindex="3"]'
+    const anchor = find(`${first} .lt-cell-block`)
+    const block = find(`${first} .full`)
+
+    model.rows = [{ id: 'x', customer: 'Other', total: 5 }, ...model.rows.slice(1)]
+    await settled()
+    assert.dom(`${first} .full`).hasText('Other')
+    assert.notStrictEqual(find(`${first} .full`), block, 'the block renders again for the new row')
+    assert.strictEqual(find(`${first} .lt-cell-block`), anchor, 'the anchor element stays')
+    assert.dom(`${first} .full`).exists({ count: 1 }, 'the block of the old row is gone')
+
+    model.rows = [...model.rows].reverse()
+    await settled()
+    assert.dom(`${first} .full`).hasText('Customer 1', 'a row that changes slot')
+    assert.dom(`${second} .full`).hasText('Other')
+    assert.dom(`${first} .full`).exists({ count: 1 })
+    assert.dom(`${second} .full`).exists({ count: 1 })
+    assert.strictEqual(find(`${first} .lt-cell-block`), anchor, 'the slot keeps its anchor')
+    await a11yAuditChecked()
+  })
+
   test('<:header> replaces the label, and <:headerEnd> comes after it', async function (assert) {
     const data = orders(2)
     await render(

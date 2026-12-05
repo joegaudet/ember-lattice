@@ -2,8 +2,9 @@
 // with dist/lattice.css, the Joinery tokens and a Joinery theme.
 import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { assertContrast, open, out, rect, style, transparent } from './page.mjs'
+import { assertContrast, open, out, rect, root, style, transparent } from './page.mjs'
 
 const page = (query, media) => open('grid-rows', query, media)
 
@@ -29,6 +30,20 @@ describe('grid row features', () => {
     assert.equal(detail['text-wrap-mode'], 'wrap', 'white-space: normal')
     assert.ok((await rect(p, '#detail')).height > 32, 'the detail row grows with its text')
     await p.close()
+  })
+
+  test('a measured row (data-measured) wraps the text of its cells', async () => {
+    const p = await page()
+    assert.equal((await style(p, '#covered > .lt-cell'))['text-wrap-mode'], 'nowrap')
+    await p.evaluate(() => document.querySelector('#covered').setAttribute('data-measured', ''))
+    assert.equal((await style(p, '#covered > .lt-cell'))['text-wrap-mode'], 'wrap')
+    await p.close()
+  })
+
+  test('no rule selects on the style attribute, which the grid writes on each scroll', () => {
+    // A rule on [style] makes the browser restyle each cell of each row on each scroll.
+    const css = readFileSync(join(root, 'dist/lattice.css'), 'utf8')
+    assert.doesNotMatch(css, /\[style\s*[\]*^$|~=]/)
   })
 
   test('a row span paints over the row under it', async () => {

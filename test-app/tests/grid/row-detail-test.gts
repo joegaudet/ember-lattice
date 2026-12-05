@@ -172,6 +172,30 @@ module('Grid | full-width and detail rows', function (hooks) {
     assert.true(height(2) < 64, `an even row is short (${height(2)})`)
     const step = topOf(row(4)) - topOf(row(3))
     assert.true(Math.abs(step - height(3)) < 1, `the next row starts after it (${step})`)
+    // The theme wraps the text of a measured row by this attribute, not by the style attribute,
+    // which the grid writes on each scroll.
+    assert.dom(row(2)).hasAttribute('data-measured')
+    assert.dom(`${row(2)} > .lt-cell`).hasStyle({ textWrapMode: 'wrap' })
+    await a11yAuditChecked()
+  })
+
+  test('a row of a fixed height has no data-measured, and its text does not wrap', async function (assert) {
+    const data = demoRows(5)
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
+      </template>,
+    )
+    assert.dom(row(2)).doesNotHaveAttribute('data-measured')
+    assert.dom(`${row(2)} > .lt-cell`).hasStyle({ textWrapMode: 'nowrap' })
     await a11yAuditChecked()
   })
 })

@@ -551,6 +551,7 @@ class LatticeRow extends Component<{
       data-sticky={{if @view.sticky ''}}
       data-row-pinned={{@view.pinned}}
       data-index={{@view.index}}
+      data-measured={{if @grid.measured ''}}
       style={{@view.style}}
       {{@grid.measureRow @view.index @grid.measured}}
     >
@@ -645,7 +646,7 @@ class LatticeRow extends Component<{
                       {{rowNumberOf @view.index}}
                     {{else if slot.block}}
                       {{! The template form: the <:cell> block of the column renders into the anchor. }}
-                      {{@grid.anchorFor @view @slot slot}}
+                      {{@grid.anchorFor @slot slot}}
                     {{else if slot.component}}
                       {{#if slot.full}}
                         {{#each (keyed @view.id) key='@identity'}}
@@ -707,6 +708,7 @@ class DetailRow extends Component<{
       data-lt-slot={{@slot}}
       data-index={{@view.index}}
       data-held={{if @view.held ''}}
+      data-measured={{if @grid.measured ''}}
       style={{@view.style}}
       {{@grid.measureRow @view.index @grid.measured}}
     >
@@ -744,6 +746,7 @@ class SkeletonRow extends Component<{
       data-failed={{if @view.failed ''}}
       data-lt-slot={{@slot}}
       data-held={{if @view.held ''}}
+      data-measured={{if @grid.measured ''}}
       style={{@view.style}}
     >
       {{#each @grid.layout.slots key='key' as |slot|}}
@@ -936,19 +939,26 @@ export default class LatticeGrid<T = unknown>
     })
   }
 
-  // The cells of the `<:cell>` blocks (ADR 0028). Each cell of a block column renders an anchor
-  // element, and the declaration of the column renders its block into the anchor with
-  // `in-element`. So a cell costs one block, not one render of all the declarations. A full cell
-  // has an anchor for each row ID; a cheap cell has one for each slot, so its block stays.
+  // The cells of the `<:cell>` blocks (ADR 0028, ADR 0029). Each cell of a block column renders
+  // the anchor element of its slot, and the declaration of the column renders its block into the
+  // anchor with `in-element`. So a cell costs one block, not one render of all the declarations.
+  // The anchor stays with the slot, so a scroll adds no element to style. The key of the block
+  // decides when it renders again: a full cell keys it by the row ID in the slot, as a full cell
+  // component is keyed; a cheap cell keys it by the slot, so its block stays.
   private anchors = new Anchors()
 
-  private anchorKey(view: RowView, slot: number, cell: ColumnSlot) {
-    return cell.full ? `r\u0000${view.id}\u0000${cell.key}` : `s\u0000${slot}\u0000${cell.key}`
+  private anchorKey(slot: number, cell: ColumnSlot) {
+    return `${slot}\u0000${cell.key}`
   }
 
-  /** The anchor of a block cell, in the cell element. */
-  anchorFor = (view: RowView, slot: number, cell: ColumnSlot) =>
-    this.anchors.get(this.anchorKey(view, slot, cell))
+  private blockKey(view: RowView, slot: number, cell: ColumnSlot) {
+    return cell.full
+      ? `r\u0000${slot}\u0000${view.id}\u0000${cell.key}`
+      : `s\u0000${slot}\u0000${cell.key}`
+  }
+
+  /** The anchor of a block cell, in the cell element: one for each slot and column. */
+  anchorFor = (slot: number, cell: ColumnSlot) => this.anchors.get(this.anchorKey(slot, cell))
 
   /** The block cells of the rendered rows, by column ID. */
   @cached get blockCells(): ReadonlyMap<string, BlockCell[]> {
@@ -959,11 +969,16 @@ export default class LatticeGrid<T = unknown>
       const row = view ? asRowView(view) : undefined
       if (!row || row.fullWidth) return
       for (const cell of columns) {
-        const key = this.anchorKey(row, slot, cell)
-        const anchor = this.anchors.get(key)
-        keys.add(key)
+        const anchorKey = this.anchorKey(slot, cell)
+        const anchor = this.anchors.get(anchorKey)
+        keys.add(anchorKey)
         const list = cells.get(cell.key) ?? []
-        list.push({ key, anchor, row: row.row, column: cell.column })
+        list.push({
+          key: this.blockKey(row, slot, cell),
+          anchor,
+          row: row.row,
+          column: cell.column,
+        })
         cells.set(cell.key, list)
       }
     })
