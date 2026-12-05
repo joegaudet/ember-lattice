@@ -3,6 +3,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { render } from '@ember/test-helpers'
+import type { TOC } from '@ember/component/template-only'
 import { ember } from '@harnessed-ts/ember'
 import {
   AdvancedFilterBuilder,
@@ -25,12 +26,11 @@ import {
   SetFilterHarness,
 } from '@ember-lattice/test-support'
 import ListStyles from 'test-app/list/list-styles'
-import { constructTable } from '@ember-lattice/core'
-import type { ColumnDef } from '@ember-lattice/core'
 import { LatticeGrid } from '@ember-lattice/ember'
+import type { GridColumns } from '@ember-lattice/ember'
 import OrderColumns from 'test-app/ui/order-columns'
 import { features, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
-import { orderTable, uiColumn } from 'test-app/grid/table-of'
+import { featureTable, orderTable, uiColumn } from 'test-app/grid/table-of'
 
 interface Entry {
   serial: bigint
@@ -48,26 +48,13 @@ const numberType = {
   },
 }
 
-function makeLedger() {
-  const columns: Array<ColumnDef<typeof features, Entry>> = [
-    {
-      id: 'serial',
-      header: 'Serial',
-      accessorKey: 'serial',
-      filterFn: 'node',
-      meta: { latticeUi: { filter: 'bigint' } },
-    },
-    {
-      id: 'qty',
-      header: 'Qty',
-      accessorKey: 'qty',
-      filterFn: 'node',
-      meta: { columnType: numberType },
-    },
-  ]
-  const data: Entry[] = [0, 1, 2].map(i => ({ serial: 2n ** 63n + BigInt(i), qty: i * 1000 }))
-  return constructTable({ features, columns, data })
-}
+const ledger: Entry[] = [0, 1, 2].map(i => ({ serial: 2n ** 63n + BigInt(i), qty: i * 1000 }))
+
+/** The ledger columns: Serial (a BigInt filter) and Qty (a column type). */
+const LedgerColumns: TOC<{ Args: { g: GridColumns<Entry> } }> = <template>
+  <@g.Column @id="serial" @label="Serial" @filterFn="node" @filter="bigint" @sortable={{true}} />
+  <@g.Column @id="qty" @label="Qty" @filterFn="node" @type={{numberType}} @sortable={{true}} />
+</template>
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { setupPageSurface } from '../ui/page-surface.ts'
 
@@ -127,15 +114,26 @@ module('test-support | filter harnesses', function (hooks) {
   })
 
   test('ConditionFilterHarness reads and drives the BigInt and typed kinds', async function (assert) {
-    const table = makeLedger()
-    const serial = table.getColumn('serial')!
-    const qty = table.getColumn('qty')!
+    const host = LatticeGrid.stateHost()
     await render(
       <template>
-        <ConditionFilter @column={{serial}} />
-        <ConditionFilter @column={{qty}} />
+        <LatticeGrid
+          @data={{ledger}}
+          @features={{features}}
+          @stateHost={{host}}
+          @label="Ledger"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><LedgerColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <ConditionFilter @column={{uiColumn grid.table "serial"}} />
+            <ConditionFilter @column={{uiColumn grid.table "qty"}} />
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
+    const table = featureTable<Entry>(host)
+    const qty = table.getColumn('qty')!
     const env = ember()
     const big = ConditionFilterHarness.named(env, 'Serial')
     assert.strictEqual(await big.inputType(), 'text')

@@ -2,6 +2,7 @@
 // state host (`host.table`) give the engine table (`GridEngineTable`): a UI component and
 // `persistGridState` take it as it is. Its features are not known, so a feature method of the
 // engine (the cell ranges, the sort state of a demo table) needs one of the views below.
+import type { Table } from '@ember-lattice/core'
 import type { GridEngineTable, GridStateHandle } from '@ember-lattice/ember'
 import type { UiColumn, UiTable } from '@ember-lattice/ui'
 import { rangeSummary } from '@ember-lattice/editing'
@@ -9,7 +10,7 @@ import type { DemoTable } from './fixtures.ts'
 import type { SalesTable } from '../charts/fixtures.ts'
 import type { ServerTable } from '../data/fixtures.ts'
 import type { ItemTable } from '../editing/fixtures.ts'
-import type { OrderTable } from '../ui/fixtures.ts'
+import type { OrderTable, features } from '../ui/fixtures.ts'
 
 /** A column of the table of the grid, for the `@column` of a UI filter. It throws when the grid
  * has no column with the ID. */
@@ -46,6 +47,17 @@ export function itemTable(host: GridStateHandle): ItemTable {
  */
 export function orderTable(host: GridStateHandle): OrderTable {
   return renderedTable(host) as unknown as OrderTable
+}
+
+/**
+ * The table of a grid with `@features={{features}}` of the UI fixtures and its own columns, for a
+ * test that reads or writes the filters. `Row` is the row type of its `@data`. It throws before
+ * the grid renders.
+ */
+export function featureTable<Row extends object>(
+  host: GridStateHandle,
+): Table<typeof features, Row> {
+  return renderedTable(host) as unknown as Table<typeof features, Row>
 }
 
 /**
