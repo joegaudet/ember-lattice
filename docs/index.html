@@ -184,11 +184,11 @@ img{max-width:100%;height:auto}
 <header>
   <div class="overline">Knowledge base</div>
   <h1>Lattice knowledge base</h1>
-  <p class="lead">32 pages in 1 group.</p>
+  <p class="lead">33 pages in 1 group.</p>
   <dl class="meta">
   <div><dt>Status</dt><dd data-meta="status" data-status="current"><span class="tag">Current</span></dd></div>
   <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
-  <div><dt>Last change</dt><dd data-meta="date">2026-12-04</dd></div>
+  <div><dt>Last change</dt><dd data-meta="date">2026-12-05</dd></div>
   </dl>
 </header>
 <nav class="kb-kinds" aria-label="Indexes of each kind"><ul><li><a href="https://joegaudet.com/ember-lattice/docs/adr/index.html">Architecture decision records</a></li><li><a href="https://joegaudet.com/ember-lattice/docs/prd/index.html">Product requirements</a></li></ul></nav>
@@ -196,7 +196,7 @@ img{max-width:100%;height:auto}
   <h2>The tree</h2>
   <div class="kb-controls" hidden>
     <label>Search <input type="search" name="q" autocomplete="off"></label>
-    <label>Status <select name="status"><option value="">All</option><option value="accepted">accepted</option><option value="draft">draft</option><option value="proposed">proposed</option><option value="shipped">shipped</option></select></label>
+    <label>Status <select name="status"><option value="">All</option><option value="accepted">accepted</option><option value="building">building</option><option value="proposed">proposed</option><option value="shipped">shipped</option></select></label>
     <label>Kind <select name="kind"><option value="">All</option><option value="adr">ADR</option><option value="prd">PRD</option></select></label>
     <button type="button" data-open="1">Expand all</button>
     <button type="button" data-open="">Collapse all</button>
@@ -205,11 +205,11 @@ img{max-width:100%;height:auto}
 <h3 id="group-plan-h">Plan</h3>
 <p class="kb-gsum">The plan of Lattice, its milestone contracts and the decisions that it gave.</p>
 <details class="kb-node" open data-kind="prd" data-status="shipped" data-text="lattice: plan lattice is one ember grid for every collection: lists, feeds, tables, boards and spreadsheets.">
-<summary><span class="kb-kind">PRD</span> <a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-lattice-plan/index.html">Lattice: plan</a> <span class="tag">Shipped</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span> <span class="kb-count">3 PRDs · 27 ADRs</span></summary>
+<summary><span class="kb-kind">PRD</span> <a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-lattice-plan/index.html">Lattice: plan</a> <span class="tag">Shipped</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-05</span> <span class="kb-count">3 PRDs · 27 ADRs</span></summary>
 <div class="kb-body"><p class="kb-lead">Lattice is one Ember grid for every collection: lists, feeds, tables, boards and spreadsheets.</p>
 <div class="kb-children">
 <details class="kb-node" open data-kind="prd" data-status="shipped" data-text="m2 contract: the grid surface this file is the contract between the three m2 tracks: the grid surface (@ember-lattice/ember), the theme (@ember-lattice/theme) and the harnesses (@ember-lattice/test-support).">
-<summary><span class="kb-kind">PRD</span> <a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-m2-grid-contract/index.html">M2 contract: the Grid surface</a> <span class="tag">Shipped</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<summary><span class="kb-kind">PRD</span> <a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-m2-grid-contract/index.html">M2 contract: the Grid surface</a> <span class="tag">Shipped</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-05</span></summary>
 <div class="kb-body"><p class="kb-lead">This file is the contract between the three M2 tracks: the Grid surface (@ember-lattice/ember), the theme (@ember-lattice/theme) and the harnesses (@ember-lattice/test-support).</p>
 </div>
 </details>
@@ -218,13 +218,18 @@ img{max-width:100%;height:auto}
 <div class="kb-body"><p class="kb-lead">This file is the contract for the two M3 tracks: the List surface and the Board surface, both in @ember-lattice/ember.</p>
 </div>
 </details>
-<details class="kb-node" open data-kind="prd" data-status="draft" data-text="the template is the configuration an app writes the columns of a lattice grid in its template, with the cell and header content as blocks.">
-<summary><span class="kb-kind">PRD</span> <a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-04-template-configuration/index.html">The template is the configuration</a> <span class="tag">Draft</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span> <span class="kb-count">1 ADR</span></summary>
+<details class="kb-node" open data-kind="prd" data-status="building" data-text="the template is the configuration an app writes the columns of a lattice grid in its template, with the cell and header content as blocks.">
+<summary><span class="kb-kind">PRD</span> <a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-04-template-configuration/index.html">The template is the configuration</a> <span class="tag">Building</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-05</span> <span class="kb-count">2 ADRs</span></summary>
 <div class="kb-body"><p class="kb-lead">An app writes the columns of a Lattice grid in its template, with the cell and header content as blocks.</p>
 <div class="kb-children">
-<details class="kb-node" open data-kind="adr" data-status="proposed" data-text="the template is the configuration an app configures a lattice surface in its template: the grid with one declaration for each column, and named blocks for the content.">
-<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0028-template-is-the-configuration/index.html">The template is the configuration</a> <span class="tag">Proposed</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-04</span></summary>
+<details class="kb-node" open data-kind="adr" data-status="accepted" data-text="the template is the configuration an app configures a lattice surface in its template: the grid with one declaration for each column, and named blocks for the content.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0028-template-is-the-configuration/index.html">The template is the configuration</a> <span class="tag">Accepted</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-05</span></summary>
 <div class="kb-body"><p class="kb-lead">An app configures a Lattice surface in its template: the grid with one declaration for each column, and named blocks for the content.</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="proposed" data-text="cell blocks render into anchors with in-element each cell of a block column renders one empty anchor element, and the declaration of the column renders its &lt;:cell&gt; block into the anchor with in-element.">
+<summary><span class="kb-kind">ADR</span> <a href="https://joegaudet.com/ember-lattice/docs/adr/0029-cell-blocks-render-into-anchors/index.html">Cell blocks render into anchors with in-element</a> <span class="tag">Proposed</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-05</span></summary>
+<div class="kb-body"><p class="kb-lead">Each cell of a block column renders one empty anchor element, and the declaration of the column renders its &lt;:cell&gt; block into the anchor with in-element.</p>
 </div>
 </details>
 </div></div>
@@ -374,6 +379,11 @@ img{max-width:100%;height:auto}
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Page</th><th>Author</th><th>Change</th></tr></thead>
     <tbody>
+<tr><td>2026-12-05</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0028-template-is-the-configuration/index.html">The template is the configuration</a></td><td>Joe Gaudet (agent)</td><td>Accepted: Joe Gaudet approved the plan and asked to build it, with the template form as the default of the guide. The FW-1 result is ADR 0029.</td></tr>
+<tr><td>2026-12-05</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0029-cell-blocks-render-into-anchors/index.html">Cell blocks render into anchors with in-element</a></td><td>Joe Gaudet (agent)</td><td>Proposed, from the result of spike FW-1.</td></tr>
+<tr><td>2026-12-05</td><td><a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-lattice-plan/index.html">Lattice: plan</a></td><td>Joe Gaudet (agent)</td><td>Decision 10 changed and open question 1 answered: Joe Gaudet approved ADR 0028. The FW-1 result is ADR 0029 (proposed).</td></tr>
+<tr><td>2026-12-05</td><td><a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-01-m2-grid-contract/index.html">M2 contract: the Grid surface</a></td><td>Joe Gaudet (agent)</td><td>Section 13: the template form of ADR 0028 (@data, the declarations, the blocks, the chrome regions, @rowModel functions and the state host table).</td></tr>
+<tr><td>2026-12-05</td><td><a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-04-template-configuration/index.html">The template is the configuration</a></td><td>Joe Gaudet (agent)</td><td>Status Building: Joe Gaudet approved the plan. The FW-1 result, the DEC-3 change (ADR 0029, proposed) and the changes during the build, in the Summary.</td></tr>
 <tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0001-reactivity-atoms/index.html">Reactivity atoms (spike S1)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0001-reactivity-atoms.md to this page. The text is the text of the Markdown file.</td></tr>
 <tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0002-row-recycling/index.html">Row recycling (spike S2)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0002-row-recycling.md to this page. The text is the text of the Markdown file.</td></tr>
 <tr><td>2026-12-04</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0003-scaled-scroll/index.html">Scaled scroll (spike S3)</a></td><td>Joe Gaudet (agent)</td><td>Converted from docs/adr/0003-scaled-scroll.md to this page. The text is the text of the Markdown file.</td></tr>
@@ -419,11 +429,6 @@ img{max-width:100%;height:auto}
 <tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0007-server-formula-runtime/index.html">Server formula runtime: one IronCalc WASI module (spike S6)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
 <tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0008-bench-harness/index.html">The bench harness (spike S11)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
 <tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0009-upstream-diff/index.html">The upstream diff (spike S12)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0010-row-models/index.html">Row models and block loading</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0011-state-and-views/index.html">State and views (milestone M5)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0012-editing/index.html">Editing (milestone M6)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0013-grid-ui/index.html">Grid UI (milestone M7, part 1)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
-<tr><td>2026-12-03</td><td><a href="https://joegaudet.com/ember-lattice/docs/adr/0014-export-and-charts/index.html">Export and charts (milestone M8)</a></td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -432,7 +437,7 @@ img{max-width:100%;height:auto}
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody>
-<tr><td>2026-12-04</td><td>Joe Gaudet</td><td>Built from 32 pages.</td></tr>
+<tr><td>2026-12-05</td><td>Joe Gaudet</td><td>Built from 33 pages.</td></tr>
     </tbody>
   </table></div>
 </section>

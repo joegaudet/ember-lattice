@@ -1,5 +1,5 @@
 // Spike FW-1 (docs/prd/2026-12-04-template-configuration/index.html): the registry and the cell
-// block path, in one render. Evidence for docs/adr/0028-template-configuration/index.html.
+// block path, in one render. Evidence for docs/adr/0028-template-is-the-configuration/index.html.
 // The checks of the first render and of an `{{#if}}` column are in
 // tests/grid/template-form-test.gts. This file measures the cost: the template form against the
 // engine form, with the same columns. The medians go to the browser log, as in the grid perf

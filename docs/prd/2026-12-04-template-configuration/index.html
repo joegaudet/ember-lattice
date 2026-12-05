@@ -346,18 +346,32 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   <h1>The template is the configuration</h1>
   <p class="lead">An app writes the columns of a Lattice grid in its template, with the cell and header content as blocks. <code>constructTable</code> and the column def objects stay as the engine API.</p>
   <dl class="meta">
-    <div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
+    <div><dt>Status</dt><dd data-meta="status" data-status="building"><span class="tag">Building</span></dd></div>
     <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
     <div><dt>Created</dt><dd data-meta="created"><time>2026-12-04</time></dd></div>
     <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-04</time></dd></div>
     <div><dt>One-pager</dt><dd data-meta="one-pager">None</dd></div>
-    <div><dt>Related</dt><dd data-meta="related"><a href="../../adr/0028-template-is-the-configuration/index.html">ADR-0028 The template is the configuration</a></dd></div>
+    <div><dt>Related</dt><dd data-meta="related"><a href="../../adr/0028-template-is-the-configuration/index.html">ADR-0028 The template is the configuration</a>, <a href="../../adr/0029-cell-blocks-render-into-anchors/index.html">ADR-0029 Cell blocks render into anchors with in-element</a></dd></div>
   </dl>
 </header>
 
 <section id="summary">
   <h2>Summary</h2>
   <p>A team review of 2026-12-04 said that an app must configure a Lattice grid in its template. Today the grid needs a table from <code>constructTable</code>, with the columns and their cell components in a JS array. This PRD adds a template form: <code>LatticeGrid @data</code> with one <code>g.Column</code> for each column, and named blocks for the cell and header content. Board lanes, chart series, and the column options of editing and filters get the same form. The engine form stays. The PRD has 13 functional and 5 non-functional requirements, and 11 work items. The most risk is one render: the declarations and the cell blocks must work with no second render and within the bench gates (spike FW-1).</p>
+  <p><strong>Changes during the build</strong></p>
+  <ul>
+    <li>2026-12-05: Joe Gaudet approved the plan (DEC-1) and asked to build it. The template form is the default of each guide example and page. FW-2 and FW-3 stay out of scope. The release stays a minor release.</li>
+    <li>2026-12-05: FW-1 showed that cell mode (DEC-3) misses the scroll gate (ratio 20). The cells use anchors and <code>in-element</code> (<a href="../../adr/0029-cell-blocks-render-into-anchors/index.html">ADR 0029</a>, proposed). Joe Gaudet decides.</li>
+    <li>Sort and resize are opt-in for each column: <code>@sortable</code> and <code>@resizable</code>, as in the Joinery data-table.</li>
+    <li>With <code>@data</code>, <code>@getRowId</code> gets the data row. The default row ID is the index.</li>
+    <li>The comment marker of each declaration gives its template order. The grid makes its virtualizers at the first read.</li>
+    <li>A static map (<code>PACKAGE_KEYS</code>) puts the column args of <code>editing</code> and <code>ui</code> in their <code>meta</code> keys.</li>
+    <li>A <code>&lt;:cell&gt;</code> block gets <code>text</code>, the text of the cell, in addition to <code>value</code>.</li>
+    <li><code>&lt;:toolbar&gt;</code> and <code>&lt;:statusBar&gt;</code> render before and after the grid root, in their own regions.</li>
+    <li><code>@rowModel</code> takes a function that makes the model from the table of the grid (<code>forGrid</code>). The grid then puts its table in manual mode. The pivot columns of the server row model are its <code>addedColumns</code>, after the declared columns.</li>
+    <li><code>@tableOptions</code> gives a table option that has no arg, for example <code>globalFilterFn</code>. The guide examples needed it.</li>
+    <li>NFR-3 passes, but <code>@ember-lattice/ember</code> now imports the default features. An app in the engine form also carries them: about 7.7 KB gzip.</li>
+  </ul>
 </section>
 
 <section id="glossary">
@@ -1023,6 +1037,7 @@ import StatusBadge from './status-badge.gts'
     <h3><span class="future-id">FW-1</span>Can declarations and cell blocks work in one render, within the gates?</h3>
     <p>Build the registry and a cell block path in <code>spikes/</code>. Measure four things. First, a backtracking assertion on the first render and on an <code>if</code> that adds a column. Second, the template order of a column that an <code>if</code> adds later. Third, the first render of 50k rows by 20 columns. Fourth, the scroll of 1M rows by 200 columns, with blocks in 20 columns. The cell path renders the declarations block in each cell of a block column, and only the matching declaration renders its block.</p>
     <p class="decides"><b>Decides:</b> DEC-2 and DEC-3. If the block path misses a gate, cells use <code>@cell</code> components only. Joe Gaudet decides.</p>
+    <p><b>Result (2026-12-05):</b> No backtracking assertion on the first render or on an <code>if</code> that adds a column, and the added column takes its template place. First render of 50k rows by 20 columns: ratio 0.9. Cell mode scrolled with a ratio of 20. Anchors and <code>in-element</code> scrolled with a ratio of 1.0 to 1.2, in a development build. <a href="../../adr/0029-cell-blocks-render-into-anchors/index.html">ADR 0029</a> proposes that path. Evidence: <code class="path">test-app/tests/spikes/fw1-template-form-test.gts:8</code>.</p>
   </article>
   <article class="future" id="FW-2" data-kind="stretch" data-depends="WI-7" data-reqs="FR-12">
     <h3><span class="future-id">FW-2</span>UI parts with open item sets</h3>
@@ -1085,13 +1100,14 @@ import StatusBadge from './status-badge.gts'
     <div class="table-wrap"><table class="options">
       <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
       <tbody>
-        <tr class="chosen"><td>In each cell of a block column, the grid renders the declarations block in cell mode; only the matching declaration renders its cell block</td><td>One declaration call for each declaration in each block cell; FW-1 measures it</td><td>Same DOM and row slots as today. Columns with no block keep the text path. <a href="#FR-2">FR-2</a></td></tr>
+        <tr class="chosen"><td>Each block cell renders an anchor that the grid makes in JS. After the root, each declaration renders its block into its anchors with <code>in-element</code> (build change, 2026-12-05).</td><td>A map of anchors; one block for each block cell</td><td>Same DOM and row slots, one render. FW-1: scroll ratio 1.0 to 1.2. <a href="#FR-2">FR-2</a></td></tr>
+        <tr><td>In each cell of a block column, the grid renders the declarations block in cell mode; only the matching declaration renders its cell block</td><td>One declaration call for each declaration in each block cell</td><td>FW-1: scroll ratio 20. It misses NFR-2.</td></tr>
         <tr><td><code>@cell=&#123;&#123;StatusCell&#125;&#125;</code> only: a template-only component in the same file</td><td>No new cost</td><td>The fallback if FW-1 fails. The content is a template, but not in the column.</td></tr>
         <tr><td>The app writes each row: <code>&lt;t.Body as |row|&gt;&lt;row.Cell @column&gt;</code></td><td>Small for a table with all rows in the DOM</td><td>The DOM order then follows the template of the app. It ignores a column move, a pin and the column range. This breaks <code>aria-colindex</code> order and the cell order of ADR 0004.</td></tr>
-        <tr><td>Each declaration renders its cells into the cell elements with <code>in-element</code></td><td>The elements exist only after the render</td><td>A second render.</td></tr>
       </tbody>
     </table></div>
     <p class="revisit"><b>Revisit if:</b> Glimmer gets a way to pass a block as a value.</p>
+    <p class="adr">Recorded in <a href="../../adr/0029-cell-blocks-render-into-anchors/index.html">ADR-0029</a>.</p>
   </article>
   <article class="decision" id="DEC-4" data-kind="technical" data-reqs="FR-5 NFR-3">
     <h3><span class="decision-id">DEC-4</span>Which engine features does the template form have?</h3>
@@ -1172,7 +1188,8 @@ import StatusBadge from './status-badge.gts'
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the review of 2026-12-04 and an audit of the Lattice packages.</td></tr></tbody>
+    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the review of 2026-12-04 and an audit of the Lattice packages.</td></tr>
+<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Status Building: Joe Gaudet approved the plan. The FW-1 result, the DEC-3 change (ADR 0029, proposed) and the changes during the build, in the Summary.</td></tr></tbody>
   </table></div>
 </section>
 
