@@ -9,6 +9,7 @@ import { rangeSummary } from '@ember-lattice/editing'
 import type { DemoTable } from './fixtures.ts'
 import type { SalesTable } from '../charts/fixtures.ts'
 import type { ServerTable } from '../data/fixtures.ts'
+import type { FullTable } from '../state/fixtures.ts'
 import type { ItemTable } from '../editing/fixtures.ts'
 import type { OrderTable, features } from '../ui/fixtures.ts'
 
@@ -74,6 +75,14 @@ export function salesTable(host: GridStateHandle): SalesTable {
  */
 export function serverTable(host: GridStateHandle): ServerTable {
   return renderedTable(host) as unknown as ServerTable
+}
+
+/**
+ * The table of a full grid (`<FullColumns>` and `@features={{fullFeatures}}` of the state
+ * fixtures), for a test that reads the state slices. It throws before the grid renders.
+ */
+export function fullTable(host: GridStateHandle): FullTable {
+  return renderedTable(host) as unknown as FullTable
 }
 
 /** The table of the grid of the handle. It throws before the grid renders. */
