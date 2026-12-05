@@ -34,6 +34,7 @@ class Items {
 }
 
 const valueOf = (event: Event) => (event.target as HTMLInputElement).value
+const textOf = (value: unknown) => String(value ?? '')
 
 module('Editing | template form', function (hooks) {
   setupRenderingTest(hooks)
@@ -87,7 +88,7 @@ module('Editing | template form', function (hooks) {
                 id={{e.id}}
                 class="size-editor"
                 aria-label={{e.label}}
-                value={{e.value}}
+                value={{textOf e.value}}
                 {{on "input" (fnOf e.onChange)}}
               />
             </:editor>

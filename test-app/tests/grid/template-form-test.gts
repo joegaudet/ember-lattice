@@ -17,6 +17,7 @@ import {
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridState } from '@ember-lattice/ember'
+import { warn } from '@ember/debug'
 import { constructTable } from '@ember-lattice/core'
 import { features } from 'test-app/grid/fixtures'
 
@@ -57,6 +58,19 @@ function watchErrors() {
 }
 
 const money = (value: unknown) => `$${String(value)}`
+
+/** The console warnings of the grid that `fn` causes. */
+async function warningsOf(fn: () => Promise<void>) {
+  const found: string[] = []
+  const original = console.warn
+  console.warn = (...args: unknown[]) => found.push(args.map(String).join(' '))
+  try {
+    await fn()
+  } finally {
+    console.warn = original
+  }
+  return found.filter(text => text.includes('LatticeGrid'))
+}
 
 module('Grid | template form', function (hooks) {
   setupRenderingTest(hooks)
@@ -144,7 +158,7 @@ module('Grid | template form', function (hooks) {
         <LatticeGrid @data={{data}} @label="Orders" @rowHeight={{32}} as |g|>
           <g.Column @id="customer" @label="Customer" />
           <g.Column @id="total" @label="Total">
-            <:cell as |c|><strong class="total">{{c.value}} for {{c.data.customer}}</strong></:cell>
+            <:cell as |c|><strong class="total">{{c.text}} for {{c.data.customer}}</strong></:cell>
           </g.Column>
         </LatticeGrid>
       </template>,
@@ -175,10 +189,10 @@ module('Grid | template form', function (hooks) {
           as |g|
         >
           <g.Column @id="customer" @label="Customer">
-            <:cell as |c|><span class="full">{{c.value}}</span></:cell>
+            <:cell as |c|><span class="full">{{c.text}}</span></:cell>
           </g.Column>
           <g.Column @id="total" @label="Total" @cellKind="cheap">
-            <:cell as |c|><span class="cheap">{{c.value}}</span></:cell>
+            <:cell as |c|><span class="cheap">{{c.text}}</span></:cell>
           </g.Column>
         </LatticeGrid>
       </template>,
@@ -298,7 +312,7 @@ module('Grid | template form', function (hooks) {
           <g.ColumnGroup @id="money" @label="Money" as |m|>
             <m.Column @id="total" @label="Total" />
             <m.Column @id="customer" @label="Customer">
-              <:cell as |c|><i>{{c.value}}</i></:cell>
+              <:cell as |c|><i>{{c.text}}</i></:cell>
             </m.Column>
           </g.ColumnGroup>
         </LatticeGrid>
@@ -417,7 +431,7 @@ module('Grid | template form', function (hooks) {
         <LatticeGrid @data={{data}} @label="Orders" @rowHeight={{32}}>
           <:columns as |g|>
             <g.Column @id="customer" @label="Customer">
-              <:cell as |c|><b>{{c.value}}</b></:cell>
+              <:cell as |c|><b>{{c.text}}</b></:cell>
             </g.Column>
           </:columns>
           <:sideBar><aside aria-label="Tools">Tools</aside></:sideBar>
@@ -480,5 +494,52 @@ module('Grid | template form', function (hooks) {
     const engine = find('.lt-grid-root')!.outerHTML
     const ids = (html: string) => html.replace(/ember\d+|lt-\w+-\d+/g, '#')
     assert.strictEqual(ids(template), ids(engine))
+  })
+
+  test('in development, a column arg whose feature the grid does not have gives one warning', async function (assert) {
+    const data = orders(3)
+    const warnings = await warningsOf(async () => {
+      await render(
+        <template>
+          <LatticeGrid @data={{data}} @label="Orders" @rowHeight={{32}} as |g|>
+            <g.Column @id="customer" @label="Customer" @groupable={{true}} />
+            <g.Column @id="total" @label="Total" @sortable={{true}} />
+          </LatticeGrid>
+        </template>,
+      )
+      await rerender()
+    })
+    const probe = async () => warn('LatticeGrid: probe', false, { id: 'test.probe' })
+    const live = (await warningsOf(probe)).length === 1
+    if (live) {
+      assert.strictEqual(warnings.length, 1, warnings.join('\n'))
+      assert.true(warnings[0]?.includes('@groupable'), 'the warning names the arg')
+      assert.true(warnings[0]?.includes('columnGroupingFeature'), 'and the feature')
+    } else {
+      assert.deepEqual(warnings, [], 'a production Ember has no warning')
+    }
+    await a11yAuditChecked()
+  })
+
+  test('Glint checks @field and @value against the row type of @data', async function (assert) {
+    const data: Order[] = orders(2)
+    const totalOf = (row: Order) => row.total
+    await render(
+      <template>
+        <LatticeGrid @data={{data}} @label="Orders" @rowHeight={{32}} as |g|>
+          <g.Column @id="customer" @label="Customer" @field="customer" />
+          <g.Column @id="sum" @label="Sum" @value={{totalOf}} />
+          {{! @glint-expect-error: "totl" is not a key of Order }}
+          <g.Column @id="typo" @label="Typo" @field="totl" />
+          <g.Column @id="total" @label="Total">
+            <:cell as |c|>{{c.data.customer}}</:cell>
+          </g.Column>
+        </LatticeGrid>
+      </template>,
+    )
+    assert.strictEqual(cellText(3, 'sum'), '10')
+    assert.strictEqual(cellText(3, 'typo'), '', 'a field that is not in the row gives no text')
+    assert.strictEqual(cellText(3, 'total'), 'Customer 1', 'c.data is an Order')
+    await a11yAuditChecked()
   })
 })

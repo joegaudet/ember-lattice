@@ -7,7 +7,8 @@
 //
 // Result (2026-12-05, development build, headless Chromium):
 // - First render, 50k x 20: template 152 ms, engine 167 ms (ratio 0.9).
-// - Scroll, 1M x 200, 20 block columns, 50 jumps: template 3.94 s, engine 3.77 s (ratio 1.0).
+// - Scroll, 1M x 200, 20 block columns, 50 jumps: template 3.9 to 4.4 s, engine 3.5 to 3.9 s
+//   (ratio 1.0 to 1.2 in 4 runs). One slow jump (0.7 to 2.7 s) shows in some runs of both forms.
 // - The losing alternative, "cell mode": each block cell rendered the whole declarations block,
 //   and only the declaration of its column rendered the block. With 132 block cells in view, 5
 //   jumps took 7.9 s against 0.39 s (ratio 20), and one jump took 1.9 s. The kept path renders
@@ -130,7 +131,7 @@ module('Spike FW-1 | template form cost', function (hooks) {
           {{/each}}
           {{#each blocks as |col|}}
             <g.Column @id={{col.id}} @label={{col.label}} @value={{col.value}} @size={{100}}>
-              <:cell as |c|><span class="demo-badge" data-slot="badge">{{c.value}}</span></:cell>
+              <:cell as |c|><span class="demo-badge" data-slot="badge">{{c.text}}</span></:cell>
             </g.Column>
           {{/each}}
           {{#each plain as |col|}}

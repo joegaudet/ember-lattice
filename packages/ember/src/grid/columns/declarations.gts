@@ -19,18 +19,28 @@ import { latticeLocale } from '@ember-lattice/core'
 import type { LatticeLocale } from '@ember-lattice/core'
 import { ColumnRegistry } from './registry.ts'
 import { columnDefOf, NO_BLOCKS } from './column-def.ts'
-import type { DeclaredBlocks, GridColumnDef, LatticeColumnArgs } from './column-def.ts'
+import type {
+  DeclaredBlocks,
+  GridColumnDef,
+  LatticeColumnArgs,
+  TypedColumnArgs,
+} from './column-def.ts'
 import { selectionColumn } from '../selection.gts'
 import { rowNumberColumn } from '../row-number.ts'
 import type { CellState } from '../cell-state.ts'
 import type { GridCell, GridColumn, GridEditorSignature, GridHeaderApi, GridRow } from '../types.ts'
 
 /** What a `<:cell>` block gets. */
-export interface GridCellBlock {
-  /** The value of the cell. */
+export interface GridCellBlock<T = unknown> {
+  /**
+   * The text of the cell, as the grid shows it with no block: `@format`, the format of `@type`,
+   * or the value as text.
+   */
+  text: string
+  /** The value of the cell. Use `text` to show it, or `data` for a typed field of the row. */
   value: unknown
   /** The data row: the item of `@data`. */
-  data: unknown
+  data: T
   row: GridRow
   column: GridColumn
   cell: GridCell
@@ -58,11 +68,11 @@ export interface Declaration {
   readonly children: ColumnRegistry<Declaration> | null
 }
 
-export interface LatticeColumnSignature {
-  Args: LatticeColumnArgs
+export interface LatticeColumnSignature<T = unknown> {
+  Args: TypedColumnArgs<T>
   Blocks: {
     /** The content of each cell of the column. */
-    cell: [GridCellBlock]
+    cell: [GridCellBlock<T>]
     /** The content of the header cell, in place of the label text. */
     header: [GridHeaderBlock]
     /** Content after the label in the header cell: a menu button, for example. */
@@ -75,9 +85,9 @@ export interface LatticeColumnSignature {
   }
 }
 
-export interface LatticeColumnGroupSignature {
+export interface LatticeColumnGroupSignature<T = unknown> {
   Args: { id: string; label: string }
-  Blocks: { default: [GridColumns] }
+  Blocks: { default: [GridColumns<T>] }
 }
 
 export interface LatticeBuiltInColumnSignature {
@@ -85,11 +95,11 @@ export interface LatticeBuiltInColumnSignature {
 }
 
 /** The declarations that the grid yields. */
-export interface GridColumns {
+export interface GridColumns<T = unknown> {
   /** One column. */
-  Column: ComponentLike<LatticeColumnSignature>
+  Column: ComponentLike<LatticeColumnSignature<T>>
   /** A header over the columns in its block. */
-  ColumnGroup: ComponentLike<LatticeColumnGroupSignature>
+  ColumnGroup: ComponentLike<LatticeColumnGroupSignature<T>>
   /** The row selection column (`selectionColumn()`). The grid needs the row selection feature. */
   SelectionColumn: ComponentLike<LatticeBuiltInColumnSignature>
   /** The row number column (`rowNumberColumn()`). */
@@ -100,6 +110,8 @@ const eq = (a: unknown, b: unknown) => a === b
 /** The part decides the type of the context: the grid gives the context of the part. */
 const asHeader = (ctx: unknown) => ctx as GridHeaderBlock
 const asEditor = (ctx: unknown) => ctx as GridEditorBlock
+/** Inside the grid, a data row has the row type of the app: Glint checks it at the call site. */
+const anyRow = (row: unknown) => row as never
 
 /** A comment node: the place of a declaration in the template. */
 const marker = () => document.createComment('')
@@ -112,8 +124,8 @@ interface Registers {
 
 export class ColumnDeclaration
   extends Component<{
-    Args: LatticeColumnArgs & Registers
-    Blocks: LatticeColumnSignature['Blocks']
+    Args: TypedColumnArgs<never> & Registers
+    Blocks: LatticeColumnSignature<never>['Blocks']
   }>
   implements Declaration
 {
@@ -122,7 +134,7 @@ export class ColumnDeclaration
   /** Plain fields: the template sets them before the grid reads `columnDef`. */
   private blocks: DeclaredBlocks = NO_BLOCKS
 
-  constructor(owner: Owner, args: LatticeColumnArgs & Registers) {
+  constructor(owner: Owner, args: TypedColumnArgs<never> & Registers) {
     super(owner, args)
     args.registry.add(this)
   }
@@ -133,7 +145,7 @@ export class ColumnDeclaration
   }
 
   get columnArgs(): LatticeColumnArgs {
-    return this.args
+    return this.args as LatticeColumnArgs
   }
 
   /** The blocks are fixed for one invocation, so the first render sets them once. */
@@ -142,7 +154,7 @@ export class ColumnDeclaration
   }
 
   @cached get columnDef(): GridColumnDef {
-    return columnDefOf(this.args, this.blocks)
+    return columnDefOf(this.columnArgs, this.blocks)
   }
 
   <template>
@@ -159,7 +171,7 @@ export class ColumnDeclaration
 export class ColumnGroupDeclaration
   extends Component<{
     Args: LatticeColumnGroupSignature['Args'] & Registers & { locale: LatticeLocale | undefined }
-    Blocks: LatticeColumnGroupSignature['Blocks']
+    Blocks: LatticeColumnGroupSignature<never>['Blocks']
   }>
   implements Declaration
 {
@@ -286,21 +298,23 @@ export interface BlockCell {
 export interface BlockHost {
   blockCellsOf(id: string): ReadonlyArray<BlockCell>
   valueFor(row: GridRow, column: GridColumn): unknown
+  textFor(row: GridRow, column: GridColumn): string
   stateFor(rowId: string, column: GridColumn): CellState
   cellFor(row: GridRow, column: GridColumn): GridCell
 }
 
 const PortalColumn: TOC<{
-  Args: LatticeColumnArgs & { host: BlockHost }
-  Blocks: LatticeColumnSignature['Blocks']
+  Args: TypedColumnArgs<never> & { host: BlockHost }
+  Blocks: LatticeColumnSignature<never>['Blocks']
 }> = <template>
   {{~#if (has-block 'cell')~}}
     {{~#each (@host.blockCellsOf @id) key='key' as |t|~}}
       {{~#in-element t.anchor insertBefore=null~}}
         {{~yield
           (hash
+            text=(@host.textFor t.row t.column)
             value=(@host.valueFor t.row t.column)
-            data=t.row.original
+            data=(anyRow t.row.original)
             row=t.row
             column=t.column
             cell=(@host.cellFor t.row t.column)
@@ -315,7 +329,7 @@ const PortalColumn: TOC<{
 
 const PortalGroup: TOC<{
   Args: LatticeColumnGroupSignature['Args'] & { host: BlockHost }
-  Blocks: LatticeColumnGroupSignature['Blocks']
+  Blocks: LatticeColumnGroupSignature<never>['Blocks']
 }> = <template>
   {{~yield
     (hash
@@ -333,7 +347,7 @@ const PortalGroup: TOC<{
  */
 export const PortalMode: TOC<{
   Args: { host: BlockHost }
-  Blocks: { default: [GridColumns] }
+  Blocks: { default: [GridColumns<never>] }
 }> = <template>
   {{~yield
     (hash
@@ -349,8 +363,8 @@ type Part = 'header' | 'headerEnd' | 'editor'
 type PartBlock = GridHeaderBlock | GridEditorBlock
 
 const PartColumn: TOC<{
-  Args: LatticeColumnArgs & { target: string; part: Part; ctx: PartBlock }
-  Blocks: LatticeColumnSignature['Blocks']
+  Args: TypedColumnArgs<never> & { target: string; part: Part; ctx: PartBlock }
+  Blocks: LatticeColumnSignature<never>['Blocks']
 }> = <template>
   {{~#if (eq @id @target)~}}
     {{~#if (eq @part 'header')~}}
@@ -365,7 +379,7 @@ const PartColumn: TOC<{
 
 const PartGroup: TOC<{
   Args: LatticeColumnGroupSignature['Args'] & { target: string; part: Part; ctx: PartBlock }
-  Blocks: LatticeColumnGroupSignature['Blocks']
+  Blocks: LatticeColumnGroupSignature<never>['Blocks']
 }> = <template>
   {{~yield
     (hash
@@ -383,7 +397,7 @@ const PartGroup: TOC<{
  */
 export const PartMode: TOC<{
   Args: { target: string; part: Part; ctx: PartBlock }
-  Blocks: { default: [GridColumns] }
+  Blocks: { default: [GridColumns<never>] }
 }> = <template>
   {{~yield
     (hash

@@ -6,6 +6,7 @@ import {
   columnDefOf,
   duplicateIds,
   initialStateOf,
+  missingFeatures,
   NO_BLOCKS,
 } from '../src/grid/columns/column-def.ts'
 import type { LatticeColumnArgs } from '../src/grid/columns/column-def.ts'
@@ -197,5 +198,31 @@ describe('duplicateIds', () => {
         { id: 'a', label: 'A2' },
       ]),
     ).toEqual(['a'])
+  })
+})
+
+describe('missingFeatures', () => {
+  const features = ['rowSortingFeature', 'columnPinningFeature', 'columnVisibilityFeature']
+
+  it('names each arg whose feature the grid does not have', () => {
+    expect(
+      missingFeatures(
+        [
+          { id: 'a', label: 'A', sortable: true, groupable: true },
+          { id: 'b', label: 'B', filterable: true, aggregate: 'sum' },
+          { id: 'c', label: 'C', filterFn: 'includesString' },
+        ],
+        features,
+      ),
+    ).toEqual([
+      { id: 'a', arg: 'groupable', feature: 'columnGroupingFeature' },
+      { id: 'b', arg: 'filterable', feature: 'columnFilteringFeature' },
+      { id: 'b', arg: 'aggregate', feature: 'rowAggregationFeature' },
+      { id: 'c', arg: 'filterFn', feature: 'columnFilteringFeature' },
+    ])
+  })
+
+  it('an arg that is false needs no feature', () => {
+    expect(missingFeatures([{ id: 'a', label: 'A', groupable: false }], features)).toEqual([])
   })
 })

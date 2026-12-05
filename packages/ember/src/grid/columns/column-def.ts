@@ -90,6 +90,25 @@ export interface LatticeColumnArgs {
   columnDef?: Record<string, unknown>
 }
 
+/**
+ * The key of a data row, for `@field`. With no row type (`unknown`, or `never` inside the grid),
+ * any text.
+ */
+export type FieldOf<T> = [T] extends [never]
+  ? string
+  : unknown extends T
+    ? string
+    : keyof T & string
+
+/**
+ * The args of `<g.Column>` for the rows of type `T`: `@field` is a key of `T`, and `@value` takes a
+ * `T`. `LatticeGrid` infers `T` from `@data`, so Glint checks a field name.
+ */
+export type TypedColumnArgs<T> = Omit<LatticeColumnArgs, 'field' | 'value'> & {
+  field?: FieldOf<T>
+  value?: (row: T, index: number) => unknown
+}
+
 /** The named blocks of a declaration. */
 export interface DeclaredBlocks {
   cell: boolean
@@ -204,4 +223,36 @@ export function duplicateIds(args: ReadonlyArray<LatticeColumnArgs>): string[] {
     seen.add(id)
   }
   return [...twice]
+}
+
+/** The args that need an engine feature that is not in the default set of the grid. */
+const NEEDS: ReadonlyArray<readonly [keyof LatticeColumnArgs, string]> = [
+  ['groupable', 'columnGroupingFeature'],
+  ['filterable', 'columnFilteringFeature'],
+  ['filterFn', 'columnFilteringFeature'],
+  ['aggregate', 'rowAggregationFeature'],
+]
+
+/** A column arg whose engine feature the table does not have. */
+export interface MissingFeature {
+  id: string
+  arg: string
+  feature: string
+}
+
+/**
+ * The args of the declarations that need a feature that is not in `features` (the keys of the
+ * table features). With no feature, the engine ignores the option, so the grid warns.
+ */
+export function missingFeatures(
+  args: ReadonlyArray<LatticeColumnArgs>,
+  features: ReadonlyArray<string>,
+): MissingFeature[] {
+  const has = new Set(features)
+  return args.flatMap(column =>
+    NEEDS.filter(([arg, feature]) => {
+      const value = column[arg]
+      return value !== undefined && value !== false && !has.has(feature)
+    }).map(([arg, feature]) => ({ id: column.id, arg, feature })),
+  )
 }

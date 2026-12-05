@@ -30,8 +30,8 @@ import { GridAlignment } from './alignment.ts'
 import type { AlignedColumns, AlignedGrid } from './alignment.ts'
 import { autoColumns } from './auto-columns.ts'
 import { ColumnRegistry } from './columns/registry.ts'
-import { duplicateIds, initialStateOf } from './columns/column-def.ts'
-import { makeOwnedTable } from './columns/owned-table.ts'
+import { duplicateIds, initialStateOf, missingFeatures } from './columns/column-def.ts'
+import { DEFAULT_GRID_FEATURES, makeOwnedTable } from './columns/owned-table.ts'
 import { Anchors, Once, SameForKey } from './columns/memo.ts'
 import type { GridState } from './columns/owned-table.ts'
 import {
@@ -42,6 +42,7 @@ import {
   declaredColumns,
 } from './columns/declarations.gts'
 import type { BlockCell, Declaration, GridColumns } from './columns/declarations.gts'
+import type { LatticeColumnArgs } from './columns/column-def.ts'
 import {
   applyFlexWidths,
   autoSizeColumns as autoSizeEngine,
@@ -78,7 +79,7 @@ import type {
   PinSide,
 } from './types.ts'
 
-export interface LatticeGridSignature {
+export interface LatticeGridSignature<T = unknown> {
   Element: HTMLDivElement
   Args: {
     /**
@@ -90,7 +91,7 @@ export interface LatticeGridSignature {
      * The template form (ADR 0028): the data rows. The grid makes and owns the table, with the
      * columns that its block declares (`<g.Column>`). A new array shows; no `setOptions` call.
      */
-    data?: ReadonlyArray<unknown>
+    data?: ReadonlyArray<T>
     /**
      * The template form: more engine features, with their row models (`tableFeatures` keys). The
      * grid has sizing, resizing, sorting, visibility, ordering, pinning and row selection.
@@ -169,12 +170,12 @@ export interface LatticeGridSignature {
   }
   Blocks: {
     /** The template form: the declarations of the columns (`<g.Column>`). They render no element. */
-    default: [GridColumns]
+    default: [GridColumns<T>]
     /**
      * The template form: the declarations, when the grid also gets another named block
      * (`<:sideBar>`, for example). Glimmer then needs the declarations in a named block.
      */
-    columns: [GridColumns]
+    columns: [GridColumns<T>]
     /** The side bar, at the inline end of `div.lt-grid-root`, outside `role=grid`. */
     sideBar: []
     /** A context menu, in `.lt-overlay`. It gets the request target and the grid actions. */
@@ -741,8 +742,8 @@ class SkeletonRow extends Component<{
   </template>
 }
 
-export default class LatticeGrid
-  extends Component<LatticeGridSignature>
+export default class LatticeGrid<T = unknown>
+  extends Component<LatticeGridSignature<T>>
   implements GridStateTarget, AlignedGrid
 {
   /** A new `GridStateHost` for `persistGridState` and `@stateHost` (ADR 0011). */
@@ -782,6 +783,14 @@ export default class LatticeGrid
   private _scroller: HTMLElement | null = null
   private _suppressClick = false
 
+  /**
+   * The grid for its row components. The row type `T` is for Glint at the call site of the grid;
+   * the rows of the grid do not read it.
+   */
+  get rowHost(): LatticeGrid {
+    return this as unknown as LatticeGrid
+  }
+
   // The template form: the declarations of the block, and the table that the grid owns.
   registry = new ColumnRegistry<Declaration>()
   private ownedTable = new Once<GridTable>()
@@ -807,9 +816,32 @@ export default class LatticeGrid
    */
   @cached get declaredColumns(): ReadonlyArray<object> {
     if (this.registry.items.length === 0) return this.autoColumns
-    const ids = duplicateIds(declaredArgs(this.registry))
+    const args = declaredArgs(this.registry)
+    const ids = duplicateIds(args)
     assert(`LatticeGrid: two columns have the ID "${ids.join('", "')}"`, ids.length === 0)
+    this.warnMissingFeatures(args)
     return declaredColumns(this.registry)
+  }
+
+  private warnedFeatures = new Set<string>()
+
+  /**
+   * In development, one warning for each column arg whose engine feature the grid does not have.
+   * The engine ignores the option then. `warn` is a no-op in production builds.
+   */
+  private warnMissingFeatures(args: ReadonlyArray<LatticeColumnArgs>) {
+    const features = Object.keys({ ...DEFAULT_GRID_FEATURES, ...this.args.features })
+    for (const { id, arg, feature } of missingFeatures(args, features)) {
+      const key = `${id}\u0000${arg}`
+      if (this.warnedFeatures.has(key)) continue
+      this.warnedFeatures.add(key)
+      warn(
+        `LatticeGrid: the column "${id}" has @${arg}, and the grid has no ${feature}. ` +
+          `Add ${feature} to @features, or the grid ignores @${arg}.`,
+        false,
+        { id: 'ember-lattice.missing-feature' },
+      )
+    }
   }
 
   /** The auto columns change only when the keys of the first rows change. */
@@ -1646,7 +1678,7 @@ export default class LatticeGrid
   setup = modifier((scroller: HTMLElement) => {
     this._scroller = scroller
     this._element = scroller.parentElement
-    if (this._element) GRIDS.set(this._element, this)
+    if (this._element) GRIDS.set(this._element, this.rowHost)
     const unbind = bindScaledInput(scroller, this.scale)
     const grid = scroller.parentElement
     const host = this.args.stateHost
@@ -3628,11 +3660,11 @@ export default class LatticeGrid
                     as |rowView skeleton detail|
                   }}
                     {{#if rowView}}
-                      <LatticeRow @grid={{this}} @view={{rowView}} @slot={{index}} />
+                      <LatticeRow @grid={{this.rowHost}} @view={{rowView}} @slot={{index}} />
                     {{else if detail}}
-                      <DetailRow @grid={{this}} @view={{detail}} @slot={{index}} />
+                      <DetailRow @grid={{this.rowHost}} @view={{detail}} @slot={{index}} />
                     {{else if skeleton}}
-                      <SkeletonRow @grid={{this}} @view={{skeleton}} @slot={{index}} />
+                      <SkeletonRow @grid={{this.rowHost}} @view={{skeleton}} @slot={{index}} />
                     {{/if}}
                   {{/let}}
                 {{/if}}
