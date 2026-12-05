@@ -1,5 +1,18 @@
 # @ember-lattice/marquetry
 
+## 1.1.0
+
+### Patch Changes
+
+- Updated dependencies [f931851]
+- Updated dependencies [f931851]
+- Updated dependencies [f931851]
+  - @ember-lattice/ember@1.1.0
+  - @ember-lattice/editing@1.1.0
+  - @ember-lattice/sheet@1.1.0
+  - @ember-lattice/core@1.1.0
+  - @ember-lattice/formula@1.1.0
+
 ## 1.0.0
 
 ### Major Changes
