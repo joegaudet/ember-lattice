@@ -53,6 +53,16 @@ declare module '@ember-lattice/core' {
   }
 }
 
+declare module '@ember-lattice/ember' {
+  /** The args of the UI on `<g.Column>`: each one goes to `meta.latticeUi` (ADR 0028). */
+  interface LatticeColumnArgs {
+    /** The filter UI and the value type of the column. Default: `text`. */
+    filter?: FilterKind
+    /** `EditableHeader` calls this with the column ID and the new name. */
+    onRename?: (columnId: string, name: string) => void
+  }
+}
+
 export interface UiColumn {
   id: string
   depth?: number

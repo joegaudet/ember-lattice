@@ -1,21 +1,26 @@
 // Row selection with the keyboard: Space toggles the row of the active cell, Shift+Space selects
-// it, and Ctrl+A selects all rows. A selected row has `aria-selected="true"`. Each render gets a
-// new table.
+// it, and Ctrl+A selects all rows. A selected row has `aria-selected="true"`. The badge counts the
+// rows from `@onStateChange`. Each render makes a new grid.
 import Component from '@glimmer/component'
+import { tracked } from '@glimmer/tracking'
 import { LatticeGrid } from '@ember-lattice/ember'
+import type { GridState } from '@ember-lattice/ember'
 import { Badge } from '@ember-joinery/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { keyOn, query, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { bodyCell, expectEqual } from './helpers.ts'
 
-class RowSelectionGrid extends Component<{ Args: { label: string } }> {
-  table = makeTable({ rowCount: 6, colCount: 3 })
+const rows = demoRows(6)
+const columns = demoColumns(3)
 
-  get count() {
-    return Object.keys(this.table.atoms.rowSelection.get()).length
+class RowSelectionGrid extends Component<{ Args: { label: string } }> {
+  @tracked count = 0
+
+  onStateChange = (state: GridState) => {
+    this.count = Object.keys(state['rowSelection'] ?? {}).length
   }
 
   <template>
@@ -27,7 +32,18 @@ class RowSelectionGrid extends Component<{ Args: { label: string } }> {
         <Badge @variant="secondary" data-test-count>{{this.count}} selected</Badge>
       </:toolbar>
       <:default>
-        <LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}} />
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{demoRowId}}
+          @onStateChange={{this.onStateChange}}
+          @label={{@label}}
+          @rowHeight={{32}}
+          as |g|
+        >
+          {{#each columns as |c|}}
+            <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} />
+          {{/each}}
+        </LatticeGrid>
       </:default>
     </Surface>
   </template>

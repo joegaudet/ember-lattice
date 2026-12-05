@@ -16,7 +16,7 @@ chips, a star rating, a calendar and a progress bar.
 
 ## How it works
 
-An editor is a component. Give it as `editor` in `meta.lattice`. The grid gives it these args:
+An editor is a component. Give it as `@editor` of the column. The grid gives it these args:
 
 - `@id`: put it on the real input. The grid moves the focus to the element with this ID. When
   that element cannot take the focus (a fieldset), the focus goes to its checked item or first
@@ -38,35 +38,29 @@ const StatusEditor: TOC<CustomEditorSignature> = <template>
     </c.Content>
   </Combobox>
 </template>
-
-const columns = [
-  {
-    id: 'status',
-    accessorKey: 'status',
-    header: 'Status',
-    meta: { lattice: { editor: StatusEditor, cell: StatusCell } },
-  },
-]
 ```
 
 ```hbs
 <LatticeGrid
-  @table={{this.table}}
+  @data={{this.tasks}}
   @label='Tasks'
   @editing={{this.editing}}
   @editTrigger='singleClick'
   @stopEditingWhenCellsLoseFocus={{true}}
-/>
+  as |g|
+>
+  <g.Column @id='status' @label='Status' @editor={{StatusEditor}} @cell={{StatusCell}} />
+</LatticeGrid>
 ```
 
 - A key that the editor uses is not a grid key. The combobox uses Enter to pick an item, and
   Escape to close its list. The grid saves or cancels only on the next key.
-- An editor with `editMode: 'popup'` in `meta.lattice` opens under the cell. It can be larger
+- A column with `@editMode='popup'` opens its editor under the cell. The editor can be larger
   than the cell, as the calendar and the tag input are. When it does not fit under the cell, it
   opens over the cell or moves up into the view.
 - A popover of a Joinery component stays in the editor. Thus a click in the popover does not end
   the edit.
-- `cell` in `meta.lattice` is the component that shows the value. It gets `@value`, which is the
+- `@cell` of the column is the component that shows the value. It gets `@value`, which is the
   new value at once, also while the save waits.
-- `editTrigger` in `meta.lattice` changes the trigger of one column. The values are
+- `@editTrigger` of a column changes the trigger of that column. The values are
   `singleClick`, `doubleClick` or `none` (only Enter, F2 and a typed key).

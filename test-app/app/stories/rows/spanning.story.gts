@@ -1,30 +1,35 @@
 // LatticeGrid: merged cells. The Region column spans the rows with the same region, and the City
-// cell of row s3 spans two columns. A covered cell is not in the grid.
-import Component from '@glimmer/component'
+// cell of row s3 spans two columns. A covered cell is not in the grid. The span options have no
+// `<g.Column>` arg, so they go in `@columnDef`.
+import type { TOC } from '@ember/component/template-only'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { query, until } from '../play.ts'
-import { makeSalesTable } from 'test-app/grid/row-fixtures'
+import { SALES, rowFeatures, saleId } from 'test-app/grid/row-fixtures'
+import type { GridRow } from '@ember-lattice/ember'
 import Surface from '../surface.gts'
 import { cell, expect, text } from './dom.ts'
 
-class MergedSales extends Component<{ Args: { label: string } }> {
-  table = makeSalesTable({
-    columns: [
-      { id: 'region', accessorKey: 'region', header: 'Region', size: 120, spanRows: true },
-      {
-        id: 'city',
-        accessorKey: 'city',
-        header: 'City',
-        size: 120,
-        spanColumns: ({ row: r }) => (r.id === 's3' ? 2 : 1),
-      },
-      { id: 'amount', accessorKey: 'amount', header: 'Amount', size: 100 },
-    ],
-  })
-  <template><LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}} /></template>
-}
+/** The Region column spans the rows with the same value. */
+const spanRows = { spanRows: true }
+/** The City cell of row s3 spans two columns. */
+const spanCity = { spanColumns: ({ row: r }: { row: GridRow }) => (r.id === 's3' ? 2 : 1) }
+
+const MergedSales: TOC<{ Args: { label: string } }> = <template>
+  <LatticeGrid
+    @data={{SALES}}
+    @getRowId={{saleId}}
+    @features={{rowFeatures}}
+    @label={{@label}}
+    @rowHeight={{32}}
+    as |g|
+  >
+    <g.Column @id="region" @label="Region" @size={{120}} @columnDef={{spanRows}} />
+    <g.Column @id="city" @label="City" @size={{120}} @columnDef={{spanCity}} />
+    <g.Column @id="amount" @label="Amount" @size={{100}} />
+  </LatticeGrid>
+</template>
 
 export const story = {
   name: 'Lattice/Grid/Rows/Spanning',

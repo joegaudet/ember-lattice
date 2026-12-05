@@ -1,21 +1,32 @@
 // Sorting: a click on a header sorts by that column, and a Shift+click adds a column to the
-// sort. The header shows the direction in `aria-sort`, and a badge shows the sort. Each render
-// gets a new table, so a sort does not stay for the next render.
+// sort. The header shows the direction in `aria-sort`, and a badge shows the sort. The grid
+// gives each change of the state to `@onStateChange`. Each render makes a new grid with its own
+// table, so a sort does not stay for the next render.
 import Component from '@glimmer/component'
+import { tracked } from '@glimmer/tracking'
 import { LatticeGrid } from '@ember-lattice/ember'
+import type { GridState } from '@ember-lattice/ember'
+import type { SortingState } from '@ember-lattice/core'
 import { Badge } from '@ember-joinery/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { expectEqual, firstText, headerCell, sortOf } from './helpers.ts'
 
+const rows = demoRows(50)
+const columns = demoColumns(4)
+
 class SortingGrid extends Component<{ Args: { label: string } }> {
-  table = makeTable({ rowCount: 50, colCount: 4 })
+  @tracked sorting: SortingState = []
+
+  onStateChange = (state: GridState) => {
+    this.sorting = (state['sorting'] ?? []) as SortingState
+  }
 
   get summary() {
-    const sorting = this.table.atoms.sorting.get()
+    const sorting = this.sorting
     if (sorting.length === 0) return 'Not sorted'
     return sorting
       .map(s => `Column ${s.id.slice(1)} ${s.desc ? 'descending' : 'ascending'}`)
@@ -31,7 +42,18 @@ class SortingGrid extends Component<{ Args: { label: string } }> {
         <Badge @variant="secondary" data-test-sort-summary>{{this.summary}}</Badge>
       </:toolbar>
       <:default>
-        <LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}} />
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{demoRowId}}
+          @label={{@label}}
+          @rowHeight={{32}}
+          @onStateChange={{this.onStateChange}}
+          as |g|
+        >
+          {{#each columns as |c|}}
+            <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} @sortable={{true}} />
+          {{/each}}
+        </LatticeGrid>
       </:default>
     </Surface>
   </template>

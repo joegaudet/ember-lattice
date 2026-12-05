@@ -15,7 +15,9 @@ import { tracked } from '@glimmer/tracking'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridColumn, GridRow } from '@ember-lattice/ember'
-import { makeTable } from 'test-app/grid/fixtures'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
+import { demoTable } from 'test-app/grid/table-of'
 
 const main = '[aria-label="Main"]'
 const totals = '[aria-label="Totals"]'
@@ -32,30 +34,57 @@ module('Grid | aligned grids', function (hooks) {
   setupRenderingTest(hooks)
 
   test('two grids with one @aligned handle share scroll, sizes, order and visibility', async function (assert) {
-    const top = makeTable({ rowCount: 50, colCount: 12 })
-    const bottom = makeTable({ rowCount: 1, colCount: 12 })
+    const top = demoRows(50)
+    const bottom = demoRows(1)
+    const topHost = LatticeGrid.stateHost()
+    const bottomHost = LatticeGrid.stateHost()
     const align = LatticeGrid.alignment()
     await render(
       <template>
         <div style="inline-size: 500px">
           <div style="block-size: 200px">
-            <LatticeGrid @table={{top}} @label="Main" @aligned={{align}} />
+            <LatticeGrid
+              @data={{top}}
+              @getRowId={{demoRowId}}
+              @stateHost={{topHost}}
+              @label="Main"
+              @aligned={{align}}
+              as |g|
+            >
+              <DemoColumns @g={{g}} @count={{12}} />
+            </LatticeGrid>
           </div>
           <div style="block-size: 100px">
-            <LatticeGrid @table={{bottom}} @label="Totals" @aligned={{align}} />
+            <LatticeGrid
+              @data={{bottom}}
+              @getRowId={{demoRowId}}
+              @stateHost={{bottomHost}}
+              @label="Totals"
+              @aligned={{align}}
+              as |g|
+            >
+              <DemoColumns @g={{g}} @count={{12}} />
+            </LatticeGrid>
           </div>
         </div>
       </template>,
     )
-    top.setColumnSizing(old => ({ ...old, c1: 180 }))
+    const topTable = demoTable(topHost)
+    const bottomTable = demoTable(bottomHost)
+    topTable.setColumnSizing(old => ({ ...old, c1: 180 }))
     await waitUntil(() => (find(head(totals, 'c1')) as HTMLElement | null)?.offsetWidth === 180)
     assert.strictEqual(
-      bottom.atoms.columnSizing.get()['c1'],
+      bottomTable.atoms.columnSizing.get()['c1'],
       180,
       'the size goes to the other table',
     )
 
-    bottom.setColumnOrder(['c2', 'c0', 'c1', ...Array.from({ length: 9 }, (_, i) => `c${i + 3}`)])
+    bottomTable.setColumnOrder([
+      'c2',
+      'c0',
+      'c1',
+      ...Array.from({ length: 9 }, (_, i) => `c${i + 3}`),
+    ])
     await waitUntil(
       () =>
         (find(`${main} .lt-header-cell[aria-colindex="1"]`) as HTMLElement | null)?.dataset[
@@ -64,7 +93,7 @@ module('Grid | aligned grids', function (hooks) {
     )
     assert.dom(`${main} .lt-header-cell[aria-colindex="1"]`).hasAttribute('data-column-id', 'c2')
 
-    top.setColumnVisibility({ c0: false })
+    topTable.setColumnVisibility({ c0: false })
     await waitUntil(() => !find(head(totals, 'c0')))
     assert.dom(head(totals, 'c0')).doesNotExist('a hidden column hides in both')
 
@@ -76,17 +105,33 @@ module('Grid | aligned grids', function (hooks) {
     await a11yAuditChecked()
   })
   test('a grid that clamps the scroll does not pull the other grid back', async function (assert) {
-    const top = makeTable({ rowCount: 50, colCount: 13 })
-    const bottom = makeTable({ rowCount: 1, colCount: 12 })
+    const top = demoRows(50)
+    const bottom = demoRows(1)
     const align = LatticeGrid.alignment()
     await render(
       <template>
         <div style="inline-size: 500px">
           <div style="block-size: 200px">
-            <LatticeGrid @table={{top}} @label="Main" @aligned={{align}} />
+            <LatticeGrid
+              @data={{top}}
+              @getRowId={{demoRowId}}
+              @label="Main"
+              @aligned={{align}}
+              as |g|
+            >
+              <DemoColumns @g={{g}} @count={{13}} />
+            </LatticeGrid>
           </div>
           <div style="block-size: 100px">
-            <LatticeGrid @table={{bottom}} @label="Totals" @aligned={{align}} />
+            <LatticeGrid
+              @data={{bottom}}
+              @getRowId={{demoRowId}}
+              @label="Totals"
+              @aligned={{align}}
+              as |g|
+            >
+              <DemoColumns @g={{g}} @count={{12}} />
+            </LatticeGrid>
           </div>
         </div>
       </template>,
@@ -108,17 +153,21 @@ module('Grid | external filter', function (hooks) {
   setupRenderingTest(hooks)
 
   test('@externalFilter hides the rows that fail; tracked state filters again', async function (assert) {
-    const table = makeTable({ rowCount: 10, colCount: 2 })
+    const data = demoRows(10)
     const filter = new Filter()
     filter.min = 6
     await render(
       <template>
         <LatticeGrid
-          @table={{table}}
+          @data={{data}}
+          @getRowId={{demoRowId}}
           @label="Filtered"
           @rowHeight={{32}}
           @externalFilter={{filter.passes}}
-        />
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
       </template>,
     )
     assert.dom('.lt-grid').hasAria('rowcount', '5', '4 rows and the header row')
@@ -135,14 +184,23 @@ module('Grid | notes', function (hooks) {
   setupRenderingTest(hooks)
 
   test('@notes marks cells; hover or focus shows the note outside role=grid', async function (assert) {
-    const table = makeTable({ rowCount: 5, colCount: 3 })
+    const data = demoRows(5)
     const notes = {
       noteAt: (rowId: string, columnId: string) =>
         rowId === 'r1' && columnId === 'c1' ? 'Check this value' : undefined,
     }
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Notes" @rowHeight={{32}} @notes={{notes}} />
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Notes"
+          @rowHeight={{32}}
+          @notes={{notes}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} />
+        </LatticeGrid>
       </template>,
     )
     assert.dom(body(3, 2)).hasAttribute('data-note')
@@ -164,18 +222,24 @@ module('Grid | notes', function (hooks) {
   })
 
   test('a cell with a tooltip and a note shows both, with no overlap', async function (assert) {
-    const table = makeTable({
-      rowCount: 5,
-      colCount: 3,
-      lattice: { 1: { tooltip: () => 'The tooltip' } },
-    })
+    const data = demoRows(5)
+    const columnArgs = { 1: { tooltip: () => 'The tooltip' } }
     const notes = {
       noteAt: (rowId: string, columnId: string) =>
         rowId === 'r1' && columnId === 'c1' ? 'The note' : undefined,
     }
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Both" @rowHeight={{32}} @notes={{notes}} />
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Both"
+          @rowHeight={{32}}
+          @notes={{notes}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} @args={{columnArgs}} />
+        </LatticeGrid>
       </template>,
     )
     await triggerEvent(body(3, 2), 'mouseover')
@@ -196,18 +260,24 @@ module('Grid | notes', function (hooks) {
     const describe = (row: GridRow, column: GridColumn) =>
       row.id === 'r1' ? `Out of stock (${column.id})` : undefined
     const invalid = (row: GridRow) => row.id === 'r1'
-    const table = makeTable({
-      rowCount: 5,
-      colCount: 3,
-      lattice: { 1: { cellDescription: describe, cellInvalid: invalid } },
-    })
+    const data = demoRows(5)
+    const columnArgs = { 1: { cellDescription: describe, cellInvalid: invalid } }
     const notes = {
       noteAt: (rowId: string, columnId: string) =>
         rowId === 'r1' && columnId === 'c1' ? 'The note' : undefined,
     }
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Described" @rowHeight={{32}} @notes={{notes}} />
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Described"
+          @rowHeight={{32}}
+          @notes={{notes}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} @args={{columnArgs}} />
+        </LatticeGrid>
       </template>,
     )
     const description = (selector: string) =>

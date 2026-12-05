@@ -1,5 +1,5 @@
 // The toolbar over a grid: the quick filter, the density switch and a block for an export
-// button. Each render gets a new table.
+// button. The toolbar is in the toolbar block of the grid. Each render gets a new table.
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
@@ -10,16 +10,17 @@ import type { Density } from '@ember-lattice/ui'
 import { createStoryActions, createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, fillIn, query, until } from '../play.ts'
-import { makeOrders } from 'test-app/ui/fixtures'
+import { features, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
 import { rowIds, same } from './helpers.ts'
 import Surface from '../surface.gts'
 
 type OnDensity = (density: Density) => unknown
 
+const rows = orderRows(20)
+
 class ToolbarDemo extends Component<{
   Args: { label: string; onDensityChange: OnDensity; onExport: () => unknown }
 }> {
-  table = makeOrders(20)
   @tracked density: Density = 'normal'
 
   setDensity = (density: Density) => {
@@ -29,13 +30,38 @@ class ToolbarDemo extends Component<{
 
   <template>
     <Surface @caption="Search the rows, or change the density of the grid.">
-      <Toolbar @table={{this.table}} @onDensityChange={{this.setDensity}}>
-        <:export>
-          <Button @variant="outline" @size="sm" {{on "click" @onExport}}>Export CSV</Button>
-        </:export>
-      </Toolbar>
-      <div style="block-size: 400px">
-        <LatticeGrid @table={{this.table}} @label={{@label}} @density={{this.density}} />
+      <div style="display: grid; grid-template-rows: auto 400px">
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @density={{this.density}}
+          @label={{@label}}
+        >
+          <:columns as |g|>
+            <g.ColumnGroup @id="who" @label="Who" as |who|>
+              <who.Column @id="customer" @label="Customer" @filterFn="node" @filter="text" />
+              <who.Column @id="city" @label="City" @filterFn="node" @filter="set" />
+            </g.ColumnGroup>
+            <g.Column
+              @id="amount"
+              @label="Amount"
+              @filterFn="node"
+              @filter="number"
+              @sortFn="basic"
+            />
+            <g.Column @id="placed" @label="Placed" @filterFn="node" @filter="date" />
+            <g.Column @id="sku" @label="SKU" @filterFn="node" @filter="set" />
+          </:columns>
+          <:toolbar as |grid|>
+            <Toolbar @table={{grid.table}} @onDensityChange={{this.setDensity}}>
+              <:export>
+                <Button @variant="outline" @size="sm" {{on "click" @onExport}}>Export CSV</Button>
+              </:export>
+            </Toolbar>
+          </:toolbar>
+        </LatticeGrid>
       </div>
     </Surface>
   </template>

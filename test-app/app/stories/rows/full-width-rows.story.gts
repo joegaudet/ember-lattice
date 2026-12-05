@@ -1,6 +1,5 @@
 // LatticeGrid: a full-width row. Row r2 is a banner: one cell across all the columns. The arrow
 // keys go into the banner cell and out of it.
-import Component from '@glimmer/component'
 import type { TOC } from '@ember/component/template-only'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridRow } from '@ember-lattice/ember'
@@ -8,7 +7,7 @@ import { Badge } from '@ember-joinery/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { keyOn, query, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { cell, expect, row } from './dom.ts'
 
@@ -21,18 +20,24 @@ const Banner: TOC<{ Args: { row: GridRow } }> = <template>
 
 const isBanner = (r: GridRow) => r.id === 'r2'
 
-class BannerGrid extends Component<{ Args: { label: string } }> {
-  table = makeTable({ rowCount: 10, colCount: 3 })
-  <template>
-    <LatticeGrid
-      @table={{this.table}}
-      @label={{@label}}
-      @rowHeight={{32}}
-      @isFullWidthRow={{isBanner}}
-      @fullWidthRow={{Banner}}
-    />
-  </template>
-}
+const rows = demoRows(10)
+const columns = demoColumns(3)
+
+const BannerGrid: TOC<{ Args: { label: string } }> = <template>
+  <LatticeGrid
+    @data={{rows}}
+    @getRowId={{demoRowId}}
+    @label={{@label}}
+    @rowHeight={{32}}
+    @isFullWidthRow={{isBanner}}
+    @fullWidthRow={{Banner}}
+    as |g|
+  >
+    {{#each columns as |c|}}
+      <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} />
+    {{/each}}
+  </LatticeGrid>
+</template>
 
 export const story = {
   name: 'Lattice/Grid/Rows/Full-width rows',

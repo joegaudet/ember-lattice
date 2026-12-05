@@ -4,12 +4,12 @@ import { LatticeGrid } from '@ember-lattice/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { keyOn, press, query, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { activePosition, bodyCell, expectEqual, expectTrue, tabStops } from './helpers.ts'
 
-// The play function moves only the focus, so all renders can share the table.
-const table = makeTable({ rowCount: 1000, colCount: 4 })
+const rows = demoRows(1000)
+const columns = demoColumns(4)
 
 const rowOf = () => Number(activePosition().split(':')[0])
 
@@ -61,6 +61,16 @@ export const template = <template>
     @height="360px"
     @caption="Focus a cell, then use the arrow keys, Home, End, PageUp and PageDown."
   >
-    <LatticeGrid @table={{table}} @label={{story.props.label}} @rowHeight={{32}} />
+    <LatticeGrid
+      @data={{rows}}
+      @getRowId={{demoRowId}}
+      @label={{story.props.label}}
+      @rowHeight={{32}}
+      as |g|
+    >
+      {{#each columns as |c|}}
+        <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} />
+      {{/each}}
+    </LatticeGrid>
   </Surface>
 </template>

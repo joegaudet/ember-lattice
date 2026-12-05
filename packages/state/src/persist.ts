@@ -55,12 +55,54 @@ export interface Persistence {
 type Loaded = GridState | undefined
 
 /**
+ * A state host that gets its table later: the `@stateHost` handle of a grid in the template
+ * form (ADR 0028). The grid makes its table in its first render, and gives it to the handle.
+ */
+export interface TableHost extends GridStateHost {
+  /** Calls `listener` with the table when the grid has it. Returns a function that stops it. */
+  onTable(listener: (table: TableLike) => void): () => void
+}
+
+const isTableHost = (target: TableLike | TableHost): target is TableHost =>
+  is.function((target as Partial<TableHost>).onTable)
+
+/**
  * Loads the state of `table` from the first store that has one, and saves each change to all
  * stores after a debounce. Call it before the grid renders: a sync store (URL, localStorage)
  * then applies before the first read of the table, and an async store applies when it
  * resolves. No save runs during a render, because each save waits for a timer.
+ *
+ * In the template form, give the `@stateHost` handle in place of the table. The handle gets the
+ * table when the grid makes it, after its first render and before the first paint; a sync store
+ * applies then. The handle is also the host of the scroll and the active cell.
  */
-export function persistGridState(table: TableLike, options: PersistOptions): Persistence {
+export function persistGridState(
+  target: TableLike | TableHost,
+  options: PersistOptions,
+): Persistence {
+  if (!isTableHost(target)) return persistTable(target, options)
+  let inner: Persistence | undefined
+  let stopped = false
+  let done: () => void = () => {}
+  const ready = new Promise<void>(resolve => (done = resolve))
+  const stopWaiting = target.onTable(table => {
+    if (stopped || inner) return
+    inner = persistTable(table, { ...options, host: options.host ?? target })
+    void inner.ready.then(done)
+  })
+  return {
+    ready,
+    flush: () => inner?.flush() ?? Promise.resolve(),
+    stop() {
+      stopped = true
+      stopWaiting()
+      inner?.stop()
+      done()
+    },
+  }
+}
+
+function persistTable(table: TableLike, options: PersistOptions): Persistence {
   const { key, stores, host, wait = 300, warn = consoleWarn } = options
   const defaults = gridState(table, host)
   const current = () => withoutDefaults(gridState(table, host), defaults)

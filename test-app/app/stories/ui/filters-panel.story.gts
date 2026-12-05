@@ -1,30 +1,50 @@
 // The filters panel of the side bar: the filter of each column, in one panel. A tab opens the
 // panel, and a second click on the tab closes it. Each render gets a new table.
-import Component from '@glimmer/component'
+import type { TOC } from '@ember/component/template-only'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { SideBar } from '@ember-lattice/ui'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, fillIn, query, until } from '../play.ts'
 import ListStyles from 'test-app/list/list-styles'
-import { makeOrders } from 'test-app/ui/fixtures'
+import { features, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
 import { rowIds, same } from './helpers.ts'
 import Surface from '../surface.gts'
 
-class FiltersPanelDemo extends Component<{ Args: { label: string } }> {
-  table = makeOrders(10)
+const rows = orderRows(10)
 
-  <template>
-    <ListStyles />
-    <Surface @caption="Open the Filters tab of the side bar to filter each column.">
-      <div style="block-size: 420px">
-        <LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}}>
-          <:sideBar><SideBar @table={{this.table}} /></:sideBar>
-        </LatticeGrid>
-      </div>
-    </Surface>
-  </template>
-}
+const FiltersPanelDemo: TOC<{ Args: { label: string } }> = <template>
+  <ListStyles />
+  <Surface @caption="Open the Filters tab of the side bar to filter each column.">
+    <div style="block-size: 420px">
+      <LatticeGrid
+        @data={{rows}}
+        @getRowId={{orderId}}
+        @features={{features}}
+        @tableOptions={{orderOptions}}
+        @label={{@label}}
+        @rowHeight={{32}}
+      >
+        <:columns as |g|>
+          <g.ColumnGroup @id="who" @label="Who" as |who|>
+            <who.Column @id="customer" @label="Customer" @filterFn="node" @filter="text" />
+            <who.Column @id="city" @label="City" @filterFn="node" @filter="set" />
+          </g.ColumnGroup>
+          <g.Column
+            @id="amount"
+            @label="Amount"
+            @filterFn="node"
+            @filter="number"
+            @sortFn="basic"
+          />
+          <g.Column @id="placed" @label="Placed" @filterFn="node" @filter="date" />
+          <g.Column @id="sku" @label="SKU" @filterFn="node" @filter="set" />
+        </:columns>
+        <:sideBar as |grid|><SideBar @table={{grid.table}} /></:sideBar>
+      </LatticeGrid>
+    </div>
+  </Surface>
+</template>
 
 const open = '[role="tabpanel"]:not([hidden])'
 

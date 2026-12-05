@@ -2,6 +2,8 @@
 // shape of `GridStateHost` in `@ember-lattice/state` (ADR 0011), with no import of that package.
 // Make it before the grid renders, give it to `persistGridState` and to `@stateHost`.
 
+import type { GridEngineTable } from './types.ts'
+
 export interface GridScrollOffset {
   top: number
   left: number
@@ -19,6 +21,8 @@ export interface GridHostState {
 
 /** The part of `LatticeGrid` that the host uses. */
 export interface GridStateTarget {
+  /** The table of the grid: `@table`, or the table that the grid makes from `@data`. */
+  readonly engineTable: GridEngineTable
   readState(): Required<GridHostState>
   applyState(state: GridHostState): void
   scrollToCell(rowId: string, columnId: string): boolean
@@ -33,6 +37,25 @@ export class GridStateHandle {
   private grid: GridStateTarget | null = null
   private pending: GridHostState = {}
   private listeners = new Set<() => void>()
+  private tableListeners = new Set<(table: GridEngineTable) => void>()
+
+  /**
+   * The table of the grid, after the grid renders. Null before. With `@data`, the grid makes the
+   * table, so actions and `persistGridState(host)` get it here (ADR 0028).
+   */
+  get table(): GridEngineTable | null {
+    return this.grid?.engineTable ?? null
+  }
+
+  /**
+   * Calls `listener` with the table when a grid attaches: after its first render, before the
+   * first paint. With a grid that is attached, it calls it now. Returns a function that stops it.
+   */
+  onTable(listener: (table: GridEngineTable) => void): () => void {
+    if (this.grid) listener(this.grid.engineTable)
+    this.tableListeners.add(listener)
+    return () => void this.tableListeners.delete(listener)
+  }
 
   /** Before the grid renders, this is the state that waits for it. */
   read(): GridHostState {
@@ -82,6 +105,7 @@ export class GridStateHandle {
     const pending = this.pending
     this.pending = {}
     if (Object.keys(pending).length > 0) grid.applyState(pending)
+    for (const listener of this.tableListeners) listener(grid.engineTable)
     return () => {
       if (this.grid !== grid) return
       // A grid that renders again with this handle gets the last state back.

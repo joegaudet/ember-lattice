@@ -4,13 +4,16 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { render } from '@ember/test-helpers'
+import type { TOC } from '@ember/component/template-only'
 import { ember } from '@harnessed-ts/ember'
-import { constructTable } from '@ember-lattice/core'
-import type { ColumnDef } from '@ember-lattice/core'
+import type { Table } from '@ember-lattice/core'
+import { LatticeGrid } from '@ember-lattice/ember'
+import type { GridColumns } from '@ember-lattice/ember'
 import { FloatingFilter, SideBar } from '@ember-lattice/ui'
 import { FloatingFilterHarness, SideBarHarness } from '@ember-lattice/test-support'
 import ListStyles from 'test-app/list/list-styles'
 import { features } from 'test-app/ui/fixtures'
+import { featureTable, uiColumn } from 'test-app/grid/table-of'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { setupPageSurface } from './page-surface.ts'
 
@@ -55,39 +58,16 @@ const enumType = {
   parse: (text: string) => [OPEN, HELD].find(s => s.label === text || s.value === text),
 }
 
-function makeLedger() {
-  const columns: Array<ColumnDef<typeof features, Entry>> = [
-    {
-      id: 'serial',
-      header: 'Serial',
-      accessorKey: 'serial',
-      filterFn: 'node',
-      meta: { latticeUi: { filter: 'bigint' } },
-    },
-    {
-      id: 'qty',
-      header: 'Qty',
-      accessorKey: 'qty',
-      filterFn: 'node',
-      meta: { columnType: numberType },
-    },
-    {
-      id: 'status',
-      header: 'Status',
-      accessorKey: 'status',
-      filterFn: 'node',
-      meta: { columnType: enumType },
-    },
-  ]
-  return constructTable({
-    features,
-    columns,
-    data: entries,
-    getRowId: (e: Entry) => `e${e.id}`,
-  })
-}
+const entryId = (e: Entry) => `e${e.id}`
 
-type Ledger = ReturnType<typeof makeLedger>
+/** The ledger columns: Serial (a BigInt filter), Qty and Status (a column type each). */
+const LedgerColumns: TOC<{ Args: { g: GridColumns<Entry> } }> = <template>
+  <@g.Column @id="serial" @label="Serial" @filterFn="node" @filter="bigint" @sortable={{true}} />
+  <@g.Column @id="qty" @label="Qty" @filterFn="node" @type={{numberType}} @sortable={{true}} />
+  <@g.Column @id="status" @label="Status" @filterFn="node" @type={{enumType}} @sortable={{true}} />
+</template>
+
+type Ledger = Table<typeof features, Entry>
 const ids = (table: Ledger) => table.getRowModel().rows.map(r => r.id)
 const filters = () => new SideBarHarness(ember()).filters()
 
@@ -96,13 +76,26 @@ module('UI | typed filters', function (hooks) {
   setupPageSurface(hooks)
 
   test('the BigInt filter: number ops, exact past the safe integers, bad text does not filter', async function (assert) {
-    const table = makeLedger()
+    const host = LatticeGrid.stateHost()
     await render(
       <template>
         <ListStyles />
-        <SideBar @table={{table}} @defaultPanel="filters" />
+        <LatticeGrid
+          @data={{entries}}
+          @getRowId={{entryId}}
+          @features={{features}}
+          @stateHost={{host}}
+          @label="Ledger"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><LedgerColumns @g={{g}} /></:columns>
+          <:sideBar as |grid|>
+            <SideBar @table={{grid.table}} @defaultPanel="filters" />
+          </:sideBar>
+        </LatticeGrid>
       </template>,
     )
+    const table = featureTable<Entry>(host)
     const serial = filters().conditionFilter('Serial')
     assert.strictEqual(await serial.inputType(), 'text')
     assert.strictEqual(await serial.inputMode(), 'numeric')
@@ -136,13 +129,26 @@ module('UI | typed filters', function (hooks) {
   })
 
   test('meta.columnType gives the ops list, the parse of the input and the set filter', async function (assert) {
-    const table = makeLedger()
+    const host = LatticeGrid.stateHost()
     await render(
       <template>
         <ListStyles />
-        <SideBar @table={{table}} @defaultPanel="filters" />
+        <LatticeGrid
+          @data={{entries}}
+          @getRowId={{entryId}}
+          @features={{features}}
+          @stateHost={{host}}
+          @label="Ledger"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><LedgerColumns @g={{g}} /></:columns>
+          <:sideBar as |grid|>
+            <SideBar @table={{grid.table}} @defaultPanel="filters" />
+          </:sideBar>
+        </LatticeGrid>
       </template>,
     )
+    const table = featureTable<Entry>(host)
     const qty = filters().conditionFilter('Qty')
     assert.deepEqual(
       await qty.opLabels(),
@@ -167,15 +173,28 @@ module('UI | typed filters', function (hooks) {
     await a11yAuditChecked()
   })
   test('the floating filter reads meta.columnType: the type parse and the BigInt kind', async function (assert) {
-    const table = makeLedger()
-    const qty = table.getColumn('qty')!
-    const serial = table.getColumn('serial')!
+    const host = LatticeGrid.stateHost()
     await render(
       <template>
-        <FloatingFilter @column={{qty}} />
-        <FloatingFilter @column={{serial}} />
+        <LatticeGrid
+          @data={{entries}}
+          @getRowId={{entryId}}
+          @features={{features}}
+          @stateHost={{host}}
+          @label="Ledger"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><LedgerColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <FloatingFilter @column={{uiColumn grid.table "qty"}} />
+            <FloatingFilter @column={{uiColumn grid.table "serial"}} />
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
+    const table = featureTable<Entry>(host)
+    const qty = table.getColumn('qty')!
+    const serial = table.getColumn('serial')!
     await FloatingFilterHarness.named(ember(), 'Qty').enter('>= 2,500')
     assert.deepEqual(qty.getFilterValue(), { column: 'qty', op: 'gte', value: 2500 })
     assert.deepEqual(ids(table), ['e3', 'e4', 'e5'])

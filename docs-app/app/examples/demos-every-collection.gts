@@ -1,28 +1,18 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
+import is from '@sindresorhus/is'
 import { registerDestructor } from '@ember/destroyable'
 import { Badge, Card, Item, Spinner, ToggleGroup } from '@ember-joinery/ember'
-import {
-  columnSizingFeature,
-  constructTable,
-  emberReactivityBindings,
-  tableFeatures,
-} from '@ember-lattice/core'
 import { LatticeBoard, LatticeGrid, LatticeList } from '@ember-lattice/ember'
 import { Workbook } from '@ember-lattice/sheet'
 import type { WorkbookDoc } from '@ember-lattice/sheet'
 import { LatticeSheet, sheetCellEdit } from '@ember-lattice/sheet/surface'
 import { EditController } from '@ember-lattice/editing'
 import { createWorkerEngine } from '@ember-lattice/formula-ironcalc'
-import { makeOrders, money, STATUS_LABELS, STATUSES } from './data/orders.ts'
+import { makeOrders, money, STATUS_LABELS, STATUSES, statusText } from './data/orders.ts'
 import type { Order, Status } from './data/orders.ts'
 
 type View = 'table' | 'list' | 'board' | 'sheet'
-
-const features = tableFeatures({
-  coreReactivityFeature: emberReactivityBindings(),
-  columnSizingFeature,
-})
 
 const idOf = (order: Order) => String(order.id)
 const statusOf = (order: Order) => order.status
@@ -73,30 +63,6 @@ export default class EveryCollection extends Component {
   /** The workbook, once IronCalc loaded it. */
   @tracked sheetBook: Workbook | undefined
 
-  table = constructTable({
-    features,
-    data: this.orders,
-    getRowId: idOf,
-    columns: [
-      { id: 'id', accessorKey: 'id', header: 'Order', size: 80 },
-      { id: 'customer', accessorKey: 'customer', header: 'Customer', size: 180 },
-      {
-        id: 'status',
-        accessorKey: 'status',
-        header: 'Status',
-        size: 110,
-        meta: { lattice: { format: (value: unknown) => STATUS_LABELS[value as Status] } },
-      },
-      {
-        id: 'total',
-        accessorKey: 'total',
-        header: 'Total',
-        size: 100,
-        meta: { lattice: { format: money, align: 'end' } },
-      },
-    ],
-  })
-
   // The sheet loads IronCalc in a worker the first time that you pick it.
   engineWorker: Worker | undefined
   book: Workbook | undefined
@@ -114,14 +80,9 @@ export default class EveryCollection extends Component {
     if (value === 'sheet') void this.loadSheet()
   }
 
-  setOrders(orders: Order[]) {
-    this.orders = orders
-    this.table.setOptions(old => ({ ...old, data: orders }))
-  }
-
   /** A board move is an edit: the app changes the data, and every view follows. */
   move = (order: Order, toLane: Status) => {
-    this.setOrders(this.orders.map(o => (o.id === order.id ? { ...o, status: toLane } : o)))
+    this.orders = this.orders.map(o => (o.id === order.id ? { ...o, status: toLane } : o))
   }
 
   async loadSheet() {
@@ -138,20 +99,18 @@ export default class EveryCollection extends Component {
   readSheet() {
     const sheet = this.sheetBook?.sheets[0]
     if (!sheet) return
-    this.setOrders(
-      this.orders.map(o => {
-        const value = (col: string) => sheet.cell(`o${o.id}`, col)?.value
-        const customer = value('customer')
-        const status = statusByLabel.get(String(value('status')).toLowerCase())
-        const total = value('total')
-        return {
-          ...o,
-          customer: typeof customer === 'string' ? customer : o.customer,
-          status: status ?? o.status,
-          total: typeof total === 'number' ? total : o.total,
-        }
-      }),
-    )
+    this.orders = this.orders.map(o => {
+      const value = (col: string) => sheet.cell(`o${o.id}`, col)?.value
+      const customer = value('customer')
+      const status = statusByLabel.get(String(value('status')).toLowerCase())
+      const total = value('total')
+      return {
+        ...o,
+        customer: is.string(customer) ? customer : o.customer,
+        status: status ?? o.status,
+        total: is.number(total) ? total : o.total,
+      }
+    })
   }
 
   get counts() {
@@ -190,7 +149,12 @@ export default class EveryCollection extends Component {
       <c.Content>
         <div class='demo-frame demo-frame-tall demo-board'>
           {{#if (isView this.view 'table')}}
-            <LatticeGrid @table={{this.table}} @label='Orders' />
+            <LatticeGrid @data={{this.orders}} @getRowId={{idOf}} @label='Orders' as |g|>
+              <g.Column @id='id' @label='Order' @size={{80}} />
+              <g.Column @id='customer' @label='Customer' @size={{180}} />
+              <g.Column @id='status' @label='Status' @size={{110}} @format={{statusText}} />
+              <g.Column @id='total' @label='Total' @size={{100}} @format={{money}} @align='end' />
+            </LatticeGrid>
           {{else if (isView this.view 'list')}}
             <LatticeList
               @items={{this.orders}}

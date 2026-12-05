@@ -4,12 +4,12 @@ import { LatticeGrid } from '@ember-lattice/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { hover, query, tick, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { bodyCell, expectEqual, expectTrue } from './helpers.ts'
 
-// The play function ends with no note open, so all renders can share the table.
-const table = makeTable({ rowCount: 20, colCount: 3 })
+const rows = demoRows(20)
+const columns = demoColumns(3)
 const notes = {
   noteAt: (rowId: string, columnId: string) =>
     rowId === 'r1' && columnId === 'c1' ? 'Check this value' : undefined,
@@ -57,6 +57,17 @@ export const template = <template>
     @height="360px"
     @caption="The cell of row 1 in Column 1 has a note. Point to it or focus it."
   >
-    <LatticeGrid @table={{table}} @label={{story.props.label}} @rowHeight={{32}} @notes={{notes}} />
+    <LatticeGrid
+      @data={{rows}}
+      @getRowId={{demoRowId}}
+      @label={{story.props.label}}
+      @rowHeight={{32}}
+      @notes={{notes}}
+      as |g|
+    >
+      {{#each columns as |c|}}
+        <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} />
+      {{/each}}
+    </LatticeGrid>
   </Surface>
 </template>

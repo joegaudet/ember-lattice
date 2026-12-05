@@ -2,17 +2,17 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { render } from '@ember/test-helpers'
+import type { TOC } from '@ember/component/template-only'
 import { ember } from '@harnessed-ts/ember'
 import {
-  constructTable,
   createSortedRowModel,
   emberReactivityBindings,
   rowSortingFeature,
   sortFn_basic,
   tableFeatures,
 } from '@ember-lattice/core'
-import type { ColumnDef } from '@ember-lattice/core'
 import { LatticeGrid } from '@ember-lattice/ember'
+import type { GridColumns } from '@ember-lattice/ember'
 import { EditableHeader } from '@ember-lattice/ui'
 import { EditableHeaderHarness, GridHarness } from '@ember-lattice/test-support'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
@@ -29,18 +29,23 @@ interface Person {
   name: string
 }
 
-function makeTable(renames: string[]) {
-  const onRename = (id: string, name: string) => renames.push(`${id}=${name}`)
-  const columns: Array<ColumnDef<typeof features, Person>> = [
-    {
-      id: 'name',
-      header: 'Name',
-      accessorKey: 'name',
-      sortFn: 'basic',
-      meta: { lattice: { headerLabel: EditableHeader }, latticeUi: { onRename } },
-    },
-  ]
-  return constructTable({ features, columns, data: [{ name: 'Ada' }, { name: 'Ben' }] })
+const people: Person[] = [{ name: 'Ada' }, { name: 'Ben' }]
+
+/** One Name column: the user can sort it, and its header label is an `EditableHeader`. */
+const NameColumn: TOC<{ Args: { g: GridColumns<Person>; renames: string[] } }> = <template>
+  <@g.Column
+    @id="name"
+    @label="Name"
+    @sortFn="basic"
+    @sortable={{true}}
+    @headerLabel={{EditableHeader}}
+    @onRename={{renameInto @renames}}
+  />
+</template>
+
+/** The `@onRename` of the Name column: it records each rename in `renames`. */
+function renameInto(renames: string[]) {
+  return (id: string, name: string) => void renames.push(`${id}=${name}`)
 }
 
 function harnesses() {
@@ -54,8 +59,13 @@ module('UI | header edit', function (hooks) {
 
   test('the button opens an input; Enter renames, and the grid does not sort', async function (assert) {
     const renames: string[] = []
-    const table = makeTable(renames)
-    await render(<template><LatticeGrid @table={{table}} @label="People" /></template>)
+    await render(
+      <template>
+        <LatticeGrid @data={{people}} @features={{features}} @label="People" as |g|>
+          <NameColumn @g={{g}} @renames={{renames}} />
+        </LatticeGrid>
+      </template>,
+    )
     const { grid, header } = harnesses()
     assert.strictEqual(await header.count(), 1)
     assert.false(await header.isTabStop(), 'the grid has one tab stop')
@@ -80,8 +90,13 @@ module('UI | header edit', function (hooks) {
 
   test('Escape and an empty name do not rename', async function (assert) {
     const renames: string[] = []
-    const table = makeTable(renames)
-    await render(<template><LatticeGrid @table={{table}} @label="People" /></template>)
+    await render(
+      <template>
+        <LatticeGrid @data={{people}} @features={{features}} @label="People" as |g|>
+          <NameColumn @g={{g}} @renames={{renames}} />
+        </LatticeGrid>
+      </template>,
+    )
     const { header } = harnesses()
     await header.openWithKey('F2')
     assert.true(await header.isInputFocused(), 'F2 opens the input')

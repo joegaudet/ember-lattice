@@ -20,13 +20,16 @@ The grid uses `ServerRowModel`, the model for server groups, aggregates and pivo
 each group level and each block of rows with a Lattice protocol request.
 
 ```ts
-rows = new ServerRowModel({
+makeRows = ServerRowModel.forGrid({
   source: this.source,
-  table: this.table,
   blockSize: 100,
   aggregate: [{ column: 'qty', fn: 'sum' }],
 })
+// The grid calls this function with its table. The app keeps the model for the live updates.
+rows = (table: object) => (this.model = this.makeRows(table))
 ```
+
+The grid gets `rows` as `@rowModel`, and declares the columns in its block.
 
 The source is `workerSource`: a `DataSource` that sends each request to the worker. To the row
 model it is the same as `fetchDataSource` over HTTP. In the worker, the real protocol code
@@ -52,7 +55,7 @@ A live update is a transaction with the route of its group. The page gives it to
 model, which changes the row in place:
 
 ```ts
-this.source.subscribe(tx => void this.rows.applyTransactionAsync(tx))
+this.source.subscribe(tx => void this.model?.applyTransactionAsync(tx))
 ```
 
 ## What we measured

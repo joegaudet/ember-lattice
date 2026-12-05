@@ -12,8 +12,10 @@ import { ServerRowModel } from '@ember-lattice/data'
 
 // A server that takes the AG Grid request as a JSON POST and sends LoadSuccessParams:
 const source = agGridDataSource({ url: '/ssrm', getRowId: row => String(row.id) })
-const rows = new ServerRowModel({ source, table, blockSize: 100 })
+const rows = ServerRowModel.forGrid({ source, blockSize: 100 })
 ```
+
+Give `rows` to the grid as `@rowModel`. The grid makes the model from its table.
 
 Or move the server to the Lattice protocol, and keep the AG Grid client for a time. On the
 server, `fromAgGrid` translates the AG Grid request, with either filter grammar, into a Lattice
@@ -36,28 +38,34 @@ allow-list.
 
 | AG Grid                                     | Lattice                                                   |
 | ------------------------------------------- | --------------------------------------------------------- |
-| `columnDefs`                                | Column defs in `constructTable({ columns })`              |
-| `field`                                     | `accessorKey`                                             |
-| `valueGetter`                               | `accessorFn`                                              |
-| `valueFormatter`                            | `meta.lattice.format`                                     |
-| `cellRenderer`                              | `meta.lattice.cell` (a component)                         |
-| `cellEditor`                                | `meta.lattice.editor` (a Formwright control)              |
-| `children` (column groups)                  | `columns`                                                 |
-| `pinned: 'left'`                            | `columnPinning: { start: [...] }` (logical, RTL-aware)    |
-| `rowModelType: 'clientSide'`                | No `@rowModel`: the table rows                            |
+| `columnDefs`                                | `<g.Column>` declarations in the block of the grid        |
+| `rowData`                                   | `@data`                                                   |
+| `field`                                     | `@field`                                                  |
+| `valueGetter`                               | `@value`                                                  |
+| `valueFormatter`                            | `@format`                                                 |
+| `cellRenderer`                              | A `<:cell>` block, or a component as `@cell`              |
+| `cellEditor`                                | `@editor` (a Formwright control), or an `<:editor>` block |
+| `sortable`, `resizable`                     | `@sortable`, `@resizable`                                 |
+| `children` (column groups)                  | `<g.ColumnGroup>`                                         |
+| `pinned: 'left'`                            | `@pinned='start'` (logical, RTL-aware)                    |
+| `rowModelType: 'clientSide'`                | `@data`, and no `@rowModel`                               |
 | `rowModelType: 'infinite'`                  | `InfiniteRowModel`                                        |
 | `rowModelType: 'serverSide'`                | `ServerRowModel`                                          |
 | `rowModelType: 'viewport'`                  | `ViewportRowModel`                                        |
 | `applyTransaction`, `applyTransactionAsync` | The same names, on each row model                         |
-| `getRowId`                                  | `getRowId` on the table, or `@getRowId` on the grid       |
+| `getRowId`                                  | `@getRowId` on the grid                                   |
 | Grid state API                              | `gridState` and `applyGridState` (`@ember-lattice/state`) |
 | Quick filter                                | `QuickFilter` (`@ember-lattice/ui`)                       |
 | Floating filters                            | `GridFloatingFilter` as the grid `@floatingFilter`        |
 | Side bar                                    | `SideBar` in the `sideBar` block                          |
-| Status bar                                  | `StatusBar`                                               |
+| Status bar                                  | `StatusBar` in the `statusBar` block                      |
 | CSV and Excel export                        | `toCsv` and `toXlsx` (`@ember-lattice/export`)            |
 | Sparklines                                  | `LineSparkline` and others (`@ember-lattice/charts`)      |
 | Themes (Quartz, Alpine)                     | The Joinery themes, and the Lattice presets               |
+
+Each argument of `<g.Column>` gives one key of a TanStack column def, for example
+`accessorKey` or `meta.lattice.format`. [Engine API](/features/engine-api.md) has the map. Use the
+engine form for columns that code makes at run time.
 
 ## Gaps
 

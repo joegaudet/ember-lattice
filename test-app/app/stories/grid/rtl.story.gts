@@ -4,12 +4,12 @@ import { LatticeGrid } from '@ember-lattice/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { press, query, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows, valueIn } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { activePosition, bodyCell, expectTrue, headerCell } from './helpers.ts'
 
-// The play function moves only the focus, so all renders can share the table.
-const table = makeTable({ rowCount: 20, colCount: 8, pinning: { start: ['c0'], end: [] } })
+const rows = demoRows(20)
+const columns = demoColumns(8, 1)
 
 export const story = {
   name: 'Lattice/Grid/RTL',
@@ -39,6 +39,18 @@ export const template = <template>
     @height="360px"
     @caption="The grid in a right-to-left layout. Column 0 is pinned to the start."
   >
-    <LatticeGrid @table={{table}} @label={{story.props.label}} @rowHeight={{32}} dir="rtl" />
+    <LatticeGrid
+      @data={{rows}}
+      @getRowId={{demoRowId}}
+      @label={{story.props.label}}
+      @rowHeight={{32}}
+      dir="rtl"
+      as |g|
+    >
+      <g.Column @id="c0" @label="Column 0" @value={{valueIn 0}} @pinned="start" />
+      {{#each columns as |c|}}
+        <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} />
+      {{/each}}
+    </LatticeGrid>
   </Surface>
 </template>

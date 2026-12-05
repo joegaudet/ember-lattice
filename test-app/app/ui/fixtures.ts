@@ -74,6 +74,20 @@ export function order(i: number): Order {
   }
 }
 
+// The template form (ADR 0028) -----------------------------------------------------------------
+
+/** The rows of an order grid, for `@data`. */
+export const orderRows = (rowCount: number): Order[] =>
+  Array.from({ length: rowCount }, (_, i) => order(i))
+
+/** The ID of an order, for `@getRowId`. */
+export const orderId = (row: Order) => `o${row.id}`
+
+/** The table options of an order grid, for `@tableOptions`: the global filter of the UI. */
+export const orderOptions = { globalFilterFn }
+
+// The engine form --------------------------------------------------------------------------------
+
 export type OrderColumnDef = ColumnDef<typeof features, Order>
 
 export const orderColumns = (): Array<OrderColumnDef> => [

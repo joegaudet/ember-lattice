@@ -1,70 +1,28 @@
-// An editable table of orders, for the editing examples. An edit makes a new list and gives it
-// to the table, as an app does after a save.
-import {
-  cellSelectionFeature,
-  columnSizingFeature,
-  constructTable,
-  emberReactivityBindings,
-  tableFeatures,
-} from '@ember-lattice/core'
+// The orders of the editing examples, and their save. An edit makes a new list, as an app does
+// after a save. The grid shows the new list.
+import { tracked } from '@glimmer/tracking'
 import type { GridRow } from '@ember-lattice/ember'
-import '@ember-lattice/editing'
-import { makeOrders, money, STATUSES, statusText } from './orders.ts'
+import { makeOrders } from './orders.ts'
 import type { Order } from './orders.ts'
 
-export const editFeatures = tableFeatures({
-  coreReactivityFeature: emberReactivityBindings(),
-  columnSizingFeature,
-  // Ranges, the clipboard and the fill handle need cell selection.
-  cellSelectionFeature,
-})
+/** The row ID of an order. The edits find their row by this ID. */
+export const orderId = (order: Order) => String(order.id)
 
-export function makeEditableOrders(count = 20) {
-  let data = makeOrders(count)
-  const table = constructTable({
-    features: editFeatures,
-    data,
-    getRowId: (order: Order) => String(order.id),
-    autoResetCellSelection: false,
-    columns: [
-      { id: 'id', accessorKey: 'id', header: 'Order', size: 80 },
-      {
-        id: 'customer',
-        accessorKey: 'customer',
-        header: 'Customer',
-        size: 180,
-        meta: { lattice: { editor: 'input' } },
-      },
-      {
-        id: 'status',
-        accessorKey: 'status',
-        header: 'Status',
-        size: 120,
-        meta: { lattice: { editor: 'select', options: STATUSES, format: statusText } },
-      },
-      {
-        id: 'total',
-        accessorKey: 'total',
-        header: 'Total',
-        size: 110,
-        meta: {
-          lattice: {
-            editor: 'number',
-            parse: (text: string) => Number(text),
-            format: money,
-            align: 'end',
-          },
-        },
-      },
-    ],
-  })
-  /** Save one value: here, a new list for the table. In an app, a request to the server. */
-  const onCellEdit = (row: GridRow, columnId: string, value: unknown) => {
-    data = data.map(order =>
-      String(order.id) === row.id ? { ...order, [columnId]: value } : order,
+/** Makes a number from the text of a key or a paste. */
+export const toNumber = (text: string) => Number(text)
+
+export class EditableOrders {
+  @tracked rows: Order[]
+
+  constructor(count = 20) {
+    this.rows = makeOrders(count)
+  }
+
+  /** Save one value: here, a new list. In an app, a request to the server. */
+  onCellEdit = (row: GridRow, columnId: string, value: unknown) => {
+    this.rows = this.rows.map(order =>
+      orderId(order) === row.id ? { ...order, [columnId]: value } : order,
     )
-    table.setOptions(old => ({ ...old, data }))
     return Promise.resolve()
   }
-  return { table, onCellEdit }
 }

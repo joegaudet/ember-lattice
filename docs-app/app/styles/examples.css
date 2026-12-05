@@ -30,6 +30,33 @@
     block-size: 24rem;
   }
 
+  /*
+   * A grid with a toolbar or a status bar block: the frame is a column. The bars take their
+   * height, and the grid root takes the rest of the frame.
+   */
+  .demo-frame:has(> .lt-toolbar-region, > .lt-status-bar-region) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .demo-frame > .lt-grid-root {
+    flex: 1 1 0;
+    min-block-size: 0;
+  }
+
+  /* Example controls in a toolbar or a status bar block. */
+  .demo-bar {
+    padding: 0.5rem;
+  }
+
+  .lt-toolbar-region > .demo-bar {
+    border-block-end: 1px solid var(--border);
+  }
+
+  .lt-status-bar-region > .demo-bar {
+    border-block-start: 1px solid var(--border);
+  }
+
   .demo-output {
     margin: 0;
     padding: 0.75rem 1rem;

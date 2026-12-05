@@ -330,8 +330,9 @@
     padding-block: 0.5rem;
     white-space: normal;
   }
-  /* Measured rows (@rowHeight="auto"): the text wraps, so the row grows. */
-  :where(.lt-body .lt-row[style*='block-size: auto'] > .lt-cell) {
+  /* Measured rows (@rowHeight="auto"): the text wraps, so the row grows. Select the row by its
+     attribute, not by its style: the grid writes the style on each scroll. */
+  :where(.lt-body .lt-row[data-measured] > .lt-cell) {
     white-space: normal;
   }
   /* The row drag handle: six dots, made of currentColor, so forced colors keeps it. */

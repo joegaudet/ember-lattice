@@ -5,10 +5,21 @@ import { render } from '@ember/test-helpers'
 import { ember } from '@harnessed-ts/ember'
 import { constructTable, filterFn_groupKeys } from '@ember-lattice/core'
 import { GroupFilter, groupKeysFilter } from '@ember-lattice/ui'
-import type { UiColumn } from '@ember-lattice/ui'
+import type { UiColumn, UiTable } from '@ember-lattice/ui'
 import type { FilterNode } from '@ember-lattice/protocol'
 import { BLANKS_ID, GroupFilterHarness } from '@ember-lattice/test-support'
-import { features, makeOrders, order, orderColumns } from 'test-app/ui/fixtures'
+import { fn } from '@ember/helper'
+import { LatticeGrid } from '@ember-lattice/ember'
+import OrderColumns from 'test-app/ui/order-columns'
+import {
+  features,
+  order,
+  orderColumns,
+  orderId,
+  orderOptions,
+  orderRows,
+} from 'test-app/ui/fixtures'
+import { orderTable, uiColumn } from 'test-app/grid/table-of'
 import type { Order, OrderColumnDef } from 'test-app/ui/fixtures'
 import ListStyles from 'test-app/list/list-styles'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
@@ -19,8 +30,29 @@ module('UI | group filter', function (hooks) {
   setupPageSurface(hooks)
 
   test('it shows the filter of the grouped column; a select picks among the grouped columns', async function (assert) {
-    const table = makeOrders(10, { grouping: ['customer', 'city'] })
-    await render(<template><GroupFilter @table={{table}} /></template>)
+    const rows = orderRows(10)
+    const host = LatticeGrid.stateHost()
+    const initial = { grouping: ['customer', 'city'] }
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @initialState={{initial}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <GroupFilter @table={{grid.table}} />
+          </:toolbar>
+        </LatticeGrid>
+      </template>,
+    )
+    const table = orderTable(host)
     const filter = new GroupFilterHarness(ember())
     assert.strictEqual(await filter.count(), 1)
     assert.strictEqual(await filter.sourceColumn(), 'customer')
@@ -41,25 +73,40 @@ module('UI | group filter', function (hooks) {
   })
 
   test('with @sourceColumns and @setFilter, the engine owns the filter', async function (assert) {
-    const table = makeOrders(10)
     const calls: Array<[string, FilterNode | undefined]> = []
     const values = new Map<string, FilterNode | undefined>()
-    const sourceColumns = (): UiColumn[] => [table.getColumn('customer')!]
+    const sourceColumns = (table: UiTable): UiColumn[] => [uiColumn(table, 'customer')]
     const setFilter = (id: string, value: FilterNode | undefined) => {
       calls.push([id, value])
       values.set(id, value)
     }
     const getFilter = (id: string) => values.get(id)
+    const rows = orderRows(10)
+    const host = LatticeGrid.stateHost()
     await render(
       <template>
-        <GroupFilter
-          @table={{table}}
-          @sourceColumns={{sourceColumns}}
-          @setFilter={{setFilter}}
-          @getFilter={{getFilter}}
-        />
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <GroupFilter
+              @table={{grid.table}}
+              @sourceColumns={{fn sourceColumns grid.table}}
+              @setFilter={{setFilter}}
+              @getFilter={{getFilter}}
+            />
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
+    const table = orderTable(host)
     const filter = new GroupFilterHarness(ember())
     assert.false(await filter.hasColumnChoice(), 'one source column: no select')
     await filter.conditionFilter('Customer').enter('a')

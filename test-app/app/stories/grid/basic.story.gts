@@ -1,18 +1,14 @@
 // LatticeGrid: 1,000 rows and 12 columns, with a selection column and a pinned first column.
-import { LatticeGrid, selectionColumn } from '@ember-lattice/ember'
+import { LatticeGrid } from '@ember-lattice/ember'
 import { createStoryActions, createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { query, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows, valueIn } from 'test-app/grid/fixtures'
 
-const table = makeTable({
-  rowCount: 1000,
-  colCount: 12,
-  before: [selectionColumn()],
-  pinning: { start: ['__lattice_select', 'c0'], end: [] },
-  groups: [{ header: 'Order', size: 3 }],
-  lattice: { 0: { align: 'end' } },
-})
+const rows = demoRows(1000)
+const orderColumns = demoColumns(3, 1)
+const otherColumns = demoColumns(12, 3)
+const initialState = { columnPinning: { start: ['__lattice_select', 'c0'], end: [] } }
 
 export const story = {
   name: 'Lattice/Grid/Basic',
@@ -41,10 +37,43 @@ export const story = {
 export const template = <template>
   <div style="block-size: 400px; inline-size: 100%">
     <LatticeGrid
-      @table={{table}}
+      @data={{rows}}
+      @getRowId={{demoRowId}}
+      @initialState={{initialState}}
       @label={{story.props.label}}
       @density={{story.props.density}}
       @onCellActivate={{story.actions.onCellActivate}}
-    />
+      as |g|
+    >
+      <g.SelectionColumn />
+      <g.ColumnGroup @id="order" @label="Order" as |order|>
+        <order.Column
+          @id="c0"
+          @label="Column 0"
+          @value={{valueIn 0}}
+          @size={{100}}
+          @align="end"
+          @sortable={{true}}
+        />
+        {{#each orderColumns as |c|}}
+          <order.Column
+            @id={{c.id}}
+            @label={{c.label}}
+            @value={{c.value}}
+            @size={{100}}
+            @sortable={{true}}
+          />
+        {{/each}}
+      </g.ColumnGroup>
+      {{#each otherColumns as |c|}}
+        <g.Column
+          @id={{c.id}}
+          @label={{c.label}}
+          @value={{c.value}}
+          @size={{100}}
+          @sortable={{true}}
+        />
+      {{/each}}
+    </LatticeGrid>
   </div>
 </template>

@@ -6,66 +6,65 @@ Part of [Lattice](https://joegaudet.com/ember-lattice/). Not released yet.
 
 ## The Grid
 
-`LatticeGrid` renders a table from `@ember-lattice/core`. It virtualizes the rows and the
-columns, and it uses the ARIA grid pattern. The contract is in `docs/prd/2026-12-01-m2-grid-contract/index.html`.
+`LatticeGrid` shows rows in a grid. It virtualizes the rows and the columns, and it uses the
+ARIA grid pattern. The contract is in `docs/prd/2026-12-01-m2-grid-contract/index.html`.
+
+Configure the grid in its template (ADR 0028). Give it the rows as `@data`, and declare one
+`g.Column` for each column in its block. The grid makes the table from the declarations:
 
 ```gts
-import {
-  columnPinningFeature,
-  columnResizingFeature,
-  columnSizingFeature,
-  constructTable,
-  createSortedRowModel,
-  emberReactivityBindings,
-  rowSelectionFeature,
-  rowSortingFeature,
-  sortFn_basic,
-  tableFeatures,
-} from '@ember-lattice/core'
-import { LatticeGrid, selectionColumn } from '@ember-lattice/ember'
-
-const features = tableFeatures({
-  coreReactivityFeature: emberReactivityBindings(),
-  columnPinningFeature,
-  columnResizingFeature,
-  columnSizingFeature,
-  rowSelectionFeature,
-  rowSortingFeature,
-  sortedRowModel: createSortedRowModel(),
-  sortFns: { basic: sortFn_basic },
-})
-
-const table = constructTable({
-  features,
-  data: orders,
-  columns: [
-    selectionColumn(),
-    { id: 'id', accessorKey: 'id', header: 'Order', meta: { lattice: { align: 'end' } } },
-    { id: 'customer', accessorKey: 'customer', header: 'Customer' },
-  ],
-})
+import { LatticeGrid } from '@ember-lattice/ember'
 
 <template>
-  <LatticeGrid @table={{table}} @label='Orders' @rowHeight={{32}} @overscan={{4}} />
+  <LatticeGrid @data={{orders}} @label='Orders' @rowHeight={{32}} @overscan={{4}} as |g|>
+    <g.SelectionColumn />
+    <g.Column @id='id' @label='Order' @align='end' @sortable={{true}} />
+    <g.Column @id='customer' @label='Customer' @sortable={{true}} @resizable={{true}} />
+    <g.Column @id='total' @label='Total' @align='end'>
+      <:cell as |c|>{{money c.value}}</:cell>
+    </g.Column>
+  </LatticeGrid>
 </template>
 ```
 
 ### Arguments
 
-- `@table` (required): a table from `constructTable`.
+- `@data`: the rows. The grid makes the table from the declarations in its block. With no
+  declarations, it makes one column for each key of the first rows.
+- `@table`: a table from `constructTable`, in place of `@data` (the engine form, below).
 - `@label` (required): the accessible name of the grid.
+- `@features`: more table features, with their row models, for example grouping or filtering.
+  The grid has sizing, resizing, sorting, visibility, order, pinning and row selection.
+- `@initialState`, `@state` and `@onStateChange`: the table state. `@onStateChange` gets the
+  whole state after each change.
+- `@tableOptions`: more table options, for a feature that has no arg (`globalFilterFn`).
 - `@rowHeight`: the row height in px. When you do not give it, the grid reads the
   `--lt-row-height` CSS property, so the density presets of the theme work.
 - `@overscan`: the number of rows outside the view on each side. Default: 4.
-- `@getRowId`: the ID of a row. Default: the table row ID.
+- `@getRowId`: the ID of a row. With `@data`, it gets the data row. Default: the table row ID.
 - `@onCellActivate`: the grid calls it on Enter or a double click on a data cell, with
   `{ row, column }`.
 - `@rowModel`: a row model from `@ember-lattice/data` (infinite, cursor, server or viewport).
   The grid then shows the rows of the model, not `table.getRowModel()`. Rows that are not
-  loaded show as skeleton rows. Contract: `docs/prd/2026-12-01-m2-grid-contract/index.html`, section 7.
+  loaded show as skeleton rows. With `@data` or no table, give a function that makes the model
+  from the table of the grid: `ServerRowModel.forGrid({ source })`. The grid then gives its
+  table the `manual*` options. Contract: `docs/prd/2026-12-01-m2-grid-contract/index.html`,
+  section 7.
 - `@stateHost`: a handle from `LatticeGrid.stateHost()`. The grid saves and restores the
   scroll offset and the active cell through it. Give the same handle to
-  `persistGridState({ host })`. Make it before the grid renders (ADR 0011).
+  `persistGridState({ host })`. Make it before the grid renders (ADR 0011). With `@data`,
+  `host.table` is the table of the grid, and `persistGridState(host, options)` waits for it.
+
+### Blocks
+
+- The default block, or `<:columns>` when the grid has other named blocks: the declarations.
+  It yields `g.Column`, `g.ColumnGroup`, `g.SelectionColumn` and `g.RowNumberColumn`.
+- `<:cell as |c|>` of a `g.Column`: the content of each cell. `c` has `value`, `text`, `data`
+  (the data row), `row`, `column`, `cell` and `state`.
+- `<:header>` and `<:headerEnd>` of a `g.Column`: the header content, in place of the label and
+  after it. `<:editor>` (with `@ember-lattice/editing`): the editor of the cell.
+- `<:toolbar>` and `<:statusBar>`: before and after the grid root. `<:sideBar>`: in the grid
+  root. Each gets `{ table, root }`. `<:contextMenu>`: the context menu, with `table`.
 
 ### Size
 
@@ -77,7 +76,8 @@ height with CSS, or set `block-size` on `.lt-grid-root`. Load the styles of
 ### Features
 
 The grid uses each table feature that the table has. A table without a feature does not show
-that feature.
+that feature. A column sorts or resizes only with `@sortable={{true}}` or
+`@resizable={{true}}`.
 
 - Sorting (`rowSortingFeature`): click a header. Shift+click adds a column to the sort. Enter
   on a header also sorts.
@@ -86,19 +86,24 @@ that feature.
   end of a header, or focus it and push ArrowLeft or ArrowRight (10 px).
 - Column order (`columnOrderingFeature`): drag a header to a different header.
 - Pinning (`columnPinningFeature`): pinned columns stay at the inline start or the inline end.
+  `@pinned='start'` pins a column in the first render.
 - Visibility (`columnVisibilityFeature`): the grid shows only the visible columns.
-- Row selection (`rowSelectionFeature`): add `selectionColumn()` to the columns. Space
-  toggles the row, Shift+Space selects it, and Ctrl+A selects all rows.
-- Header groups: a column def with `columns` gives a group header row.
+  `@hidden={{true}}` hides a column in the first render.
+- Row selection (`rowSelectionFeature`): add `<g.SelectionColumn />`. Space toggles the row,
+  Shift+Space selects it, and Ctrl+A selects all rows.
+- Header groups: put columns in a `<g.ColumnGroup @id @label>` for a group header row.
 
 ### Column options
 
-Put the grid options of a column in `meta.lattice`:
+The args of `g.Column` are the grid options of a column:
 
-- `cell`: a component. It gets `@cell`, `@row`, `@column`, `@value` and `@state`.
-- `cellKind`: `'full'` (the default for a component) or `'cheap'`.
-- `format`: a function that gives the text of a cell with no component.
-- `align`: `'start'`, `'end'` or `'center'`.
+- `@field` (the key of the value, default `@id`) or `@value` (a function of the data row).
+- `<:cell>`, or `@cell`: a component. It gets `@cell`, `@row`, `@column`, `@value` and
+  `@state`.
+- `@cellKind`: `'full'` (the default for a block or a component) or `'cheap'`.
+- `@format`: a function that gives the text of a cell with no block or component.
+- `@align`: `'start'`, `'end'` or `'center'`.
+- `@columnDef`: more column def options, for a feature that has no arg.
 
 ### Cell state
 
@@ -122,6 +127,38 @@ new row in view then makes new components. The warning does nothing in productio
 
 A `'cheap'` cell component is not keyed: it gets a different row when its slot gets a
 different row. Use `'cheap'` only for a component with no state of its own.
+
+### The engine form
+
+Make the table yourself with `constructTable` from `@ember-lattice/core`, and give it as
+`@table`. Use it for generated columns (the pivot columns, `autoColumns`) and for a table that
+two surfaces share. The column options are then in `meta.lattice` of each column def. The guide
+page "Engine API" (`features/engine-api.md`) shows it.
+
+```gts
+import {
+  constructTable,
+  emberReactivityBindings,
+  rowSelectionFeature,
+  tableFeatures,
+} from '@ember-lattice/core'
+import { LatticeGrid, selectionColumn } from '@ember-lattice/ember'
+
+const table = constructTable({
+  features: tableFeatures({
+    coreReactivityFeature: emberReactivityBindings(),
+    rowSelectionFeature,
+  }),
+  data: orders,
+  columns: [
+    selectionColumn(),
+    { id: 'id', accessorKey: 'id', header: 'Order', meta: { lattice: { align: 'end' } } },
+    { id: 'customer', accessorKey: 'customer', header: 'Customer' },
+  ],
+})
+
+<template><LatticeGrid @table={{table}} @label='Orders' /></template>
+```
 
 ### Keyboard
 

@@ -9,8 +9,10 @@ import {
   emberReactivityBindings,
   tableFeatures,
 } from '@ember-lattice/core'
-import { LatticeGrid, selectionColumn } from '@ember-lattice/ember'
-import { makeTable } from 'test-app/grid/fixtures'
+import { LatticeGrid } from '@ember-lattice/ember'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
+import { demoTable } from 'test-app/grid/table-of'
 
 const HANDLE = '.lt-header-cell[data-column-id="c1"] .lt-resize-handle'
 const HEADER = '.lt-header-cell[data-column-id="c1"]'
@@ -20,12 +22,24 @@ module('Grid | column resize', function (hooks) {
 
   for (const dir of ['ltr', 'rtl'] as const) {
     test(`[${dir}] a pointer drag on the separator resizes the column`, async function (assert) {
-      const table = makeTable({ rowCount: 10, colCount: 3 })
+      const data = demoRows(10)
+      const host = LatticeGrid.stateHost()
       await render(
         <template>
-          <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} dir={{dir}} />
+          <LatticeGrid
+            @data={{data}}
+            @getRowId={{demoRowId}}
+            @stateHost={{host}}
+            @label="Orders"
+            @rowHeight={{32}}
+            dir={{dir}}
+            as |g|
+          >
+            <DemoColumns @g={{g}} @count={{3}} />
+          </LatticeGrid>
         </template>,
       )
+      const table = demoTable(host)
       assert
         .dom(HANDLE)
         .hasAttribute('role', 'separator')
@@ -52,10 +66,23 @@ module('Grid | column resize', function (hooks) {
   }
 
   test('ArrowRight and ArrowLeft on the separator resize by 10 px', async function (assert) {
-    const table = makeTable({ rowCount: 10, colCount: 3 })
+    const data = demoRows(10)
+    const host = LatticeGrid.stateHost()
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} />
+        </LatticeGrid>
+      </template>,
     )
+    const table = demoTable(host)
     await focus(HANDLE)
     await triggerKeyEvent(HANDLE, 'keydown', 'ArrowRight')
     await triggerKeyEvent(HANDLE, 'keydown', 'ArrowRight')
@@ -70,9 +97,19 @@ module('Grid | column resize', function (hooks) {
   })
 
   test('a column with enableResizing: false has no separator', async function (assert) {
-    const table = makeTable({ rowCount: 10, colCount: 2, before: [selectionColumn()] })
+    const data = demoRows(10)
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} @selection={{true}} />
+        </LatticeGrid>
+      </template>,
     )
     assert
       .dom('.lt-header-cell[data-column-id="__lattice_select"] .lt-resize-handle')

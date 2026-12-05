@@ -1,31 +1,18 @@
 // Column pinning: Column 0 and Column 1 are pinned to the inline start and Column 42 to the
-// inline end. They stay at the edges when the grid scrolls horizontally. Each render gets a new
-// table.
-import Component from '@glimmer/component'
+// inline end. They stay at the edges when the grid scrolls horizontally. `@pinned` gives the pin
+// of a column in the first render.
 import { LatticeGrid } from '@ember-lattice/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { query, tick, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { expectEqual, expectTrue } from './helpers.ts'
 
-class PinnedGrid extends Component<{ Args: { label: string } }> {
-  table = makeTable({
-    rowCount: 30,
-    colCount: 43,
-    pinning: { start: ['c0', 'c1'], end: ['c42'] },
-  })
-
-  <template>
-    <Surface
-      @height="360px"
-      @caption="Columns 0 and 1 are pinned to the start, and Column 42 to the end. Scroll to the side."
-    >
-      <LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}} />
-    </Surface>
-  </template>
-}
+const rows = demoRows(30)
+const start = demoColumns(2)
+const middle = demoColumns(42, 2)
+const end = demoColumns(43, 42)
 
 const near = (actual: number, expected: number, label: string) =>
   expectTrue(Math.abs(actual - expected) < 1, `${label} (${actual} vs ${expected})`)
@@ -65,4 +52,33 @@ export const story = {
   },
 }
 
-export const template = <template><PinnedGrid @label={{story.props.label}} /></template>
+export const template = <template>
+  <Surface
+    @height="360px"
+    @caption="Columns 0 and 1 are pinned to the start, and Column 42 to the end. Scroll to the side."
+  >
+    <LatticeGrid
+      @data={{rows}}
+      @getRowId={{demoRowId}}
+      @label={{story.props.label}}
+      @rowHeight={{32}}
+      as |g|
+    >
+      {{#each start as |c|}}
+        <g.Column
+          @id={{c.id}}
+          @label={{c.label}}
+          @value={{c.value}}
+          @size={{100}}
+          @pinned="start"
+        />
+      {{/each}}
+      {{#each middle as |c|}}
+        <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} @size={{100}} />
+      {{/each}}
+      {{#each end as |c|}}
+        <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} @size={{100}} @pinned="end" />
+      {{/each}}
+    </LatticeGrid>
+  </Surface>
+</template>

@@ -7,7 +7,10 @@ import { FILTER_OPS, parseRowsRequest } from '@ember-lattice/protocol'
 import type { FilterNode } from '@ember-lattice/protocol'
 import { AdvancedFilterBuilder, advancedFilter } from '@ember-lattice/ui'
 import { AdvancedFilterHarness } from '@ember-lattice/test-support'
-import { makeOrders } from 'test-app/ui/fixtures'
+import { LatticeGrid } from '@ember-lattice/ember'
+import OrderColumns from 'test-app/ui/order-columns'
+import { features, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
+import { orderTable } from 'test-app/grid/table-of'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { setupPageSurface } from './page-surface.ts'
 
@@ -16,12 +19,29 @@ module('UI | advanced filter builder', function (hooks) {
   setupPageSurface(hooks)
 
   test('it builds nested AND and OR groups into a FilterNode and applies it', async function (assert) {
-    const table = makeOrders(40)
+    const rows = orderRows(40)
+    const host = LatticeGrid.stateHost()
     let applied: FilterNode | null | undefined
     const onApply = (node: FilterNode | null) => (applied = node)
     await render(
-      <template><AdvancedFilterBuilder @table={{table}} @onApply={{onApply}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <AdvancedFilterBuilder @table={{grid.table}} @onApply={{onApply}} />
+          </:toolbar>
+        </LatticeGrid>
+      </template>,
     )
+    const table = orderTable(host)
     const builder = new AdvancedFilterHarness(ember())
     const root = await builder.group('root')
     assert.strictEqual(await root.count(), 1, 'the root is a group')

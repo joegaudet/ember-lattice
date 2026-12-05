@@ -17,7 +17,8 @@ import { tracked } from '@glimmer/tracking'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridContextTarget } from '@ember-lattice/ember'
-import { makeTable } from 'test-app/grid/fixtures'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
 
 const row = (ariaRow: number) => `.lt-body .lt-row[aria-rowindex="${ariaRow}"]`
 const cell = (ariaRow: number, col: number) => `${row(ariaRow)} > [aria-colindex="${col}"]`
@@ -30,9 +31,19 @@ module('Grid | overlays', function (hooks) {
   setupRenderingTest(hooks)
 
   test('a grid with no rows shows "No rows" in a status outside the grid', async function (assert) {
-    const table = makeTable({ rowCount: 0, colCount: 2 })
+    const data = demoRows(0)
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
+      </template>,
     )
     assert
       .dom('.lt-grid-root > .lt-overlay-message')
@@ -43,16 +54,20 @@ module('Grid | overlays', function (hooks) {
   })
 
   test('@loading shows the loading overlay; rows and no load show none', async function (assert) {
-    const table = makeTable({ rowCount: 5, colCount: 2 })
+    const data = demoRows(5)
     const flags = new Flags()
     await render(
       <template>
         <LatticeGrid
-          @table={{table}}
+          @data={{data}}
+          @getRowId={{demoRowId}}
           @label="Orders"
           @rowHeight={{32}}
           @loading={{flags.loading}}
-        />
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
       </template>,
     )
     assert.dom('.lt-overlay-message').hasText('Loading…')
@@ -70,9 +85,20 @@ module('Grid | tooltips', function (hooks) {
 
   test('a column tooltip shows on hover and on focus, with aria-describedby', async function (assert) {
     const tooltip = (value: unknown) => `Value ${String(value)}`
-    const table = makeTable({ rowCount: 5, colCount: 2, lattice: { 1: { tooltip } } })
+    const data = demoRows(5)
+    const columnArgs = { 1: { tooltip } }
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} @args={{columnArgs}} />
+        </LatticeGrid>
+      </template>,
     )
     await triggerEvent(cell(2, 2), 'mouseover')
     assert.dom('.lt-tooltip').hasAttribute('role', 'tooltip').hasText('Value 0:1')
@@ -109,9 +135,19 @@ module('Grid | touch', function (hooks) {
     })
 
   test('a touch scroll moves the rows, and a tap focuses a cell', async function (assert) {
-    const table = makeTable({ rowCount: 1000, colCount: 3 })
+    const data = demoRows(1000)
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} />
+        </LatticeGrid>
+      </template>,
     )
     const scroller = find('.lt-scroller') as HTMLElement
     await touch('.lt-scroller', 'pointerdown')
@@ -125,17 +161,21 @@ module('Grid | touch', function (hooks) {
   })
 
   test('a long press opens the context menu of the cell', async function (assert) {
-    const table = makeTable({ rowCount: 10, colCount: 3 })
+    const data = demoRows(10)
     const seen: GridContextTarget[] = []
     const onMenu = (target: GridContextTarget) => seen.push(target)
     await render(
       <template>
         <LatticeGrid
-          @table={{table}}
+          @data={{data}}
+          @getRowId={{demoRowId}}
           @label="Orders"
           @rowHeight={{32}}
           @onCellContextMenu={{onMenu}}
-        />
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} />
+        </LatticeGrid>
       </template>,
     )
     await touch(cell(4, 2), 'pointerdown')

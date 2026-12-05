@@ -1,15 +1,14 @@
-// Data sources and server-mode tables for the row model tests and the demos.
+// Data sources and the features of a server grid, for the row model tests and the demos.
 import {
   columnFilteringFeature,
   columnGroupingFeature,
   columnSizingFeature,
-  constructTable,
   emberReactivityBindings,
   globalFilteringFeature,
   rowSortingFeature,
   tableFeatures,
 } from '@ember-lattice/core'
-import type { ColumnDef } from '@ember-lattice/core'
+import type { Table } from '@ember-lattice/core'
 import { arrayDataSource } from '@ember-lattice/data'
 import type { DataSource } from '@ember-lattice/data'
 import type { AllowList, RowsRequest, RowsResponse } from '@ember-lattice/protocol'
@@ -47,23 +46,30 @@ export const serverFeatures = tableFeatures({
   rowSortingFeature,
 })
 
-export const personColumns: Array<ColumnDef<typeof serverFeatures, Person>> = [
-  { id: 'name', accessorKey: 'name', header: 'Name', size: 160 },
-  { id: 'team', accessorKey: 'team', header: 'Team', size: 100 },
-  { id: 'salary', accessorKey: 'salary', header: 'Salary', size: 100 },
-]
+/** The table of a server grid with `<PersonColumns>`: the server sorts, filters and groups. */
+export type ServerTable = Table<typeof serverFeatures, Person>
 
-/** A table in manual mode: the server sorts, filters and groups. */
-export function makeServerTable(grouping: string[] = []) {
-  return constructTable({
-    features: serverFeatures,
-    columns: personColumns,
-    data: [],
-    manualSorting: true,
-    manualFiltering: true,
-    manualGrouping: true,
-    initialState: { grouping },
-  })
+/**
+ * A `@rowModel` function that keeps the model that the grid makes, for a test that reads the
+ * model or calls it. Give it a `forGrid` function of `@ember-lattice/data`, and give
+ * `rowModel` to the grid.
+ */
+export class KeptModel<Model> {
+  private readonly make: (table: object) => Model
+  private made: Model | undefined
+
+  constructor(make: (table: object) => Model) {
+    this.make = make
+  }
+
+  /** The function for `@rowModel`. */
+  rowModel = (table: object): Model => (this.made = this.make(table))
+
+  /** The model that the grid made. It throws before the grid renders. */
+  get model(): Model {
+    if (this.made === undefined) throw new Error('the grid has not made the row model')
+    return this.made
+  }
 }
 
 interface Pending {

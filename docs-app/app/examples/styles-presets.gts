@@ -2,42 +2,19 @@ import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { ToggleGroup } from '@ember-joinery/ember'
-import {
-  columnSizingFeature,
-  constructTable,
-  emberReactivityBindings,
-  tableFeatures,
-} from '@ember-lattice/core'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { makeOrders, money } from './data/orders.ts'
+import type { Order } from './data/orders.ts'
 
 type Density = 'compact' | 'normal' | 'comfortable'
+
+const orders = makeOrders()
+const orderId = (order: Order) => String(order.id)
 
 export default class StylesPresets extends Component {
   @tracked density: Density = 'normal'
   @tracked borders = 'rows'
   @tracked zebra = false
-
-  table = constructTable({
-    features: tableFeatures({
-      coreReactivityFeature: emberReactivityBindings(),
-      columnSizingFeature,
-    }),
-    data: makeOrders(),
-    getRowId: order => String(order.id),
-    columns: [
-      { id: 'id', accessorKey: 'id', header: 'Order', size: 80 },
-      { id: 'customer', accessorKey: 'customer', header: 'Customer', size: 180 },
-      { id: 'region', accessorKey: 'region', header: 'Region', size: 110 },
-      {
-        id: 'total',
-        accessorKey: 'total',
-        header: 'Total',
-        size: 110,
-        meta: { lattice: { format: money, align: 'end' } },
-      },
-    ],
-  })
 
   pickDensity = (value: string) => {
     if (value) this.density = value as Density
@@ -82,12 +59,19 @@ export default class StylesPresets extends Component {
       <div class='demo-frame'>
         {{! The presets are data attributes on .lt-grid. The density also sets the row height. }}
         <LatticeGrid
-          @table={{this.table}}
+          @data={{orders}}
+          @getRowId={{orderId}}
           @label='Orders'
           @density={{this.density}}
           data-lt-borders={{this.borders}}
           data-lt-zebra={{if this.zebra ''}}
-        />
+          as |g|
+        >
+          <g.Column @id='id' @label='Order' @size={{80}} />
+          <g.Column @id='customer' @label='Customer' @size={{180}} />
+          <g.Column @id='region' @label='Region' @size={{110}} />
+          <g.Column @id='total' @label='Total' @size={{110}} @format={{money}} @align='end' />
+        </LatticeGrid>
       </div>
     </div>
   </template>

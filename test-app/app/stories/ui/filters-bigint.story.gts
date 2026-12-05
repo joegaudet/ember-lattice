@@ -1,30 +1,40 @@
 // The BigInt filter in the filters panel: the number conditions, an exact compare past the safe
 // integers, and no filter for text that is not an integer. Each render gets a new table.
-import Component from '@glimmer/component'
+import type { TOC } from '@ember/component/template-only'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { SideBar } from '@ember-lattice/ui'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { fillIn, query, until } from '../play.ts'
 import ListStyles from 'test-app/list/list-styles'
-import { BIG, inFilter, makeLedger } from './ledger.ts'
+import { features } from 'test-app/ui/fixtures'
+import { BIG, entryId, enumType, inFilter, ledgerRows, numberType } from './ledger.ts'
 import { rowIds, same } from './helpers.ts'
 import Surface from '../surface.gts'
 
-class BigIntFilterDemo extends Component<{ Args: { label: string } }> {
-  table = makeLedger()
-
-  <template>
-    <ListStyles />
-    <Surface @caption="Serial holds values past 2^53. The filter compares them exactly.">
-      <div style="block-size: 420px">
-        <LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}}>
-          <:sideBar><SideBar @table={{this.table}} @defaultPanel="filters" /></:sideBar>
-        </LatticeGrid>
-      </div>
-    </Surface>
-  </template>
-}
+const BigIntFilterDemo: TOC<{ Args: { label: string } }> = <template>
+  <ListStyles />
+  <Surface @caption="Serial holds values past 2^53. The filter compares them exactly.">
+    <div style="block-size: 420px">
+      <LatticeGrid
+        @data={{ledgerRows}}
+        @getRowId={{entryId}}
+        @features={{features}}
+        @label={{@label}}
+        @rowHeight={{32}}
+      >
+        <:columns as |g|>
+          <g.Column @id="serial" @label="Serial" @filterFn="node" @filter="bigint" />
+          <g.Column @id="qty" @label="Qty" @filterFn="node" @type={{numberType}} />
+          <g.Column @id="status" @label="Status" @filterFn="node" @type={{enumType}} />
+        </:columns>
+        <:sideBar as |grid|>
+          <SideBar @table={{grid.table}} @defaultPanel="filters" />
+        </:sideBar>
+      </LatticeGrid>
+    </div>
+  </Surface>
+</template>
 
 export const story = {
   name: 'Lattice/UI/Filters/BigInt',
