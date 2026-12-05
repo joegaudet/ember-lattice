@@ -16,7 +16,8 @@ import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridColumn, GridRow } from '@ember-lattice/ember'
 import DemoColumns from 'test-app/grid/demo-columns'
-import { demoRowId, demoRows, makeTable } from 'test-app/grid/fixtures'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
+import { demoTable } from 'test-app/grid/table-of'
 
 const main = '[aria-label="Main"]'
 const totals = '[aria-label="Totals"]'
@@ -33,30 +34,57 @@ module('Grid | aligned grids', function (hooks) {
   setupRenderingTest(hooks)
 
   test('two grids with one @aligned handle share scroll, sizes, order and visibility', async function (assert) {
-    const top = makeTable({ rowCount: 50, colCount: 12 })
-    const bottom = makeTable({ rowCount: 1, colCount: 12 })
+    const top = demoRows(50)
+    const bottom = demoRows(1)
+    const topHost = LatticeGrid.stateHost()
+    const bottomHost = LatticeGrid.stateHost()
     const align = LatticeGrid.alignment()
     await render(
       <template>
         <div style="inline-size: 500px">
           <div style="block-size: 200px">
-            <LatticeGrid @table={{top}} @label="Main" @aligned={{align}} />
+            <LatticeGrid
+              @data={{top}}
+              @getRowId={{demoRowId}}
+              @stateHost={{topHost}}
+              @label="Main"
+              @aligned={{align}}
+              as |g|
+            >
+              <DemoColumns @g={{g}} @count={{12}} />
+            </LatticeGrid>
           </div>
           <div style="block-size: 100px">
-            <LatticeGrid @table={{bottom}} @label="Totals" @aligned={{align}} />
+            <LatticeGrid
+              @data={{bottom}}
+              @getRowId={{demoRowId}}
+              @stateHost={{bottomHost}}
+              @label="Totals"
+              @aligned={{align}}
+              as |g|
+            >
+              <DemoColumns @g={{g}} @count={{12}} />
+            </LatticeGrid>
           </div>
         </div>
       </template>,
     )
-    top.setColumnSizing(old => ({ ...old, c1: 180 }))
+    const topTable = demoTable(topHost)
+    const bottomTable = demoTable(bottomHost)
+    topTable.setColumnSizing(old => ({ ...old, c1: 180 }))
     await waitUntil(() => (find(head(totals, 'c1')) as HTMLElement | null)?.offsetWidth === 180)
     assert.strictEqual(
-      bottom.atoms.columnSizing.get()['c1'],
+      bottomTable.atoms.columnSizing.get()['c1'],
       180,
       'the size goes to the other table',
     )
 
-    bottom.setColumnOrder(['c2', 'c0', 'c1', ...Array.from({ length: 9 }, (_, i) => `c${i + 3}`)])
+    bottomTable.setColumnOrder([
+      'c2',
+      'c0',
+      'c1',
+      ...Array.from({ length: 9 }, (_, i) => `c${i + 3}`),
+    ])
     await waitUntil(
       () =>
         (find(`${main} .lt-header-cell[aria-colindex="1"]`) as HTMLElement | null)?.dataset[
@@ -65,7 +93,7 @@ module('Grid | aligned grids', function (hooks) {
     )
     assert.dom(`${main} .lt-header-cell[aria-colindex="1"]`).hasAttribute('data-column-id', 'c2')
 
-    top.setColumnVisibility({ c0: false })
+    topTable.setColumnVisibility({ c0: false })
     await waitUntil(() => !find(head(totals, 'c0')))
     assert.dom(head(totals, 'c0')).doesNotExist('a hidden column hides in both')
 
@@ -77,17 +105,33 @@ module('Grid | aligned grids', function (hooks) {
     await a11yAuditChecked()
   })
   test('a grid that clamps the scroll does not pull the other grid back', async function (assert) {
-    const top = makeTable({ rowCount: 50, colCount: 13 })
-    const bottom = makeTable({ rowCount: 1, colCount: 12 })
+    const top = demoRows(50)
+    const bottom = demoRows(1)
     const align = LatticeGrid.alignment()
     await render(
       <template>
         <div style="inline-size: 500px">
           <div style="block-size: 200px">
-            <LatticeGrid @table={{top}} @label="Main" @aligned={{align}} />
+            <LatticeGrid
+              @data={{top}}
+              @getRowId={{demoRowId}}
+              @label="Main"
+              @aligned={{align}}
+              as |g|
+            >
+              <DemoColumns @g={{g}} @count={{13}} />
+            </LatticeGrid>
           </div>
           <div style="block-size: 100px">
-            <LatticeGrid @table={{bottom}} @label="Totals" @aligned={{align}} />
+            <LatticeGrid
+              @data={{bottom}}
+              @getRowId={{demoRowId}}
+              @label="Totals"
+              @aligned={{align}}
+              as |g|
+            >
+              <DemoColumns @g={{g}} @count={{12}} />
+            </LatticeGrid>
           </div>
         </div>
       </template>,

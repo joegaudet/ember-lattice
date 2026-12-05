@@ -9,7 +9,7 @@ import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridRow, LatticeCellSignature } from '@ember-lattice/ember'
 import DemoColumns from 'test-app/grid/demo-columns'
-import { demoRowId, demoRows, makeTable } from 'test-app/grid/fixtures'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
 
 const row = (ariaRow: number) => `.lt-grid[aria-label="Orders"] .lt-row[aria-rowindex="${ariaRow}"]`
 const cell = (ariaRow: number, col: number) => `${row(ariaRow)} > [aria-colindex="${col}"]`
@@ -27,13 +27,19 @@ const Detail: TOC<{ Args: { row: GridRow } }> = <template>
   <div class="detail" style="block-size: 120px">Detail of {{@row.id}}</div>
 </template>
 
-const inner = makeTable({ rowCount: 3, colCount: 2 })
-
 class NestedDetail extends Component<{ Args: { row: GridRow } }> {
-  inner = inner
+  lines = demoRows(3)
   <template>
     <div style="block-size: 160px">
-      <LatticeGrid @table={{this.inner}} @label="Lines of {{@row.id}}" @rowHeight={{32}} />
+      <LatticeGrid
+        @data={{this.lines}}
+        @getRowId={{demoRowId}}
+        @label="Lines of {{@row.id}}"
+        @rowHeight={{32}}
+        as |g|
+      >
+        <DemoColumns @g={{g}} @count={{2}} />
+      </LatticeGrid>
     </div>
   </template>
 }

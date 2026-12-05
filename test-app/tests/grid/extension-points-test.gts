@@ -26,7 +26,7 @@ import { createQuery, role } from '@harnessed-ts/core'
 import { ember } from '@harnessed-ts/ember'
 import { GridHarness } from '@ember-lattice/test-support'
 import DemoColumns from 'test-app/grid/demo-columns'
-import { demoRowId, demoRows, makeTable } from 'test-app/grid/fixtures'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
 import {
   cellSelectionFeature,
   constructTable,
@@ -132,10 +132,11 @@ module('Grid | extension points', function (hooks) {
   })
 
   test('the sideBar block renders at the inline end of .lt-grid-root, outside role=grid', async function (assert) {
-    const table = makeTable({ rowCount: 5, colCount: 2 })
+    const rows = demoRows(5)
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Side">
+        <LatticeGrid @data={{rows}} @getRowId={{demoRowId}} @label="Side">
+          <:columns as |g|><DemoColumns @g={{g}} @count={{2}} /></:columns>
           <:sideBar><nav aria-label="Tools" class="tools">Tools</nav></:sideBar>
         </LatticeGrid>
       </template>,
@@ -304,10 +305,11 @@ module('Grid | extension points', function (hooks) {
   })
 
   test('the contextMenu block renders in the overlay with the target', async function (assert) {
-    const table = makeTable({ rowCount: 5, colCount: 2 })
+    const rows = demoRows(5)
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Menu">
+        <LatticeGrid @data={{rows}} @getRowId={{demoRowId}} @label="Menu">
+          <:columns as |g|><DemoColumns @g={{g}} @count={{2}} /></:columns>
           <:contextMenu as |menu|>
             {{#if menu.target}}
               <p class="menu-target">{{menu.target.row.id}} {{menu.target.column.id}}</p>
