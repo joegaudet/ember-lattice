@@ -22,7 +22,8 @@ import { GridEditHarness, GridHarness } from '@ember-lattice/test-support'
 import { ember } from '@harnessed-ts/ember'
 import ItemColumns from 'test-app/editing/item-columns'
 import { EditableItems, itemId, keepRanges, rangeFeatures } from 'test-app/editing/fixtures'
-import { makeSalesTable, saleColumns } from 'test-app/grid/row-fixtures'
+import SaleColumns from 'test-app/grid/sale-columns'
+import { SALES, rowFeatures, saleId } from 'test-app/grid/row-fixtures'
 
 install(QUnit)
 
@@ -238,17 +239,24 @@ module('Editing | edit triggers', function (hooks) {
   })
 
   test('a group row toggles on a double click and on Enter; it never opens an editor', async function (assert) {
-    const columns = saleColumns.map(def => ({
-      ...def,
-      meta: { lattice: { editor: 'input' as const } },
-    }))
-    const table = makeSalesTable({ columns, initialState: { grouping: ['region'] } })
+    const byRegion = { grouping: ['region'] }
     const editing = new EditController({ onCellEdit: () => Promise.resolve() })
     const editor = GridEditHarness.named(ember(), 'Sales')
     const groupCell = '.lt-row[aria-rowindex="2"] > [aria-colindex="2"]'
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Sales" @rowHeight={{32}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{saleId}}
+          @features={{rowFeatures}}
+          @initialState={{byRegion}}
+          @label="Sales"
+          @rowHeight={{32}}
+          @editing={{editing}}
+          as |g|
+        >
+          <SaleColumns @g={{g}} @editor="input" />
+        </LatticeGrid>
       </template>,
     )
     await doubleClick(groupCell)
