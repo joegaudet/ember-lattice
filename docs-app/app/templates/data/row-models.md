@@ -1,7 +1,7 @@
 # Row Models
 
-A row model gives the grid its rows. Without `@rowModel`, the grid shows the rows of the table
-(the client row model). With `@rowModel`, it shows the rows of a model from
+A row model gives the grid its rows. Without `@rowModel`, the grid shows the rows of `@data` (the
+client row model). With `@rowModel`, it shows the rows of a model from
 `@ember-lattice/data`. Rows that are not loaded show as skeleton rows.
 
 | Model              | Use it for                                                              |
@@ -13,22 +13,34 @@ A row model gives the grid its rows. Without `@rowModel`, the grid shows the row
 | `ServerRowModel`   | Server groups, aggregates and pivot. Group rows open lazily.            |
 | `ViewportRowModel` | Live data at a high rate. Only the rows in view, with pushed changes.   |
 
-## Manual mode
+## Give a model to the grid
 
-With a server row model, the server sorts, filters and groups. Put the table in manual mode:
+The grid makes its table, so the row model must get that table. Each model has `forGrid`. It
+takes the options of the model with no `table`, and gives a function. Give the function as
+`@rowModel`. The grid calls it with its table:
 
 ```ts
-const table = constructTable({
-  features,
-  columns,
-  data: [],
-  manualSorting: true,
-  manualFiltering: true,
-  manualGrouping: true,
-})
+import { InfiniteRowModel } from '@ember-lattice/data'
+
+const rows = InfiniteRowModel.forGrid({ source, blockSize: 100 })
 ```
 
-The row model reads the sort, filter and group state of the table, and puts it in each request.
+```hbs
+<LatticeGrid @rowModel={{rows}} @label='Orders' as |g|>
+  <g.Column @id='customer' @label='Customer' @sortable={{true}} />
+</LatticeGrid>
+```
+
+With a `@rowModel`, `@data` is optional. The grid does not disconnect the model. Call
+`disconnect()` on a viewport model when your component goes away, as the viewport example does.
+
+## Manual mode
+
+With a server row model, the server sorts, filters and groups. With a `@rowModel`, the grid puts
+its table in manual mode: `manualSorting`, `manualFiltering`, `manualGrouping` and
+`manualPagination`. The row model reads the sort, filter and group state of the table, and puts
+it in each request. Give the features of the query in `@features`, for example
+`columnGroupingFeature`.
 
 ## Infinite
 

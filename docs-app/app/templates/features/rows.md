@@ -2,8 +2,9 @@
 
 ## Sort and filter
 
-Add `rowSortingFeature` with a sorted row model, and `columnFilteringFeature` with a filtered
-row model. Give each column a `sortFn` and a `filterFn` by name.
+The grid sorts by default. Give `@sortable={{true}}` to each column that the user can sort.
+A filter needs `columnFilteringFeature` and a filtered row model in `@features`. Give a column
+`@sortFn` and `@filterFn` by name, or as a function. Give the first sort in `@initialState`.
 
 <Example @name="rows-sort-filter" @title="Sort by region, filter by customer" @fullWidth={{true}} />
 
@@ -11,8 +12,9 @@ row model. Give each column a `sortFn` and a `filterFn` by name.
   focused header also sorts.
 - A number column sorts descending first. A text column sorts ascending first.
 - Each header has `aria-sort`.
-- `column.setFilterValue(value)` sets the filter of a column. The filter UIs of
-  `@ember-lattice/ui` write it for you. Read [Grid UI](/features/grid-ui.md).
+- The filter is table state: `columnFilters`. The example gives it to the grid as `@state`.
+  The filter UIs of `@ember-lattice/ui` write it for you. Read [Grid UI](/features/grid-ui.md).
+- The `toolbar` block gets the table of the grid. The example shows the row count there.
 
 ## External filter and notes
 
@@ -20,7 +22,9 @@ row model. Give each column a `sortFn` and a `filterFn` by name.
 the function reads tracked state, the grid filters again when the state changes:
 
 ```hbs
-<LatticeGrid @table={{this.table}} @label='Orders' @externalFilter={{this.isOpen}} />
+<LatticeGrid @data={{this.orders}} @label='Orders' @externalFilter={{this.isOpen}} as |g|>
+  ...
+</LatticeGrid>
 ```
 
 The filter runs after the engine groups the rows, so a group row keeps its count. Pinned rows
@@ -32,8 +36,9 @@ corner. Hover or focus shows the note under the cell, outside the grid, with
 
 ## Selection
 
-Add `rowSelectionFeature`. Put `selectionColumn()` first in the columns. The selection is table
-state: `rowSelection`, a map of row IDs.
+The grid selects rows by default. Put `<g.SelectionColumn />` first in the declarations for a
+checkbox column. The selection is table state: `rowSelection`, a map of row IDs. To read it or
+change it from your app, give it as `@state`.
 
 <Example @name="rows-selection" @title="Row selection" @fullWidth={{true}} />
 
@@ -54,8 +59,10 @@ as a server:
 
 <Example @name="rows-grouping" @title="Orders by region, with sums" @fullWidth={{true}} />
 
-- Put the table in manual mode: `manualGrouping: true`. The row model does the work.
-- Give the grouping as table state: `initialState: { grouping: ['region'] }`.
+- Give `ServerRowModel.forGrid({ source })` as `@rowModel`. The grid makes the model from its
+  table, and puts the table in manual mode. The row model does the work.
+- Add `columnGroupingFeature` in `@features`. Give the grouping as table state:
+  `@initialState` with `{ grouping: ['region'] }`.
 - Give the aggregates to the row model: `aggregate: [{ column: 'total', fn: 'sum' }]`. The sum
   shows in the column of the group row. The row model also has the grand total.
 - Add `rowExpandingFeature` to keep the open groups in the table state.
@@ -66,6 +73,6 @@ row model over `arrayDataSource` for groups in the Grid today, as in the example
 
 ## Pagination
 
-Add `rowPaginationFeature` and `createPaginatedRowModel()`. The Grid shows the rows of the
-current page. [Migrate from Joinery data-table](/migrate/joinery-data-table.md) has an example.
+Add `rowPaginationFeature` and `createPaginatedRowModel()` in `@features`. Give the page as the
+`pagination` state. The Grid shows the rows of the current page. [Migrate from Joinery data-table](/migrate/joinery-data-table.md) has an example.
 For big sets, use virtual scroll or the infinite row model in place of pages.

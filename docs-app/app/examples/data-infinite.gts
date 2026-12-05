@@ -4,9 +4,8 @@ import { arrayDataSource, InfiniteRowModel } from '@ember-lattice/data'
 import type { DataSource } from '@ember-lattice/data'
 import type { RowsRequest } from '@ember-lattice/protocol'
 import { LatticeGrid } from '@ember-lattice/ember'
-import { makeOrders, ORDER_ALLOW_LIST } from './data/orders.ts'
+import { makeOrders, money, ORDER_ALLOW_LIST, statusText } from './data/orders.ts'
 import type { Order } from './data/orders.ts'
-import { makeServerTable } from './data/server-table.ts'
 
 export default class DataInfinite extends Component {
   @tracked requests: RowsRequest[] = []
@@ -24,13 +23,9 @@ export default class DataInfinite extends Component {
     },
   }
 
-  table = makeServerTable()
-  rows = new InfiniteRowModel({
-    source: this.source,
-    table: this.table,
-    blockSize: 100,
-    maxBlocks: 10,
-  })
+  // The grid makes its table from the declarations, then the model from the table. With a row
+  // model, the table is in manual mode: the source sorts and filters the rows.
+  rows = InfiniteRowModel.forGrid({ source: this.source, blockSize: 100, maxBlocks: 10 })
 
   get lastRange() {
     const range = this.requests.at(-1)?.range
@@ -45,7 +40,19 @@ export default class DataInfinite extends Component {
         {{this.lastRange}}.
       </p>
       <div class='demo-frame'>
-        <LatticeGrid @table={{this.table}} @rowModel={{this.rows}} @label='Orders' />
+        <LatticeGrid @rowModel={{this.rows}} @label='Orders' as |g|>
+          <g.Column @id='id' @label='Order' @size={{90}} @sortable={{true}} />
+          <g.Column @id='customer' @label='Customer' @size={{180}} @sortable={{true}} />
+          <g.Column @id='status' @label='Status' @size={{110}} @format={{statusText}} />
+          <g.Column
+            @id='total'
+            @label='Total'
+            @size={{110}}
+            @sortable={{true}}
+            @format={{money}}
+            @align='end'
+          />
+        </LatticeGrid>
       </div>
     </div>
   </template>

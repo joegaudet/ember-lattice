@@ -1,38 +1,20 @@
-import {
-  columnSizingFeature,
-  constructTable,
-  emberReactivityBindings,
-  rowSelectionFeature,
-  tableFeatures,
-} from '@ember-lattice/core'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { makeOrders, money } from './data/orders.ts'
+import type { Order } from './data/orders.ts'
 
-const table = constructTable({
-  features: tableFeatures({
-    coreReactivityFeature: emberReactivityBindings(),
-    columnSizingFeature,
-    rowSelectionFeature,
-  }),
-  data: makeOrders(),
-  getRowId: order => String(order.id),
-  columns: [
-    { id: 'id', accessorKey: 'id', header: 'Order', size: 80 },
-    { id: 'customer', accessorKey: 'customer', header: 'Customer', size: 180 },
-    { id: 'region', accessorKey: 'region', header: 'Region', size: 110 },
-    {
-      id: 'total',
-      accessorKey: 'total',
-      header: 'Total',
-      size: 110,
-      meta: { lattice: { format: money, align: 'end' } },
-    },
-  ],
-})
+const orders = makeOrders()
+const orderId = (order: Order) => String(order.id)
 
 <template>
   <div class='demo'>
     <p>Click a cell, or Tab to the grid. Then use the arrow keys, Home, End, PageUp and PageDown.</p>
-    <div class='demo-frame'><LatticeGrid @table={{table}} @label='Orders' /></div>
+    <div class='demo-frame'>
+      <LatticeGrid @data={{orders}} @getRowId={{orderId}} @label='Orders' as |g|>
+        <g.Column @id='id' @label='Order' @size={{80}} />
+        <g.Column @id='customer' @label='Customer' @size={{180}} />
+        <g.Column @id='region' @label='Region' @size={{110}} />
+        <g.Column @id='total' @label='Total' @size={{110}} @format={{money}} @align='end' />
+      </LatticeGrid>
+    </div>
   </div>
 </template>

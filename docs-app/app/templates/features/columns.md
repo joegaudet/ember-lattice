@@ -1,43 +1,61 @@
 # Columns
 
-## Column defs
+## Column declarations
 
-A column def is a plain object, as in TanStack Table v9. Give each column an `id`, a `header`,
-and an `accessorKey` or an `accessorFn`:
+Declare each column in the block of the grid with `<g.Column>`. Give each column an `@id` and a
+`@label`. The value of a cell is the key `@id` of the row. Give `@field` for a different key, or
+`@value` for a function of the row:
 
-```ts
-const columns = [
-  { id: 'id', accessorKey: 'id', header: 'Order', size: 80 },
-  { id: 'name', accessorFn: order => `${order.first} ${order.last}`, header: 'Name' },
-]
+```hbs
+<LatticeGrid @data={{this.orders}} @label='Orders' as |g|>
+  <g.Column @id='id' @label='Order' @size={{80}} />
+  <g.Column @id='name' @label='Name' @value={{this.fullName}} />
+  <g.Column @id='total' @label='Total' @format={{this.money}} @align='end' @sortable={{true}} />
+</LatticeGrid>
 ```
 
-Put the grid options of a column in `meta.lattice`: `format`, `align`, `cell` and `cellKind`.
-The `header` option is a component in the header cell, after the label. The `headerLabel` option
-is a component in place of the label text, for example an editable header. Other packages add
-their own keys: `editor` (editing) and `latticeUi.filter` (the filter UI).
+- `@format` makes the text of a cell, and `@align` aligns it.
+- `@cell` is a component for each cell. A `<:cell>` block does the same in the template. Read
+  [Grid](/surfaces/grid.md).
+- `@headerEnd` is a component in the header cell, after the label. A `<:headerEnd>` block does
+  the same.
+- `@headerLabel` is a component in place of the label text, for example an editable header. A
+  `<:header>` block does the same.
+- Other packages add their own args: `@editor` (editing) and `@filter` (the filter UI).
+
+Each arg gives one key of a TanStack column def. [Engine API](/features/engine-api.md) has the
+full map.
 
 ## Types
 
-Lattice uses the TanStack type for a column: `ColumnDef<typeof features, Row>`. The type checks
-the accessor, the sort function names and the filter function names against your features. To
-add your own keys to `ColumnMeta` or `TableMeta`, use a `declare module` augmentation. The
-README of `@ember-lattice/core` shows how.
+LatticeGrid infers the row type from `@data`. Glint then checks `@field` against the keys of the
+row, and the row that `@value` gets.
 
 `@ember-lattice/column-types` has built-in column types, for example money, percent and enum.
-Each type has a format, a parse and a default filter. `columnType(type, def)` sets
-`meta.columnType`, and the grid shows `type.format(value, @locale)` in each cell of the column.
-`meta.lattice.format` overrides the type format. Without `@locale`, the grid uses the owner
-locale of `setLatticeLocale`.
+Each type has a format, a parse and a default filter. Give the type as `@type`. The grid then
+shows `type.format(value, @locale)` in each cell of the column. `@format` overrides the type
+format. Without `@locale`, the grid uses the owner locale of `setLatticeLocale`.
+
+```ts
+import { moneyType } from '@ember-lattice/column-types'
+
+const euro = moneyType({ currency: 'EUR' })
+```
 
 ```hbs
-<LatticeGrid @table={{this.table}} @label='Orders' @locale='de-DE' />
+<LatticeGrid @data={{this.orders}} @label='Orders' @locale='de-DE' as |g|>
+  <g.Column @id='total' @label='Total' @type={{euro}} />
+</LatticeGrid>
 ```
+
+`@type` sets only the type. For the sort, the filter and the aggregation of the type, also give
+`columnType(type, {})` as `@columnDef`.
 
 ## Columns from the data
 
-A table with `columns: []` gets one column for each key of its first 10 rows, after the first
-render. To choose the types, make the columns yourself with `autoColumns`:
+A grid with no declarations gets one column for each key of its first 10 rows. To choose the
+types, make the columns yourself with `autoColumns`, and give the table to the grid. Read
+[Engine API](/features/engine-api.md).
 
 ```ts
 import { autoColumns } from '@ember-lattice/ember'
@@ -48,18 +66,19 @@ const columns = autoColumns(rows, { types: [numberType, textType] })
 
 ## Header groups, pinning and sizes
 
-A column def with `columns` gives a group header row. Pinned columns stay at the inline start or
-the inline end when the grid scrolls. Drag the separator at the end of a header to resize its
-column. You can also focus the separator and press ArrowLeft or ArrowRight (10 px).
+`<g.ColumnGroup>` gives a group header row over the columns in its block. Pinned columns stay at
+the inline start or the inline end when the grid scrolls. Drag the separator at the end of a
+header to resize its column. You can also focus the separator and press ArrowLeft or ArrowRight
+(10 px).
 
 <Example @name="columns-groups-pinning" @title="Header groups, pinned columns and resize" @fullWidth={{true}} />
 
-- Pinning: add `columnPinningFeature`. The state is `columnPinning: { start: [...], end: [...] }`.
-  In RTL, the start is on the right. The grid uses one scroll container with
-  `position: sticky` (ADR 0004).
-- Sizes: add `columnSizingFeature`. Give `size`, `minSize` and `maxSize` in px.
-- Resize: add `columnResizingFeature`. The grid shows a resize handle only with this feature.
-- Flex: give a column `flex` (a share, for example `1` or `2`). The flex columns share the width
+- Pinning: give `@pinned='start'` or `@pinned='end'`. The state is
+  `columnPinning: { start: [...], end: [...] }`. In RTL, the start is on the right. The grid
+  uses one scroll container with `position: sticky` (ADR 0004).
+- Sizes: give `@size`, `@minSize` and `@maxSize` in px.
+- Resize: give `@resizable={{true}}`. The grid shows a resize handle only on these columns.
+- Flex: give a column `@flex` (a share, for example `1` or `2`). The flex columns share the width
   that the other columns leave. The grid sets their sizes again when its width changes. A resize
   of a flex column takes it out of flex.
 - Auto-size: double-click the separator to size a column to its content.
@@ -68,14 +87,18 @@ column. You can also focus the separator and press ArrowLeft or ArrowRight (10 p
 
 ## Visibility and order
 
-Visibility and order are table state. Change them with the column and table API. The grid shows
-only the visible columns, in the column order.
+Visibility and order are table state. The grid shows only the visible columns, in the column
+order. Give `@hidden={{true}}` to hide a column in the first render. To change the state from
+your app, keep it and give it to the grid as `@state`:
 
 <Example @name="columns-visibility-order" @title="Hide columns and change the order" @fullWidth={{true}} />
 
-- Visibility: add `columnVisibilityFeature`. Call `column.toggleVisibility(false)`.
-- Order: add `columnOrderingFeature`. Call `table.setColumnOrder(ids)`, or drag a header to a
-  different header.
+- Visibility: the `columnVisibility` state, a map of column IDs to booleans. `false` hides a
+  column.
+- Order: the `columnOrder` state, a list of column IDs. A drag of a header to a different
+  header also changes the order.
+- `@onStateChange` gets the whole state after each change. Keep the slices that you give in
+  `@state`.
 
 The columns panel of `@ember-lattice/ui` gives the user a tree of the columns, with a checkbox
 for each one. Read [Grid UI](/features/grid-ui.md).
@@ -86,8 +109,12 @@ Grids with the same `@aligned` handle have the same horizontal scroll, and the s
 sizes, order and visibility. Use this alignment for a totals grid under a main grid:
 
 ```hbs
-<LatticeGrid @table={{this.orders}} @label='Orders' @aligned={{this.alignment}} />
-<LatticeGrid @table={{this.totals}} @label='Totals' @aligned={{this.alignment}} />
+<LatticeGrid @data={{this.orders}} @label='Orders' @aligned={{this.alignment}} as |g|>
+  ...
+</LatticeGrid>
+<LatticeGrid @data={{this.totals}} @label='Totals' @aligned={{this.alignment}} as |g|>
+  ...
+</LatticeGrid>
 ```
 
 Make the handle with `LatticeGrid.alignment()`. The grids align only the column IDs that both
