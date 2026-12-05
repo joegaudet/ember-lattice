@@ -20,7 +20,8 @@ import { LatticeGrid } from '@ember-lattice/ember'
 import { EditController } from '@ember-lattice/editing'
 import { GridEditHarness, GridHarness } from '@ember-lattice/test-support'
 import { ember } from '@harnessed-ts/ember'
-import { makeEditTable } from 'test-app/editing/fixtures'
+import ItemColumns from 'test-app/editing/item-columns'
+import { EditableItems, itemId, keepRanges, rangeFeatures } from 'test-app/editing/fixtures'
 import { makeSalesTable, saleColumns } from 'test-app/grid/row-fixtures'
 
 install(QUnit)
@@ -33,8 +34,8 @@ module('Editing | edit triggers', function (hooks) {
   setupRenderingTest(hooks)
 
   test('by default a double click opens the editor; a single click does not', async function (assert) {
-    const { table, onCellEdit } = makeEditTable()
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems()
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     const activated: string[] = []
     const activate = ({ column }: { column: { id: string } }) => activated.push(column.id)
     const grid = GridHarness.named(ember(), 'Items')
@@ -42,12 +43,18 @@ module('Editing | edit triggers', function (hooks) {
     await render(
       <template>
         <LatticeGrid
-          @table={{table}}
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
           @label="Items"
           @rowHeight={{32}}
           @editing={{editing}}
           @onCellActivate={{activate}}
-        />
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await grid.cell(1, 'name').click()
@@ -69,19 +76,25 @@ module('Editing | edit triggers', function (hooks) {
   })
 
   test('@editTrigger="singleClick": a click opens the editor, and a click on a cell saves it', async function (assert) {
-    const { table, onCellEdit, data } = makeEditTable()
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems()
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     const grid = GridHarness.named(ember(), 'Items')
     const editor = GridEditHarness.named(ember(), 'Items')
     await render(
       <template>
         <LatticeGrid
-          @table={{table}}
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
           @label="Items"
           @rowHeight={{32}}
           @editing={{editing}}
           @editTrigger="singleClick"
-        />
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await grid.cell(0, 'name').click()
@@ -89,7 +102,7 @@ module('Editing | edit triggers', function (hooks) {
     assert.true(await editor.isEditorFocused())
     await fillIn(control, 'Bolt')
     await grid.cell(2, 'name').click()
-    assert.strictEqual(data()[0]!.name, 'Bolt', 'the first edit is saved')
+    assert.strictEqual(items.rows[0]!.name, 'Bolt', 'the first edit is saved')
     assert.true(await editor.isEditorOpen(), 'the clicked cell is in edit')
     assert.dom(control).hasValue('Item 2')
     await fillIn(control, '')
@@ -102,19 +115,26 @@ module('Editing | edit triggers', function (hooks) {
   })
 
   test('a column editTrigger wins over the grid; "none" leaves only the keys', async function (assert) {
-    const { table, onCellEdit } = makeEditTable(5, { trigger: { qty: 'none' } })
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems(5)
+    const trigger = { qty: 'none' } as const
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     const grid = GridHarness.named(ember(), 'Items')
     const editor = GridEditHarness.named(ember(), 'Items')
     await render(
       <template>
         <LatticeGrid
-          @table={{table}}
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
           @label="Items"
           @rowHeight={{32}}
           @editing={{editing}}
           @editTrigger="singleClick"
-        />
+          as |g|
+        >
+          <ItemColumns @g={{g}} @trigger={{trigger}} />
+        </LatticeGrid>
       </template>,
     )
     await grid.cell(0, 'qty').click()
@@ -127,19 +147,25 @@ module('Editing | edit triggers', function (hooks) {
   })
 
   test('@editTrigger="none": no pointer edit; Enter opens the editor', async function (assert) {
-    const { table, onCellEdit } = makeEditTable()
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems()
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     const grid = GridHarness.named(ember(), 'Items')
     const editor = GridEditHarness.named(ember(), 'Items')
     await render(
       <template>
         <LatticeGrid
-          @table={{table}}
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
           @label="Items"
           @rowHeight={{32}}
           @editing={{editing}}
           @editTrigger="none"
-        />
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await grid.cell(0, 'name').doubleClick()
@@ -150,18 +176,24 @@ module('Editing | edit triggers', function (hooks) {
   })
 
   test('@stopEditingWhenCellsLoseFocus: the focus out of the grid saves the edit', async function (assert) {
-    const { table, onCellEdit, data } = makeEditTable()
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems()
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     const editor = GridEditHarness.named(ember(), 'Items')
     await render(
       <template>
         <LatticeGrid
-          @table={{table}}
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
           @label="Items"
           @rowHeight={{32}}
           @editing={{editing}}
           @stopEditingWhenCellsLoseFocus={{true}}
-        />
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
         <button type="button" data-test-outside>Outside</button>
       </template>,
     )
@@ -170,18 +202,29 @@ module('Editing | edit triggers', function (hooks) {
     await fillIn(control, 'Bolt')
     await focus('[data-test-outside]')
     assert.false(await editor.isEditorOpen(), 'the edit is over')
-    assert.strictEqual(data()[0]!.name, 'Bolt', 'the value is saved')
+    assert.strictEqual(items.rows[0]!.name, 'Bolt', 'the value is saved')
     assert.dom('[data-test-outside]').isFocused('the focus stays where it went')
     await a11yAuditChecked()
   })
 
   test('without the option, the focus out of the grid keeps the edit open', async function (assert) {
-    const { table, onCellEdit, data } = makeEditTable()
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems()
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     const editor = GridEditHarness.named(ember(), 'Items')
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{32}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{32}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
         <button type="button" data-test-outside>Outside</button>
       </template>,
     )
@@ -190,7 +233,7 @@ module('Editing | edit triggers', function (hooks) {
     await fillIn(control, 'Bolt')
     await click('[data-test-outside]')
     assert.true(await editor.isEditorOpen())
-    assert.strictEqual(data()[0]!.name, 'Item 0')
+    assert.strictEqual(items.rows[0]!.name, 'Item 0')
     await a11yAuditChecked()
   })
 
@@ -223,21 +266,27 @@ module('Editing | start an edit from app code', function (hooks) {
   setupRenderingTest(hooks)
 
   test('GridStateHandle.startEditing opens and focuses the editor of a cell, also out of view', async function (assert) {
-    const { table, onCellEdit } = makeEditTable(40)
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems(40)
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     const handle = LatticeGrid.stateHost()
     assert.false(handle.startEditing('i0', 'name'), 'false before the grid renders')
     await render(
       <template>
         <div style="block-size: 200px">
           <LatticeGrid
-            @table={{table}}
+            @data={{items.rows}}
+            @getRowId={{itemId}}
+            @features={{rangeFeatures}}
+            @tableOptions={{keepRanges}}
             @label="Items"
             @rowHeight={{32}}
             @editing={{editing}}
             @editTrigger="none"
             @stateHost={{handle}}
-          />
+            as |g|
+          >
+            <ItemColumns @g={{g}} />
+          </LatticeGrid>
         </div>
       </template>,
     )

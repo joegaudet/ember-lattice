@@ -6,6 +6,7 @@ import type { GridEngineTable, GridStateHandle } from '@ember-lattice/ember'
 import type { UiColumn, UiTable } from '@ember-lattice/ui'
 import { rangeSummary } from '@ember-lattice/editing'
 import type { DemoTable } from './fixtures.ts'
+import type { ItemTable } from '../editing/fixtures.ts'
 
 /** A column of the table of the grid, for the `@column` of a UI filter. It throws when the grid
  * has no column with the ID. */
@@ -24,7 +25,20 @@ export const rangeSummaryOf = (table: GridEngineTable) =>
  * the table state. The table has the features of `makeTable`. It throws before the grid renders.
  */
 export function demoTable(host: GridStateHandle): DemoTable {
+  return renderedTable(host) as unknown as DemoTable
+}
+
+/**
+ * The table of an item grid (`<ItemColumns>` and `@features={{rangeFeatures}}`), for a test that
+ * reads the cell ranges. It throws before the grid renders.
+ */
+export function itemTable(host: GridStateHandle): ItemTable {
+  return renderedTable(host) as unknown as ItemTable
+}
+
+/** The table of the grid of the handle. It throws before the grid renders. */
+function renderedTable(host: GridStateHandle): GridEngineTable {
   const table = host.table
   if (!table) throw new Error('the grid has not rendered')
-  return table as unknown as DemoTable
+  return table
 }

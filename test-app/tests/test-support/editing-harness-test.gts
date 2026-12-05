@@ -9,7 +9,8 @@ import { install } from '@harnessed-ts/qunit'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { EditController } from '@ember-lattice/editing'
 import { GridEditHarness, RowEditorHarness } from '@ember-lattice/test-support'
-import { makeEditTable } from 'test-app/editing/fixtures'
+import ItemColumns from 'test-app/editing/item-columns'
+import { EditableItems, itemId, keepRanges, rangeFeatures } from 'test-app/editing/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 
 install(QUnit)
@@ -18,11 +19,22 @@ module('Test support | GridEditHarness', function (hooks) {
   setupRenderingTest(hooks)
 
   test('edits a cell, announces the save, and undoes and redoes it', async function (assert) {
-    const { table, onCellEdit } = makeEditTable()
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems()
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{32}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{32}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const grid = GridEditHarness.named(ember(), 'Items')
@@ -48,11 +60,23 @@ module('Test support | GridEditHarness', function (hooks) {
   })
 
   test('opens a popup editor under the cell', async function (assert) {
-    const { table, onCellEdit } = makeEditTable(5, { popup: ['name'] })
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems(5)
+    const popup = ['name']
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{32}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{32}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} @popup={{popup}} />
+        </LatticeGrid>
       </template>,
     )
     const grid = GridEditHarness.named(ember(), 'Items')
@@ -69,13 +93,24 @@ module('Test support | GridEditHarness', function (hooks) {
   })
 
   test('copies, pastes, cuts and drags the fill handle', async function (assert) {
-    const { table, onCellEdit, write } = makeEditTable(6)
-    write('i0', 'qty', 5)
-    write('i1', 'qty', 7)
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems(6)
+    items.write('i0', 'qty', 5)
+    items.write('i1', 'qty', 7)
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{32}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{32}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const grid = GridEditHarness.named(ember(), 'Items')
@@ -102,13 +137,24 @@ module('Test support | GridEditHarness', function (hooks) {
   })
 
   test('fillDown and fillRight press Ctrl+D and Ctrl+R on the active cell', async function (assert) {
-    const { table, onCellEdit, write } = makeEditTable(3)
-    write('i0', 'qty', 5)
-    write('i1', 'name', 8)
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems(3)
+    items.write('i0', 'qty', 5)
+    items.write('i1', 'name', 8)
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{32}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{32}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const grid = GridEditHarness.named(ember(), 'Items')
@@ -125,11 +171,22 @@ module('Test support | RowEditorHarness', function (hooks) {
   setupRenderingTest(hooks)
 
   test('reads and fills the fields of a row edit; saves, cancels, and reads errors', async function (assert) {
-    const { table, onCellEdit, data } = makeEditTable()
-    const editing = new EditController({ onCellEdit, rowEdit: true })
+    const items = new EditableItems()
+    const editing = new EditController({ onCellEdit: items.onCellEdit, rowEdit: true })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{32}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{32}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const grid = GridEditHarness.named(ember(), 'Items')
@@ -144,12 +201,12 @@ module('Test support | RowEditorHarness', function (hooks) {
     await row.fill('Name', 'Bolt')
     await row.save('Name')
     await assert.harness(row).isAbsent()
-    assert.strictEqual(data()[0]!.name, 'Bolt')
+    assert.strictEqual(items.rows[0]!.name, 'Bolt')
 
     await grid.openEditor(0, 'name')
     await row.fill('Name', 'Nut')
     await row.cancel('Name')
-    assert.strictEqual(data()[0]!.name, 'Bolt', 'Escape writes nothing')
+    assert.strictEqual(items.rows[0]!.name, 'Bolt', 'Escape writes nothing')
     await grid.openEditor(0, 'name')
     await row.fill('Name', '')
     await row.save('Name')

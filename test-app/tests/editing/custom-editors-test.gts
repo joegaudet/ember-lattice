@@ -18,7 +18,8 @@ import { EditController } from '@ember-lattice/editing'
 import { GridEditHarness, GridHarness } from '@ember-lattice/test-support'
 import { ember } from '@harnessed-ts/ember'
 import { makeTaskTable } from 'test-app/editing/joinery-editors'
-import { makeEditTable } from 'test-app/editing/fixtures'
+import ItemColumns from 'test-app/editing/item-columns'
+import { EditableItems, itemId, keepRanges, rangeFeatures } from 'test-app/editing/fixtures'
 
 const cell = (row: number, column: string) =>
   find(`.lt-body .lt-row[aria-rowindex="${row + 2}"] > [data-column-id="${column}"]`)!
@@ -174,12 +175,24 @@ module('Editing | custom editors', function (hooks) {
   })
 
   test('a popup editor that does not fit under the cell opens over the cell top', async function (assert) {
-    const { table, onCellEdit } = makeEditTable(20, { popup: ['name'] })
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems(20)
+    const popup = ['name']
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     await render(
       <template>
         <div style="block-size: 150px">
-          <LatticeGrid @table={{table}} @label="Items" @rowHeight={{32}} @editing={{editing}} />
+          <LatticeGrid
+            @data={{items.rows}}
+            @getRowId={{itemId}}
+            @features={{rangeFeatures}}
+            @tableOptions={{keepRanges}}
+            @label="Items"
+            @rowHeight={{32}}
+            @editing={{editing}}
+            as |g|
+          >
+            <ItemColumns @g={{g}} @popup={{popup}} />
+          </LatticeGrid>
         </div>
       </template>,
     )
