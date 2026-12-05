@@ -1,6 +1,7 @@
 // The cursor row model: keyset paging in two directions. The grid starts at a cursor in the
 // middle of the data (as a chat opens at the last read message). It loads the rows after the
-// cursor, then the rows before it, and a scroll loads the next page after the last row.
+// cursor, then the rows before it, and a scroll loads the next page after the last row. The grid
+// makes its table from the declarations, and `CursorRowModel.forGrid` makes the model from it.
 import Component from '@glimmer/component'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { CursorRowModel, arrayDataSource } from '@ember-lattice/data'
@@ -10,7 +11,7 @@ import type { PlayContext } from '@jig-ts/ember'
 import { query, until } from '../play.ts'
 import Surface from '../surface.gts'
 import { cellText, delayedSource, scrollTop } from './fixtures.ts'
-import { makeServerTable, people, peopleAllowList } from 'test-app/data/fixtures'
+import { people, peopleAllowList, serverFeatures } from 'test-app/data/fixtures'
 
 const ROW_H = 32
 const one = <T,>(value: T) => [value]
@@ -18,15 +19,13 @@ const one = <T,>(value: T) => [value]
 class CursorGrid extends Component<{
   Args: { label: string; start: number; onRequest: (request: RowsRequest) => unknown }
 }> {
-  table = makeServerTable()
   // The cursor is the JSON tuple of the sort values: here, the key.
-  model = new CursorRowModel({
+  model = CursorRowModel.forGrid({
     source: delayedSource(
       arrayDataSource(people(200), peopleAllowList),
       () => 50,
       request => this.args.onRequest(request),
     ),
-    table: this.table,
     blockSize: 20,
     start: { after: `[${this.args.start}]` },
   })
@@ -34,11 +33,16 @@ class CursorGrid extends Component<{
   <template>
     <div style="block-size: 400px">
       <LatticeGrid
-        @table={{this.table}}
         @rowModel={{this.model}}
+        @features={{serverFeatures}}
         @label={{@label}}
         @rowHeight={{ROW_H}}
-      />
+        as |g|
+      >
+        <g.Column @id="name" @label="Name" @size={{160}} />
+        <g.Column @id="team" @label="Team" @size={{100}} />
+        <g.Column @id="salary" @label="Salary" @size={{100}} />
+      </LatticeGrid>
     </div>
   </template>
 }

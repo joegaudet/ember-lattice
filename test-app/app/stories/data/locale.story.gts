@@ -2,13 +2,11 @@
 // and of the numbers in the text, and `@localeText` replaces the strings (the aria-labels and
 // the live-region text). The Locale control swaps both.
 import { LatticeGrid } from '@ember-lattice/ember'
-import { constructTable } from '@ember-lattice/core'
-import type { ColumnDef, LatticeLocaleTextOverride } from '@ember-lattice/core'
+import type { LatticeLocaleTextOverride } from '@ember-lattice/core'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { query, until } from '../play.ts'
 import Surface from '../surface.gts'
-import { features } from 'test-app/grid/fixtures'
 
 interface Line {
   id: number
@@ -23,23 +21,12 @@ const numberType = {
   parse: (text: string) => Number(text),
 }
 
-const columns: Array<ColumnDef<typeof features, Line>> = [
-  { id: 'item', header: 'Item', accessorKey: 'item', size: 160 },
-  {
-    id: 'qty',
-    header: 'Quantity',
-    accessorKey: 'qty',
-    size: 140,
-    meta: { columnType: numberType },
-  },
-]
-
-const table = constructTable({
-  features,
-  columns,
-  data: Array.from({ length: 1200 }, (_, i) => ({ id: i, item: `Part ${i}`, qty: 1500.5 + i })),
-  getRowId: (line: Line) => String(line.id),
-})
+const lines: Line[] = Array.from({ length: 1200 }, (_, i) => ({
+  id: i,
+  item: `Part ${i}`,
+  qty: 1500.5 + i,
+}))
+const lineId = (line: Line) => String(line.id)
 
 const TEXT: Record<string, LatticeLocaleTextOverride | undefined> = {
   'en-US': undefined,
@@ -103,12 +90,24 @@ export const template = <template>
   >
     <div style="block-size: 360px">
       <LatticeGrid
-        @table={{table}}
+        @data={{lines}}
+        @getRowId={{lineId}}
         @label="Parts"
         @rowHeight={{32}}
         @locale={{story.props.locale}}
         @localeText={{textFor story.props.locale}}
-      />
+        as |g|
+      >
+        <g.Column @id="item" @label="Item" @size={{160}} />
+        <g.Column
+          @id="qty"
+          @label="Quantity"
+          @size={{140}}
+          @type={{numberType}}
+          @sortable={{true}}
+          @resizable={{true}}
+        />
+      </LatticeGrid>
     </div>
   </Surface>
 </template>

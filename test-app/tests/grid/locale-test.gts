@@ -6,7 +6,8 @@ import { click, find, render, waitUntil } from '@ember/test-helpers'
 import { constructTable, setLatticeLocale } from '@ember-lattice/core'
 import type { ColumnDef } from '@ember-lattice/core'
 import { LatticeGrid } from '@ember-lattice/ember'
-import { features, makeTable } from 'test-app/grid/fixtures'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows, features } from 'test-app/grid/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 
 const header = (id: string) => `.lt-header-cell[data-column-id="${id}"]`
@@ -24,9 +25,19 @@ module('Grid | locale', function (hooks) {
         'grid.rowCount.other': '{count} Zeilen',
       },
     })
-    const table = makeTable({ rowCount: 1200, colCount: 2 })
+    const data = demoRows(1200)
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
+      </template>,
     )
     assert.dom(handle('c1')).hasAria('label', 'Column 1 anpassen')
     assert.dom('[data-live="count"]').hasText('1.200 Zeilen', 'the count is in the locale')
@@ -39,9 +50,19 @@ module('Grid | locale', function (hooks) {
     setLatticeLocale(this.owner, {
       text: { 'grid.messages': 'Tabellenmeldungen', 'grid.status': 'Tabellenstatus' },
     })
-    const table = makeTable({ rowCount: 0, colCount: 2 })
+    const data = demoRows(0)
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
+      </template>,
     )
     assert.dom('.lt-grid-root > .lt-live').hasAria('label', 'Tabellenmeldungen')
     assert.dom('.lt-overlay-message').hasText('No rows').hasAria('label', 'Tabellenstatus')
@@ -50,7 +71,7 @@ module('Grid | locale', function (hooks) {
 
   test('the @localeText arg replaces the owner text, and an RTL grid keeps its direction', async function (assert) {
     setLatticeLocale(this.owner, { text: { 'grid.resizeColumn': 'Owner {column}' } })
-    const table = makeTable({ rowCount: 3, colCount: 2 })
+    const data = demoRows(3)
     const text = {
       'grid.resizeColumn': 'Local {column}',
       'grid.sortedDescending': 'Local sort: {column}',
@@ -58,12 +79,16 @@ module('Grid | locale', function (hooks) {
     await render(
       <template>
         <LatticeGrid
-          @table={{table}}
+          @data={{data}}
+          @getRowId={{demoRowId}}
           @label="Orders"
           @rowHeight={{32}}
           @localeText={{text}}
           dir="rtl"
-        />
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
       </template>,
     )
     assert.dom(handle('c1')).hasAria('label', 'Local Column 1')

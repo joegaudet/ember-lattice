@@ -1,5 +1,6 @@
 // An editable table for the editing tests and the demo. The data is a list of plain objects. An
 // edit replaces the list and gives it to the table, as an app does after a save.
+import { tracked } from '@glimmer/tracking'
 import {
   cellSelectionFeature,
   columnSizingFeature,
@@ -63,6 +64,46 @@ export const items = (count: number): Item[] =>
     status: STATUSES[i % 3]!,
     done: i % 2 === 0,
   }))
+
+// The template form (ADR 0028) -----------------------------------------------------------------
+
+/** The ID of an item, for `@getRowId`. */
+export const itemId = (item: Item) => item.id
+
+/** The value of the Code column: the ID in capitals. */
+export const codeOf = (item: Item) => item.id.toUpperCase()
+
+/** Makes a quantity from a typed or pasted text. */
+export const toNumber = (text: string) => Number(text)
+
+/** The engine feature of the cell ranges, for `@features`: the grid has the others. */
+export const rangeFeatures = { cellSelectionFeature }
+
+/** A table option for `@tableOptions`: an edit (a new `@data`) keeps the selected range. */
+export const keepRanges = { autoResetCellSelection: false }
+
+/**
+ * The items of a template-form grid, for `@data`. `onCellEdit` writes the value into a new list,
+ * as an app does after a save, and the grid shows the new list.
+ */
+export class EditableItems {
+  @tracked rows: Item[]
+
+  constructor(count = 5) {
+    this.rows = items(count)
+  }
+
+  write = (rowId: string, columnId: string, value: unknown) => {
+    this.rows = this.rows.map(item => (item.id === rowId ? { ...item, [columnId]: value } : item))
+  }
+
+  onCellEdit = (row: GridRow, columnId: string, value: unknown) => {
+    this.write(row.id, columnId, value)
+    return Promise.resolve()
+  }
+}
+
+// The engine form --------------------------------------------------------------------------------
 
 const columns: Array<ColumnDef<typeof editFeatures, Item>> = [
   {

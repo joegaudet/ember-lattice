@@ -9,7 +9,8 @@ import { warn } from '@ember/debug'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { BadgeCell } from 'test-app/grid/demo-grid'
-import { makeTable } from 'test-app/grid/fixtures'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows, makeTable } from 'test-app/grid/fixtures'
 
 /** The console warnings that `fn` causes. */
 async function warningsOf(fn: () => Promise<void>) {
@@ -28,10 +29,21 @@ module('Grid | dev warning', function (hooks) {
   setupRenderingTest(hooks)
 
   test('in development, warns once for a full cell column on a grid of more than 100,000 rows', async function (assert) {
-    const table = makeTable({ rowCount: 100_001, colCount: 3, lattice: { 1: { cell: BadgeCell } } })
+    const data = demoRows(100_001)
+    const columnArgs = { 1: { cell: BadgeCell } }
     const warnings = await warningsOf(async () => {
       await render(
-        <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+        <template>
+          <LatticeGrid
+            @data={{data}}
+            @getRowId={{demoRowId}}
+            @label="Orders"
+            @rowHeight={{32}}
+            as |g|
+          >
+            <DemoColumns @g={{g}} @count={{3}} @args={{columnArgs}} />
+          </LatticeGrid>
+        </template>,
       )
       await scrollTo('.lt-scroller', 0, 50_000)
     })

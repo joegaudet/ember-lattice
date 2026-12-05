@@ -1,42 +1,18 @@
 // Cell range selection: Shift+arrow keys extend a range from the active cell, Shift+click
 // extends it to the clicked cell, and Ctrl+click adds a second range. The cells in a range have
-// `aria-selected="true"`, and `rangeSummary` gives the count, the sum and the average. Each
-// render gets a new table.
-import Component from '@glimmer/component'
+// `aria-selected="true"`, and `rangeSummary` gives the count, the sum and the average. The
+// status bar block gets the table of the grid. Each render makes a new grid.
 import { LatticeGrid } from '@ember-lattice/ember'
-import { rangeSummary } from '@ember-lattice/editing'
 import { Badge } from '@ember-joinery/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { keyOn, query, tick, until } from '../play.ts'
-import { makeEditTable } from 'test-app/editing/fixtures'
+import { codeOf, itemId, items, keepRanges, rangeFeatures } from 'test-app/editing/fixtures'
+import { rangeSummaryOf } from 'test-app/grid/table-of'
 import Surface from '../surface.gts'
 import { expectEqual } from './helpers.ts'
 
-class RangeGrid extends Component<{ Args: { label: string } }> {
-  edit = makeEditTable(6)
-
-  <template>
-    <Surface
-      @caption="Shift+arrow keys or Shift+click extend the range. Ctrl+click adds a range."
-      @height="280px"
-    >
-      <:toolbar>
-        {{#let (rangeSummary this.edit.table) as |sum|}}
-          <Badge @variant="secondary" data-test-summary>
-            {{sum.count}}
-            cells, sum
-            {{sum.sum}}, average
-            {{sum.average}}
-          </Badge>
-        {{/let}}
-      </:toolbar>
-      <:default>
-        <LatticeGrid @table={{this.edit.table}} @label={{@label}} @rowHeight={{32}} />
-      </:default>
-    </Surface>
-  </template>
-}
+const rows = items(6)
 
 const cell = (root: HTMLElement, row: number, column: string) =>
   query(root, `.lt-body .lt-row[aria-rowindex="${row + 2}"] > [data-column-id="${column}"]`)
@@ -83,4 +59,37 @@ export const story = {
   },
 }
 
-export const template = <template><RangeGrid @label={{story.props.label}} /></template>
+export const template = <template>
+  <Surface
+    @caption="Shift+arrow keys or Shift+click extend the range. Ctrl+click adds a range."
+    @height="280px"
+  >
+    <LatticeGrid
+      @data={{rows}}
+      @getRowId={{itemId}}
+      @features={{rangeFeatures}}
+      @tableOptions={{keepRanges}}
+      @label={{story.props.label}}
+      @rowHeight={{32}}
+    >
+      <:columns as |g|>
+        <g.Column @id="name" @label="Name" />
+        <g.Column @id="qty" @label="Qty" @align="end" />
+        <g.Column @id="due" @label="Due" />
+        <g.Column @id="status" @label="Status" />
+        <g.Column @id="done" @label="Done" />
+        <g.Column @id="code" @label="Code" @value={{codeOf}} />
+      </:columns>
+      <:statusBar as |grid|>
+        {{#let (rangeSummaryOf grid.table) as |sum|}}
+          <Badge @variant="secondary" data-test-summary>
+            {{sum.count}}
+            cells, sum
+            {{sum.sum}}, average
+            {{sum.average}}
+          </Badge>
+        {{/let}}
+      </:statusBar>
+    </LatticeGrid>
+  </Surface>
+</template>

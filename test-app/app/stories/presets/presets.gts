@@ -4,9 +4,9 @@
 // High contrast is forced colors (`@media (forced-colors: active)`): a story cannot turn it on,
 // so packages/theme/tests-browser covers it with Playwright.
 import type { PlayContext } from '@jig-ts/ember'
-import { LatticeGrid, selectionColumn } from '@ember-lattice/ember'
+import { LatticeGrid } from '@ember-lattice/ember'
 import { query, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
 
 interface Preset {
   name: string
@@ -36,15 +36,16 @@ const MODES = [
 
 const ROW_HEIGHT = { compact: 28, normal: 32, comfortable: 40 }
 
+const rows = demoRows(40)
+const orderColumns = demoColumns(3)
+const otherColumns = demoColumns(6, 3)
+/** The selection column is pinned, and row r1 is selected: each preset shows a selected row. */
+const initialState = {
+  columnPinning: { start: ['__lattice_select'], end: [] },
+  rowSelection: { r1: true },
+}
+
 function presetStory(preset: Preset, mode: (typeof MODES)[number]) {
-  const table = makeTable({
-    rowCount: 40,
-    colCount: 6,
-    before: [selectionColumn()],
-    pinning: { start: ['__lattice_select'], end: [] },
-    groups: [{ header: 'Order', size: 3 }],
-  })
-  table.getRowModel().rows[1]?.toggleSelected(true)
   const theme = mode.dark ? 'dark' : ''
   const sheet = preset.sheet ? 'sheet' : null
   const zebra = preset.zebra ? '' : null
@@ -74,14 +75,41 @@ function presetStory(preset: Preset, mode: (typeof MODES)[number]) {
       style="background: var(--background); color: var(--foreground); padding: 1rem; block-size: 360px"
     >
       <LatticeGrid
-        @table={{table}}
+        @data={{rows}}
+        @getRowId={{demoRowId}}
+        @initialState={{initialState}}
         @label="Orders"
         @density={{preset.density}}
         data-lt-borders={{preset.borders}}
         data-lt-zebra={{zebra}}
         data-lt-preset={{sheet}}
         dir={{mode.dir}}
-      />
+        as |g|
+      >
+        <g.SelectionColumn />
+        <g.ColumnGroup @id="order" @label="Order" as |order|>
+          {{#each orderColumns as |c|}}
+            <order.Column
+              @id={{c.id}}
+              @label={{c.label}}
+              @value={{c.value}}
+              @size={{100}}
+              @sortable={{true}}
+              @resizable={{true}}
+            />
+          {{/each}}
+        </g.ColumnGroup>
+        {{#each otherColumns as |c|}}
+          <g.Column
+            @id={{c.id}}
+            @label={{c.label}}
+            @value={{c.value}}
+            @size={{100}}
+            @sortable={{true}}
+            @resizable={{true}}
+          />
+        {{/each}}
+      </LatticeGrid>
     </div>
   </template>
   return { story, template }

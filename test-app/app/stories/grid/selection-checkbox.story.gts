@@ -1,24 +1,16 @@
-// Row selection with a checkbox column (`selectionColumn()`). A click on a checkbox selects the
-// row and moves the focus to its cell, so the arrow keys work from there. The checkbox is not a
-// tab stop. Each render gets a new table.
-import Component from '@glimmer/component'
-import { LatticeGrid, selectionColumn } from '@ember-lattice/ember'
+// Row selection with a checkbox column (`<g.SelectionColumn />`). A click on a checkbox selects
+// the row and moves the focus to its cell, so the arrow keys work from there. The checkbox is not
+// a tab stop. Each render makes a new grid.
+import { LatticeGrid } from '@ember-lattice/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, keyOn, query, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { activePosition, bodyCell, expectEqual, tabStops } from './helpers.ts'
 
-class CheckboxGrid extends Component<{ Args: { label: string } }> {
-  table = makeTable({ rowCount: 10, colCount: 3, before: [selectionColumn()] })
-
-  <template>
-    <Surface @height="360px" @caption="Click a checkbox to select its row.">
-      <LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}} />
-    </Surface>
-  </template>
-}
+const rows = demoRows(10)
+const columns = demoColumns(3)
 
 export const story = {
   name: 'Lattice/Grid/Selection/Checkbox',
@@ -48,4 +40,19 @@ export const story = {
   },
 }
 
-export const template = <template><CheckboxGrid @label={{story.props.label}} /></template>
+export const template = <template>
+  <Surface @height="360px" @caption="Click a checkbox to select its row.">
+    <LatticeGrid
+      @data={{rows}}
+      @getRowId={{demoRowId}}
+      @label={{story.props.label}}
+      @rowHeight={{32}}
+      as |g|
+    >
+      <g.SelectionColumn />
+      {{#each columns as |c|}}
+        <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} />
+      {{/each}}
+    </LatticeGrid>
+  </Surface>
+</template>

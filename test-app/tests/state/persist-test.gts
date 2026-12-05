@@ -15,6 +15,7 @@ import {
 } from '@ember-lattice/state'
 import type { StateStore } from '@ember-lattice/state'
 import { makeTable } from 'test-app/grid/fixtures'
+import { persistHost } from 'test-app/grid/table-of'
 import { everyKey, makeFullTable } from 'test-app/state/fixtures'
 
 const KEY = 'orders'
@@ -147,7 +148,7 @@ module('State | persist with a template-form grid', function (hooks) {
       `?${KEY}=${encodeState({ v: 1, sorting: [{ id: 'total', desc: true }] })}`,
     )
     const host = LatticeGrid.stateHost()
-    const persist = persistGridState(host, {
+    const persist = persistGridState(persistHost(host), {
       key: KEY,
       stores: [urlStore(quiet)],
       wait: 0,

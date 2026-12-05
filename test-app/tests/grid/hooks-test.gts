@@ -6,7 +6,7 @@ import { setupRenderingTest } from 'ember-qunit'
 import { click, find, focus, render, triggerEvent, triggerKeyEvent } from '@ember/test-helpers'
 import type { TOC } from '@ember/component/template-only'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
-import { LatticeGrid, rowNumberColumn } from '@ember-lattice/ember'
+import { LatticeGrid } from '@ember-lattice/ember'
 import type {
   GridColumn,
   GridContextMenuApi,
@@ -17,7 +17,8 @@ import type {
 import { EditController } from '@ember-lattice/editing'
 import { ember } from '@harnessed-ts/ember'
 import { GridHarness } from '@ember-lattice/test-support'
-import { makeTable } from 'test-app/grid/fixtures'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows, makeTable } from 'test-app/grid/fixtures'
 import { makeEditTable } from 'test-app/editing/fixtures'
 import {
   cellSelectionFeature,
@@ -106,8 +107,15 @@ module('Grid | hooks', function (hooks) {
     const Label: TOC<{ Args: { column: GridColumn; label: string } }> = <template>
       <button type="button" class="edit-label" tabindex="-1">Edit {{@label}}</button>
     </template>
-    const table = makeTable({ rowCount: 3, colCount: 2, lattice: { 0: { headerLabel: Label } } })
-    await render(<template><LatticeGrid @table={{table}} @label="Labels" /></template>)
+    const data = demoRows(3)
+    const columnArgs = { 0: { headerLabel: Label } }
+    await render(
+      <template>
+        <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Labels" as |g|>
+          <DemoColumns @g={{g}} @count={{2}} @args={{columnArgs}} />
+        </LatticeGrid>
+      </template>,
+    )
     const header = '.lt-header-cell[data-column-id="c0"]'
     assert.dom(`${header} .lt-header-label .edit-label`).hasText('Edit Column 0')
     assert.dom(`${header} .lt-header-label`).hasText('Edit Column 0', 'no text label beside it')
@@ -123,8 +131,14 @@ module('Grid | hooks', function (hooks) {
   })
 
   test('the row number cells are row headers', async function (assert) {
-    const table = makeTable({ rowCount: 5, colCount: 2, before: [rowNumberColumn()] })
-    await render(<template><LatticeGrid @table={{table}} @label="Numbers" /></template>)
+    const data = demoRows(5)
+    await render(
+      <template>
+        <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Numbers" as |g|>
+          <DemoColumns @g={{g}} @count={{2}} @rowNumbers={{true}} />
+        </LatticeGrid>
+      </template>,
+    )
     assert.dom(body(2, 1)).hasAttribute('role', 'rowheader').hasText('1')
     assert.dom(body(2, 2)).hasAttribute('role', 'gridcell')
     await click(body(3, 1))
@@ -135,8 +149,14 @@ module('Grid | hooks', function (hooks) {
   })
 
   test('the grid harness finds a row header cell', async function (assert) {
-    const table = makeTable({ rowCount: 5, colCount: 2, before: [rowNumberColumn()] })
-    await render(<template><LatticeGrid @table={{table}} @label="Numbers" /></template>)
+    const data = demoRows(5)
+    await render(
+      <template>
+        <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Numbers" as |g|>
+          <DemoColumns @g={{g}} @count={{2}} @rowNumbers={{true}} />
+        </LatticeGrid>
+      </template>,
+    )
     const grid = GridHarness.named(ember(), 'Numbers')
     assert.strictEqual(await grid.cell(2, 'Row').text(), '3')
     await grid.cell(1, 'Row').click()
@@ -180,17 +200,21 @@ module('Grid | hooks', function (hooks) {
   })
 
   test('a browser contextmenu during a long press ends the press: one request', async function (assert) {
-    const table = makeTable({ rowCount: 10, colCount: 3 })
+    const data = demoRows(10)
     const seen: GridContextTarget[] = []
     const onMenu = (target: GridContextTarget) => seen.push(target)
     await render(
       <template>
         <LatticeGrid
-          @table={{table}}
+          @data={{data}}
+          @getRowId={{demoRowId}}
           @label="Touch"
           @rowHeight={{32}}
           @onCellContextMenu={{onMenu}}
-        />
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} />
+        </LatticeGrid>
       </template>,
     )
     const touch = { pointerType: 'touch', pointerId: 9, isPrimary: true, button: 0 }

@@ -8,7 +8,8 @@ import { htmlSafe } from '@ember/template'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridRow, LatticeCellSignature } from '@ember-lattice/ember'
-import { makeTable } from 'test-app/grid/fixtures'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows, makeTable } from 'test-app/grid/fixtures'
 
 const row = (ariaRow: number) => `.lt-grid[aria-label="Orders"] .lt-row[aria-rowindex="${ariaRow}"]`
 const cell = (ariaRow: number, col: number) => `${row(ariaRow)} > [aria-colindex="${col}"]`
@@ -53,16 +54,20 @@ module('Grid | full-width and detail rows', function (hooks) {
   setupRenderingTest(hooks)
 
   test('a full-width row has one cell across all columns', async function (assert) {
-    const table = makeTable({ rowCount: 10, colCount: 3 })
+    const data = demoRows(10)
     await render(
       <template>
         <LatticeGrid
-          @table={{table}}
+          @data={{data}}
+          @getRowId={{demoRowId}}
           @label="Orders"
           @rowHeight={{32}}
           @isFullWidthRow={{isBanner}}
           @fullWidthRow={{Banner}}
-        />
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} />
+        </LatticeGrid>
       </template>,
     )
     assert.strictEqual(findAll(`${row(4)} > [role="gridcell"]`).length, 1, 'one cell')
@@ -80,10 +85,19 @@ module('Grid | full-width and detail rows', function (hooks) {
   })
 
   test('master/detail: the toggle shows a detail row of measured height under the row', async function (assert) {
-    const table = makeTable({ rowCount: 10, colCount: 2 })
+    const data = demoRows(10)
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} @detailRow={{Detail}} />
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{32}}
+          @detailRow={{Detail}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
       </template>,
     )
     const toggle = `${cell(3, 1)} .lt-detail-toggle`
@@ -105,15 +119,19 @@ module('Grid | full-width and detail rows', function (hooks) {
   })
 
   test('a nested grid in a detail row keeps its own keys and focus', async function (assert) {
-    const table = makeTable({ rowCount: 5, colCount: 2 })
+    const data = demoRows(5)
     await render(
       <template>
         <LatticeGrid
-          @table={{table}}
+          @data={{data}}
+          @getRowId={{demoRowId}}
           @label="Orders"
           @rowHeight={{32}}
           @detailRow={{NestedDetail}}
-        />
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
       </template>,
     )
     await click(`${cell(2, 1)} .lt-detail-toggle`)
@@ -128,9 +146,20 @@ module('Grid | full-width and detail rows', function (hooks) {
   })
 
   test('auto row height: each row has the height of its content', async function (assert) {
-    const table = makeTable({ rowCount: 20, colCount: 2, lattice: { 1: { cell: TallCell } } })
+    const data = demoRows(20)
+    const columnArgs = { 1: { cell: TallCell } }
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight="auto" /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight="auto"
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} @args={{columnArgs}} />
+        </LatticeGrid>
+      </template>,
     )
     const height = (aria: number) => (find(row(aria)) as HTMLElement).offsetHeight
     assert.true(height(3) >= 64, `an odd row is tall (${height(3)})`)

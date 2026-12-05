@@ -1,18 +1,30 @@
 // LatticeGrid: tree data. The rows have child rows. A parent row has a toggle; Enter on a row
-// opens it too. Each level has its `aria-level`.
-import Component from '@glimmer/component'
+// opens it too. Each level has its `aria-level`. `@tableOptions` gives `getSubRows`, a table
+// option that has no grid arg.
+import type { TOC } from '@ember/component/template-only'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, keyOn, query, until } from '../play.ts'
-import { makeSalesTable, TREE } from 'test-app/grid/row-fixtures'
+import { TREE, rowFeatures, saleId, treeOptions } from 'test-app/grid/row-fixtures'
 import Surface from '../surface.gts'
 import { cell, expect, row, text } from './dom.ts'
 
-class Folders extends Component<{ Args: { label: string } }> {
-  table = makeSalesTable({ data: TREE })
-  <template><LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}} /></template>
-}
+const Folders: TOC<{ Args: { label: string } }> = <template>
+  <LatticeGrid
+    @data={{TREE}}
+    @getRowId={{saleId}}
+    @features={{rowFeatures}}
+    @tableOptions={{treeOptions}}
+    @label={{@label}}
+    @rowHeight={{32}}
+    as |g|
+  >
+    <g.Column @id="region" @label="Region" @size={{120}} />
+    <g.Column @id="city" @label="City" @size={{120}} />
+    <g.Column @id="amount" @label="Amount" @size={{100}} @aggregate="sum" />
+  </LatticeGrid>
+</template>
 
 export const story = {
   name: 'Lattice/Grid/Rows/Tree data',

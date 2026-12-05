@@ -1,34 +1,16 @@
 // The active cell: a click on a cell makes it the active cell and the one tab stop. The arrow
-// keys move it, and Enter calls `@onCellActivate`. Each render gets a new table.
-import Component from '@glimmer/component'
+// keys move it, and Enter calls `@onCellActivate`.
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridColumn, GridRow } from '@ember-lattice/ember'
 import { createStoryActions, createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, press, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { activePosition, bodyCell, expectEqual, tabStops } from './helpers.ts'
 
-type OnActivate = (target: { row: GridRow; column: GridColumn }) => unknown
-
-class CellGrid extends Component<{ Args: { label: string; onCellActivate: OnActivate } }> {
-  table = makeTable({ rowCount: 20, colCount: 4 })
-
-  <template>
-    <Surface
-      @height="360px"
-      @caption="Click a cell, then use the arrow keys. Enter activates the cell."
-    >
-      <LatticeGrid
-        @table={{this.table}}
-        @label={{@label}}
-        @rowHeight={{32}}
-        @onCellActivate={{@onCellActivate}}
-      />
-    </Surface>
-  </template>
-}
+const rows = demoRows(20)
+const columns = demoColumns(4)
 
 let activated: string[] = []
 
@@ -68,5 +50,21 @@ export const story = {
 }
 
 export const template = <template>
-  <CellGrid @label={{story.props.label}} @onCellActivate={{story.actions.onCellActivate}} />
+  <Surface
+    @height="360px"
+    @caption="Click a cell, then use the arrow keys. Enter activates the cell."
+  >
+    <LatticeGrid
+      @data={{rows}}
+      @getRowId={{demoRowId}}
+      @label={{story.props.label}}
+      @rowHeight={{32}}
+      @onCellActivate={{story.actions.onCellActivate}}
+      as |g|
+    >
+      {{#each columns as |c|}}
+        <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} />
+      {{/each}}
+    </LatticeGrid>
+  </Surface>
 </template>

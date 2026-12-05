@@ -1,28 +1,48 @@
 // The cell context menu: a right click on a cell opens `GridContextMenu`. Its items pin and
 // group the column of the cell. Each render gets a new table.
-import Component from '@glimmer/component'
+import type { TOC } from '@ember/component/template-only'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { GridContextMenu } from '@ember-lattice/ui'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, query, until } from '../play.ts'
-import { makeOrders } from 'test-app/ui/fixtures'
+import { features, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
 import { contextMenuOn, menuItem, noPopup, same, texts } from './helpers.ts'
 import Surface from '../surface.gts'
 
-class ContextMenuDemo extends Component<{ Args: { label: string } }> {
-  table = makeOrders(5)
+const rows = orderRows(5)
 
-  <template>
-    <Surface @caption="Right-click a cell, or press Shift+F10, to open the menu.">
-      <div style="block-size: 300px">
-        <LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}}>
-          <:contextMenu as |menu|><GridContextMenu @menu={{menu}} /></:contextMenu>
-        </LatticeGrid>
-      </div>
-    </Surface>
-  </template>
-}
+const ContextMenuDemo: TOC<{ Args: { label: string } }> = <template>
+  <Surface @caption="Right-click a cell, or press Shift+F10, to open the menu.">
+    <div style="block-size: 300px">
+      <LatticeGrid
+        @data={{rows}}
+        @getRowId={{orderId}}
+        @features={{features}}
+        @tableOptions={{orderOptions}}
+        @label={{@label}}
+        @rowHeight={{32}}
+      >
+        <:columns as |g|>
+          <g.ColumnGroup @id="who" @label="Who" as |who|>
+            <who.Column @id="customer" @label="Customer" @filterFn="node" @filter="text" />
+            <who.Column @id="city" @label="City" @filterFn="node" @filter="set" />
+          </g.ColumnGroup>
+          <g.Column
+            @id="amount"
+            @label="Amount"
+            @filterFn="node"
+            @filter="number"
+            @sortFn="basic"
+          />
+          <g.Column @id="placed" @label="Placed" @filterFn="node" @filter="date" />
+          <g.Column @id="sku" @label="SKU" @filterFn="node" @filter="set" />
+        </:columns>
+        <:contextMenu as |menu|><GridContextMenu @menu={{menu}} /></:contextMenu>
+      </LatticeGrid>
+    </div>
+  </Surface>
+</template>
 
 const cell = '.lt-body .lt-row[data-row-id="o1"] > [data-column-id="customer"]'
 
