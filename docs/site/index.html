@@ -49,6 +49,13 @@
       onload="this.media = 'all'"
     />
     <!-- site.css first: it puts its layer below the layer of Joinery. -->
+    <!-- Code blocks are dark in both schemes, like an editor, so one theme. -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
+      integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A"
+      crossorigin="anonymous"
+    />
     <link rel="stylesheet" href="site.css" />
     <!-- The CSS of Joinery, as an app imports it (`pnpm site:css` copies it in). -->
     <link rel="stylesheet" href="joinery/tokens.css" />
@@ -604,7 +611,7 @@
           the content of a cell is next to its column. The grid needs no JS object.
         </p>
         <p class="label-above">Columns, cells and a toolbar in one template</p>
-        <pre><code>&lt;LatticeGrid @data={{this.orders}} @label='Orders'&gt;
+        <pre><code class="language-handlebars">&lt;LatticeGrid @data={{this.orders}} @label='Orders'&gt;
   &lt;:columns as |g|&gt;
     &lt;g.SelectionColumn /&gt;
     &lt;g.Column @id='name' @label='Name' @sortable={{true}} /&gt;
@@ -1012,7 +1019,7 @@
           </div>
           <div>
             <p class="label-above">Tokens, as CSS</p>
-            <pre><code>.orders {
+            <pre><code class="language-css">.orders {
   --lt-row-height: 28px;
   --lt-header-bg: var(--muted);
   --lt-range-bg: color-mix(in oklab, var(--primary) 8%, transparent);
@@ -1159,14 +1166,14 @@ pnpm add @ember-joinery/ember</code></pre>
         <div class="pair">
           <div>
             <p class="label-above">Load the styles</p>
-            <pre><code>@import '@ember-joinery/ember/tokens.css';
+            <pre><code class="language-css">@import '@ember-joinery/ember/tokens.css';
 @import '@ember-joinery/ember/themes/zinc.css';
 @import '@ember-joinery/ember/joinery.css';
 @import '@ember-lattice/theme/lattice.css';</code></pre>
           </div>
           <div>
             <p class="label-above">The first grid</p>
-            <pre><code>import { LatticeGrid } from '@ember-lattice/ember'
+            <pre><code class="language-typescript">import { LatticeGrid } from '@ember-lattice/ember'
 
 &lt;template&gt;
   &lt;div class='orders'&gt;
@@ -1334,6 +1341,26 @@ pnpm add @ember-joinery/ember</code></pre>
 </footer>
     <!-- /workbench-footer -->
 
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"
+      integrity="sha384-06z5D//U/xpvxZHuUz92xBvq3DqBBFi7Up53HRrbV7Jlv7Yvh/MZ7oenfUe9iCEt"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"
+      integrity="sha384-PeOqKNW/piETaCg8rqKFy+Pm6KEk7e36/5YZE5XO/OaFdO+/Aw3O8qZ9qDPKVUgx"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup-templating.min.js"
+      integrity="sha384-LMCbF6eKAywctm2tlnguxYpyYDf0/Z3ecx60ugk8J/pydfawrC24sn2gumP8MWBN"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-handlebars.min.js"
+      integrity="sha384-ztX0VXoOKuZtIC5fdYHz1UPQzBgLQ+IS5Q3mhfHTv2vLoKSRSU0r15sc/9cnlWp5"
+      crossorigin="anonymous"
+    ></script>
     <script src="site.js"></script>
   </body>
 </html>
