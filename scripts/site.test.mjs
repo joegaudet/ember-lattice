@@ -41,6 +41,7 @@ describe('docs/site page', () => {
       sections.map(([, id]) => id),
       [
         'surfaces',
+        'template',
         'parity',
         'servers',
         'sheet',
@@ -203,6 +204,16 @@ describe('docs/site links and files', () => {
     assert.match(snippet[1], /LatticeGrid @data=\{\{orders\}\}/)
     assert.match(snippet[1], /&lt;g\.Column @id='customer'/)
     assert.doesNotMatch(snippet[1], /constructTable/)
+  })
+
+  it('#template sells the template form, and sends the engine form to the Engine API page', () => {
+    const body = section('template')
+    assert.match(body, /The template is the configuration/)
+    assert.match(body, /&lt;:columns as \|g\|&gt;/)
+    assert.match(body, /&lt;:cell as \|c\|&gt;/)
+    assert.doesNotMatch(body, /constructTable\(/)
+    assert.match(body, /href="guide\/features\/engine-api\.md"/)
+    assert.match(html, /<a href="#template">/, 'the site nav links the section')
   })
 
   it('llms.txt teaches the template form first, and the engine form only for generated columns', () => {

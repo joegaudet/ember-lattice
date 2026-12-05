@@ -68,6 +68,7 @@
         >
         <ul>
           <li class="wide-only roomy-only"><a href="#surfaces">Surfaces</a></li>
+          <li class="wide-only roomy-only"><a href="#template">Template</a></li>
           <li class="wide-only roomy-only"><a href="#parity">Parity</a></li>
           <li class="wide-only roomy-only"><a href="#servers">Servers</a></li>
           <li class="wide-only"><a href="#install">Install</a></li>
@@ -148,8 +149,8 @@
           </h1>
           <p class="hero-sub">
             Lattice ports TanStack Table and TanStack Virtual to Ember. It adds the features of AG
-            Grid Community and Enterprise, under the MIT licence. Each view reads the same data
-            source.
+            Grid Community and Enterprise, under the MIT licence. Declare each view in its template.
+            Each view reads the same data source.
           </p>
           <div class="hero-actions">
             <a
@@ -540,8 +541,8 @@
                 <code>LatticeGrid</code>
               </h3>
               <p class="jn-card-description" data-slot="card-description">
-                Tables and data grids, with every grid feature. Rows and columns are virtual. Any
-                gts component can be a cell.
+                Tables and data grids, with every grid feature. Declare the columns in the template.
+                Rows and columns are virtual, and a block can be a cell.
               </p>
             </div>
           </article>
@@ -584,6 +585,62 @@
           atoms. It has no dependency on a TanStack package. See
           <a href="guide/start/introduction.md">the introduction</a> and
           <a href="guide/surfaces/grid.md">the surfaces</a>.
+        </p>
+      </section>
+
+      <section id="template">
+        <p class="eyebrow">Declarative</p>
+        <h2>
+          The template is the configuration<a
+            class="section-link"
+            href="#template"
+            aria-label="Link to “The template is the configuration”"
+            >#</a
+          >
+        </h2>
+        <p>
+          Give the rows to the grid as <code>@data</code>, and declare each column in its template.
+          The grid makes the table. A cell, a header and an editor are blocks of their column, so
+          the content of a cell is next to its column. The grid needs no JS object.
+        </p>
+        <p class="label-above">Columns, cells and a toolbar in one template</p>
+        <pre><code>&lt;LatticeGrid @data={{this.orders}} @label='Orders'&gt;
+  &lt;:columns as |g|&gt;
+    &lt;g.SelectionColumn /&gt;
+    &lt;g.Column @id='name' @label='Name' @sortable={{true}} /&gt;
+    &lt;g.Column @id='status' @label='Status'&gt;
+      &lt;:cell as |c|&gt;&lt;Badge&gt;{{c.text}}&lt;/Badge&gt;&lt;/:cell&gt;
+    &lt;/g.Column&gt;
+    {{#if this.showTotal}}
+      &lt;g.Column @id='total' @label='Total' @format={{money}} /&gt;
+    {{/if}}
+  &lt;/:columns&gt;
+  &lt;:toolbar as |grid|&gt;
+    &lt;QuickFilter @table={{grid.table}} /&gt;
+  &lt;/:toolbar&gt;
+&lt;/LatticeGrid&gt;</code></pre>
+        <ul class="points">
+          <li>
+            A tracked change of <code>@data</code> shows at once. The app does not call
+            <code>setOptions</code>.
+          </li>
+          <li>
+            <code>{{#if}}</code> and <code>{{#each}}</code> add and remove columns. A column keeps
+            its place, its sort and its width.
+          </li>
+          <li>The first render has the headers and the rows, with no second render.</li>
+          <li>Glint checks <code>@field</code> against the type of the rows.</li>
+          <li>
+            The toolbar, the status bar, the side bar and the context menu get the table from the
+            grid.
+          </li>
+          <li>The Joinery data table uses the same column words, so a move is short.</li>
+        </ul>
+        <p>
+          The engine form stays for generated columns, for example pivot columns. It uses
+          <code>constructTable</code> and <code>@table</code>. Read
+          <a href="guide/features/columns.md">columns</a> and
+          <a href="guide/features/engine-api.md">the Engine API</a>.
         </p>
       </section>
 
