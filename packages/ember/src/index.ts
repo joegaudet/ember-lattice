@@ -43,6 +43,19 @@ export type { LatticeListSignature, ListRole, ListTable } from './list/lattice-l
 export { default as LatticeBoard } from './board/lattice-board.gts'
 export type { LatticeBoardSignature } from './board/lattice-board.gts'
 export { autoColumns } from './grid/auto-columns.ts'
+export { DEFAULT_GRID_FEATURES } from './grid/columns/owned-table.ts'
+export type { GridState } from './grid/columns/owned-table.ts'
+export { columnDefOf } from './grid/columns/column-def.ts'
+export type { GridColumnDef, LatticeColumnArgs } from './grid/columns/column-def.ts'
+export type {
+  GridCellBlock,
+  GridColumns,
+  GridEditorBlock,
+  GridHeaderBlock,
+  LatticeBuiltInColumnSignature,
+  LatticeColumnGroupSignature,
+  LatticeColumnSignature,
+} from './grid/columns/declarations.gts'
 export type { AutoColumnDef, AutoColumnsOptions } from './grid/auto-columns.ts'
 export { GridAlignment } from './grid/alignment.ts'
 export type { AlignedColumns, AlignedGrid } from './grid/alignment.ts'

@@ -125,7 +125,9 @@ export class EditController {
     return [...this.pending.values()].filter(p => p.staged).length
   }
 
-  canEdit = ({ column }: EditCell) => editorOf(column) !== undefined
+  /** A column with an editor, or with an `<:editor>` block (the template form). */
+  canEdit = ({ column }: EditCell) =>
+    editorOf(column) !== undefined || metaOf(column)?.editorBlock === true
 
   pendingValue = (rowId: string, columnId: string) => this.pending.get(keyOf(rowId, columnId))
 

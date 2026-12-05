@@ -39,6 +39,14 @@ export interface LatticeColumnMeta {
   cellDescription?: (row: GridRow, column: GridColumn) => string | undefined
   /** True: the cell gets `aria-invalid="true"`. */
   cellInvalid?: (row: GridRow, column: GridColumn) => boolean
+  /** Set by `<g.Column>`: the column has a `<:cell>` block. */
+  cellBlock?: boolean
+  /** Set by `<g.Column>`: the column has a `<:header>` block, in place of the label text. */
+  headerBlock?: boolean
+  /** Set by `<g.Column>`: the column has a `<:headerEnd>` block, after the label. */
+  headerEndBlock?: boolean
+  /** Set by `<g.Column>`: the column has an `<:editor>` block, in place of the `@editing` editor. */
+  editorBlock?: boolean
 }
 
 /** The pointer action that opens a cell editor (`@editTrigger`, `meta.lattice.editTrigger`). */

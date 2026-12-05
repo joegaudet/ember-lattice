@@ -3,7 +3,7 @@
 // scroll container (ADR 0004). Above the element height cap, the rows scroll scaled (ADR 0003).
 import Component from '@glimmer/component'
 import { cached, tracked } from '@glimmer/tracking'
-import { warn } from '@ember/debug'
+import { assert, warn } from '@ember/debug'
 import { getOwner } from '@ember/owner'
 import { fn, hash } from '@ember/helper'
 import { guidFor } from '@ember/object/internals'
@@ -29,6 +29,19 @@ import { GridStateHandle } from './state-host.ts'
 import { GridAlignment } from './alignment.ts'
 import type { AlignedColumns, AlignedGrid } from './alignment.ts'
 import { autoColumns } from './auto-columns.ts'
+import { ColumnRegistry } from './columns/registry.ts'
+import { duplicateIds, initialStateOf } from './columns/column-def.ts'
+import { makeOwnedTable } from './columns/owned-table.ts'
+import { Anchors, Once, SameForKey } from './columns/memo.ts'
+import type { GridState } from './columns/owned-table.ts'
+import {
+  DeclareMode,
+  PartMode,
+  PortalMode,
+  declaredArgs,
+  declaredColumns,
+} from './columns/declarations.gts'
+import type { BlockCell, Declaration, GridColumns } from './columns/declarations.gts'
 import {
   applyFlexWidths,
   autoSizeColumns as autoSizeEngine,
@@ -68,8 +81,27 @@ import type {
 export interface LatticeGridSignature {
   Element: HTMLDivElement
   Args: {
-    /** A table from `@ember-lattice/core` `constructTable`. */
-    table: GridTable
+    /**
+     * The engine form: a table from `@ember-lattice/core` `constructTable`. Give `@table` or
+     * `@data`, not both.
+     */
+    table?: GridTable
+    /**
+     * The template form (ADR 0028): the data rows. The grid makes and owns the table, with the
+     * columns that its block declares (`<g.Column>`). A new array shows; no `setOptions` call.
+     */
+    data?: ReadonlyArray<unknown>
+    /**
+     * The template form: more engine features, with their row models (`tableFeatures` keys). The
+     * grid has sizing, resizing, sorting, visibility, ordering, pinning and row selection.
+     */
+    features?: Record<string, unknown>
+    /** The template form: the table state of the first render (`initialState`). */
+    initialState?: GridState
+    /** The template form: the controlled table state, by slice. Give `@onStateChange` too. */
+    state?: GridState
+    /** The template form: called with the whole table state after each change of a slice. */
+    onStateChange?: (state: GridState) => void
     /** The accessible name of the grid. */
     label: string
     /**
@@ -93,8 +125,11 @@ export interface LatticeGridSignature {
     onRowDrop?: (drop: GridRowDrop) => void
     /** The number of rows outside the view on each side. Default: 4. */
     overscan?: number
-    /** The ID of a row. Default: the table row ID. */
-    getRowId?: (row: GridRow) => string
+    /**
+     * The ID of a row. With `@data`: the ID of a data row, as the table option `getRowId`. With
+     * `@table`: the ID of a grid row. Default: the table row ID.
+     */
+    getRowId?: (row: never) => string
     /** Called on Enter or a double click on a data cell that does not open an editor. */
     onCellActivate?: (target: { row: GridRow; column: GridColumn }) => void
     /** A row model from `@ember-lattice/data`. Default: the rows of the table. */
@@ -133,6 +168,13 @@ export interface LatticeGridSignature {
     localeText?: LatticeLocaleTextOverride
   }
   Blocks: {
+    /** The template form: the declarations of the columns (`<g.Column>`). They render no element. */
+    default: [GridColumns]
+    /**
+     * The template form: the declarations, when the grid also gets another named block
+     * (`<:sideBar>`, for example). Glimmer then needs the declarations in a named block.
+     */
+    columns: [GridColumns]
     /** The side bar, at the inline end of `div.lt-grid-root`, outside `role=grid`. */
     sideBar: []
     /** A context menu, in `.lt-overlay`. It gets the request target and the grid actions. */
@@ -168,7 +210,13 @@ interface ColumnSlot {
   size: number
   style: SafeString
   component: ComponentLike<LatticeCellSignature> | null
+  /** The template form: the column has a `<:cell>` block (`meta.lattice.cellBlock`). */
+  block: boolean
   full: boolean
+  /** The template form: the column has a `<:header>` block. */
+  headerBlock: boolean
+  /** The template form: the column has a `<:headerEnd>` block. */
+  headerEndBlock: boolean
   /** The header slot component (`meta.lattice.header`). */
   headerSlot: ComponentLike<LatticeHeaderSignature> | null
   /** The component in place of the header label text (`meta.lattice.headerLabel`). */
@@ -356,10 +404,16 @@ const colOptions = (
   isRtl: rtl,
 })
 
+const or = (a: unknown, b: unknown) => Boolean(a) || Boolean(b)
+const NO_CELLS: ReadonlyArray<BlockCell> = []
+/** The template form: the column has an `<:editor>` block. */
+const editorBlockOf = (column: GridColumn) => column.columnDef.meta?.lattice?.editorBlock === true
+
 /** A full cell is keyed by row ID (ADR 0002): a new component for each new row. */
 const isFull = (column: GridColumn) => {
   const lattice = column.columnDef.meta?.lattice
-  return lattice?.cell !== undefined && lattice.cellKind !== 'cheap'
+  const custom = lattice?.cell !== undefined || lattice?.cellBlock === true
+  return custom && lattice?.cellKind !== 'cheap'
 }
 
 /** The fields of a center column outside the range. */
@@ -369,7 +423,10 @@ const HIDDEN = {
   pin: false,
   style: htmlSafe(''),
   component: null,
+  block: false,
   full: false,
+  headerBlock: false,
+  headerEndBlock: false,
   headerSlot: null,
   headerLabel: null,
   rowNumber: false,
@@ -557,6 +614,9 @@ class LatticeRow extends Component<{
                     {{/if}}
                     {{#if slot.rowNumber}}
                       {{rowNumberOf @view.index}}
+                    {{else if slot.block}}
+                      {{! The template form: the <:cell> block of the column renders into the anchor. }}
+                      {{@grid.anchorFor @view @slot slot}}
                     {{else if slot.component}}
                       {{#if slot.full}}
                         {{#each (keyed @view.id) key='@identity'}}
@@ -722,19 +782,132 @@ export default class LatticeGrid
   private _scroller: HTMLElement | null = null
   private _suppressClick = false
 
-  rowState = new VirtualizerState({
-    count: this.rowCount,
-    estimateSize: () => this.rowHeight,
-    overscan: this.args.overscan ?? DEFAULT_OVERSCAN,
-    paddingStart: this.headerHeight,
-    scrollPaddingStart: this.headerHeight,
-    scrollScale: this.scale,
-  })
+  // The template form: the declarations of the block, and the table that the grid owns.
+  registry = new ColumnRegistry<Declaration>()
+  private ownedTable = new Once<GridTable>()
 
-  colState = new VirtualizerState({
-    ...colOptions(this.columns.centerSizes, this.columns.startWidth, this.columns.endWidth, false),
-    initialRect: viewRect(),
-  })
+  /**
+   * The table: `@table`, or with `@data`, the table that the grid makes from its declarations. The
+   * grid makes it at the first read, after its declarations block (ADR 0028).
+   */
+  get table(): GridTable {
+    const own = this.args.table
+    if (own) {
+      assert('LatticeGrid: give @table or @data, not both', this.args.data === undefined)
+      return own
+    }
+    assert('LatticeGrid: give @table or @data', this.args.data !== undefined)
+    return this.ownedTable.get(() => this.makeTable())
+  }
+
+  /**
+   * The column defs of the template form: the declarations, in template order, or with no
+   * declarations, one column for each key of the first rows. The array is the same while the
+   * declarations do not change, so the memos of the table hold.
+   */
+  @cached get declaredColumns(): ReadonlyArray<object> {
+    if (this.registry.items.length === 0) return this.autoColumns
+    const ids = duplicateIds(declaredArgs(this.registry))
+    assert(`LatticeGrid: two columns have the ID "${ids.join('", "')}"`, ids.length === 0)
+    return declaredColumns(this.registry)
+  }
+
+  /** The auto columns change only when the keys of the first rows change. */
+  @cached private get autoColumns(): ReadonlyArray<object> {
+    const columns = autoColumns(this.args.data ?? [])
+    return this.autoMemo.get(columns.map(column => column.id).join('\u0000'), columns)
+  }
+  private autoMemo = new SameForKey<ReadonlyArray<object>>()
+
+  private makeTable(): GridTable {
+    return makeOwnedTable({
+      data: () => this.args.data ?? [],
+      columns: () => this.declaredColumns,
+      state: () => this.args.state,
+      features: this.args.features,
+      initialState: { ...initialStateOf(declaredArgs(this.registry)), ...this.args.initialState },
+      getRowId: this.args.getRowId as ((data: never, index: number) => string) | undefined,
+      onStateChange: () => this.args.onStateChange,
+    })
+  }
+
+  // The cells of the `<:cell>` blocks (ADR 0028). Each cell of a block column renders an anchor
+  // element, and the declaration of the column renders its block into the anchor with
+  // `in-element`. So a cell costs one block, not one render of all the declarations. A full cell
+  // has an anchor for each row ID; a cheap cell has one for each slot, so its block stays.
+  private anchors = new Anchors()
+
+  private anchorKey(view: RowView, slot: number, cell: ColumnSlot) {
+    return cell.full ? `r\u0000${view.id}\u0000${cell.key}` : `s\u0000${slot}\u0000${cell.key}`
+  }
+
+  /** The anchor of a block cell, in the cell element. */
+  anchorFor = (view: RowView, slot: number, cell: ColumnSlot) =>
+    this.anchors.get(this.anchorKey(view, slot, cell))
+
+  /** The block cells of the rendered rows, by column ID. */
+  @cached get blockCells(): ReadonlyMap<string, BlockCell[]> {
+    const columns = this.layout.slots.filter(cell => cell.rendered && cell.block)
+    const cells = new Map<string, BlockCell[]>()
+    const keys = new Set<string>()
+    this.slots.forEach((view, slot) => {
+      const row = view ? asRowView(view) : undefined
+      if (!row || row.fullWidth) return
+      for (const cell of columns) {
+        const key = this.anchorKey(row, slot, cell)
+        const anchor = this.anchors.get(key)
+        keys.add(key)
+        const list = cells.get(cell.key) ?? []
+        list.push({ key, anchor, row: row.row, column: cell.column })
+        cells.set(cell.key, list)
+      }
+    })
+    // Only the anchors of rendered cells stay: the others go with their block content.
+    this.anchors.keep(keys)
+    return cells
+  }
+
+  get hasBlockCells() {
+    return this.layout.slots.some(cell => cell.block)
+  }
+
+  blockCellsOf = (id: string): ReadonlyArray<BlockCell> => this.blockCells.get(id) ?? NO_CELLS
+
+  cellFor = (row: GridRow, column: GridColumn) => cellOf(row, column)
+
+  // The virtualizers read the columns and the rows, so the grid makes them at the first read
+  // in the render: after the declarations block of the template form.
+  private lazyRowState = new Once<VirtualizerState>()
+  private lazyColState = new Once<VirtualizerState>()
+
+  get rowState(): VirtualizerState {
+    return this.lazyRowState.get(
+      () =>
+        new VirtualizerState({
+          count: this.rowCount,
+          estimateSize: () => this.rowHeight,
+          overscan: this.args.overscan ?? DEFAULT_OVERSCAN,
+          paddingStart: this.headerHeight,
+          scrollPaddingStart: this.headerHeight,
+          scrollScale: this.scale,
+        }),
+    )
+  }
+
+  get colState(): VirtualizerState {
+    return this.lazyColState.get(
+      () =>
+        new VirtualizerState({
+          ...colOptions(
+            this.columns.centerSizes,
+            this.columns.startWidth,
+            this.columns.endWidth,
+            false,
+          ),
+          initialRect: viewRect(),
+        }),
+    )
+  }
 
   /** The computed `--lt-row-height`, for the density presets when `@rowHeight` is not given. */
   @tracked private _cssRowHeight: number | null = null
@@ -763,7 +936,7 @@ export default class LatticeGrid
 
   /** The pinned rows of the engine row pinning, and a function for the other rows. */
   @cached get pinnedRows() {
-    const table = this.args.table
+    const table = this.table
     const none: ReadonlyArray<GridRow> = []
     const top = this.args.rowModel ? none : (table.getTopRows?.() ?? none)
     const bottom = this.args.rowModel ? none : (table.getBottomRows?.() ?? none)
@@ -865,7 +1038,7 @@ export default class LatticeGrid
 
   /** True when the table has the engine cell spanning feature (client rows only). */
   get spanning() {
-    return !this.args.rowModel && this.args.table.getCellSpanIndex !== undefined
+    return !this.args.rowModel && this.table.getCellSpanIndex !== undefined
   }
 
   /**
@@ -901,7 +1074,7 @@ export default class LatticeGrid
   private spanAnchors(index: number | undefined): number[] {
     if (!this.spanning || index === undefined) return []
     const anchors: number[] = []
-    for (const spans of Object.values(this.args.table.getCellSpanIndex?.().rowSpans ?? {})) {
+    for (const spans of Object.values(this.table.getCellSpanIndex?.().rowSpans ?? {})) {
       let at: number = index
       while (at > 0 && spans[at] === 0) at--
       if (at !== index) anchors.push(at)
@@ -1017,7 +1190,7 @@ export default class LatticeGrid
 
   /** Client rows have levels when the table has the engine expanding feature (ADR 0018). */
   get clientTree() {
-    return !this.args.rowModel && this.args.table.toggleAllRowsExpanded !== undefined
+    return !this.args.rowModel && this.table.toggleAllRowsExpanded !== undefined
   }
 
   /** The group of a client group row: the label is the group value and the leaf row count. */
@@ -1036,7 +1209,7 @@ export default class LatticeGrid
   }
 
   @cached get headerGroups() {
-    return this.args.table.getHeaderGroups()
+    return this.table.getHeaderGroups()
   }
 
   /** The header rows: the group rows, the leaf header row and the floating filter row. */
@@ -1054,7 +1227,7 @@ export default class LatticeGrid
   }
 
   @cached get columns() {
-    const table = this.args.table
+    const table = this.table
     const end = table.getEndVisibleLeafColumns?.() ?? []
     const allCenter =
       table.getCenterVisibleLeafColumns?.() ??
@@ -1115,7 +1288,11 @@ export default class LatticeGrid
     return active.row === ariaRow && active.col === ariaCol ? 0 : -1
   }
 
-  rowIdOf = (row: GridRow) => this.args.getRowId?.(row) ?? row.id
+  rowIdOf = (row: GridRow) => {
+    // With `@data`, `@getRowId` is the table option: the table row ID is already its result.
+    const id = this.args.data === undefined ? this.args.getRowId : undefined
+    return (id as ((row: GridRow) => string) | undefined)?.(row) ?? row.id
+  }
 
   valueFor = (row: GridRow, column: GridColumn) => {
     const pending = this.args.editing?.pendingValue(row.id, column.id)
@@ -1167,7 +1344,10 @@ export default class LatticeGrid
         size,
         style: columnStyle(size, pin, inset, lattice?.align),
         component,
+        block: lattice?.cellBlock === true,
         full: isFull(column),
+        headerBlock: lattice?.headerBlock === true,
+        headerEndBlock: lattice?.headerEndBlock === true,
         headerSlot: lattice?.header ?? null,
         headerLabel: lattice?.headerLabel ?? null,
         rowNumber: lattice?.rowNumber === true,
@@ -1703,7 +1883,7 @@ export default class LatticeGrid
       return
     }
     if (ctrl && event.key.toLowerCase() === 'a' && onCell) {
-      const table = this.args.table
+      const table = this.table
       if (table.toggleAllRowsSelected && this.multiSelect) {
         event.preventDefault()
         table.toggleAllRowsSelected(true)
@@ -1958,7 +2138,7 @@ export default class LatticeGrid
 
   /** True when the table has the cell selection feature: ranges of cells. */
   get cellSelectable() {
-    return this.args.table.getCellSelectionBounds !== undefined
+    return this.table.getCellSelectionBounds !== undefined
   }
 
   /** Client rows use the engine ranges. With `@rowModel`, the grid owns one range. */
@@ -1971,7 +2151,7 @@ export default class LatticeGrid
 
   /** The cell ranges, or the active cell as a range when there is no range. */
   @cached get selection(): GridRange[] {
-    const ranges = this.engineRanges ? (this.args.table.getCellSelectionBounds?.() ?? []) : []
+    const ranges = this.engineRanges ? (this.table.getCellSelectionBounds?.() ?? []) : []
     if (ranges.length > 0) return [...ranges]
     const own = this.args.rowModel ? this._range : null
     if (own) {
@@ -2049,12 +2229,12 @@ export default class LatticeGrid
     this._range = null
     if (!this.engineRanges) return
     const cell = this.cellRefAt(position.row - this.headerRowCount - 1, position.col - 1)
-    if (cell) this.args.table.setFocusedCell?.(cell.row.id, cell.column.id)
+    if (cell) this.table.setFocusedCell?.(cell.row.id, cell.column.id)
   }
 
   /** Shift+arrows extend the last range; Ctrl+A selects all cells. */
   private rangeKey(event: KeyboardEvent): boolean {
-    const table = this.args.table
+    const table = this.table
     if (!this.cellSelectable) return false
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
       event.preventDefault()
@@ -2433,7 +2613,7 @@ export default class LatticeGrid
       Math.min(maxColumnIndex + right, this.colCount - 1),
     )
     if (first && last) {
-      this.args.table.selectCellRange?.({
+      this.table.selectCellRange?.({
         anchorRowId: first.row.id,
         anchorColumnId: first.column.id,
         focusRowId: last.row.id,
@@ -2840,7 +3020,7 @@ export default class LatticeGrid
 
   /** A separator needs the column resizing feature, and `enableResizing` not false. */
   canResize = (column: GridColumn) =>
-    this.args.table.setColumnSizing !== undefined &&
+    this.table.setColumnSizing !== undefined &&
     column.getSize !== undefined &&
     column.getCanResize?.() === true
 
@@ -2848,7 +3028,7 @@ export default class LatticeGrid
     // A resize takes a flex column out of flex, so the next flex pass keeps its size.
     this._fixedFlex.add(column.id)
     const next = Math.round(clamp(size, MIN_COLUMN_SIZE, MAX_COLUMN_SIZE))
-    this.args.table.setColumnSizing?.(old => ({ ...old, [column.id]: next }))
+    this.table.setColumnSizing?.(old => ({ ...old, [column.id]: next }))
   }
 
   onResizeKey = (column: GridColumn, event: KeyboardEvent) => {
@@ -2919,7 +3099,7 @@ export default class LatticeGrid
 
   /** The table as core `applyFlexWidths` and `autoSizeColumns` read it. */
   private get sizingTable() {
-    const table = this.args.table
+    const table = this.table
     const sized = (c: GridColumn) => ({
       id: c.id,
       columnDef: {
@@ -2954,7 +3134,7 @@ export default class LatticeGrid
   private applyFlex() {
     const scroller = this._scroller
     const all = this.columns.all
-    if (!scroller || !this.args.table.setColumnSizing || !all.some(this.isFlex)) return
+    if (!scroller || !this.table.setColumnSizing || !all.some(this.isFlex)) return
     const width = scroller.clientWidth
     const key = `${width}:${all.map(c => (this.isFlex(c) ? c.id : sizeOf(c))).join()}`
     if (width <= 0 || key === this._flexKey) return
@@ -2975,7 +3155,7 @@ export default class LatticeGrid
 
   /** Sizes columns to their widest rendered content (`GridStateHandle.autoSizeColumns`). */
   autoSizeColumns(columnIds?: ReadonlyArray<string>) {
-    if (!this.args.table.setColumnSizing) return
+    if (!this.table.setColumnSizing) return
     const sizes = autoSizeEngine(this.sizingTable, c => this.measureColumn(c.id), columnIds)
     for (const id of Object.keys(sizes)) this._fixedFlex.add(id)
   }
@@ -3017,8 +3197,9 @@ export default class LatticeGrid
 
   /** True when the table has no columns and has rows: the grid makes columns from the rows. */
   get wantsAutoColumns() {
-    const table = this.args.table
+    const table = this.table
     return (
+      this.args.data === undefined &&
       !this.args.rowModel &&
       table.getAllLeafColumns().length === 0 &&
       table.getRowModel().rows.length > 0
@@ -3032,7 +3213,7 @@ export default class LatticeGrid
 
   /** A table with no columns gets a column for each key of its first rows. */
   private setAutoColumns() {
-    const table = this.args.table
+    const table = this.table
     if (this.args.rowModel || table.getAllLeafColumns().length > 0) return
     // `setOptions` is not in `GridTable`: its updater type is the table options of the app.
     const setOptions: unknown = Reflect.get(table, 'setOptions')
@@ -3053,7 +3234,7 @@ export default class LatticeGrid
   }
 
   alignedColumns(): AlignedColumns {
-    const table = this.args.table
+    const table = this.table
     const leaves = table.getAllLeafColumns()
     return {
       sizes: Object.fromEntries(leaves.map(c => [c.id, sizeOf(c)])),
@@ -3063,7 +3244,7 @@ export default class LatticeGrid
   }
 
   alignColumns(state: AlignedColumns) {
-    const table = this.args.table
+    const table = this.table
     const leaves = table.getAllLeafColumns()
     const sizes: Record<string, number> = {}
     const visible: Record<string, boolean> = {}
@@ -3144,7 +3325,7 @@ export default class LatticeGrid
   // Reorder -------------------------------------------------------------------------------------
 
   onHeaderPointerDown = (column: GridColumn, event: PointerEvent) => {
-    const table = this.args.table
+    const table = this.table
     this._suppressClick = false
     if (event.button !== 0 || !table.setColumnOrder || this.inSlot(event)) return
     const header = event.currentTarget
@@ -3180,16 +3361,25 @@ export default class LatticeGrid
   }
 
   private moveColumn(sourceId: string, targetId: string) {
-    const ids = this.args.table.getAllLeafColumns().map(c => c.id)
+    const ids = this.table.getAllLeafColumns().map(c => c.id)
     const from = ids.indexOf(sourceId)
     const to = ids.indexOf(targetId)
     if (from < 0 || to < 0) return
     ids.splice(from, 1)
     ids.splice(to, 0, sourceId)
-    this.args.table.setColumnOrder?.(ids)
+    this.table.setColumnOrder?.(ids)
   }
 
   <template>
+    {{~! The template form (ADR 0028): the declarations render first, and render no element. ~}}
+    {{~#if (has-block 'columns')~}}
+      <DeclareMode @registry={{this.registry}} @locale={{this.l}} as |g|>{{yield
+          g
+          to='columns'
+        }}</DeclareMode>
+    {{~else if (has-block)~}}
+      <DeclareMode @registry={{this.registry}} @locale={{this.l}} as |g|>{{yield g}}</DeclareMode>
+    {{~/if~}}
     <div
       class='lt-grid-root'
       dir={{this.dir}}
@@ -3296,14 +3486,42 @@ export default class LatticeGrid
                       aria-sort={{sortOf slot.column}}
                       data-column-id={{slot.column.id}}
                       data-pinned={{isPinned slot.pin}}
-                      aria-label={{if slot.headerSlot (this.headerLabelFor slot.column)}}
+                      aria-label={{if
+                        (or slot.headerSlot slot.headerEndBlock)
+                        (this.headerLabelFor slot.column)
+                      }}
                       tabindex={{this.tabIndexFor this.leafHeaderRow slot.aria}}
                       style={{slot.style}}
                       {{on 'click' (fn this.onHeaderClick slot.column)}}
                       {{on 'pointerdown' (fn this.onHeaderPointerDown slot.column)}}
                     >
                       <span class='lt-header-label'>
-                        {{~#if slot.headerLabel~}}
+                        {{~#if slot.headerBlock~}}
+                          {{~#let
+                            (hash
+                              column=slot.column
+                              label=(this.headerLabelFor slot.column)
+                              grid=this.headerApi
+                            )
+                            as |ctx|
+                          ~}}
+                            {{~#if (has-block 'columns')~}}
+                              <PartMode
+                                @target={{slot.column.id}}
+                                @part='header'
+                                @ctx={{ctx}}
+                                as |g|
+                              >{{yield g to='columns'}}</PartMode>
+                            {{~else~}}
+                              <PartMode
+                                @target={{slot.column.id}}
+                                @part='header'
+                                @ctx={{ctx}}
+                                as |g|
+                              >{{yield g}}</PartMode>
+                            {{~/if~}}
+                          {{~/let~}}
+                        {{~else if slot.headerLabel~}}
                           <slot.headerLabel
                             @column={{slot.column}}
                             @label={{this.headerLabelFor slot.column}}
@@ -3317,6 +3535,33 @@ export default class LatticeGrid
                             @column={{slot.column}}
                             @grid={{this.headerApi}}
                           /></span>
+                      {{else if slot.headerEndBlock}}
+                        {{#let
+                          (hash
+                            column=slot.column
+                            label=(this.headerLabelFor slot.column)
+                            grid=this.headerApi
+                          )
+                          as |ctx|
+                        }}
+                          <span class='lt-header-slot'>
+                            {{~#if (has-block 'columns')~}}
+                              <PartMode
+                                @target={{slot.column.id}}
+                                @part='headerEnd'
+                                @ctx={{ctx}}
+                                as |g|
+                              >{{yield g to='columns'}}</PartMode>
+                            {{~else~}}
+                              <PartMode
+                                @target={{slot.column.id}}
+                                @part='headerEnd'
+                                @ctx={{ctx}}
+                                as |g|
+                              >{{yield g}}</PartMode>
+                            {{~/if~}}
+                          </span>
+                        {{/let}}
                       {{/if}}
                       {{#if (this.canResize slot.column)}}
                         <div
@@ -3493,14 +3738,44 @@ export default class LatticeGrid
               data-lt-edit-mode={{this.editMode}}
               {{this.placeEditor this.editPosition}}
             >
-              <@editing.Editor
-                @cell={{@editing.active}}
-                @id={{this.editorId}}
-                @label={{this.headerLabelFor @editing.active.column}}
-                @value={{@editing.draft}}
-                @onChange={{@editing.setDraft}}
-                @invalid={{this.editInvalid}}
-              />
+              {{#if (editorBlockOf @editing.active.column)}}
+                {{#let
+                  (hash
+                    cell=@editing.active
+                    id=this.editorId
+                    label=(this.headerLabelFor @editing.active.column)
+                    value=@editing.draft
+                    onChange=@editing.setDraft
+                    invalid=this.editInvalid
+                  )
+                  as |ctx|
+                }}
+                  {{#if (has-block 'columns')}}
+                    <PartMode
+                      @target={{@editing.active.column.id}}
+                      @part='editor'
+                      @ctx={{ctx}}
+                      as |g|
+                    >{{yield g to='columns'}}</PartMode>
+                  {{else}}
+                    <PartMode
+                      @target={{@editing.active.column.id}}
+                      @part='editor'
+                      @ctx={{ctx}}
+                      as |g|
+                    >{{yield g}}</PartMode>
+                  {{/if}}
+                {{/let}}
+              {{else}}
+                <@editing.Editor
+                  @cell={{@editing.active}}
+                  @id={{this.editorId}}
+                  @label={{this.headerLabelFor @editing.active.column}}
+                  @value={{@editing.draft}}
+                  @onChange={{@editing.setDraft}}
+                  @invalid={{this.editInvalid}}
+                />
+              {{/if}}
               {{#each @editing.errors as |error|}}
                 <div class='lt-editor-error' role='alert'>{{error}}</div>
               {{/each}}
@@ -3532,6 +3807,14 @@ export default class LatticeGrid
         {{/if}}
       </div>
     </div>
+    {{~! The template form: the <:cell> blocks render into the anchors of their cells. ~}}
+    {{~#if this.hasBlockCells~}}
+      {{~#if (has-block 'columns')~}}
+        <PortalMode @host={{this}} as |g|>{{yield g to='columns'}}</PortalMode>
+      {{~else~}}
+        <PortalMode @host={{this}} as |g|>{{yield g}}</PortalMode>
+      {{~/if~}}
+    {{~/if~}}
   </template>
 
   get rowDraft() {
