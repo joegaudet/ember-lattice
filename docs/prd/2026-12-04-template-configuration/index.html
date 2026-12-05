@@ -361,7 +361,10 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   <p><strong>Changes during the build</strong></p>
   <ul>
     <li>2026-12-05: Joe Gaudet approved the plan (DEC-1) and asked to build it. The template form is the default of each guide example and page. FW-2 and FW-3 stay out of scope. The release stays a minor release.</li>
-    <li>2026-12-05: FW-1 showed that cell mode (DEC-3) misses the scroll gate (ratio 20). The cells use anchors and <code>in-element</code> (<a href="../../adr/0029-cell-blocks-render-into-anchors/index.html">ADR 0029</a>, proposed). Joe Gaudet decides.</li>
+    <li>2026-12-05: FW-1 showed that cell mode (DEC-3) misses the scroll gate (ratio 20). The cells use anchors and <code>in-element</code> (<a href="../../adr/0029-cell-blocks-render-into-anchors/index.html">ADR 0029</a>). Joe Gaudet accepted ADR 0029 on 2026-12-05.</li>
+    <li>2026-12-05: NFR-2 passes in the production bench. The bench page has the template form now: <code>/bench?form=template</code> against <code>/bench</code> (<code class="path">test-app/app/bench/bench-page.gts</code>). WI-3 did not have it before. With 5 runs and CPU throttling 4, the scroll ratio is 1.06 and the sort ratio is 0.99. The first render ratio is 1.06 in 11 runs; two runs of 5 gave 0.96 and 1.10. The heap is within 1%.</li>
+    <li>The first production bench gave a scroll ratio of 1.14. Two changes fixed it. The theme selected a measured row by its <code>style</code> attribute, so each scroll restyled each cell. The theme now selects <code>data-measured</code>. A full block cell made a new anchor for each new row. Each slot now keeps its anchor.</li>
+    <li>Open: the <code>:has()</code> rules of the Joinery CSS make Chrome restyle most of the grid body on each scroll, in both forms. Without them the scroll is about 13% faster. The rules come from shadcn/ui, so a change is a Joinery decision.</li>
     <li>Sort and resize are opt-in for each column: <code>@sortable</code> and <code>@resizable</code>, as in the Joinery data-table.</li>
     <li>With <code>@data</code>, <code>@getRowId</code> gets the data row. The default row ID is the index.</li>
     <li>The comment marker of each declaration gives its template order. The grid makes its virtualizers at the first read.</li>
@@ -1056,7 +1059,7 @@ import StatusBadge from './status-badge.gts'
     <h3><span class="future-id">FW-1</span>Can declarations and cell blocks work in one render, within the gates?</h3>
     <p>Build the registry and a cell block path in <code>spikes/</code>. Measure four things. First, a backtracking assertion on the first render and on an <code>if</code> that adds a column. Second, the template order of a column that an <code>if</code> adds later. Third, the first render of 50k rows by 20 columns. Fourth, the scroll of 1M rows by 200 columns, with blocks in 20 columns. The cell path renders the declarations block in each cell of a block column, and only the matching declaration renders its block.</p>
     <p class="decides"><b>Decides:</b> DEC-2 and DEC-3. If the block path misses a gate, cells use <code>@cell</code> components only. Joe Gaudet decides.</p>
-    <p><b>Result (2026-12-05):</b> No backtracking assertion on the first render or on an <code>if</code> that adds a column, and the added column takes its template place. First render of 50k rows by 20 columns: ratio 0.9. Cell mode scrolled with a ratio of 20. Anchors and <code>in-element</code> scrolled with a ratio of 1.0 to 1.2, in a development build. <a href="../../adr/0029-cell-blocks-render-into-anchors/index.html">ADR 0029</a> proposes that path. Evidence: <code class="path">test-app/tests/spikes/fw1-template-form-test.gts:8</code>.</p>
+    <p><b>Result (2026-12-05):</b> No backtracking assertion on the first render or on an <code>if</code> that adds a column, and the added column takes its template place. First render of 50k rows by 20 columns: ratio 0.9. Cell mode scrolled with a ratio of 20. Anchors and <code>in-element</code> scrolled with a ratio of 1.0 to 1.2, in a development build. <a href="../../adr/0029-cell-blocks-render-into-anchors/index.html">ADR 0029</a> chose that path, and Joe Gaudet accepted it. The production bench gives a scroll ratio of 1.06. Evidence: <code class="path">test-app/tests/spikes/fw1-template-form-test.gts:8</code>.</p>
   </article>
   <article class="future" id="FW-2" data-kind="stretch" data-depends="WI-7" data-reqs="FR-12">
     <h3><span class="future-id">FW-2</span>UI parts with open item sets</h3>
@@ -1210,7 +1213,8 @@ import StatusBadge from './status-badge.gts'
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the review of 2026-12-04 and an audit of the Lattice packages.</td></tr>
 <tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Status Building: Joe Gaudet approved the plan. The FW-1 result, the DEC-3 change (ADR 0029, proposed) and the changes during the build, in the Summary.</td></tr>
-<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>WI-1 to WI-11 are built. The full gate passes: 598 Ember tests, 126 guide tests, 2550 Vitest tests. The open items are in the Summary.</td></tr></tbody>
+<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>WI-1 to WI-11 are built. The full gate passes: 598 Ember tests, 126 guide tests, 2550 Vitest tests. The open items are in the Summary.</td></tr>
+<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Joe Gaudet accepted ADR 0029. NFR-2 passes in the production bench, after two fixes: the theme selects measured rows by <code>data-measured</code>, and each slot keeps its anchor. The bench page has the template form. The open questions have their answers.</td></tr></tbody>
   </table></div>
 </section>
 

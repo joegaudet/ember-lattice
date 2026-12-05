@@ -369,7 +369,7 @@ p.chosen{border-left:3px solid var(--accent);padding:var(--space-2) var(--space-
   <h1>Cell blocks render into anchors with in-element</h1>
   <p class="lead">Each cell of a block column renders one empty anchor element, and the declaration of the column renders its <code>&lt;:cell&gt;</code> block into the anchor with <code>in-element</code>.</p>
   <dl class="meta">
-    <div><dt>Status</dt><dd data-meta="status" data-status="proposed"><span class="tag">Proposed</span></dd></div>
+    <div><dt>Status</dt><dd data-meta="status" data-status="accepted"><span class="tag">Accepted</span></dd></div>
     <div><dt>Deciders</dt><dd data-meta="owner">Joe Gaudet</dd></div>
     <div><dt>Created</dt><dd data-meta="created"><time>2026-12-05</time></dd></div>
     <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-05</time></dd></div>
@@ -397,9 +397,9 @@ p.chosen{border-left:3px solid var(--accent);padding:var(--space-2) var(--space-
   <h2>Options considered</h2>
   <article class="option" id="OPT-1">
     <h3><span class="option-id">OPT-1</span>Anchors and in-element</h3>
-    <p>Each cell of a block column renders one <code>span.lt-cell-block</code> with <code>display: contents</code>. The grid makes the anchor in JS before the render. A full column has an anchor for each row ID, and a cheap column has one for each row slot. After the root, the grid renders the declarations one more time. Each block column renders its block into the anchors of its rendered cells with <code>in-element</code>.</p>
+    <p>Each cell of a block column renders one <code>span.lt-cell-block</code> with <code>display: contents</code>. The grid makes the anchor in JS before the render: one anchor for each row slot and block column. The key of the block decides when it renders again. A full cell keys it by the row ID in the slot, and a cheap cell keys it by the slot. After the root, the grid renders the declarations one more time. Each block column renders its block into the anchors of its rendered cells with <code>in-element</code>.</p>
     <ul class="pros"><li>The anchors exist before the render, so there is no second render.</li><li>A block cell costs one block. First render of 50k rows by 20 columns: 152 ms against 167 ms for the engine form (ratio 0.9).</li></ul>
-    <ul class="cons"><li>The grid keeps a map of anchors, and drops the keys of cells that leave the view.</li><li>Scroll ratio 1.0 to 1.2 in 4 runs of a development build. The production bench has not run yet.</li></ul>
+    <ul class="cons"><li>The grid keeps a map of anchors, and drops the keys of cells that leave the view.</li><li>Each block cell has one more element: the anchor. In the first production bench, each new row made a new anchor, and the scroll ratio was 1.14. With one anchor for each slot, the ratio is 1.06.</li></ul>
   </article>
   <article class="option" id="OPT-2">
     <h3><span class="option-id">OPT-2</span>Cell mode (DEC-3 of the PRD)</h3>
@@ -417,7 +417,7 @@ p.chosen{border-left:3px solid var(--accent);padding:var(--space-2) var(--space-
     <thead><tr><th>Driver</th><th data-option="OPT-1">OPT-1</th><th data-option="OPT-2">OPT-2</th><th data-option="OPT-3">OPT-3</th></tr></thead>
     <tbody>
       <tr data-driver="D-1"><th>D-1</th><td data-score="good">One render: the anchors exist before it.</td><td data-score="good">One render.</td><td data-score="good">One render.</td></tr>
-      <tr data-driver="D-2"><th>D-2</th><td data-score="neutral">Ratio 1.0 to 1.2 in a development build.</td><td data-score="bad">Ratio 20.</td><td data-score="good">The engine cost.</td></tr>
+      <tr data-driver="D-2"><th>D-2</th><td data-score="good">Ratio 1.06 in the production bench.</td><td data-score="bad">Ratio 20.</td><td data-score="good">The engine cost.</td></tr>
       <tr data-driver="D-3"><th>D-3</th><td data-score="good">Same DOM; full and cheap keys hold.</td><td data-score="good">Same DOM.</td><td data-score="good">Same DOM.</td></tr>
     </tbody>
   </table></div>
@@ -425,7 +425,7 @@ p.chosen{border-left:3px solid var(--accent);padding:var(--space-2) var(--space-
 
 <section id="decision">
   <h2>Decision</h2>
-  <p class="chosen" data-option="OPT-1">Proposed: OPT-1, anchors and in-element. It is the only path with cell blocks that is near the scroll gate (D-2), and it keeps one render (D-1) and the DOM (D-3). It replaces the chosen option of DEC-3. It gives away a map of anchors in the grid and a second pass of the declarations after the root. FW-1 gives this decision to Joe Gaudet. The code uses OPT-1 until he decides; OPT-3 is the fallback.</p>
+  <p class="chosen" data-option="OPT-1">Accepted on 2026-12-05: OPT-1, anchors and in-element. It is the only path with cell blocks that meets the scroll gate (D-2), and it keeps one render (D-1) and the DOM (D-3). It replaces the chosen option of DEC-3. It gives away a map of anchors in the grid and a second pass of the declarations after the root. Joe Gaudet accepted it. OPT-3 stays the fallback if a later bench misses the gate.</p>
 </section>
 
 <section id="consequences">
@@ -433,9 +433,11 @@ p.chosen{border-left:3px solid var(--accent);padding:var(--space-2) var(--space-
   <ul class="consequences">
     <li data-kind="good">A cell block costs one block.</li>
     <li data-kind="good">A full cell block renders again for a new row; a cheap one keeps its slot, as a cell component does.</li>
+    <li data-kind="good">The anchor stays with its slot, so a scroll adds no element to style.</li>
     <li data-kind="bad">The grid renders the declarations two times: before the root (to register) and after it (the portal pass).</li>
     <li data-kind="bad">A block renders after its cell in the render order. A block gets its data from the yielded values.</li>
     <li data-kind="neutral">One slow scroll jump (0.7 to 2.7 s) shows in some runs of both forms. It is not a cost of the blocks.</li>
+    <li data-kind="bad">Chrome restyles most of the grid body on each scroll in the bench, because of the <code>:has()</code> rules of the Joinery CSS. So each anchor costs a little on each scroll.</li>
   </ul>
 </section>
 
@@ -444,7 +446,8 @@ p.chosen{border-left:3px solid var(--accent);padding:var(--space-2) var(--space-
   <ul>
     <li><code>test-app/tests/spikes/fw1-template-form-test.gts</code> measures the first render and the scroll in both forms.</li>
     <li><code>test-app/tests/grid/template-form-test.gts</code> checks that a full cell block renders again for a new row and that a cheap one keeps its slot, with no backtracking error.</li>
-    <li>The bench of NFR-2, with template-form fixtures, before the release.</li>
+    <li><code>bench/run.mjs</code> with <code>/bench?form=template</code> against <code>/bench</code>: the production bench of NFR-2 (<code class="path">test-app/app/bench/bench-page.gts</code>). On 2026-12-05, with 5 runs and CPU throttling 4: scroll ratio 1.06, sort ratio 0.99, first render ratio 1.06 (11 runs).</li>
+    <li><code>test-app/tests/grid/template-form-test.gts</code> checks that a full block cell keeps the anchor of its slot when a new row comes in.</li>
   </ul>
 </section>
 
@@ -458,6 +461,8 @@ p.chosen{border-left:3px solid var(--accent);padding:var(--space-2) var(--space-
       <tr><td>Does the anchor path meet the gates?</td><td>First render ratio 0.9. Scroll ratio 1.0 to 1.2 in a development build.</td><td>Code (test-app/tests/spikes/fw1-template-form-test.gts:9)</td></tr>
       <tr><td>Who decides when the block path misses a gate?</td><td>Joe Gaudet.</td><td>The template is the configuration (FW-1)</td></tr>
       <tr><td>Did Joe Gaudet see this result?</td><td>Not yet. He approved the plan and asked to build it on 2026-12-05.</td><td>User</td></tr>
+      <tr><td>Does the anchor path pass the production bench?</td><td>Yes, with one anchor for each slot. Scroll ratio 1.06, sort ratio 0.99, first render ratio 1.06.</td><td>Code (bench/run.mjs, test-app/app/bench/bench-page.gts)</td></tr>
+      <tr><td>Does Joe Gaudet accept OPT-1?</td><td>Yes, on 2026-12-05.</td><td>User</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -466,7 +471,8 @@ p.chosen{border-left:3px solid var(--accent);padding:var(--space-2) var(--space-
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Proposed, from the result of spike FW-1.</td></tr></tbody>
+    <tbody><tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Proposed, from the result of spike FW-1.</td></tr>
+<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Accepted: Joe Gaudet accepted OPT-1. The production bench passes NFR-2 with one anchor for each slot.</td></tr></tbody>
   </table></div>
 </section>
 
