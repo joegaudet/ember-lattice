@@ -6,6 +6,7 @@ import type { GridEngineTable, GridStateHandle } from '@ember-lattice/ember'
 import type { UiColumn, UiTable } from '@ember-lattice/ui'
 import { rangeSummary } from '@ember-lattice/editing'
 import type { DemoTable } from './fixtures.ts'
+import type { SalesTable } from '../charts/fixtures.ts'
 import type { ItemTable } from '../editing/fixtures.ts'
 import type { OrderTable } from '../ui/fixtures.ts'
 
@@ -46,8 +47,16 @@ export function orderTable(host: GridStateHandle): OrderTable {
   return renderedTable(host) as unknown as OrderTable
 }
 
+/**
+ * The table of a chart sales grid (`<SalesColumns>` and `@features={{features}}` of the chart
+ * fixtures), for a test that writes the sort state. It throws before the grid renders.
+ */
+export function salesTable(host: GridStateHandle): SalesTable {
+  return renderedTable(host) as unknown as SalesTable
+}
+
 /** The table of the grid of the handle. It throws before the grid renders. */
-function renderedTable(host: GridStateHandle): GridEngineTable {
+export function renderedTable(host: GridStateHandle): GridEngineTable {
   const table = host.table
   if (!table) throw new Error('the grid has not rendered')
   return table

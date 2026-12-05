@@ -9,7 +9,8 @@ import { install } from '@harnessed-ts/qunit'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { ColumnSparkline, LatticeChart, LineSparkline } from '@ember-lattice/charts'
 import { ChartHarness, SparklineHarness } from '@ember-lattice/test-support'
-import { makeSalesTable } from 'test-app/charts/fixtures'
+import SalesColumns from 'test-app/charts/sales-columns'
+import { SALES, features, salesId } from 'test-app/charts/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import '../charts/solid.css'
 
@@ -19,13 +20,23 @@ module('Test support | ChartHarness', function (hooks) {
   setupRenderingTest(hooks)
 
   test('finds a chart by its caption; reads its title, ticks and series', async function (assert) {
-    const table = makeSalesTable()
     const columns = ['sales', 'cost']
     await render(
       <template>
-        <div class="solid">
-          <LatticeChart @table={{table}} @columns={{columns}} @type="bar" @label="Sales" />
-        </div>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Monthly sales"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><SalesColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <div class="solid">
+              <LatticeChart @table={{grid.table}} @columns={{columns}} @type="bar" @label="Sales" />
+            </div>
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
     const chart = ChartHarness.named(ember(), 'Sales')
@@ -43,13 +54,28 @@ module('Test support | ChartHarness', function (hooks) {
   })
 
   test('reads the data table of the chart: series, categories and values', async function (assert) {
-    const table = makeSalesTable()
     const columns = ['sales', 'cost']
     await render(
       <template>
-        <div class="solid">
-          <LatticeChart @table={{table}} @columns={{columns}} @type="line" @label="Sales" />
-        </div>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Monthly sales"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><SalesColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <div class="solid">
+              <LatticeChart
+                @table={{grid.table}}
+                @columns={{columns}}
+                @type="line"
+                @label="Sales"
+              />
+            </div>
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
     assert.strictEqual(
@@ -70,18 +96,33 @@ module('Test support | ChartHarness', function (hooks) {
   })
 
   test('seriesColors reads the color of each series: a bar or area fill, a line stroke', async function (assert) {
-    const table = makeSalesTable()
     const columns = ['sales', 'cost']
     await render(
       <template>
-        <div class="solid">
-          <LatticeChart @table={{table}} @columns={{columns}} @type="bar" @label="Bars" />
-          <LatticeChart @table={{table}} @columns={{columns}} @type="area" @label="Areas" />
-          <LatticeChart @table={{table}} @type="line" @label="Lines" as |c|>
-            <c.Series @column="sales" @color="rgb(1, 2, 3)" />
-            <c.Series @column="cost" @color="rgb(4, 5, 6)" />
-          </LatticeChart>
-        </div>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Monthly sales"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><SalesColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <div class="solid">
+              <LatticeChart @table={{grid.table}} @columns={{columns}} @type="bar" @label="Bars" />
+              <LatticeChart
+                @table={{grid.table}}
+                @columns={{columns}}
+                @type="area"
+                @label="Areas"
+              />
+              <LatticeChart @table={{grid.table}} @type="line" @label="Lines" as |c|>
+                <c.Series @column="sales" @color="rgb(1, 2, 3)" />
+                <c.Series @column="cost" @color="rgb(4, 5, 6)" />
+              </LatticeChart>
+            </div>
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
     const probe = document.createElement('span')
@@ -106,9 +147,19 @@ module('Test support | SparklineHarness', function (hooks) {
   setupRenderingTest(hooks)
 
   test('reads the sparkline of a cell: its name and its marks', async function (assert) {
-    const table = makeSalesTable(LineSparkline)
     await render(
-      <template><LatticeGrid @table={{table}} @label="Sales" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Sales"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <SalesColumns @g={{g}} @trendCell={{LineSparkline}} />
+        </LatticeGrid>
+      </template>,
     )
     assert.strictEqual(await SparklineHarness.all(ember()).count(), 4)
     const first = SparklineHarness.inCell(ember(), 'Sales', 0, 'trend')
@@ -122,9 +173,19 @@ module('Test support | SparklineHarness', function (hooks) {
   })
 
   test('reads the rects of a column sparkline', async function (assert) {
-    const table = makeSalesTable(ColumnSparkline)
     await render(
-      <template><LatticeGrid @table={{table}} @label="Sales" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Sales"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <SalesColumns @g={{g}} @trendCell={{ColumnSparkline}} />
+        </LatticeGrid>
+      </template>,
     )
     const shape = await SparklineHarness.inCell(ember(), 'Sales', 0, 'trend').shape()
     assert.strictEqual(shape.rects.length, 5)

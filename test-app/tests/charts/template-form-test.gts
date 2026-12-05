@@ -10,7 +10,9 @@ import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import './solid.css'
 import { LatticeChart } from '@ember-lattice/charts'
 import { ChartHarness } from '@ember-lattice/test-support'
-import { SALES, makeSalesTable } from 'test-app/charts/fixtures'
+import { LatticeGrid } from '@ember-lattice/ember'
+import SalesColumns from 'test-app/charts/sales-columns'
+import { SALES, features, salesId } from 'test-app/charts/fixtures'
 
 /** The computed value of a CSS color, as the browser gives the fill of a shape. */
 function colorOf(css: string): string {
@@ -36,15 +38,25 @@ module('Charts | LatticeChart | template form', function (hooks) {
   hooks.afterEach(() => resetOnerror())
 
   test('a series with @label and @color: one bar series, "Revenue", in --chart-3', async function (assert) {
-    const table = makeSalesTable()
     await render(
       <template>
-        <div class="solid">
-          <LatticeChart @table={{table}} @type="bar" @label="Revenue" as |c|>
-            <c.Category @column="month" />
-            <c.Series @column="sales" @label="Revenue" @color="var(--chart-3)" />
-          </LatticeChart>
-        </div>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Monthly sales"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><SalesColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <div class="solid">
+              <LatticeChart @table={{grid.table}} @type="bar" @label="Revenue" as |c|>
+                <c.Category @column="month" />
+                <c.Series @column="sales" @label="Revenue" @color="var(--chart-3)" />
+              </LatticeChart>
+            </div>
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
     assert.strictEqual(
@@ -63,17 +75,32 @@ module('Charts | LatticeChart | template form', function (hooks) {
   })
 
   test('with no @label and no @color, a series is the same as in @columns', async function (assert) {
-    const table = makeSalesTable()
     const columns = ['sales', 'cost']
     await render(
       <template>
-        <div class="solid">
-          <LatticeChart @table={{table}} @columns={{columns}} @type="line" @label="Engine" />
-          <LatticeChart @table={{table}} @type="line" @label="Declared" as |c|>
-            <c.Series @column="sales" />
-            <c.Series @column="cost" />
-          </LatticeChart>
-        </div>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Monthly sales"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><SalesColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <div class="solid">
+              <LatticeChart
+                @table={{grid.table}}
+                @columns={{columns}}
+                @type="line"
+                @label="Engine"
+              />
+              <LatticeChart @table={{grid.table}} @type="line" @label="Declared" as |c|>
+                <c.Series @column="sales" />
+                <c.Series @column="cost" />
+              </LatticeChart>
+            </div>
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
     const engine = ChartHarness.named(ember(), 'Engine')
@@ -95,15 +122,25 @@ module('Charts | LatticeChart | template form', function (hooks) {
   })
 
   test('<c.Category> sets the column of the x-axis', async function (assert) {
-    const table = makeSalesTable()
     await render(
       <template>
-        <div class="solid">
-          <LatticeChart @table={{table}} @type="area" @label="Cost by sales" as |c|>
-            <c.Series @column="cost" />
-            <c.Category @column="sales" />
-          </LatticeChart>
-        </div>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Monthly sales"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><SalesColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <div class="solid">
+              <LatticeChart @table={{grid.table}} @type="area" @label="Cost by sales" as |c|>
+                <c.Series @column="cost" />
+                <c.Category @column="sales" />
+              </LatticeChart>
+            </div>
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
     const chart = ChartHarness.named(ember(), 'Cost by sales')
@@ -117,20 +154,30 @@ module('Charts | LatticeChart | template form', function (hooks) {
       @tracked showSales = false
     }
     const model = new Model()
-    const table = makeSalesTable()
     const watch = watchErrors()
     try {
       await render(
         <template>
-          <div class="solid">
-            <LatticeChart @table={{table}} @type="bar" @label="Sales" as |c|>
-              <c.Category @column="month" />
-              {{#if model.showSales}}
-                <c.Series @column="sales" @label="Sales" />
-              {{/if}}
-              <c.Series @column="cost" @label="Cost" />
-            </LatticeChart>
-          </div>
+          <LatticeGrid
+            @data={{SALES}}
+            @getRowId={{salesId}}
+            @features={{features}}
+            @label="Monthly sales"
+            @rowHeight={{32}}
+          >
+            <:columns as |g|><SalesColumns @g={{g}} /></:columns>
+            <:toolbar as |grid|>
+              <div class="solid">
+                <LatticeChart @table={{grid.table}} @type="bar" @label="Sales" as |c|>
+                  <c.Category @column="month" />
+                  {{#if model.showSales}}
+                    <c.Series @column="sales" @label="Sales" />
+                  {{/if}}
+                  <c.Series @column="cost" @label="Cost" />
+                </LatticeChart>
+              </div>
+            </:toolbar>
+          </LatticeGrid>
         </template>,
       )
       const chart = ChartHarness.named(ember(), 'Sales')
@@ -151,48 +198,84 @@ module('Charts | LatticeChart | template form', function (hooks) {
 
   test('@columns and <c.Series> together fail', async function (assert) {
     assert.expect(1)
-    const table = makeSalesTable()
     const columns = ['sales']
     setupOnerror(error => {
       assert.true(String((error as Error).message).includes('give @columns or <c.Series>'))
     })
     await render(
       <template>
-        <LatticeChart @table={{table}} @columns={{columns}} @type="bar" @label="Sales" as |c|>
-          <c.Series @column="cost" />
-        </LatticeChart>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Monthly sales"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><SalesColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <LatticeChart
+              @table={{grid.table}}
+              @columns={{columns}}
+              @type="bar"
+              @label="Sales"
+              as |c|
+            >
+              <c.Series @column="cost" />
+            </LatticeChart>
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
   })
 
   test('@category and <c.Category> together fail', async function (assert) {
     assert.expect(1)
-    const table = makeSalesTable()
     setupOnerror(error => {
       assert.true(String((error as Error).message).includes('give @category or <c.Category>'))
     })
     await render(
       <template>
-        <LatticeChart @table={{table}} @category="month" @type="bar" @label="Sales" as |c|>
-          <c.Category @column="month" />
-          <c.Series @column="cost" />
-        </LatticeChart>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Monthly sales"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><SalesColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <LatticeChart @table={{grid.table}} @category="month" @type="bar" @label="Sales" as |c|>
+              <c.Category @column="month" />
+              <c.Series @column="cost" />
+            </LatticeChart>
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
   })
 
   test('two series of one column fail with a clear message', async function (assert) {
     assert.expect(1)
-    const table = makeSalesTable()
     setupOnerror(error => {
       assert.true(String((error as Error).message).includes('two series have the column "cost"'))
     })
     await render(
       <template>
-        <LatticeChart @table={{table}} @type="bar" @label="Sales" as |c|>
-          <c.Series @column="cost" />
-          <c.Series @column="cost" @label="Again" />
-        </LatticeChart>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Monthly sales"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><SalesColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <LatticeChart @table={{grid.table}} @type="bar" @label="Sales" as |c|>
+              <c.Series @column="cost" />
+              <c.Series @column="cost" @label="Again" />
+            </LatticeChart>
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
   })
@@ -204,21 +287,31 @@ module('Charts | LatticeChart | template form with @data', function (hooks) {
   hooks.afterEach(() => resetOnerror())
 
   test('@data: the chart draws the rows, as a chart of a table with the same columns', async function (assert) {
-    const table = makeSalesTable()
     await render(
       <template>
-        <div class="solid">
-          <LatticeChart @table={{table}} @type="bar" @label="Table" as |c|>
-            <c.Category @column="month" />
-            <c.Series @column="sales" />
-            <c.Series @column="cost" />
-          </LatticeChart>
-          <LatticeChart @data={{SALES}} @type="bar" @label="Rows" as |c|>
-            <c.Category @column="month" @label="Month" />
-            <c.Series @column="sales" @label="Sales" />
-            <c.Series @column="cost" @label="Cost" />
-          </LatticeChart>
-        </div>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Monthly sales"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><SalesColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <div class="solid">
+              <LatticeChart @table={{grid.table}} @type="bar" @label="Table" as |c|>
+                <c.Category @column="month" />
+                <c.Series @column="sales" />
+                <c.Series @column="cost" />
+              </LatticeChart>
+              <LatticeChart @data={{SALES}} @type="bar" @label="Rows" as |c|>
+                <c.Category @column="month" @label="Month" />
+                <c.Series @column="sales" @label="Sales" />
+                <c.Series @column="cost" @label="Cost" />
+              </LatticeChart>
+            </div>
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
     const fromTable = ChartHarness.named(ember(), 'Table')
@@ -275,15 +368,25 @@ module('Charts | LatticeChart | template form with @data', function (hooks) {
 
   test('@table and @data together fail', async function (assert) {
     assert.expect(1)
-    const table = makeSalesTable()
     setupOnerror(error => {
       assert.true(String((error as Error).message).includes('give @table or @data, not both'))
     })
     await render(
       <template>
-        <LatticeChart @table={{table}} @data={{SALES}} @type="bar" @label="Sales" as |c|>
-          <c.Series @column="cost" />
-        </LatticeChart>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Monthly sales"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><SalesColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <LatticeChart @table={{grid.table}} @data={{SALES}} @type="bar" @label="Sales" as |c|>
+              <c.Series @column="cost" />
+            </LatticeChart>
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
   })
