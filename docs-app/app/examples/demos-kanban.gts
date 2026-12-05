@@ -6,11 +6,9 @@ import { LatticeBoard } from '@ember-lattice/ember'
 import { TASK_ALLOW_LIST, type Task, type TaskStatus } from './demos/datasets.ts'
 import { workerSource } from './demos/worker-source.ts'
 
-const LANES: TaskStatus[] = ['todo', 'doing', 'done']
 const LABELS: Record<TaskStatus, string> = { todo: 'To do', doing: 'Doing', done: 'Done' }
 const idOf = (task: Task) => String(task.id)
 const statusOf = (task: Task) => task.status
-const laneLabel = (status: TaskStatus) => LABELS[status]
 const cardLabel = (task: Task) => task.title
 
 /** A board over the demo server: a drag to a lane is an update of the task's status. */
@@ -71,22 +69,24 @@ export default class Kanban extends Component {
           <LatticeBoard
             @items={{this.tasks}}
             @label='Tasks by status'
-            @getItemId={{idOf}}
-            @lanes={{LANES}}
             @laneOf={{statusOf}}
-            @laneLabel={{laneLabel}}
             @cardLabel={{cardLabel}}
             @onMove={{this.move}}
             @estimateSize={{64}}
             @headingLevel={{2}}
-            as |task|
+            as |b|
           >
-            <Item @variant='outline' @size='sm' class='demo-tile' as |i|>
-              <i.Content>
-                <i.Title>{{task.title}}</i.Title>
-                <i.Description>{{task.owner}}</i.Description>
-              </i.Content>
-            </Item>
+            <b.Lane @key='todo' @label='To do' />
+            <b.Lane @key='doing' @label='Doing' />
+            <b.Lane @key='done' @label='Done' />
+            <b.Card as |task|>
+              <Item @variant='outline' @size='sm' class='demo-tile' as |i|>
+                <i.Content>
+                  <i.Title>{{task.title}}</i.Title>
+                  <i.Description>{{task.owner}}</i.Description>
+                </i.Content>
+              </Item>
+            </b.Card>
           </LatticeBoard>
         </div>
       </c.Content>

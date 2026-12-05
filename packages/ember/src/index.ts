@@ -41,7 +41,15 @@ export type { RowNumberColumnDef } from './grid/row-number.ts'
 export { default as LatticeList } from './list/lattice-list.gts'
 export type { LatticeListSignature, ListRole, ListTable } from './list/lattice-list.gts'
 export { default as LatticeBoard } from './board/lattice-board.gts'
-export type { LatticeBoardSignature } from './board/lattice-board.gts'
+export type { LatticeBoardBlock, LatticeBoardSignature } from './board/lattice-board.gts'
+export type {
+  BoardDeclarations,
+  BoardLaneHeaderBlock,
+  LatticeBoardCardSignature,
+  LatticeBoardLaneSignature,
+} from './board/declarations.gts'
+export { ColumnRegistry as DeclarationRegistry } from './grid/columns/registry.ts'
+export type { Registered } from './grid/columns/registry.ts'
 export { autoColumns } from './grid/auto-columns.ts'
 export { DEFAULT_GRID_FEATURES } from './grid/columns/owned-table.ts'
 export type { GridState } from './grid/columns/owned-table.ts'
