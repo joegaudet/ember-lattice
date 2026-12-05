@@ -8,7 +8,6 @@ import { GridFloatingFilter, StatusBar } from '@ember-lattice/ui'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { fillIn, query, until } from '../play.ts'
-import { uiTable } from 'test-app/grid/table-of'
 import { features, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
 import Surface from '../surface.gts'
 
@@ -47,9 +46,7 @@ const StatusBarDemo: TOC<{ Args: { label: string; note: string } }> = <template>
           <g.Column @id="sku" @label="SKU" @filterFn="node" @filter="set" />
         </:columns>
         <:statusBar as |grid|>
-          <StatusBar @table={{uiTable grid.table}}><Badge
-              @variant="secondary"
-            >{{@note}}</Badge></StatusBar>
+          <StatusBar @table={{grid.table}}><Badge @variant="secondary">{{@note}}</Badge></StatusBar>
         </:statusBar>
       </LatticeGrid>
     </div>

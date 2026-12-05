@@ -7,7 +7,6 @@ import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { fillIn, query, until } from '../play.ts'
 import ListStyles from 'test-app/list/list-styles'
-import { uiTable } from 'test-app/grid/table-of'
 import { features } from 'test-app/ui/fixtures'
 import { BIG, entryId, enumType, inFilter, ledgerRows, numberType } from './ledger.ts'
 import { rowIds, same } from './helpers.ts'
@@ -30,7 +29,7 @@ const BigIntFilterDemo: TOC<{ Args: { label: string } }> = <template>
           <g.Column @id="status" @label="Status" @filterFn="node" @type={{enumType}} />
         </:columns>
         <:sideBar as |grid|>
-          <SideBar @table={{uiTable grid.table}} @defaultPanel="filters" />
+          <SideBar @table={{grid.table}} @defaultPanel="filters" />
         </:sideBar>
       </LatticeGrid>
     </div>

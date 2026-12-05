@@ -17,9 +17,8 @@ class Shown {
   @tracked double = false
 }
 
-// With `@rowModel` and no `@data`, the grid does not know the row type, so `@value` takes an
-// `unknown` row (a type gap of the template form).
-const double = (row: unknown) => (row as Person).salary * 2
+// The grid gets the row type from `@rowModel`, so `@value` takes a `Person`.
+const double = (person: Person) => person.salary * 2
 
 module('Data | server row model in the template form', function (hooks) {
   setupRenderingTest(hooks)

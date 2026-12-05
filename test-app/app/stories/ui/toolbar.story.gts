@@ -10,7 +10,6 @@ import type { Density } from '@ember-lattice/ui'
 import { createStoryActions, createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, fillIn, query, until } from '../play.ts'
-import { uiTable } from 'test-app/grid/table-of'
 import { features, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
 import { rowIds, same } from './helpers.ts'
 import Surface from '../surface.gts'
@@ -56,7 +55,7 @@ class ToolbarDemo extends Component<{
             <g.Column @id="sku" @label="SKU" @filterFn="node" @filter="set" />
           </:columns>
           <:toolbar as |grid|>
-            <Toolbar @table={{uiTable grid.table}} @onDensityChange={{this.setDensity}}>
+            <Toolbar @table={{grid.table}} @onDensityChange={{this.setDensity}}>
               <:export>
                 <Button @variant="outline" @size="sm" {{on "click" @onExport}}>Export CSV</Button>
               </:export>

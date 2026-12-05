@@ -8,7 +8,6 @@ import type { FilterNode } from '@ember-lattice/protocol'
 import { createStoryActions, createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, fillIn, query, until } from '../play.ts'
-import { uiTable } from 'test-app/grid/table-of'
 import { features, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
 import { rowIds, same, untilShow } from './helpers.ts'
 import Surface from '../surface.gts'
@@ -44,7 +43,7 @@ const AdvancedFilterDemo: TOC<{
           <g.Column @id="sku" @label="SKU" @filterFn="node" @filter="set" />
         </:columns>
         <:toolbar as |grid|>
-          <AdvancedFilterBuilder @table={{uiTable grid.table}} @onApply={{@onApply}} />
+          <AdvancedFilterBuilder @table={{grid.table}} @onApply={{@onApply}} />
         </:toolbar>
       </LatticeGrid>
     </div>

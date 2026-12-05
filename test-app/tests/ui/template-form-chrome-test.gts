@@ -7,7 +7,6 @@ import { ember } from '@harnessed-ts/ember'
 import { SideBar, StatusBar, Toolbar } from '@ember-lattice/ui'
 import { StatusBarHarness } from '@ember-lattice/test-support'
 import { LatticeGrid } from '@ember-lattice/ember'
-import { uiTable } from 'test-app/grid/table-of'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 
 interface Order {
@@ -36,7 +35,7 @@ module('UI | template form chrome', function (hooks) {
             <g.SelectionColumn />
             <g.Column @id="customer" @label="Customer" />
           </:columns>
-          <:statusBar as |grid|><StatusBar @table={{uiTable grid.table}} /></:statusBar>
+          <:statusBar as |grid|><StatusBar @table={{grid.table}} /></:statusBar>
         </LatticeGrid>
       </template>,
     )
@@ -56,11 +55,8 @@ module('UI | template form chrome', function (hooks) {
             <g.Column @id="customer" @label="Customer" />
             <g.Column @id="total" @label="Total" />
           </:columns>
-          <:toolbar as |grid|><Toolbar
-              @table={{uiTable grid.table}}
-              @grid={{grid.root}}
-            /></:toolbar>
-          <:sideBar as |grid|><SideBar @table={{uiTable grid.table}} /></:sideBar>
+          <:toolbar as |grid|><Toolbar @table={{grid.table}} @grid={{grid.root}} /></:toolbar>
+          <:sideBar as |grid|><SideBar @table={{grid.table}} /></:sideBar>
           <:contextMenu as |menu|>
             {{#if menu.target}}<p class="menu-columns">{{columnCount menu.table}}</p>{{/if}}
           </:contextMenu>

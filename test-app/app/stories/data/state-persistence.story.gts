@@ -17,7 +17,6 @@ import type { PlayContext } from '@jig-ts/ember'
 import { click, query, until } from '../play.ts'
 import Surface from '../surface.gts'
 import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
-import { persistHost } from 'test-app/grid/table-of'
 
 const KEY = 'orders'
 const one = <T,>(value: T) => [value]
@@ -32,7 +31,7 @@ class View {
 
   constructor(store: StateStore, n: number) {
     this.n = n
-    this.persist = persistGridState(persistHost(this.host), { key: KEY, stores: [store], wait: 0 })
+    this.persist = persistGridState(this.host, { key: KEY, stores: [store], wait: 0 })
   }
 }
 

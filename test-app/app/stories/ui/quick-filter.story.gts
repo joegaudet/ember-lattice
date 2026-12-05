@@ -7,7 +7,6 @@ import { QuickFilter } from '@ember-lattice/ui'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { fillIn, query, until } from '../play.ts'
-import { uiTable } from 'test-app/grid/table-of'
 import { features, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
 import { rowIds, same } from './helpers.ts'
 import Surface from '../surface.gts'
@@ -46,7 +45,7 @@ const QuickFilterDemo: TOC<{ Args: { label: string; debounce: number } }> = <tem
           <g.Column @id="sku" @label="SKU" @filterFn="node" @filter="set" />
         </:columns>
         <:toolbar as |grid|>
-          <QuickFilter @table={{uiTable grid.table}} @debounce={{@debounce}} />
+          <QuickFilter @table={{grid.table}} @debounce={{@debounce}} />
         </:toolbar>
       </LatticeGrid>
     </div>

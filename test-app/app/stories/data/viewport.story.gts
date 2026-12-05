@@ -22,16 +22,8 @@ interface Args {
 
 class LiveGrid extends Component<{ Args: Args }> {
   inner = arrayDataSource(people(1000), peopleAllowList)
-  model: { disconnect(): void } | undefined
-  /**
-   * The grid calls it with the table that it makes. The grid does not disconnect a model, so the
-   * story keeps it and disconnects it when it goes away.
-   */
-  makeModel = (table: object) => {
-    const model = ViewportRowModel.forGrid({ source: this.inner })(table)
-    this.model = model
-    return model
-  }
+  /** The grid makes the model from its table, and disconnects it when the grid goes. */
+  makeModel = ViewportRowModel.forGrid({ source: this.inner })
   updates = 0
   // A native timer, not an Ember timer: the story tests do not wait for it.
   timer = setInterval(() => {
@@ -51,7 +43,6 @@ class LiveGrid extends Component<{ Args: Args }> {
   willDestroy() {
     super.willDestroy()
     clearInterval(this.timer)
-    this.model?.disconnect()
   }
 
   <template>

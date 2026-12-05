@@ -7,7 +7,6 @@ import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, keyOn, query, until } from '../play.ts'
 import ListStyles from 'test-app/list/list-styles'
-import { uiTable } from 'test-app/grid/table-of'
 import { features, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
 import { same, untilShow } from './helpers.ts'
 import Surface from '../surface.gts'
@@ -42,7 +41,7 @@ const ColumnsPanelDemo: TOC<{ Args: { label: string } }> = <template>
           <g.Column @id="sku" @label="SKU" @filterFn="node" @filter="set" />
         </:columns>
         <:sideBar as |grid|>
-          <SideBar @table={{uiTable grid.table}} @defaultPanel="columns" />
+          <SideBar @table={{grid.table}} @defaultPanel="columns" />
         </:sideBar>
       </LatticeGrid>
     </div>
