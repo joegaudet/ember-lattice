@@ -8,6 +8,26 @@ Part of [Lattice](https://joegaudet.com/ember-lattice/). Not released yet.
 
 ## Use
 
+Give a type to `@type` of a column. The type sets the sort, the filter, the aggregation and the
+text of the cells:
+
+```gts
+import { enumType, moneyType } from '@ember-lattice/column-types'
+
+const money = moneyType({ currency: 'USD' })
+const state = enumType(OrderState)
+
+<template>
+  <LatticeGrid @data={{orders}} @label='Orders' as |g|>
+    <g.Column @id='total' @label='Total' @type={{money}} @sortable={{true}} />
+    <g.Column @id='state' @label='State' @type={{state}} />
+  </LatticeGrid>
+</template>
+```
+
+In the engine form, `columnType(type, def)` sets `sortFn`, `filterFn`, `aggregationFn` and
+`meta.columnType` of a column def. The values in `def` win:
+
 ```ts
 import { columnType, enumType, moneyType } from '@ember-lattice/column-types'
 
@@ -16,9 +36,6 @@ const columns = [
   columnType(enumType(OrderState), { accessorKey: 'state' }),
 ]
 ```
-
-`columnType(type, def)` sets `sortFn`, `filterFn`, `aggregationFn` and `meta.columnType`. The
-values in `def` win.
 
 A type has:
 

@@ -1109,28 +1109,23 @@ pnpm add @ember-joinery/ember</code></pre>
           </div>
           <div>
             <p class="label-above">The first grid</p>
-            <pre><code>import { constructTable, emberReactivityBindings, tableFeatures } from '@ember-lattice/core'
-import { LatticeGrid } from '@ember-lattice/ember'
-
-const table = constructTable({
-  features: tableFeatures({ coreReactivityFeature: emberReactivityBindings() }),
-  data: orders,
-  columns: [
-    { id: 'id', accessorKey: 'id', header: 'Order' },
-    { id: 'customer', accessorKey: 'customer', header: 'Customer' },
-    { id: 'total', accessorKey: 'total', header: 'Total' },
-  ],
-})
+            <pre><code>import { LatticeGrid } from '@ember-lattice/ember'
 
 &lt;template&gt;
-  &lt;div class='orders'&gt;&lt;LatticeGrid @table={{table}} @label='Orders' /&gt;&lt;/div&gt;
+  &lt;div class='orders'&gt;
+    &lt;LatticeGrid @data={{orders}} @label='Orders' as |g|&gt;
+      &lt;g.Column @id='id' @label='Order' /&gt;
+      &lt;g.Column @id='customer' @label='Customer' @sortable={{true}} /&gt;
+      &lt;g.Column @id='total' @label='Total' @align='end' /&gt;
+    &lt;/LatticeGrid&gt;
+  &lt;/div&gt;
 &lt;/template&gt;</code></pre>
           </div>
         </div>
         <p>
-          Give the grid a parent with a height, and a label. Load <code>joinery.css</code> only if
-          your app uses the Joinery components. Read
-          <a href="guide/start/installation.md">installation</a>, the
+          Give the grid a parent with a height, and a label. Declare each column in the block of the
+          grid; the grid makes the table. Load <code>joinery.css</code> only if your app uses the
+          Joinery components. Read <a href="guide/start/installation.md">installation</a>, the
           <a href="guide/reference/index.md">API reference</a>, the
           <a href="guide/demos/index.md">demos</a> and the <a href="stories/">stories</a>.
         </p>

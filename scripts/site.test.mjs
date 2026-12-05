@@ -196,6 +196,27 @@ describe('docs/site links and files', () => {
     assert.match(llms, /https:\/\/joegaudet\.com\/ember-lattice\/guide\//)
     assert.match(llms, /@ember-lattice\/core/)
   })
+
+  it('shows the first grid in the template form, as the guide does (ADR 0028)', () => {
+    const snippet = section('install').match(/The first grid<\/p>\s*<pre><code>([\s\S]*?)<\/code>/)
+    assert.ok(snippet, 'the install section has the first grid')
+    assert.match(snippet[1], /LatticeGrid @data=\{\{orders\}\}/)
+    assert.match(snippet[1], /&lt;g\.Column @id='customer'/)
+    assert.doesNotMatch(snippet[1], /constructTable/)
+  })
+
+  it('llms.txt teaches the template form first, and the engine form only for generated columns', () => {
+    const llms = readFileSync(join(site, 'llms.txt'), 'utf8')
+    const rules = llms
+      .slice(llms.indexOf('## Rules'))
+      .split(/\n(?=\d+\. )/)
+      .slice(1)
+    assert.match(rules[0], /LatticeGrid @data/)
+    assert.match(rules[0], /g\.Column/)
+    for (const rule of rules.filter(r => r.includes('constructTable'))) {
+      assert.match(rule, /generated columns/, `this rule names constructTable: ${rule}`)
+    }
+  })
 })
 
 describe('scripts/site-links.mjs', () => {

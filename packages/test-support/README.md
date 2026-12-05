@@ -22,7 +22,13 @@ import { ember } from '@harnessed-ts/ember'
 import { GridHarness } from '@ember-lattice/test-support'
 
 test('it sorts by total', async function (assert) {
-  await render(<template><LatticeGrid @table={{table}} @label="Orders" /></template>)
+  await render(
+    <template>
+      <LatticeGrid @data={{orders}} @label="Orders" as |g|>
+        <g.Column @id="total" @label="Total" @sortable={{true}} />
+      </LatticeGrid>
+    </template>,
+  )
   const grid = GridHarness.named(ember(), 'Orders')
 
   await grid.header('Total').toggleSort()
