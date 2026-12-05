@@ -89,6 +89,20 @@
     gap: 1rem;
     padding: 0.5rem 0.75rem;
   }
+
+  /* The rows of the diff example: a file row is taller than a line row. */
+  .demo-diff-file {
+    display: block;
+    padding: 0.6rem 0.75rem;
+    font-weight: 600;
+    background: var(--muted);
+  }
+
+  .demo-diff-line {
+    display: block;
+    padding: 0.15rem 0.75rem;
+    font: 0.8rem/1.2 var(--font-mono, monospace);
+  }
 }
 
 /*

@@ -3,7 +3,7 @@
 import { module, test } from 'qunit'
 import * as QUnit from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { render, waitUntil } from '@ember/test-helpers'
+import { render, settled, waitUntil } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { ember } from '@harnessed-ts/ember'
 import { install } from '@harnessed-ts/qunit'
@@ -87,6 +87,34 @@ module('Test support | ListHarness', function (hooks) {
     source.resolve?.()
     await waitUntil(async () => !(await list.isBusy()))
     assert.false(await list.isBusy())
+    await a11yAuditChecked()
+  })
+
+  test('reads the first item in the view, after a scroll of the user and of a handle', async function (assert) {
+    const items = makeMessages(500)
+    const handle = LatticeList.handle()
+    await render(
+      <template>
+        <ListStyles />
+        <LatticeList
+          @items={{items}}
+          @label="Messages"
+          @getItemId={{messageId}}
+          @estimateSize={{50}}
+          @handle={{handle}}
+          as |item|
+        >
+          <MessageCard @message={{item}} />
+        </LatticeList>
+      </template>,
+    )
+    const list = ListHarness.named(ember(), 'Messages')
+    assert.strictEqual(await list.firstVisibleItemId(), 'm0')
+    await list.scrollToItem('m120')
+    assert.strictEqual(await list.firstVisibleItemId(), 'm120', 'after a scroll of the user')
+    handle.scrollToItem('m300')
+    await settled()
+    assert.strictEqual(await list.firstVisibleItemId(), 'm300', 'after a scroll of the handle')
     await a11yAuditChecked()
   })
 })
