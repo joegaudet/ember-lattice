@@ -385,6 +385,10 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <li>The guide has a new Engine API page. It is the one guide page that shows <code>constructTable</code>. A guard test (<code class="path">scripts/guide-template-form.test.mjs</code>) keeps it so.</li>
     <li>Open: <code>@type</code> gives the format of a type only. Its sort, filter and aggregation need <code>@columnDef=&#123;&#123;columnType type (hash)}}</code>. A later change can give each type its column def.</li>
     <li>Open: <code>FindModel</code> takes the table in its constructor. The guide example makes it in <code>onTable</code> of the state handle.</li>
+    <li>69 Jig stories use the template form. The find, pivot and show-values-as stories keep the engine form: <code>FindModel</code> and <code>pivotView</code> need a table first.</li>
+    <li>WI-10: <code>DemoColumns</code> is the template form of <code>makeTable</code>. 17 grid test files use it. The tests of the M2 contract keep the engine form.</li>
+    <li>Open: the toolbar and status bar regions have no layout CSS. An app sets the height of the grid under a toolbar.</li>
+    <li>Open: the default features of the grid cannot be removed. Row selection is always on.</li>
   </ul>
 </section>
 
