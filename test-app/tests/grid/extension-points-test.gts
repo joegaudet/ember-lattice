@@ -25,7 +25,8 @@ import { fn, array } from '@ember/helper'
 import { createQuery, role } from '@harnessed-ts/core'
 import { ember } from '@harnessed-ts/ember'
 import { GridHarness } from '@ember-lattice/test-support'
-import { makeTable } from 'test-app/grid/fixtures'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows, makeTable } from 'test-app/grid/fixtures'
 import {
   cellSelectionFeature,
   constructTable,
@@ -65,12 +66,22 @@ module('Grid | extension points', function (hooks) {
   setupRenderingTest(hooks)
 
   test('@density sets data-lt-density; the default is normal', async function (assert) {
-    const table = makeTable({ rowCount: 5, colCount: 2 })
+    const data = demoRows(5)
     const density = new Density()
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="A" @density={{density.value}} />
-        <LatticeGrid @table={{table}} @label="B" />
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="A"
+          @density={{density.value}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
+        <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="B" as |g|>
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
       </template>,
     )
     assert.dom('.lt-grid[aria-label="A"]').hasAttribute('data-lt-density', 'comfortable')
@@ -82,7 +93,7 @@ module('Grid | extension points', function (hooks) {
   })
 
   test('@find puts data-find-match on the cells; scrollToCell moves the active cell to a row', async function (assert) {
-    const table = makeTable({ rowCount: 1000, colCount: 3 })
+    const data = demoRows(1000)
     const handle = LatticeGrid.stateHost()
     const findModel = {
       matchAt: (rowId: string, columnId: string) =>
@@ -96,12 +107,16 @@ module('Grid | extension points', function (hooks) {
       <template>
         <div style="block-size: 300px; display: grid">
           <LatticeGrid
-            @table={{table}}
+            @data={{data}}
+            @getRowId={{demoRowId}}
             @label="Find"
             @rowHeight={{32}}
             @find={{findModel}}
             @stateHost={{handle}}
-          />
+            as |g|
+          >
+            <DemoColumns @g={{g}} @count={{3}} />
+          </LatticeGrid>
         </div>
       </template>,
     )
@@ -141,8 +156,15 @@ module('Grid | extension points', function (hooks) {
     const Slot: TOC<{ Args: { column: GridColumn } }> = <template>
       <button type="button" class="slot" tabindex="-1">{{@column.id}} menu</button>
     </template>
-    const table = makeTable({ rowCount: 5, colCount: 2, lattice: { 0: { header: Slot } } })
-    await render(<template><LatticeGrid @table={{table}} @label="Slot" /></template>)
+    const data = demoRows(5)
+    const columnArgs = { 0: { headerEnd: Slot } }
+    await render(
+      <template>
+        <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Slot" as |g|>
+          <DemoColumns @g={{g}} @count={{2}} @args={{columnArgs}} />
+        </LatticeGrid>
+      </template>,
+    )
     assert.dom('.lt-header-cell[data-column-id="c0"] .lt-header-slot .slot').hasText('c0 menu')
     assert.dom('.lt-header-cell[data-column-id="c1"] .lt-header-slot').doesNotExist()
     await click('.slot')
@@ -166,13 +188,15 @@ module('Grid | extension points', function (hooks) {
         {{on "click" (fn @grid.autoSizeColumns (array @column.id))}}
       >{{@column.id}} menu</button>
     </template>
-    const table = makeTable({
-      rowCount: 5,
-      colCount: 2,
-      colWidth: 400,
-      lattice: { 0: { header: Slot } },
-    })
-    await render(<template><LatticeGrid @table={{table}} @label="Slot" /></template>)
+    const data = demoRows(5)
+    const columnArgs = { 0: { headerEnd: Slot } }
+    await render(
+      <template>
+        <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Slot" as |g|>
+          <DemoColumns @g={{g}} @count={{2}} @width={{400}} @args={{columnArgs}} />
+        </LatticeGrid>
+      </template>,
+    )
     const grid = GridHarness.named(ember(), 'Slot')
     // The slot button has its own name; the header name is the label only.
     await assert.harness(grid.header('Column 0')).isPresent()
@@ -198,10 +222,18 @@ module('Grid | extension points', function (hooks) {
     const Floating: TOC<{ Args: { column: GridColumn } }> = <template>
       <input type="text" tabindex="-1" aria-label="Filter {{@column.id}}" class="ff" />
     </template>
-    const table = makeTable({ rowCount: 5, colCount: 2 })
+    const data = demoRows(5)
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Floating" @floatingFilter={{Floating}} />
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Floating"
+          @floatingFilter={{Floating}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
       </template>,
     )
     assert.dom('.lt-grid').hasAria('rowcount', '7', '5 rows and 2 header rows')
@@ -224,8 +256,14 @@ module('Grid | extension points', function (hooks) {
   })
 
   test('the live region announces a sort change and the row count', async function (assert) {
-    const table = makeTable({ rowCount: 5, colCount: 2 })
-    await render(<template><LatticeGrid @table={{table}} @label="Live" /></template>)
+    const data = demoRows(5)
+    await render(
+      <template>
+        <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Live" as |g|>
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
+      </template>,
+    )
     assert.dom('.lt-grid-root > .lt-live').hasAttribute('role', 'status')
     assert.notOk(find('.lt-live')!.closest('[role="grid"]'), 'outside the grid')
     assert.dom('.lt-live [data-live="count"]').hasText('5 rows')
@@ -237,13 +275,21 @@ module('Grid | extension points', function (hooks) {
   })
 
   test('a right click, Shift+F10 and the ContextMenu key call @onCellContextMenu once with the cell', async function (assert) {
-    const table = makeTable({ rowCount: 5, colCount: 2 })
+    const data = demoRows(5)
     const calls: string[] = []
     const onMenu = (target: GridContextTarget) =>
       calls.push(`${target.row.id}/${target.column.id}/${target.keyboard ? 'key' : 'pointer'}`)
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Menu" @onCellContextMenu={{onMenu}} />
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Menu"
+          @onCellContextMenu={{onMenu}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
       </template>,
     )
     await triggerEvent(body(3, 2), 'contextmenu', { clientX: 5, clientY: 5 })

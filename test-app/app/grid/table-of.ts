@@ -8,6 +8,7 @@ import type { GridStateHandle, GridTable } from '@ember-lattice/ember'
 import type { TableHost } from '@ember-lattice/state'
 import type { UiColumn, UiTable } from '@ember-lattice/ui'
 import { rangeSummary } from '@ember-lattice/editing'
+import type { DemoTable } from './fixtures.ts'
 
 /** The table of the grid, for the `@table` of a UI component. */
 export const uiTable = (table: GridTable): UiTable => table as unknown as UiTable
@@ -26,3 +27,13 @@ export const rangeSummaryOf = (table: GridTable) =>
 
 /** The state host of a grid, for `persistGridState(host, options)`. */
 export const persistHost = (host: GridStateHandle): TableHost => host as unknown as TableHost
+
+/**
+ * The table of a demo grid (`<DemoColumns>` and no `@features`), for a test that reads or writes
+ * the table state. The table has the features of `makeTable`. It throws before the grid renders.
+ */
+export function demoTable(host: GridStateHandle): DemoTable {
+  const table = host.table
+  if (!table) throw new Error('the grid has not rendered')
+  return table as unknown as DemoTable
+}
