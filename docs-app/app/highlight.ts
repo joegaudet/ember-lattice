@@ -33,10 +33,27 @@ export function highlighter(): Promise<HighlighterCore> {
   }))
 }
 
-export async function highlight(code: string, lang = 'glimmer-ts'): Promise<string> {
+/**
+ * Highlights the code as `lang`, and gives the HTML of a `<pre>`. Give `preClass` to add a class
+ * to that `<pre>`.
+ */
+export async function highlight(
+  code: string,
+  lang = 'glimmer-ts',
+  preClass?: string,
+): Promise<string> {
   return (await highlighter()).codeToHtml(code.trimEnd(), {
     lang,
     themes: THEMES,
     defaultColor: 'light-dark()',
+    transformers: preClass
+      ? [
+          {
+            pre(node) {
+              this.addClassToHast(node, preClass)
+            },
+          },
+        ]
+      : [],
   })
 }
