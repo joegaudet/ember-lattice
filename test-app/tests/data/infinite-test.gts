@@ -6,7 +6,9 @@ import { find, findAll, render, scrollTo, settled, waitUntil } from '@ember/test
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { InfiniteRowModel } from '@ember-lattice/data'
-import { makeServerTable, peopleSource } from 'test-app/data/fixtures'
+import PersonColumns from 'test-app/data/person-columns'
+import { KeptModel, peopleSource, serverFeatures } from 'test-app/data/fixtures'
+import { serverTable } from 'test-app/grid/table-of'
 
 const ROW_H = 32
 const SCROLLER = '.lt-scroller'
@@ -15,19 +17,26 @@ const nameIn = (ariaRow: number) =>
 
 function setup(count: number, options: { blockSize?: number; maxBlocks?: number } = {}) {
   const source = peopleSource(count)
-  const table = makeServerTable()
-  const model = new InfiniteRowModel({ source, table, blockSize: 50, ...options })
-  return { source, table, model }
+  const kept = new KeptModel(InfiniteRowModel.forGrid({ source, blockSize: 50, ...options }))
+  return { source, kept }
 }
 
 module('Data | infinite row model', function (hooks) {
   setupRenderingTest(hooks)
 
   test('shows skeleton rows, then the rows of the first block', async function (assert) {
-    const { source, table, model } = setup(1000)
+    const { source, kept } = setup(1000)
     await render(
       <template>
-        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{ROW_H}} />
+        <LatticeGrid
+          @rowModel={{kept.rowModel}}
+          @features={{serverFeatures}}
+          @label="People"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await waitUntil(() => source.pending.length > 0)
@@ -50,13 +59,22 @@ module('Data | infinite row model', function (hooks) {
   })
 
   test('a scroll loads the block in view, and the LRU keeps maxBlocks blocks', async function (assert) {
-    const { source, table, model } = setup(1000, { maxBlocks: 2 })
+    const { source, kept } = setup(1000, { maxBlocks: 2 })
     source.auto = true
     await render(
       <template>
-        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{ROW_H}} />
+        <LatticeGrid
+          @rowModel={{kept.rowModel}}
+          @features={{serverFeatures}}
+          @label="People"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
+    const model = kept.model
     await waitUntil(() => nameIn(2) === 'Person 0')
     for (const row of [300, 600, 900]) {
       await scrollTo(SCROLLER, 0, row * ROW_H)
@@ -69,10 +87,18 @@ module('Data | infinite row model', function (hooks) {
   })
 
   test('a fast scroll aborts the blocks that leave the view', async function (assert) {
-    const { source, table, model } = setup(5000)
+    const { source, kept } = setup(5000)
     await render(
       <template>
-        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{ROW_H}} />
+        <LatticeGrid
+          @rowModel={{kept.rowModel}}
+          @features={{serverFeatures}}
+          @label="People"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await waitUntil(() => source.pending.length > 0)
@@ -90,14 +116,23 @@ module('Data | infinite row model', function (hooks) {
   })
 
   test('a failed block shows failed rows, and retryFailed loads it again', async function (assert) {
-    const { source, table, model } = setup(200)
+    const { source, kept } = setup(200)
     source.auto = true
     source.failures = 1
     await render(
       <template>
-        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{ROW_H}} />
+        <LatticeGrid
+          @rowModel={{kept.rowModel}}
+          @features={{serverFeatures}}
+          @label="People"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
+    const model = kept.model
     await waitUntil(() => find('.lt-body .lt-row[data-failed]'))
     assert
       .dom('.lt-body .lt-row[aria-rowindex="2"]')
@@ -110,28 +145,47 @@ module('Data | infinite row model', function (hooks) {
   })
 
   test('a sort on a header sends a new request and shows the new order', async function (assert) {
-    const { source, table, model } = setup(300)
+    const host = LatticeGrid.stateHost()
+    const { source, kept } = setup(300)
     source.auto = true
     await render(
       <template>
-        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{ROW_H}} />
+        <LatticeGrid
+          @rowModel={{kept.rowModel}}
+          @features={{serverFeatures}}
+          @stateHost={{host}}
+          @label="People"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await waitUntil(() => nameIn(2) === 'Person 0')
-    table.setSorting([{ id: 'salary', desc: true }])
+    serverTable(host).setSorting([{ id: 'salary', desc: true }])
     await waitUntil(() => nameIn(2) === 'Person 299')
     assert.deepEqual(source.requests.at(-1)?.sort, [{ column: 'salary', dir: 'desc' }])
     await a11yAuditChecked()
   })
 
   test('transactions update the rows in place', async function (assert) {
-    const { source, table, model } = setup(100)
+    const { source, kept } = setup(100)
     source.auto = true
     await render(
       <template>
-        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{ROW_H}} />
+        <LatticeGrid
+          @rowModel={{kept.rowModel}}
+          @features={{serverFeatures}}
+          @label="People"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
+    const model = kept.model
     await waitUntil(() => nameIn(3) === 'Person 1')
     const row = find('.lt-body .lt-row[aria-rowindex="3"]')
     model.applyTransaction({ v: 1, update: [{ id: 1, name: 'Ada', team: 'red', salary: 1 }] })

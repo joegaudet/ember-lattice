@@ -1,17 +1,19 @@
 // Aligned grids: a main grid and a totals grid share one `@aligned` handle. A column resize, a
 // column order, a hidden column and the horizontal scroll go from one grid to the other. Each
-// render gets new tables.
+// render makes new grids.
 import Component from '@glimmer/component'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { keyOn, query, tick, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 
+const mainRows = demoRows(50)
+const totalRows = demoRows(1)
+const columns = demoColumns(12)
+
 class AlignedGrids extends Component<{ Args: { label: string } }> {
-  main = makeTable({ rowCount: 50, colCount: 12 })
-  totals = makeTable({ rowCount: 1, colCount: 12 })
   align = LatticeGrid.alignment()
 
   <template>
@@ -21,19 +23,43 @@ class AlignedGrids extends Component<{ Args: { label: string } }> {
     >
       <div style="block-size: 240px">
         <LatticeGrid
-          @table={{this.main}}
+          @data={{mainRows}}
+          @getRowId={{demoRowId}}
           @label={{@label}}
           @rowHeight={{32}}
           @aligned={{this.align}}
-        />
+          as |g|
+        >
+          {{#each columns as |c|}}
+            <g.Column
+              @id={{c.id}}
+              @label={{c.label}}
+              @value={{c.value}}
+              @size={{100}}
+              @resizable={{true}}
+            />
+          {{/each}}
+        </LatticeGrid>
       </div>
       <div style="block-size: 96px; margin-block-start: 8px">
         <LatticeGrid
-          @table={{this.totals}}
+          @data={{totalRows}}
+          @getRowId={{demoRowId}}
           @label="Totals"
           @rowHeight={{32}}
           @aligned={{this.align}}
-        />
+          as |g|
+        >
+          {{#each columns as |c|}}
+            <g.Column
+              @id={{c.id}}
+              @label={{c.label}}
+              @value={{c.value}}
+              @size={{100}}
+              @resizable={{true}}
+            />
+          {{/each}}
+        </LatticeGrid>
       </div>
     </Surface>
   </template>

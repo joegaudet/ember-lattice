@@ -69,7 +69,7 @@ Community on the same fixtures. CI compares ratios, not absolute times (ADR 0008
 
 ## Rules for fast grids
 
-- Use plain cells with `format` where you can. A plain cell is one text node.
-- Mark a component cell with no state as `cellKind: 'cheap'`.
+- Use plain cells with `@format` where you can. A plain cell is one text node.
+- Mark a cell block or a cell component with no state as `@cellKind='cheap'`.
 - Above about 1M rows, use a server row model.
-- Give the table only the features that you use.
+- Add to `@features` only the features that you use.

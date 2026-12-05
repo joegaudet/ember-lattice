@@ -21,17 +21,22 @@ Source: https://github.com/joegaudet/ember-lattice
 
 ## Rules for writing code with Lattice
 
-1. Make the table with `constructTable` from `@ember-lattice/core`. Give it the
-   `emberReactivityBindings()` feature as `coreReactivityFeature`, so that Ember tracks the
-   table state.
-2. Give the table only the features that you use. A surface does not show a feature that
-   its table does not have.
+1. Configure the grid in its template. Give `LatticeGrid @data` the rows, and declare one
+   `<g.Column @id @label />` for each column in its block (`as |g|`). The grid makes the table.
+   Put cell content in the `<:cell>` block of a column, and header content in `<:header>`.
+2. Give the grid only the features that you use. The template form has sizing, sorting,
+   visibility, order, pinning and row selection. Add other features, with their row models, in
+   `@features`. A surface does not show a feature that its table does not have.
 3. Give each surface a parent with a height, and a `@label`. The label is the accessible
    name. A surface with no height cannot virtualize its rows.
-4. Use the TanStack words: column defs (`id`, `accessorKey`, `header`), features, row models
-   and state. Do not import a `@tanstack/*` package.
-5. Use plain cells with `format` where you can. Mark a component cell with no state as
-   `cellKind: 'cheap'`. Above about one million rows, use a server row model.
+4. Use the engine form (`constructTable` from `@ember-lattice/core`, then `@table`) only for
+   generated columns (pivot, auto columns) or a table that two surfaces share. The engine form
+   uses the TanStack words: column defs (`id`, `accessorKey`, `header`), features, row models and
+   state. Do not import a `@tanstack/*` package.
+5. Use plain cells with `@format` where you can. Mark a cell block with no state as
+   `@cellKind='cheap'`. Above about one million rows, use a server row model. In the template
+   form, give `@rowModel` the function `ServerRowModel.forGrid({ source })`: the grid makes the
+   model from its table.
 6. Load the Joinery tokens and a Joinery theme before `@ember-lattice/theme/lattice.css`.
    Load `joinery.css` only if the app uses the Joinery components: it makes the grid layout
    slower.

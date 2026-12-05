@@ -26,6 +26,15 @@ const html = readFileSync(join(site, 'index.html'), 'utf8')
 const sections = [...html.matchAll(/<section id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)]
 const section = id => sections.find(([, name]) => name === id)?.[2] ?? ''
 const templates = join(root, 'docs-app', 'app', 'templates')
+/** The text of an HTML fragment: no tags, and the entities that the page uses decoded. */
+const text = fragment =>
+  fragment
+    .replace(/<[^>]+>/g, '')
+    .replace(/&#x3C;|&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&')
 
 describe('docs/site page', () => {
   it('leads with what Lattice shows, and is not the old redirect', () => {
@@ -41,6 +50,7 @@ describe('docs/site page', () => {
       sections.map(([, id]) => id),
       [
         'surfaces',
+        'template',
         'parity',
         'servers',
         'sheet',
@@ -98,13 +108,13 @@ describe('docs/site page', () => {
       .match(/```bash\n([\s\S]*?)```/)[1]
       .trim()
       .split('\n')) {
-      assert.ok(install.includes(line), `#install does not show: ${line}`)
+      assert.ok(text(install).includes(line), `#install does not show: ${line}`)
     }
     for (const line of page
       .match(/```css\n([\s\S]*?)```/)[1]
       .trim()
       .split('\n')) {
-      assert.ok(install.includes(line.replaceAll("'", '&#39;')) || install.includes(line), line)
+      assert.ok(text(install).includes(line), line)
     }
   })
 
@@ -195,6 +205,48 @@ describe('docs/site links and files', () => {
     assert.match(llms, /^# Lattice$/m)
     assert.match(llms, /https:\/\/joegaudet\.com\/ember-lattice\/guide\//)
     assert.match(llms, /@ember-lattice\/core/)
+  })
+
+  it('shows the first grid in the template form, as the guide does (ADR 0028)', () => {
+    const snippet = section('install').match(
+      /The first grid<\/p>\s*<pre[^>]*><code[^>]*>([\s\S]*?)<\/code>/,
+    )
+    assert.ok(snippet, 'the install section has the first grid')
+    assert.match(text(snippet[1]), /LatticeGrid @data=\{\{orders\}\}/)
+    assert.match(text(snippet[1]), /<g\.Column @id='customer'/)
+    assert.doesNotMatch(text(snippet[1]), /constructTable/)
+  })
+
+  it('highlights each code block with Shiki in the page, so no script loads from off the page', () => {
+    const blocks = [...html.matchAll(/<pre([^>]*)><code[^>]*>([\s\S]*?)<\/code><\/pre>/g)]
+    assert.ok(blocks.length >= 5)
+    for (const [, attrs, body] of blocks) {
+      assert.match(attrs, /data-lang="[\w-]+"/, 'each code block names its language')
+      assert.match(body, /<span style="color:#[0-9a-fA-F]{6}">/, text(body).slice(0, 40))
+    }
+  })
+
+  it('#template sells the template form, and sends the engine form to the Engine API page', () => {
+    const body = section('template')
+    assert.match(body, /The template is the configuration/)
+    assert.match(text(body), /<:columns as \|g\|>/)
+    assert.match(text(body), /<:cell as \|c\|>/)
+    assert.doesNotMatch(body, /constructTable\(/)
+    assert.match(body, /href="guide\/features\/engine-api\.md"/)
+    assert.match(html, /<a href="#template">/, 'the site nav links the section')
+  })
+
+  it('llms.txt teaches the template form first, and the engine form only for generated columns', () => {
+    const llms = readFileSync(join(site, 'llms.txt'), 'utf8')
+    const rules = llms
+      .slice(llms.indexOf('## Rules'))
+      .split(/\n(?=\d+\. )/)
+      .slice(1)
+    assert.match(rules[0], /LatticeGrid @data/)
+    assert.match(rules[0], /g\.Column/)
+    for (const rule of rules.filter(r => r.includes('constructTable'))) {
+      assert.match(rule, /generated columns/, `this rule names constructTable: ${rule}`)
+    }
   })
 })
 

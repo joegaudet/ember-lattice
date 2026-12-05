@@ -1,22 +1,11 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { ToggleGroup } from '@ember-joinery/ember'
-import {
-  columnSizingFeature,
-  constructTable,
-  emberReactivityBindings,
-  tableFeatures,
-} from '@ember-lattice/core'
 import { LatticeBoard, LatticeGrid, LatticeList } from '@ember-lattice/ember'
-import { makeOrders, money, STATUS_LABELS, STATUSES } from './data/orders.ts'
+import { makeOrders, money, STATUS_LABELS, STATUSES, statusText } from './data/orders.ts'
 import type { Order, Status } from './data/orders.ts'
 
 type View = 'table' | 'list' | 'board'
-
-const features = tableFeatures({
-  coreReactivityFeature: emberReactivityBindings(),
-  columnSizingFeature,
-})
 
 const idOf = (order: Order) => String(order.id)
 const statusOf = (order: Order) => order.status
@@ -28,30 +17,6 @@ export default class EveryCollection extends Component {
   @tracked view: View = 'table'
   @tracked orders = makeOrders(24)
 
-  table = constructTable({
-    features,
-    data: this.orders,
-    getRowId: idOf,
-    columns: [
-      { id: 'id', accessorKey: 'id', header: 'Order', size: 80 },
-      { id: 'customer', accessorKey: 'customer', header: 'Customer', size: 180 },
-      {
-        id: 'status',
-        accessorKey: 'status',
-        header: 'Status',
-        size: 110,
-        meta: { lattice: { format: (value: unknown) => STATUS_LABELS[value as Status] } },
-      },
-      {
-        id: 'total',
-        accessorKey: 'total',
-        header: 'Total',
-        size: 100,
-        meta: { lattice: { format: money, align: 'end' } },
-      },
-    ],
-  })
-
   pick = (value: string) => {
     if (value) this.view = value as View
   }
@@ -59,7 +24,6 @@ export default class EveryCollection extends Component {
   /** A board move is an edit: the app changes the data, and every view follows. */
   move = (order: Order, toLane: Status) => {
     this.orders = this.orders.map(o => (o.id === order.id ? { ...o, status: toLane } : o))
-    this.table.setOptions(old => ({ ...old, data: this.orders }))
   }
 
   <template>
@@ -79,7 +43,12 @@ export default class EveryCollection extends Component {
 
       <div class='demo-frame demo-frame-tall demo-board'>
         {{#if (isView this.view 'table')}}
-          <LatticeGrid @table={{this.table}} @label='Orders' />
+          <LatticeGrid @data={{this.orders}} @getRowId={{idOf}} @label='Orders' as |g|>
+            <g.Column @id='id' @label='Order' @size={{80}} />
+            <g.Column @id='customer' @label='Customer' @size={{180}} />
+            <g.Column @id='status' @label='Status' @size={{110}} @format={{statusText}} />
+            <g.Column @id='total' @label='Total' @size={{100}} @format={{money}} @align='end' />
+          </LatticeGrid>
         {{else if (isView this.view 'list')}}
           <LatticeList
             @items={{this.orders}}

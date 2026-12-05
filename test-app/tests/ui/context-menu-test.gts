@@ -6,7 +6,9 @@ import { ember } from '@harnessed-ts/ember'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { GridContextMenu } from '@ember-lattice/ui'
 import { ContextMenuHarness, GridHarness } from '@ember-lattice/test-support'
-import { makeOrders } from 'test-app/ui/fixtures'
+import OrderColumns from 'test-app/ui/order-columns'
+import { features, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
+import { orderTable } from 'test-app/grid/table-of'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { setupPageSurface } from './page-surface.ts'
 
@@ -34,13 +36,23 @@ module('UI | context menu', function (hooks) {
   setupPageSurface(hooks)
 
   test('a right click opens the menu; Copy and Copy with headers write TSV', async function (assert) {
-    const table = makeOrders(5)
+    const rows = orderRows(5)
     const { fake, restore } = fakeClipboard()
     try {
       await render(
         <template>
-          <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}}>
-            <:contextMenu as |menu|><GridContextMenu @menu={{menu}} /></:contextMenu>
+          <LatticeGrid
+            @data={{rows}}
+            @getRowId={{orderId}}
+            @features={{features}}
+            @tableOptions={{orderOptions}}
+            @label="Orders"
+            @rowHeight={{32}}
+          >
+            <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+            <:contextMenu as |menu|>
+              <GridContextMenu @menu={{menu}} />
+            </:contextMenu>
           </LatticeGrid>
         </template>,
       )
@@ -71,10 +83,20 @@ module('UI | context menu', function (hooks) {
   })
 
   test('Shift+F10 opens it on the active cell; the items pin and group its column', async function (assert) {
-    const table = makeOrders(5)
+    const rows = orderRows(5)
+    const host = LatticeGrid.stateHost()
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}}>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
           <:contextMenu as |menu|>
             <GridContextMenu @menu={{menu}}>
               <:export as |m|><m.Item>Export CSV</m.Item></:export>
@@ -83,6 +105,7 @@ module('UI | context menu', function (hooks) {
         </LatticeGrid>
       </template>,
     )
+    const table = orderTable(host)
     const grid = GridHarness.named(ember(), 'Orders')
     const menu = new ContextMenuHarness(ember())
     await grid.cell(0, 'amount').focus()

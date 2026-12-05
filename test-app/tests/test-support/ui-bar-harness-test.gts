@@ -10,7 +10,9 @@ import {
   StatusBarHarness,
   ToolbarHarness,
 } from '@ember-lattice/test-support'
-import { makeOrders } from 'test-app/ui/fixtures'
+import { LatticeGrid } from '@ember-lattice/ember'
+import OrderColumns from 'test-app/ui/order-columns'
+import { features, makeOrders, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { setupPageSurface } from '../ui/page-surface.ts'
 
@@ -19,8 +21,24 @@ module('test-support | bar harnesses', function (hooks) {
   setupPageSurface(hooks)
 
   test('StatusBarHarness reads each count, and null for a count that does not show', async function (assert) {
-    const table = makeOrders(6)
-    await render(<template><StatusBar @table={{table}} /></template>)
+    const rows = orderRows(6)
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:statusBar as |grid|>
+            <StatusBar @table={{grid.table}} />
+          </:statusBar>
+        </LatticeGrid>
+      </template>,
+    )
     const statusBar = new StatusBarHarness(ember())
     assert.strictEqual(await statusBar.count(), 1)
     assert.strictEqual(await statusBar.total(), 'Total: 6')
@@ -31,6 +49,7 @@ module('test-support | bar harnesses', function (hooks) {
   })
 
   test('FindBarHarness finds, counts and moves with the buttons and the keys', async function (assert) {
+    // The engine form: FindModel takes the table when it is made, before a template-form grid.
     const table = makeOrders(20)
     const model = new FindModel(table)
     await render(<template><FindBar @model={{model}} /></template>)
@@ -48,11 +67,23 @@ module('test-support | bar harnesses', function (hooks) {
   })
 
   test('ToolbarHarness and QuickFilterHarness', async function (assert) {
-    const table = makeOrders(20)
+    const rows = orderRows(20)
     await render(
       <template>
-        <Toolbar @table={{table}} />
-        <QuickFilter @table={{table}} @label="Search the orders" @debounce={{10}} />
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <Toolbar @table={{grid.table}} />
+            <QuickFilter @table={{grid.table}} @label="Search the orders" @debounce={{10}} />
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
     const toolbar = new ToolbarHarness(ember())

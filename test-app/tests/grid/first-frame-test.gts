@@ -8,7 +8,8 @@ import { tracked } from '@glimmer/tracking'
 import { ember } from '@harnessed-ts/ember'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { GridHarness } from '@ember-lattice/test-support'
-import { makeTable } from 'test-app/grid/fixtures'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 
 class Gate {
@@ -19,13 +20,21 @@ module('Grid | first frame', function (hooks) {
   setupRenderingTest(hooks)
 
   test('a grid that renders later has all its headers in its first frame', async function (assert) {
-    const table = makeTable({ rowCount: 20, colCount: 4 })
+    const data = demoRows(20)
     const gate = new Gate()
     await render(
       <template>
         <div style="inline-size: 800px; block-size: 300px">
           {{#if gate.open}}
-            <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} />
+            <LatticeGrid
+              @data={{data}}
+              @getRowId={{demoRowId}}
+              @label="Orders"
+              @rowHeight={{32}}
+              as |g|
+            >
+              <DemoColumns @g={{g}} @count={{4}} />
+            </LatticeGrid>
           {{/if}}
         </div>
       </template>,

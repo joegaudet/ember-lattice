@@ -1,77 +1,47 @@
-import Component from '@glimmer/component'
-import {
-  columnOrderingFeature,
-  columnPinningFeature,
-  columnResizingFeature,
-  columnSizingFeature,
-  constructTable,
-  emberReactivityBindings,
-  tableFeatures,
-} from '@ember-lattice/core'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { makeOrders, money, statusText } from './data/orders.ts'
+import type { Order } from './data/orders.ts'
 
-const features = tableFeatures({
-  coreReactivityFeature: emberReactivityBindings(),
-  columnOrderingFeature,
-  columnPinningFeature,
-  columnResizingFeature,
-  columnSizingFeature,
-})
+const orders = makeOrders()
+const orderId = (order: Order) => String(order.id)
 
-const makeTable = () =>
-  constructTable({
-    features,
-    data: makeOrders(),
-    getRowId: order => String(order.id),
-    // Pinned columns stay at the inline start or the inline end when the grid scrolls.
-    initialState: { columnPinning: { start: ['id'], end: ['total'] } },
-    columns: [
-      {
-        id: 'id',
-        accessorKey: 'id',
-        header: 'Order',
-        size: 80,
-        meta: { lattice: { align: 'end' } },
-      },
-      {
-        // A column def with `columns` gives a group header row.
-        id: 'who',
-        header: 'Customer',
-        columns: [
-          { id: 'customer', accessorKey: 'customer', header: 'Name', size: 180 },
-          { id: 'region', accessorKey: 'region', header: 'Region', size: 110 },
-        ],
-      },
-      {
-        id: 'state',
-        header: 'Delivery',
-        columns: [
-          {
-            id: 'status',
-            accessorKey: 'status',
-            header: 'Status',
-            size: 110,
-            meta: { lattice: { format: statusText } },
-          },
-          { id: 'date', accessorKey: 'date', header: 'Date', size: 130 },
-          { id: 'items', accessorKey: 'items', header: 'Items', size: 90, minSize: 60 },
-        ],
-      },
-      {
-        id: 'total',
-        accessorKey: 'total',
-        header: 'Total',
-        size: 110,
-        meta: { lattice: { format: money, align: 'end' } },
-      },
-    ],
-  })
-
-export default class GroupsPinning extends Component {
-  table = makeTable()
-
-  <template>
-    <div class='demo-frame'><LatticeGrid @table={{this.table}} @label='Orders' /></div>
-  </template>
-}
+<template>
+  <div class='demo-frame'>
+    <LatticeGrid @data={{orders}} @getRowId={{orderId}} @label='Orders' as |g|>
+      {{! A pinned column stays at the inline start or the inline end when the grid scrolls. }}
+      <g.Column
+        @id='id'
+        @label='Order'
+        @size={{80}}
+        @align='end'
+        @pinned='start'
+        @resizable={{true}}
+      />
+      {{! A column group gives a group header row. }}
+      <g.ColumnGroup @id='who' @label='Customer' as |c|>
+        <c.Column @id='customer' @label='Name' @size={{180}} @resizable={{true}} />
+        <c.Column @id='region' @label='Region' @size={{110}} @resizable={{true}} />
+      </g.ColumnGroup>
+      <g.ColumnGroup @id='state' @label='Delivery' as |c|>
+        <c.Column
+          @id='status'
+          @label='Status'
+          @size={{110}}
+          @format={{statusText}}
+          @resizable={{true}}
+        />
+        <c.Column @id='date' @label='Date' @size={{130}} @resizable={{true}} />
+        <c.Column @id='items' @label='Items' @size={{90}} @minSize={{60}} @resizable={{true}} />
+      </g.ColumnGroup>
+      <g.Column
+        @id='total'
+        @label='Total'
+        @size={{110}}
+        @format={{money}}
+        @align='end'
+        @pinned='end'
+        @resizable={{true}}
+      />
+    </LatticeGrid>
+  </div>
+</template>

@@ -9,7 +9,8 @@ import { on } from '@ember/modifier'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { LatticeCellSignature } from '@ember-lattice/ember'
-import { makeTable } from 'test-app/grid/fixtures'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
 
 const ROW_H = 32
 const SCROLLER = '.lt-scroller'
@@ -49,10 +50,19 @@ module('Grid | row recycling', function (hooks) {
   setupRenderingTest(hooks)
 
   test('renders only the rows in view, and a far scroll reuses the row elements', async function (assert) {
-    const table = makeTable({ rowCount: 100_000, colCount: 3 })
+    const data = demoRows(100_000)
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} @overscan={{2}} />
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{ROW_H}}
+          @overscan={{2}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} />
+        </LatticeGrid>
       </template>,
     )
     assert.dom('.lt-grid').hasAria('rowcount', '100001')
@@ -84,9 +94,20 @@ module('Grid | row recycling', function (hooks) {
   })
 
   test('a stateful full cell does not carry its state to another row', async function (assert) {
-    const table = makeTable({ rowCount: 10_000, colCount: 3, lattice: { 1: { cell: ExpandCell } } })
+    const data = demoRows(10_000)
+    const columnArgs = { 1: { cell: ExpandCell } }
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} @args={{columnArgs}} />
+        </LatticeGrid>
+      </template>,
     )
     await click(`${'.lt-row[aria-rowindex="4"]'} [data-column-id="c1"] button`)
     assert
@@ -108,9 +129,20 @@ module('Grid | row recycling', function (hooks) {
   })
 
   test('cell.state keeps the state by row ID and column ID under recycling', async function (assert) {
-    const table = makeTable({ rowCount: 10_000, colCount: 3, lattice: { 1: { cell: StoreCell } } })
+    const data = demoRows(10_000)
+    const columnArgs = { 1: { cell: StoreCell } }
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} @args={{columnArgs}} />
+        </LatticeGrid>
+      </template>,
     )
     await click(`.lt-row[aria-rowindex="4"] [data-column-id="c1"] button`)
     await scrollTo(SCROLLER, 0, 3000 * ROW_H)
@@ -127,9 +159,19 @@ module('Grid | row recycling', function (hooks) {
   })
 
   test('the focused cell survives a far scroll and back, with DOM focus kept', async function (assert) {
-    const table = makeTable({ rowCount: 100_000, colCount: 3 })
+    const data = demoRows(100_000)
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} />
+        </LatticeGrid>
+      </template>,
     )
     await focus(cellIn(4, 'c1')!)
     const focused = document.activeElement
@@ -152,9 +194,19 @@ module('Grid | row recycling', function (hooks) {
   })
 
   test('a held row far outside the range does not grow the scroll area', async function (assert) {
-    const table = makeTable({ rowCount: 1000, colCount: 3 })
+    const data = demoRows(1000)
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} />
+        </LatticeGrid>
+      </template>,
     )
     const scroller = find(SCROLLER)!
     const height = scroller.scrollHeight

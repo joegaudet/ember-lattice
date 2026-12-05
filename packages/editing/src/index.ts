@@ -52,6 +52,23 @@ declare module '@ember-lattice/ember' {
     /** `RichSelect`: the component of each option. */
     optionComponent?: ComponentLike<RichSelectItemSignature>
   }
+  /** The args of editing on `<g.Column>`: each one goes to `meta.lattice` (ADR 0028). */
+  interface LatticeColumnArgs {
+    /** The editor: a Formwright control name, or a component with its `ControlSignature`. */
+    editor?: ControlName | ControlComponent
+    /** With `@type` and no `@editor`: the column is editable with the control of its type. */
+    editable?: boolean
+    /** A Standard Schema (or a Formwright validator function) for the value. */
+    schema?: Validator
+    /** Makes a value from a text: a typed key, a paste. Default: the text. */
+    parse?: (text: string) => unknown
+    /** The options of a `select` or `RichSelect` editor. */
+    options?: readonly unknown[]
+    /** `RichSelect`: loads the options for a text, from a server. */
+    search?: (text: string) => Promise<readonly unknown[]>
+    /** `RichSelect`: the component of each option. */
+    optionComponent?: ComponentLike<RichSelectItemSignature>
+  }
 }
 export { default as RichSelect } from './rich-select.gts'
 export type {

@@ -1,5 +1,6 @@
 // The viewport row model: the grid tells the source which rows are in view, and the source
 // sends those rows and pushes their changes. A pushed change updates the row in place.
+// `ViewportRowModel.forGrid` makes the model from the table that the grid makes.
 import Component from '@glimmer/component'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { ViewportRowModel, arrayDataSource } from '@ember-lattice/data'
@@ -10,7 +11,7 @@ import type { PlayContext } from '@jig-ts/ember'
 import { click, query, until } from '../play.ts'
 import Surface from '../surface.gts'
 import { cellText, rowAt, scrollTop } from './fixtures.ts'
-import { makeServerTable, people, peopleAllowList } from 'test-app/data/fixtures'
+import { people, peopleAllowList, serverFeatures } from 'test-app/data/fixtures'
 
 const ROW_H = 32
 
@@ -21,8 +22,8 @@ interface Args {
 
 class LiveGrid extends Component<{ Args: Args }> {
   inner = arrayDataSource(people(1000), peopleAllowList)
-  table = makeServerTable()
-  model = new ViewportRowModel({ source: this.inner, table: this.table })
+  /** The grid makes the model from its table, and disconnects it when the grid goes. */
+  makeModel = ViewportRowModel.forGrid({ source: this.inner })
   updates = 0
   // A native timer, not an Ember timer: the story tests do not wait for it.
   timer = setInterval(() => {
@@ -42,7 +43,6 @@ class LiveGrid extends Component<{ Args: Args }> {
   willDestroy() {
     super.willDestroy()
     clearInterval(this.timer)
-    this.model.disconnect()
   }
 
   <template>
@@ -58,11 +58,16 @@ class LiveGrid extends Component<{ Args: Args }> {
       <:default>
         <div style="block-size: 400px">
           <LatticeGrid
-            @table={{this.table}}
-            @rowModel={{this.model}}
+            @rowModel={{this.makeModel}}
+            @features={{serverFeatures}}
             @label={{@label}}
             @rowHeight={{ROW_H}}
-          />
+            as |g|
+          >
+            <g.Column @id="name" @label="Name" @size={{160}} />
+            <g.Column @id="team" @label="Team" @size={{100}} />
+            <g.Column @id="salary" @label="Salary" @size={{100}} />
+          </LatticeGrid>
         </div>
       </:default>
     </Surface>

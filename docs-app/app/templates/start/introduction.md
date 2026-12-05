@@ -15,8 +15,10 @@ of that order changed too, because the board move is an edit of the data.
 - **Surfaces.** `LatticeGrid`, `LatticeList`, `LatticeBoard` and `LatticeSheet`, a spreadsheet
   with IronCalc formulas and live collaboration. Read [Surfaces](/surfaces/grid.md) and
   [Sheet](/surfaces/sheet.md).
+- **Columns in the template.** The block of the grid declares each column. Read
+  [Columns](/features/columns.md) and [Rows](/features/rows.md).
 - **An engine with the TanStack words.** Column defs, features, row models and state atoms, as
-  in TanStack Table v9. Read [Columns](/features/columns.md) and [Rows](/features/rows.md).
+  in TanStack Table v9. Read [Engine API](/features/engine-api.md).
 - **Local and server data.** Rows in memory, or rows from a server in blocks, by group or by
   viewport. Read [Row models](/data/row-models.md).
 - **One wire protocol.** Servers for Node, Rails and Python answer the same request. Read

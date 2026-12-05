@@ -68,6 +68,7 @@
         >
         <ul>
           <li class="wide-only roomy-only"><a href="#surfaces">Surfaces</a></li>
+          <li class="wide-only roomy-only"><a href="#template">Template</a></li>
           <li class="wide-only roomy-only"><a href="#parity">Parity</a></li>
           <li class="wide-only roomy-only"><a href="#servers">Servers</a></li>
           <li class="wide-only"><a href="#install">Install</a></li>
@@ -148,8 +149,8 @@
           </h1>
           <p class="hero-sub">
             Lattice ports TanStack Table and TanStack Virtual to Ember. It adds the features of AG
-            Grid Community and Enterprise, under the MIT licence. Each view reads the same data
-            source.
+            Grid Community and Enterprise, under the MIT licence. Declare each view in its template.
+            Each view reads the same data source.
           </p>
           <div class="hero-actions">
             <a
@@ -540,8 +541,8 @@
                 <code>LatticeGrid</code>
               </h3>
               <p class="jn-card-description" data-slot="card-description">
-                Tables and data grids, with every grid feature. Rows and columns are virtual. Any
-                gts component can be a cell.
+                Tables and data grids, with every grid feature. Declare the columns in the template.
+                Rows and columns are virtual, and a block can be a cell.
               </p>
             </div>
           </article>
@@ -584,6 +585,64 @@
           atoms. It has no dependency on a TanStack package. See
           <a href="guide/start/introduction.md">the introduction</a> and
           <a href="guide/surfaces/grid.md">the surfaces</a>.
+        </p>
+      </section>
+
+      <section id="template">
+        <p class="eyebrow">Declarative</p>
+        <h2>
+          The template is the configuration<a
+            class="section-link"
+            href="#template"
+            aria-label="Link to “The template is the configuration”"
+            >#</a
+          >
+        </h2>
+        <p>
+          Give the rows to the grid as <code>@data</code>, and declare each column in its template.
+          The grid makes the table. A cell, a header and an editor are blocks of their column, so
+          the content of a cell is next to its column. The grid needs no JS object.
+        </p>
+        <p class="label-above">Columns, cells and a toolbar in one template</p>
+        <pre
+          data-lang="handlebars"
+        ><code><span class="line"><span style="color:#F0F3F6">&#x3C;</span><span style="color:#72F088">LatticeGrid</span><span style="color:#F0F3F6"> @</span><span style="color:#91CBFF">data={{</span><span style="color:#FFB757">this.orders</span><span style="color:#91CBFF">}}</span><span style="color:#F0F3F6"> @</span><span style="color:#91CBFF">label=</span><span style="color:#ADDCFF">'Orders'</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">  &#x3C;</span><span style="color:#72F088">:columns</span><span style="color:#F0F3F6"> as |g|></span></span>
+<span class="line"><span style="color:#F0F3F6">    &#x3C;</span><span style="color:#72F088">g</span><span style="color:#F0F3F6">.SelectionColumn /></span></span>
+<span class="line"><span style="color:#F0F3F6">    &#x3C;</span><span style="color:#72F088">g</span><span style="color:#F0F3F6">.Column @</span><span style="color:#91CBFF">id</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'name'</span><span style="color:#F0F3F6"> @</span><span style="color:#91CBFF">label=</span><span style="color:#ADDCFF">'Name'</span><span style="color:#F0F3F6"> @</span><span style="color:#91CBFF">sortable={{</span><span style="color:#FFB757">true</span><span style="color:#91CBFF">}}</span><span style="color:#F0F3F6"> /></span></span>
+<span class="line"><span style="color:#F0F3F6">    &#x3C;</span><span style="color:#72F088">g</span><span style="color:#F0F3F6">.Column @</span><span style="color:#91CBFF">id</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'status'</span><span style="color:#F0F3F6"> @</span><span style="color:#91CBFF">label=</span><span style="color:#ADDCFF">'Status'</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">      &#x3C;</span><span style="color:#72F088">:cell</span><span style="color:#F0F3F6"> as |c|>&#x3C;</span><span style="color:#72F088">Badge</span><span style="color:#F0F3F6">></span><span style="color:#91CBFF">{{</span><span style="color:#FFB757">c.text</span><span style="color:#91CBFF">}}</span><span style="color:#F0F3F6">&#x3C;/</span><span style="color:#72F088">Badge</span><span style="color:#F0F3F6">>&#x3C;/</span><span style="color:#72F088">:cell</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">    &#x3C;/</span><span style="color:#72F088">g</span><span style="color:#F0F3F6">.Column></span></span>
+<span class="line"><span style="color:#91CBFF">    {{</span><span style="color:#FF9492">#if</span><span style="color:#FFB757"> this.showTotal</span><span style="color:#91CBFF">}}</span></span>
+<span class="line"><span style="color:#F0F3F6">      &#x3C;</span><span style="color:#72F088">g</span><span style="color:#F0F3F6">.Column @</span><span style="color:#91CBFF">id</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'total'</span><span style="color:#F0F3F6"> @</span><span style="color:#91CBFF">label=</span><span style="color:#ADDCFF">'Total'</span><span style="color:#F0F3F6"> @</span><span style="color:#91CBFF">format={{</span><span style="color:#FFB757">money</span><span style="color:#91CBFF">}}</span><span style="color:#F0F3F6"> /></span></span>
+<span class="line"><span style="color:#91CBFF">    {{</span><span style="color:#FF9492">/if</span><span style="color:#91CBFF">}}</span></span>
+<span class="line"><span style="color:#F0F3F6">  &#x3C;/</span><span style="color:#72F088">:columns</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">  &#x3C;</span><span style="color:#72F088">:toolbar</span><span style="color:#F0F3F6"> as |grid|></span></span>
+<span class="line"><span style="color:#F0F3F6">    &#x3C;</span><span style="color:#72F088">QuickFilter</span><span style="color:#F0F3F6"> @</span><span style="color:#91CBFF">table={{</span><span style="color:#FFB757">grid.table</span><span style="color:#91CBFF">}}</span><span style="color:#F0F3F6"> /></span></span>
+<span class="line"><span style="color:#F0F3F6">  &#x3C;/</span><span style="color:#72F088">:toolbar</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">&#x3C;/</span><span style="color:#72F088">LatticeGrid</span><span style="color:#F0F3F6">></span></span></code></pre>
+        <ul class="points">
+          <li>
+            A tracked change of <code>@data</code> shows at once. The app does not call
+            <code>setOptions</code>.
+          </li>
+          <li>
+            <code>{{#if}}</code> and <code>{{#each}}</code> add and remove columns. A column keeps
+            its place, its sort and its width.
+          </li>
+          <li>The first render has the headers and the rows, with no second render.</li>
+          <li>Glint checks <code>@field</code> against the type of the rows.</li>
+          <li>
+            The toolbar, the status bar, the side bar and the context menu get the table from the
+            grid.
+          </li>
+          <li>The Joinery data table uses the same column words, so a move is short.</li>
+        </ul>
+        <p>
+          The engine form stays for generated columns, for example pivot columns. It uses
+          <code>constructTable</code> and <code>@table</code>. Read
+          <a href="guide/features/columns.md">columns</a> and
+          <a href="guide/features/engine-api.md">the Engine API</a>.
         </p>
       </section>
 
@@ -955,11 +1014,13 @@
           </div>
           <div>
             <p class="label-above">Tokens, as CSS</p>
-            <pre><code>.orders {
-  --lt-row-height: 28px;
-  --lt-header-bg: var(--muted);
-  --lt-range-bg: color-mix(in oklab, var(--primary) 8%, transparent);
-}</code></pre>
+            <pre
+              data-lang="css"
+            ><code><span class="line"><span style="color:#91CBFF">.orders</span><span style="color:#F0F3F6"> {</span></span>
+<span class="line"><span style="color:#FFB757">  --lt-row-height</span><span style="color:#F0F3F6">: </span><span style="color:#91CBFF">28</span><span style="color:#FF9492">px</span><span style="color:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#FFB757">  --lt-header-bg</span><span style="color:#F0F3F6">: </span><span style="color:#91CBFF">var</span><span style="color:#F0F3F6">(</span><span style="color:#FFB757">--muted</span><span style="color:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#FFB757">  --lt-range-bg</span><span style="color:#F0F3F6">: </span><span style="color:#91CBFF">color-mix</span><span style="color:#F0F3F6">(</span><span style="color:#FFB757">in</span><span style="color:#FFB757"> oklab</span><span style="color:#F0F3F6">, </span><span style="color:#91CBFF">var</span><span style="color:#F0F3F6">(</span><span style="color:#FFB757">--primary</span><span style="color:#F0F3F6">) </span><span style="color:#91CBFF">8</span><span style="color:#FF9492">%</span><span style="color:#F0F3F6">, </span><span style="color:#91CBFF">transparent</span><span style="color:#F0F3F6">);</span></span>
+<span class="line"><span style="color:#F0F3F6">}</span></span></code></pre>
           </div>
         </div>
         <p>
@@ -1097,40 +1158,41 @@
           Lattice needs ember-source 6.12 or later, with Embroider and Vite. Install the engine, the
           surfaces and the theme, and the Joinery tokens.
         </p>
-        <pre><code>pnpm add @ember-lattice/core @ember-lattice/ember @ember-lattice/theme
-pnpm add @ember-joinery/ember</code></pre>
+        <pre
+          data-lang="bash"
+        ><code><span class="line"><span style="color:#FFB757">pnpm</span><span style="color:#ADDCFF"> add</span><span style="color:#ADDCFF"> @ember-lattice/core</span><span style="color:#ADDCFF"> @ember-lattice/ember</span><span style="color:#ADDCFF"> @ember-lattice/theme</span></span>
+<span class="line"><span style="color:#FFB757">pnpm</span><span style="color:#ADDCFF"> add</span><span style="color:#ADDCFF"> @ember-joinery/ember</span></span></code></pre>
         <div class="pair">
           <div>
             <p class="label-above">Load the styles</p>
-            <pre><code>@import '@ember-joinery/ember/tokens.css';
-@import '@ember-joinery/ember/themes/zinc.css';
-@import '@ember-joinery/ember/joinery.css';
-@import '@ember-lattice/theme/lattice.css';</code></pre>
+            <pre
+              data-lang="css"
+            ><code><span class="line"><span style="color:#FF9492">@import</span><span style="color:#ADDCFF"> '@ember-joinery/ember/tokens.css'</span><span style="color:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#FF9492">@import</span><span style="color:#ADDCFF"> '@ember-joinery/ember/themes/zinc.css'</span><span style="color:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#FF9492">@import</span><span style="color:#ADDCFF"> '@ember-joinery/ember/joinery.css'</span><span style="color:#F0F3F6">;</span></span>
+<span class="line"><span style="color:#FF9492">@import</span><span style="color:#ADDCFF"> '@ember-lattice/theme/lattice.css'</span><span style="color:#F0F3F6">;</span></span></code></pre>
           </div>
           <div>
             <p class="label-above">The first grid</p>
-            <pre><code>import { constructTable, emberReactivityBindings, tableFeatures } from '@ember-lattice/core'
-import { LatticeGrid } from '@ember-lattice/ember'
-
-const table = constructTable({
-  features: tableFeatures({ coreReactivityFeature: emberReactivityBindings() }),
-  data: orders,
-  columns: [
-    { id: 'id', accessorKey: 'id', header: 'Order' },
-    { id: 'customer', accessorKey: 'customer', header: 'Customer' },
-    { id: 'total', accessorKey: 'total', header: 'Total' },
-  ],
-})
-
-&lt;template&gt;
-  &lt;div class='orders'&gt;&lt;LatticeGrid @table={{table}} @label='Orders' /&gt;&lt;/div&gt;
-&lt;/template&gt;</code></pre>
+            <pre
+              data-lang="glimmer-ts"
+            ><code><span class="line"><span style="color:#FF9492">import</span><span style="color:#F0F3F6"> { LatticeGrid } </span><span style="color:#FF9492">from</span><span style="color:#ADDCFF"> '@ember-lattice/ember'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#F0F3F6">&#x3C;</span><span style="color:#72F088">template</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">  &#x3C;</span><span style="color:#72F088">div</span><span style="color:#91CBFF"> class</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'orders'</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">    &#x3C;</span><span style="color:#FFB757">LatticeGrid</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">data</span><span style="color:#F0F3F6">=</span><span style="color:#FF9492">{{</span><span style="color:#91CBFF">orders</span><span style="color:#FF9492">}}</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">label</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'Orders'</span><span style="color:#FF9492"> as</span><span style="color:#91CBFF"> |g|</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">      &#x3C;</span><span style="color:#FFB757">g.Column</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">id</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'id'</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">label</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'Order'</span><span style="color:#F0F3F6"> /></span></span>
+<span class="line"><span style="color:#F0F3F6">      &#x3C;</span><span style="color:#FFB757">g.Column</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">id</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'customer'</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">label</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'Customer'</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">sortable</span><span style="color:#F0F3F6">=</span><span style="color:#FF9492">{{</span><span style="color:#ADDCFF">true</span><span style="color:#FF9492">}}</span><span style="color:#F0F3F6"> /></span></span>
+<span class="line"><span style="color:#F0F3F6">      &#x3C;</span><span style="color:#FFB757">g.Column</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">id</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'total'</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">label</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'Total'</span><span style="color:#F0F3F6;font-style:italic"> @</span><span style="color:#91CBFF">align</span><span style="color:#F0F3F6">=</span><span style="color:#ADDCFF">'end'</span><span style="color:#F0F3F6"> /></span></span>
+<span class="line"><span style="color:#F0F3F6">    &#x3C;/</span><span style="color:#FFB757">LatticeGrid</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">  &#x3C;/</span><span style="color:#72F088">div</span><span style="color:#F0F3F6">></span></span>
+<span class="line"><span style="color:#F0F3F6">&#x3C;/</span><span style="color:#72F088">template</span><span style="color:#F0F3F6">></span></span></code></pre>
           </div>
         </div>
         <p>
-          Give the grid a parent with a height, and a label. Load <code>joinery.css</code> only if
-          your app uses the Joinery components. Read
-          <a href="guide/start/installation.md">installation</a>, the
+          Give the grid a parent with a height, and a label. Declare each column in the block of the
+          grid; the grid makes the table. Load <code>joinery.css</code> only if your app uses the
+          Joinery components. Read <a href="guide/start/installation.md">installation</a>, the
           <a href="guide/reference/index.md">API reference</a>, the
           <a href="guide/demos/index.md">demos</a> and the <a href="stories/">stories</a>.
         </p>

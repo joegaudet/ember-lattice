@@ -10,7 +10,14 @@ import type { ColumnDef } from '@ember-lattice/core'
 import type { GridColumn, GridRow } from '@ember-lattice/ember'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { EditController, RichSelect } from '@ember-lattice/editing'
-import { editFeatures, makeEditTable } from 'test-app/editing/fixtures'
+import ItemColumns from 'test-app/editing/item-columns'
+import {
+  EditableItems,
+  editFeatures,
+  itemId,
+  keepRanges,
+  rangeFeatures,
+} from 'test-app/editing/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 
 module('Editing | locale', function (hooks) {
@@ -24,11 +31,22 @@ module('Editing | locale', function (hooks) {
         'editing.refusedValues.one': '{count} Wert abgelehnt.',
       },
     })
-    const { table, onCellEdit } = makeEditTable()
-    const editing = new EditController({ owner: this.owner, onCellEdit })
+    const items = new EditableItems()
+    const editing = new EditController({ owner: this.owner, onCellEdit: items.onCellEdit })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{32}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{32}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const grid = GridEditHarness.named(ember(), 'Items')

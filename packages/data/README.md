@@ -8,34 +8,34 @@ Part of [Lattice](https://joegaudet.com/ember-lattice/). Not released yet.
 
 ## A row model on the grid
 
-Make the table in manual mode. The server sorts, filters and groups the rows.
+Give the grid a function that makes the model from its table (ADR 0028). The grid declares the
+columns, puts its table in manual mode, and the server sorts, filters and groups the rows:
 
 ```ts
-import { constructTable } from '@ember-lattice/core'
 import { InfiniteRowModel } from '@ember-lattice/data'
 import { fetchDataSource } from '@ember-lattice/data-fetch'
 
-const table = constructTable({
-  features,
-  columns,
-  data: [],
-  manualSorting: true,
-  manualFiltering: true,
-  manualGrouping: true,
-})
 const source = fetchDataSource({ url: '/people/rows', getRowId: row => String(row.id) })
-const rows = new InfiniteRowModel({ source, table, blockSize: 100, maxBlocks: 10 })
+const rows = InfiniteRowModel.forGrid({ source, blockSize: 100, maxBlocks: 10 })
 ```
 
 ```hbs
-<LatticeGrid @table={{this.table}} @rowModel={{this.rows}} @label='People' />
+<LatticeGrid @rowModel={{this.rows}} @features={{this.features}} @label='People' as |g|>
+  <g.Column @id='name' @label='Name' @sortable={{true}} />
+  <g.Column @id='team' @label='Team' />
+</LatticeGrid>
 ```
+
+In the engine form, make the table with `constructTable` in manual mode (`manualSorting`,
+`manualFiltering`, `manualGrouping`), then `new InfiniteRowModel({ source, table })`, and give
+the grid `@table` and `@rowModel`. The pivot columns of `ServerRowModel` go after the columns of
+the table in both forms.
 
 ## Row models
 
 | Model              | Use it for                                                                  |
 | ------------------ | --------------------------------------------------------------------------- |
-| `loadAllRows`      | Small sets. It loads all rows; give them to `constructTable({ data })`.     |
+| `loadAllRows`      | Small sets. It loads all rows; give them to `@data` of the grid.            |
 | `InfiniteRowModel` | Big flat sets. Offset blocks, an LRU block cache, and abort on fast scroll. |
 | `CursorRowModel`   | Lists and deep scroll. Keyset blocks in two directions from an anchor.      |
 | `ServerRowModel`   | Server groups, aggregates and pivot. Group rows expand lazily.              |
@@ -43,7 +43,8 @@ const rows = new InfiniteRowModel({ source, table, blockSize: 100, maxBlocks: 10
 
 Each model has `refresh({ purge })`, `retryFailed()`, `applyTransaction(tx)` and
 `applyTransactionAsync(tx)`. The async form applies all the transactions of one frame in one
-update. Call `disconnect()` on a viewport model to stop its live updates.
+update. `disconnect()` stops the live updates of a viewport model. A grid calls it on a model
+that it made with `forGrid`.
 
 ## Column filters
 

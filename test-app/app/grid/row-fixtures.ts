@@ -1,4 +1,4 @@
-// Tables for the row feature tests of `LatticeGrid` (ADR 0018): client groups with aggregates,
+// The data and the features of the row feature tests of `LatticeGrid` (ADR 0018): client groups,
 // tree data, pinned rows and row spans. The perf test uses `fixtures.ts`, not these features.
 import {
   aggregationFns,
@@ -6,7 +6,6 @@ import {
   columnGroupingFeature,
   columnPinningFeature,
   columnSizingFeature,
-  constructTable,
   createExpandedRowModel,
   createGroupedRowModel,
   emberReactivityBindings,
@@ -15,7 +14,6 @@ import {
   rowPinningFeature,
   tableFeatures,
 } from '@ember-lattice/core'
-import type { ColumnDef, TableState } from '@ember-lattice/core'
 
 export const rowFeatures = tableFeatures({
   coreReactivityFeature: emberReactivityBindings(),
@@ -49,28 +47,11 @@ export const SALES: Sale[] = [
   { id: 's6', region: 'West', city: 'Eugene', amount: 60 },
 ]
 
-export const saleColumns: Array<ColumnDef<typeof rowFeatures, Sale>> = [
-  { id: 'region', accessorKey: 'region', header: 'Region', size: 120 },
-  { id: 'city', accessorKey: 'city', header: 'City', size: 120 },
-  { id: 'amount', accessorKey: 'amount', header: 'Amount', size: 100, aggregationFn: 'sum' },
-]
+/** The ID of a sale, for `@getRowId`. */
+export const saleId = (sale: Sale) => sale.id
 
-export function makeSalesTable(
-  options: {
-    data?: Sale[]
-    columns?: Array<ColumnDef<typeof rowFeatures, Sale>>
-    initialState?: Partial<TableState<typeof rowFeatures>>
-  } = {},
-) {
-  return constructTable({
-    features: rowFeatures,
-    columns: options.columns ?? saleColumns,
-    data: options.data ?? SALES,
-    getRowId: (row: Sale) => row.id,
-    getSubRows: (row: Sale) => row.children,
-    initialState: options.initialState ?? {},
-  })
-}
+/** The table option of tree data, for `@tableOptions`: the child rows of a sale. */
+export const treeOptions = { getSubRows: (sale: Sale) => sale.children }
 
 /** A tree of folders: two roots, one with two children, and one grandchild. */
 export const TREE: Sale[] = [

@@ -1,23 +1,15 @@
 // Column reorder: drag a header to a new place. The cells follow the header, and the drag does
-// not sort. Each render gets a new table.
-import Component from '@glimmer/component'
+// not sort, though each column can sort. Each render makes a new grid.
 import { LatticeGrid } from '@ember-lattice/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { center, drag, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { expectEqual, headerCell, headerIds, sortOf } from './helpers.ts'
 
-class ReorderGrid extends Component<{ Args: { label: string } }> {
-  table = makeTable({ rowCount: 20, colCount: 4 })
-
-  <template>
-    <Surface @height="360px" @caption="Drag a header to move its column.">
-      <LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}} />
-    </Surface>
-  </template>
-}
+const rows = demoRows(20)
+const columns = demoColumns(4)
 
 const same = (a: string[], b: string[]) => JSON.stringify(a) === JSON.stringify(b)
 
@@ -44,4 +36,18 @@ export const story = {
   },
 }
 
-export const template = <template><ReorderGrid @label={{story.props.label}} /></template>
+export const template = <template>
+  <Surface @height="360px" @caption="Drag a header to move its column.">
+    <LatticeGrid
+      @data={{rows}}
+      @getRowId={{demoRowId}}
+      @label={{story.props.label}}
+      @rowHeight={{32}}
+      as |g|
+    >
+      {{#each columns as |c|}}
+        <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} @sortable={{true}} />
+      {{/each}}
+    </LatticeGrid>
+  </Surface>
+</template>

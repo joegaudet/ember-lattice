@@ -1,18 +1,31 @@
 // LatticeGrid: client row groups. The sales rows are in groups by region. A group row shows a
 // toggle, a label with the count and the sum of the amounts. A click on the toggle opens it.
-import Component from '@glimmer/component'
+import type { TOC } from '@ember/component/template-only'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, query, until } from '../play.ts'
-import { makeSalesTable } from 'test-app/grid/row-fixtures'
+import { SALES, rowFeatures, saleId } from 'test-app/grid/row-fixtures'
 import Surface from '../surface.gts'
 import { cell, expect, row, text } from './dom.ts'
 
-class SalesByRegion extends Component<{ Args: { label: string } }> {
-  table = makeSalesTable({ initialState: { grouping: ['region'] } })
-  <template><LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}} /></template>
-}
+const byRegion = { grouping: ['region'] }
+
+const SalesByRegion: TOC<{ Args: { label: string } }> = <template>
+  <LatticeGrid
+    @data={{SALES}}
+    @getRowId={{saleId}}
+    @features={{rowFeatures}}
+    @initialState={{byRegion}}
+    @label={{@label}}
+    @rowHeight={{32}}
+    as |g|
+  >
+    <g.Column @id="region" @label="Region" @size={{120}} />
+    <g.Column @id="city" @label="City" @size={{120}} />
+    <g.Column @id="amount" @label="Amount" @size={{100}} @aggregate="sum" />
+  </LatticeGrid>
+</template>
 
 export const story = {
   name: 'Lattice/Grid/Rows/Row grouping',

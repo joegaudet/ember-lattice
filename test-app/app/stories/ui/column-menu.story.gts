@@ -1,25 +1,76 @@
 // The column menu in each header: sort, pin, group by, hide and "Filter…". Enter or a click on
 // the menu button opens it. Each render gets a new table.
-import Component from '@glimmer/component'
+import type { TOC } from '@ember/component/template-only'
 import { LatticeGrid } from '@ember-lattice/ember'
+import { GridColumnMenu } from '@ember-lattice/ui'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, fillIn, keyOn, press, query, until } from '../play.ts'
-import { makeOrders } from 'test-app/ui/fixtures'
+import { features, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
 import { menuItem, noPopup, rowIds, same, texts } from './helpers.ts'
 import Surface from '../surface.gts'
 
-class ColumnMenuDemo extends Component<{ Args: { label: string } }> {
-  table = makeOrders(10, undefined, { headerMenus: true })
+const rows = orderRows(10)
 
-  <template>
-    <Surface @caption="Each header has a column menu. Press F2 on a header to reach it.">
-      <div style="block-size: 400px">
-        <LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}} />
-      </div>
-    </Surface>
-  </template>
-}
+const ColumnMenuDemo: TOC<{ Args: { label: string } }> = <template>
+  <Surface @caption="Each header has a column menu. Press F2 on a header to reach it.">
+    <div style="block-size: 400px">
+      <LatticeGrid
+        @data={{rows}}
+        @getRowId={{orderId}}
+        @features={{features}}
+        @tableOptions={{orderOptions}}
+        @label={{@label}}
+        @rowHeight={{32}}
+        as |g|
+      >
+        <g.ColumnGroup @id="who" @label="Who" as |who|>
+          <who.Column
+            @id="customer"
+            @label="Customer"
+            @filterFn="node"
+            @filter="text"
+            @sortable={{true}}
+            @headerEnd={{GridColumnMenu}}
+          />
+          <who.Column
+            @id="city"
+            @label="City"
+            @filterFn="node"
+            @filter="set"
+            @sortable={{true}}
+            @headerEnd={{GridColumnMenu}}
+          />
+        </g.ColumnGroup>
+        <g.Column
+          @id="amount"
+          @label="Amount"
+          @filterFn="node"
+          @filter="number"
+          @sortFn="basic"
+          @sortable={{true}}
+          @headerEnd={{GridColumnMenu}}
+        />
+        <g.Column
+          @id="placed"
+          @label="Placed"
+          @filterFn="node"
+          @filter="date"
+          @sortable={{true}}
+          @headerEnd={{GridColumnMenu}}
+        />
+        <g.Column
+          @id="sku"
+          @label="SKU"
+          @filterFn="node"
+          @filter="set"
+          @sortable={{true}}
+          @headerEnd={{GridColumnMenu}}
+        />
+      </LatticeGrid>
+    </div>
+  </Surface>
+</template>
 
 const header = '.lt-header-cell[data-column-id="amount"]'
 const trigger = `${header} .lt-header-slot button[aria-label="Amount column menu"]`

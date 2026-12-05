@@ -7,18 +7,30 @@ import { GridEditHarness } from '@ember-lattice/test-support'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { EditController } from '@ember-lattice/editing'
-import { makeEditTable } from 'test-app/editing/fixtures'
+import ItemColumns from 'test-app/editing/item-columns'
+import { EditableItems, itemId, keepRanges, rangeFeatures } from 'test-app/editing/fixtures'
 
 module('Editing | editor and scroll', function (hooks) {
   setupRenderingTest(hooks)
 
   test('the editor moves with its cell; out of the view it is clipped, and it keeps the focus', async function (assert) {
-    const { table, onCellEdit } = makeEditTable(200)
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems(200)
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     await render(
       <template>
         <div style="block-size: 320px; display: grid">
-          <LatticeGrid @table={{table}} @label="Items" @rowHeight={{32}} @editing={{editing}} />
+          <LatticeGrid
+            @data={{items.rows}}
+            @getRowId={{itemId}}
+            @features={{rangeFeatures}}
+            @tableOptions={{keepRanges}}
+            @label="Items"
+            @rowHeight={{32}}
+            @editing={{editing}}
+            as |g|
+          >
+            <ItemColumns @g={{g}} />
+          </LatticeGrid>
         </div>
       </template>,
     )

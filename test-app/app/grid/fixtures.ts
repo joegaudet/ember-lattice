@@ -57,11 +57,43 @@ export interface TableSpec {
 
 export const columnId = (col: number) => `c${col}`
 
+// The template form (ADR 0028) -----------------------------------------------------------------
+
+/** The data rows of a demo grid, for `@data`: each row has only its index. */
+export const demoRows = (rowCount: number): DemoRow[] =>
+  Array.from({ length: rowCount }, (_, index) => ({ index }))
+
+/** The ID of a demo row, for `@getRowId`: `r` and the index, as `makeTable` gives it. */
+export const demoRowId = (row: DemoRow) => `r${row.index}`
+
+/** The value of a demo row in the column `col`, for `@value={{valueIn 1}}`. */
+export const valueIn = (col: number) => (row: DemoRow) => valueAt(row.index, col)
+
+/** The args of the `<g.Column>` of one demo column. */
+export interface DemoColumn {
+  id: string
+  label: string
+  value: (row: DemoRow) => string | number
+}
+
+/** The demo columns from `Column from` to `Column to - 1`, for `{{#each}}` over `<g.Column>`. */
+export const demoColumns = (to: number, from = 0): DemoColumn[] =>
+  Array.from({ length: to - from }, (_, i) => {
+    const col = from + i
+    return {
+      id: columnId(col),
+      label: `Column ${col}`,
+      value: valueIn(col),
+    }
+  })
+
+// The engine form --------------------------------------------------------------------------------
+
 export function makeColumns(spec: TableSpec): Array<DemoColumnDef> {
-  const leaves = Array.from({ length: spec.colCount }, (_, col): DemoColumnDef => ({
-    id: columnId(col),
-    header: `Column ${col}`,
-    accessorFn: (row: DemoRow) => valueAt(row.index, col),
+  const leaves = demoColumns(spec.colCount).map((column, col): DemoColumnDef => ({
+    id: column.id,
+    header: column.label,
+    accessorFn: column.value,
     size: spec.colWidth ?? 100,
     sortFn: 'basic',
     meta: spec.lattice?.[col] ? { lattice: spec.lattice[col] } : undefined,

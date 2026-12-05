@@ -5,7 +5,8 @@ import { setupRenderingTest } from 'ember-qunit'
 import { find, findAll, render } from '@ember/test-helpers'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
-import { makeSalesTable } from 'test-app/grid/row-fixtures'
+import type { GridRow } from '@ember-lattice/ember'
+import { SALES, rowFeatures, saleId } from 'test-app/grid/row-fixtures'
 
 const row = (ariaRow: number) => `.lt-body .lt-row[aria-rowindex="${ariaRow}"]`
 const cell = (ariaRow: number, col: number) => `${row(ariaRow)} > [aria-colindex="${col}"]`
@@ -18,21 +19,24 @@ module('Grid | cell spanning', function (hooks) {
   setupRenderingTest(hooks)
 
   test('cells merge across rows and columns', async function (assert) {
-    const table = makeSalesTable({
-      columns: [
-        { id: 'region', accessorKey: 'region', header: 'Region', size: 120, spanRows: true },
-        {
-          id: 'city',
-          accessorKey: 'city',
-          header: 'City',
-          size: 120,
-          spanColumns: ({ row: r }) => (r.id === 's3' ? 2 : 1),
-        },
-        { id: 'amount', accessorKey: 'amount', header: 'Amount', size: 100 },
-      ],
-    })
+    // The span options have no <g.Column> arg, so they go in @columnDef.
+    const spanRows = { spanRows: true }
+    const spanCity = { spanColumns: ({ row: r }: { row: GridRow }) => (r.id === 's3' ? 2 : 1) }
     await render(
-      <template><LatticeGrid @table={{table}} @label="Sales" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{saleId}}
+          @features={{rowFeatures}}
+          @label="Sales"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <g.Column @id="region" @label="Region" @size={{120}} @columnDef={{spanRows}} />
+          <g.Column @id="city" @label="City" @size={{120}} @columnDef={{spanCity}} />
+          <g.Column @id="amount" @label="Amount" @size={{100}} />
+        </LatticeGrid>
+      </template>,
     )
     // East is rows s1 to s3 (aria rows 2 to 4).
     assert.dom(cell(2, 1)).hasAria('rowspan', '3').hasText('East')
@@ -55,23 +59,26 @@ module('Grid | cell spanning', function (hooks) {
 
   test('a merge of two rows and three columns keeps the next cell in its column', async function (assert) {
     const inMerge = (id: string) => id === 's1' || id === 's2'
-    const table = makeSalesTable({
-      columns: [
-        {
-          id: 'region',
-          accessorKey: 'region',
-          header: 'Region',
-          size: 100,
-          spanRows: ({ row: r }) => r.id === 's2',
-          spanColumns: ({ row: r }) => (inMerge(r.id) ? 3 : 1),
-        },
-        { id: 'city', accessorKey: 'city', header: 'City', size: 100 },
-        { id: 'id', accessorKey: 'id', header: 'ID', size: 100 },
-        { id: 'amount', accessorKey: 'amount', header: 'Amount', size: 100 },
-      ],
-    })
+    const merge = {
+      spanRows: ({ row: r }: { row: GridRow }) => r.id === 's2',
+      spanColumns: ({ row: r }: { row: GridRow }) => (inMerge(r.id) ? 3 : 1),
+    }
     await render(
-      <template><LatticeGrid @table={{table}} @label="Sales" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{saleId}}
+          @features={{rowFeatures}}
+          @label="Sales"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <g.Column @id="region" @label="Region" @size={{100}} @columnDef={{merge}} />
+          <g.Column @id="city" @label="City" @size={{100}} />
+          <g.Column @id="id" @label="ID" @size={{100}} />
+          <g.Column @id="amount" @label="Amount" @size={{100}} />
+        </LatticeGrid>
+      </template>,
     )
     assert.dom(cell(2, 1)).hasAria('rowspan', '2').hasAria('colspan', '3')
     assert.dom(cell(3, 1)).doesNotExist('the second row of the merge is covered')

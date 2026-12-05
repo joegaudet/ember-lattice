@@ -10,7 +10,8 @@ import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridRow } from '@ember-lattice/ember'
 import { EditController } from '@ember-lattice/editing'
-import { makeEditTable } from 'test-app/editing/fixtures'
+import ItemColumns from 'test-app/editing/item-columns'
+import { EditableItems, itemId, keepRanges, rangeFeatures } from 'test-app/editing/fixtures'
 
 const ROW_H = 32
 install(QUnit)
@@ -21,18 +22,29 @@ module('Editing | batch and undo', function (hooks) {
   setupRenderingTest(hooks)
 
   test('a batch edit stages values as dirty cells, then commits all of them', async function (assert) {
-    const { table, onCellEdit } = makeEditTable()
+    const items = new EditableItems()
     const calls: string[] = []
     const editing = new EditController({
       batch: true,
       onCellEdit: (row: GridRow, columnId: string, value: unknown) => {
         calls.push(`${row.id}/${columnId}=${String(value)}`)
-        return onCellEdit(row, columnId, value)
+        return items.onCellEdit(row, columnId, value)
       },
     })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const g = grid()
@@ -57,11 +69,22 @@ module('Editing | batch and undo', function (hooks) {
   })
 
   test('a batch edit discards the staged values', async function (assert) {
-    const { table, onCellEdit } = makeEditTable()
-    const editing = new EditController({ batch: true, onCellEdit })
+    const items = new EditableItems()
+    const editing = new EditController({ batch: true, onCellEdit: items.onCellEdit })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const g = grid()
@@ -74,11 +97,22 @@ module('Editing | batch and undo', function (hooks) {
   })
 
   test('Ctrl+Z undoes an edit, and Ctrl+Shift+Z and Ctrl+Y redo it', async function (assert) {
-    const { table, onCellEdit } = makeEditTable()
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems()
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const g = grid()

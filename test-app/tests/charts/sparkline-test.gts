@@ -14,7 +14,8 @@ import {
   sparklineLabel,
 } from '@ember-lattice/charts'
 import { SparklineHarness } from '@ember-lattice/test-support'
-import { makeSalesTable } from 'test-app/charts/fixtures'
+import SalesColumns from 'test-app/charts/sales-columns'
+import { SALES, features, salesId } from 'test-app/charts/fixtures'
 
 const trend = (rowIndex: number) => SparklineHarness.inCell(ember(), 'Sales', rowIndex, 'trend')
 
@@ -24,9 +25,19 @@ module('Charts | sparkline cells', function (hooks) {
   test('a line sparkline is an accessible SVG image in each row', async function (assert) {
     assert.strictEqual(sparklineLabel([0.123456, 2]), 'Trend: minimum 0.12, maximum 2, last 2')
     assert.strictEqual(sparklineLabel('x'), 'Trend: no data', 'a value that is not an array')
-    const table = makeSalesTable(LineSparkline)
     await render(
-      <template><LatticeGrid @table={{table}} @label="Sales" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Sales"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <SalesColumns @g={{g}} @trendCell={{LineSparkline}} />
+        </LatticeGrid>
+      </template>,
     )
     assert.strictEqual(await SparklineHarness.all(ember()).count(), 4, 'one sparkline in each row')
     assert.strictEqual(await trend(0).role(), 'img')
@@ -39,9 +50,19 @@ module('Charts | sparkline cells', function (hooks) {
   })
 
   test('an area sparkline fills under the line', async function (assert) {
-    const table = makeSalesTable(AreaSparkline)
     await render(
-      <template><LatticeGrid @table={{table}} @label="Sales" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Sales"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <SalesColumns @g={{g}} @trendCell={{AreaSparkline}} />
+        </LatticeGrid>
+      </template>,
     )
     const shape = await trend(0).shape()
     assert.strictEqual(shape.areas, 1)
@@ -50,9 +71,19 @@ module('Charts | sparkline cells', function (hooks) {
   })
 
   test('column and bar sparklines draw one rect for each value, from the zero line', async function (assert) {
-    const columns = makeSalesTable(ColumnSparkline)
     await render(
-      <template><LatticeGrid @table={{columns}} @label="Sales" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Sales"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <SalesColumns @g={{g}} @trendCell={{ColumnSparkline}} />
+        </LatticeGrid>
+      </template>,
     )
     assert.strictEqual((await trend(0).shape()).rects.length, 5)
     const negative = (await trend(1).shape()).rects
@@ -61,9 +92,19 @@ module('Charts | sparkline cells', function (hooks) {
     assert.strictEqual(await trend(0).label(), 'Trend: minimum 1, maximum 9, last 5')
     await a11yAuditChecked()
 
-    const bars = makeSalesTable(BarSparkline)
     await render(
-      <template><LatticeGrid @table={{bars}} @label="Sales" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{salesId}}
+          @features={{features}}
+          @label="Sales"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <SalesColumns @g={{g}} @trendCell={{BarSparkline}} />
+        </LatticeGrid>
+      </template>,
     )
     assert.strictEqual((await trend(0).shape()).rects.length, 5)
     await a11yAuditChecked()

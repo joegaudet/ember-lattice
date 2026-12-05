@@ -4,7 +4,9 @@ import { setupRenderingTest } from 'ember-qunit'
 import { find, findAll, render, rerender } from '@ember/test-helpers'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
-import { makeTable } from 'test-app/grid/fixtures'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
+import { demoTable } from 'test-app/grid/table-of'
 
 const headerIds = (row = '.lt-header-row:last-child') =>
   findAll(`${row} .lt-header-cell`).map(h => h.getAttribute('data-column-id'))
@@ -13,10 +15,23 @@ module('Grid | headers', function (hooks) {
   setupRenderingTest(hooks)
 
   test('a hidden column is not rendered and not counted', async function (assert) {
-    const table = makeTable({ rowCount: 5, colCount: 3 })
+    const data = demoRows(5)
+    const host = LatticeGrid.stateHost()
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} />
+        </LatticeGrid>
+      </template>,
     )
+    const table = demoTable(host)
     table.setColumnVisibility({ c1: false })
     await rerender()
     assert.deepEqual(headerIds(), ['c0', 'c2'])
@@ -30,9 +45,20 @@ module('Grid | headers', function (hooks) {
   })
 
   test('header groups give one header row each, and a group header has aria-colspan', async function (assert) {
-    const table = makeTable({ rowCount: 5, colCount: 4, groups: [{ header: 'Group A', size: 2 }] })
+    const data = demoRows(5)
+    const groups = [{ header: 'Group A', size: 2 }]
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{4}} @groups={{groups}} />
+        </LatticeGrid>
+      </template>,
     )
     const rows = findAll('.lt-header .lt-header-row')
     assert.strictEqual(rows.length, 2, 'two header rows')

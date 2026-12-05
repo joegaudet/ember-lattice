@@ -15,7 +15,8 @@ import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridRow } from '@ember-lattice/ember'
 import { EditController } from '@ember-lattice/editing'
-import { makeEditTable } from 'test-app/editing/fixtures'
+import ItemColumns from 'test-app/editing/item-columns'
+import { EditableItems, itemId, keepRanges, rangeFeatures } from 'test-app/editing/fixtures'
 
 const ROW_H = 32
 /** The body cell at a 0-based data row and a column ID. */
@@ -30,17 +31,28 @@ module('Editing | cell edit', function (hooks) {
   setupRenderingTest(hooks)
 
   test('Enter opens a Formwright editor in the overlay; Enter commits, saves and moves down', async function (assert) {
-    const { table, onCellEdit } = makeEditTable()
+    const items = new EditableItems()
     const calls: string[] = []
     const editing = new EditController({
       onCellEdit: (row: GridRow, columnId: string, value: unknown) => {
         calls.push(`${row.id}/${columnId}=${String(value)}`)
-        return onCellEdit(row, columnId, value)
+        return items.onCellEdit(row, columnId, value)
       },
     })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await focus(cell(0, 'name'))
@@ -68,11 +80,22 @@ module('Editing | cell edit', function (hooks) {
   })
 
   test('F2 opens the editor, and Escape cancels and gives focus back to the cell', async function (assert) {
-    const { table, onCellEdit } = makeEditTable()
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems()
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await focus(cell(1, 'qty'))
@@ -87,11 +110,22 @@ module('Editing | cell edit', function (hooks) {
   })
 
   test('a typed key starts the edit and replaces the value; Tab commits and moves right', async function (assert) {
-    const { table, onCellEdit } = makeEditTable()
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems()
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await focus(cell(2, 'qty'))
@@ -108,17 +142,28 @@ module('Editing | cell edit', function (hooks) {
   })
 
   test('the column schema validates: an invalid value keeps the editor open with the error', async function (assert) {
-    const { table, onCellEdit } = makeEditTable()
+    const items = new EditableItems()
     let saves = 0
     const editing = new EditController({
       onCellEdit: (row: GridRow, columnId: string, value: unknown) => {
         saves++
-        return onCellEdit(row, columnId, value)
+        return items.onCellEdit(row, columnId, value)
       },
     })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await focus(cell(0, 'name'))
@@ -136,7 +181,7 @@ module('Editing | cell edit', function (hooks) {
   })
 
   test('the save is optimistic, and a rejected save rolls the value back', async function (assert) {
-    const { table } = makeEditTable()
+    const items = new EditableItems()
     let reject: (reason: Error) => void = () => {}
     const editing = new EditController({
       onCellEdit: () =>
@@ -146,7 +191,18 @@ module('Editing | cell edit', function (hooks) {
     })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await focus(cell(0, 'name'))
@@ -162,11 +218,22 @@ module('Editing | cell edit', function (hooks) {
   })
 
   test('select and checkbox columns use the Formwright select and checkbox controls', async function (assert) {
-    const { table, onCellEdit } = makeEditTable()
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems()
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await focus(cell(0, 'status'))
@@ -189,11 +256,22 @@ module('Editing | cell edit', function (hooks) {
   })
 
   test('a press on another cell commits the edit; an invalid edit stays on its own cell', async function (assert) {
-    const { table, onCellEdit } = makeEditTable()
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems()
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await focus(cell(0, 'name'))
@@ -219,7 +297,7 @@ module('Editing | cell edit', function (hooks) {
   })
 
   test('a rejected save leaves no undo step', async function (assert) {
-    const { table } = makeEditTable()
+    const items = new EditableItems()
     let saves = 0
     const editing = new EditController({
       onCellEdit: () => {
@@ -229,7 +307,18 @@ module('Editing | cell edit', function (hooks) {
     })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await focus(cell(0, 'name'))
@@ -244,7 +333,7 @@ module('Editing | cell edit', function (hooks) {
   })
 
   test('with a mutate function, the save sends update ops, and an error result rolls back', async function (assert) {
-    const { table, write } = makeEditTable()
+    const items = new EditableItems()
     const ops: unknown[] = []
     const editing = new EditController({
       mutate: batch => {
@@ -253,13 +342,25 @@ module('Editing | cell edit', function (hooks) {
         if (op.changes['name'] === 'bad') {
           return Promise.resolve({ results: [{ status: 'error' as const, message: 'refused' }] })
         }
-        for (const [columnId, value] of Object.entries(op.changes)) write(op.id, columnId, value)
+        for (const [columnId, value] of Object.entries(op.changes))
+          items.write(op.id, columnId, value)
         return Promise.resolve({ results: [{ status: 'ok' as const, id: op.id }] })
       },
     })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await focus(cell(0, 'name'))

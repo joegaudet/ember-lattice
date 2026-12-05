@@ -10,8 +10,13 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { ember } from '@harnessed-ts/ember'
 import { GridHarness } from '@ember-lattice/test-support'
 import { LatticeGrid } from '@ember-lattice/ember'
+import type { GridRowModel } from '@ember-lattice/ember'
 import { ServerRowModel } from '@ember-lattice/data'
-import { makeServerTable, peopleSource } from 'test-app/data/fixtures'
+import PersonColumns from 'test-app/data/person-columns'
+import { peopleSource, serverFeatures } from 'test-app/data/fixtures'
+import type { Person } from 'test-app/data/fixtures'
+
+const byTeam = { grouping: ['team'] }
 
 class ScrollState {
   @tracked scrolled = false
@@ -599,11 +604,19 @@ module('test-support | GridHarness on a treegrid', function (hooks) {
   test('it finds a server-grouped grid (role=treegrid) and reads its rows', async function (assert) {
     const source = peopleSource(30)
     source.auto = true
-    const table = makeServerTable(['team'])
-    const model = new ServerRowModel({ source, table, blockSize: 20 })
+    const rows = ServerRowModel.forGrid({ source, blockSize: 20 })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{32}} />
+        <LatticeGrid
+          @rowModel={{rows}}
+          @features={{serverFeatures}}
+          @initialState={{byTeam}}
+          @label="People"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await waitUntil(() => find('.lt-group-label'))
@@ -623,16 +636,23 @@ module('test-support | GridHarness on a treegrid', function (hooks) {
   test('rowCount does not count the grand total row', async function (assert) {
     const source = peopleSource(30)
     source.auto = true
-    const table = makeServerTable(['team'])
-    const model = new ServerRowModel({
+    const rows = ServerRowModel.forGrid({
       source,
-      table,
       blockSize: 20,
       aggregate: [{ column: 'salary', fn: 'sum' }],
     })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{32}} />
+        <LatticeGrid
+          @rowModel={{rows}}
+          @features={{serverFeatures}}
+          @initialState={{byTeam}}
+          @label="People"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await waitUntil(() => find('.lt-total-row') && find('.lt-group-label'))
@@ -642,22 +662,30 @@ module('test-support | GridHarness on a treegrid', function (hooks) {
   })
 
   test('findMatch reads data-find-match; rowCount does not count the floating filter row', async function (assert) {
-    const table = makeServerTable()
     const FloatingInput: TOC<{ Args: { column: { id: string } } }> = <template>
       <input type="text" tabindex="-1" aria-label="Filter {{@column.id}}" />
     </template>
-    const rows = { rowCount: 3, displayCount: 3, setRange: () => {}, rowAt: () => undefined }
+    const rows: GridRowModel<Person> = {
+      rowCount: 3,
+      displayCount: 3,
+      setRange: () => {},
+      rowAt: () => undefined,
+    }
+    const rowModel = () => rows
     const findModel = { matchAt: () => undefined }
     await render(
       <template>
         <LatticeGrid
-          @table={{table}}
-          @rowModel={{rows}}
+          @rowModel={{rowModel}}
+          @features={{serverFeatures}}
           @label="People"
           @rowHeight={{32}}
           @floatingFilter={{FloatingInput}}
           @find={{findModel}}
-        />
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const grid = GridHarness.named(ember(), 'People')
@@ -687,11 +715,19 @@ module('test-support | GridHarness on a treegrid', function (hooks) {
   test('a group cell reads the level and the expanded state of its row, and toggles the group', async function (assert) {
     const source = peopleSource(30)
     source.auto = true
-    const table = makeServerTable(['team'])
-    const model = new ServerRowModel({ source, table, blockSize: 20 })
+    const rows = ServerRowModel.forGrid({ source, blockSize: 20 })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{32}} />
+        <LatticeGrid
+          @rowModel={{rows}}
+          @features={{serverFeatures}}
+          @initialState={{byTeam}}
+          @label="People"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const grid = GridHarness.named(ember(), 'People', [], 'treegrid')

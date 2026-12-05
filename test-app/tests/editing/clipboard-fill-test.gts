@@ -10,7 +10,8 @@ import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridRow } from '@ember-lattice/ember'
 import { EditController } from '@ember-lattice/editing'
-import { makeEditTable } from 'test-app/editing/fixtures'
+import ItemColumns from 'test-app/editing/item-columns'
+import { EditableItems, itemId, keepRanges, rangeFeatures } from 'test-app/editing/fixtures'
 
 install(QUnit)
 
@@ -21,11 +22,22 @@ module('Editing | clipboard and fill', function (hooks) {
   setupRenderingTest(hooks)
 
   test('a copy puts the range on the clipboard as TSV and HTML', async function (assert) {
-    const { table, onCellEdit } = makeEditTable()
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems()
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const g = grid()
@@ -43,19 +55,30 @@ module('Editing | clipboard and fill', function (hooks) {
   })
 
   test('a paste parses each value with its column, skips cells with no editor, and is one undo step', async function (assert) {
-    const { table, onCellEdit } = makeEditTable()
+    const items = new EditableItems()
     const values: unknown[] = []
     const columns: string[] = []
     const editing = new EditController({
       onCellEdit: (row: GridRow, columnId: string, value: unknown) => {
         values.push(value)
         columns.push(columnId)
-        return onCellEdit(row, columnId, value)
+        return items.onCellEdit(row, columnId, value)
       },
     })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const g = grid()
@@ -77,11 +100,22 @@ module('Editing | clipboard and fill', function (hooks) {
   })
 
   test('a cut copies and clears the range; undo gives the values back', async function (assert) {
-    const { table, onCellEdit } = makeEditTable()
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems()
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const g = grid()
@@ -102,13 +136,24 @@ module('Editing | clipboard and fill', function (hooks) {
   })
 
   test('the fill handle extends a series down, as one undo step', async function (assert) {
-    const { table, onCellEdit, write } = makeEditTable(6)
-    write('i0', 'qty', 5)
-    write('i1', 'qty', 7)
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems(6)
+    items.write('i0', 'qty', 5)
+    items.write('i1', 'qty', 7)
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const g = grid()
@@ -130,12 +175,23 @@ module('Editing | clipboard and fill', function (hooks) {
   })
 
   test('the fill handle repeats text with no number, and extends text with a number', async function (assert) {
-    const { table, onCellEdit, write } = makeEditTable(4)
-    write('i0', 'name', 'Box 7')
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems(4)
+    items.write('i0', 'name', 'Box 7')
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const g = grid()
@@ -152,13 +208,24 @@ module('Editing | clipboard and fill', function (hooks) {
   })
 
   test('Ctrl+D fills down and Cmd+R fills right over the range, each as one undo step', async function (assert) {
-    const { table, onCellEdit, write } = makeEditTable(4)
-    write('i0', 'qty', 5)
-    write('i0', 'name', 7)
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems(4)
+    items.write('i0', 'qty', 5)
+    items.write('i0', 'name', 7)
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Items" @rowHeight={{ROW_H}} @editing={{editing}} />
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const g = grid()

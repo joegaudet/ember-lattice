@@ -1,30 +1,54 @@
 // The set filter of a column: the distinct values with their counts, each with a check. A click
-// on a value removes its rows, and the search narrows the list. Each render gets a new table.
-import Component from '@glimmer/component'
+// on a value removes its rows, and the search narrows the list. The filter is in the toolbar
+// block of the grid. Each render gets a new table.
+import type { TOC } from '@ember/component/template-only'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { SetFilter } from '@ember-lattice/ui'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, fillIn, query, until } from '../play.ts'
 import ListStyles from 'test-app/list/list-styles'
-import { makeOrders } from 'test-app/ui/fixtures'
+import { uiColumn } from 'test-app/grid/table-of'
+import { features, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
 import { rowIds, same, texts, untilShow } from './helpers.ts'
 import Surface from '../surface.gts'
 
-class SetFilterDemo extends Component<{ Args: { label: string } }> {
-  table = makeOrders(12)
-  city = this.table.getColumn('city')!
+const rows = orderRows(12)
 
-  <template>
-    <ListStyles />
-    <Surface @caption="Clear a city to remove its rows. The search narrows the list.">
-      <SetFilter @column={{this.city}} />
-      <div style="block-size: 460px">
-        <LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}} />
-      </div>
-    </Surface>
-  </template>
-}
+const SetFilterDemo: TOC<{ Args: { label: string } }> = <template>
+  <ListStyles />
+  <Surface @caption="Clear a city to remove its rows. The search narrows the list.">
+    <div style="display: grid; grid-template-rows: auto 460px">
+      <LatticeGrid
+        @data={{rows}}
+        @getRowId={{orderId}}
+        @features={{features}}
+        @tableOptions={{orderOptions}}
+        @label={{@label}}
+        @rowHeight={{32}}
+      >
+        <:columns as |g|>
+          <g.ColumnGroup @id="who" @label="Who" as |who|>
+            <who.Column @id="customer" @label="Customer" @filterFn="node" @filter="text" />
+            <who.Column @id="city" @label="City" @filterFn="node" @filter="set" />
+          </g.ColumnGroup>
+          <g.Column
+            @id="amount"
+            @label="Amount"
+            @filterFn="node"
+            @filter="number"
+            @sortFn="basic"
+          />
+          <g.Column @id="placed" @label="Placed" @filterFn="node" @filter="date" />
+          <g.Column @id="sku" @label="SKU" @filterFn="node" @filter="set" />
+        </:columns>
+        <:toolbar as |grid|>
+          <SetFilter @column={{uiColumn grid.table "city"}} />
+        </:toolbar>
+      </LatticeGrid>
+    </div>
+  </Surface>
+</template>
 
 const options = (root: HTMLElement) =>
   texts(root, '[role="option"]').map(t => t.replace(/\s+/g, ' '))

@@ -1,27 +1,16 @@
 // Column resize: drag the separator at the end of a header, or focus the separator and press
-// ArrowRight or ArrowLeft to change the width by 10 px. A resize does not sort. Each render gets
-// a new table.
-import Component from '@glimmer/component'
+// ArrowRight or ArrowLeft to change the width by 10 px. A resize does not sort. `@resizable` and
+// `@sortable` turn on the resize and the sort of a column. Each render makes a new grid.
 import { LatticeGrid } from '@ember-lattice/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { center, drag, keyOn, query, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { expectEqual, headerCell, sortOf } from './helpers.ts'
 
-class ResizeGrid extends Component<{ Args: { label: string } }> {
-  table = makeTable({ rowCount: 20, colCount: 4 })
-
-  <template>
-    <Surface
-      @height="360px"
-      @caption="Drag the separator at the end of a header, or focus it and use the arrow keys."
-    >
-      <LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}} />
-    </Surface>
-  </template>
-}
+const rows = demoRows(20)
+const columns = demoColumns(4)
 
 const HANDLE = '.lt-header-cell[data-column-id="c1"] .lt-resize-handle'
 const valueNow = (root: HTMLElement) => query(root, HANDLE).getAttribute('aria-valuenow')
@@ -61,4 +50,28 @@ export const story = {
   },
 }
 
-export const template = <template><ResizeGrid @label={{story.props.label}} /></template>
+export const template = <template>
+  <Surface
+    @height="360px"
+    @caption="Drag the separator at the end of a header, or focus it and use the arrow keys."
+  >
+    <LatticeGrid
+      @data={{rows}}
+      @getRowId={{demoRowId}}
+      @label={{story.props.label}}
+      @rowHeight={{32}}
+      as |g|
+    >
+      {{#each columns as |c|}}
+        <g.Column
+          @id={{c.id}}
+          @label={{c.label}}
+          @value={{c.value}}
+          @size={{100}}
+          @sortable={{true}}
+          @resizable={{true}}
+        />
+      {{/each}}
+    </LatticeGrid>
+  </Surface>
+</template>

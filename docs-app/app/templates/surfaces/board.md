@@ -3,6 +3,9 @@
 `LatticeBoard` shows items in lanes, for example orders by status. Each lane is a virtual
 `LatticeList` with the `listbox` role. Use it for kanban boards.
 
+Declare the lanes in the block of the board. Each `<b.Lane>` is one lane, in template order.
+`<b.Card>` gives the content of each card. The declarations render no element.
+
 The lane titles are headings at level 3. Set `@headingLevel` to one more than the heading above
 the board. This example is under the page `h1`, so it sets `@headingLevel` to 2.
 
@@ -10,6 +13,23 @@ the board. This example is under the page `h1`, so it sets `@headingLevel` to 2.
 
 Drag a card to a different lane. Or focus a card. Press Space to pick it up. Press an arrow key
 to move it. Press Space to drop it.
+
+## Lanes and cards
+
+| Declaration             | Meaning                                                           |
+| ----------------------- | ----------------------------------------------------------------- |
+| `<b.Lane @key @label>`  | One lane. `@key` is the value that `@laneOf` gives for its items. |
+| `<:header as \|lane\|>` | Optional, in a `<b.Lane>`. It replaces the label and the count.   |
+| `<b.Card as \|item\|>`  | The content of each card. The drag preview shows it too.          |
+
+- `@label` of a lane is the lane name. The title, the name of the lane listbox and the
+  announcements use it.
+- The `<:header>` block gets `lane.key`, `lane.label` and `lane.count`, the number of cards in
+  the lane. The title stays a heading, and it still names the lane.
+- A lane in an `{{#if}}` block shows in its place in the template.
+- Two lanes with the same `@key` are an error.
+- Put only declarations in the block. The board renders the block again in each card, and in
+  each lane title with a `<:header>` block.
 
 ## A move is an edit
 
@@ -25,19 +45,19 @@ With a data source from `@ember-lattice/data`, a move is a `mutate` call with an
 
 ## Arguments
 
-| Argument        | Meaning                                                        |
-| --------------- | -------------------------------------------------------------- |
-| `@items`        | All the items of the board.                                    |
-| `@label`        | Required. The accessible name of the board.                    |
-| `@getItemId`    | Required. The ID of an item.                                   |
-| `@lanes`        | The lane keys, in order.                                       |
-| `@laneOf`       | The lane key of an item.                                       |
-| `@laneLabel`    | The label of a lane.                                           |
-| `@onMove`       | `(item, toLane, toIndex, fromLane)`. Called when a card drops. |
-| `@estimateSize` | The card height in px before the lane measures a card.         |
-| `@cardLabel`    | `item => string`. The card name in the announcements.          |
-| `@headingLevel` | The heading level of the lane titles. The default is 3.        |
-| `@localeText`   | Locale text for the announcements (`board.*`). See Locale.     |
+| Argument        | Meaning                                                               |
+| --------------- | --------------------------------------------------------------------- |
+| `@items`        | All the items of the board.                                           |
+| `@label`        | Required. The accessible name of the board.                           |
+| `@getItemId`    | The ID of an item. The default is the `id` key of the item, as text.  |
+| `@laneOf`       | The lane key of an item.                                              |
+| `@onMove`       | `(item, toLane, toIndex, fromLane)`. Called when a card drops.        |
+| `@estimateSize` | The card height in px before the lane measures a card.                |
+| `@cardLabel`    | `item => string`. The card name in the announcements.                 |
+| `@headingLevel` | The heading level of the lane titles. The default is 3.               |
+| `@localeText`   | Locale text for the announcements (`board.*`). See Locale.            |
+| `@lanes`        | The engine form: the lane keys, in order. See "The engine form".      |
+| `@laneLabel`    | The engine form: the label of a lane. The default is the key as text. |
 
 ## Keyboard
 
@@ -64,18 +84,28 @@ tokens set the size of a lane:
 Each lane has a fixed list height, so a lane virtualizes also in a parent with no height. Your
 app styles the content of each card.
 
+## The engine form
+
+Give `@lanes` and `@laneLabel` in place of the declarations. The block is then the content of
+each card. Use this form when the lanes come from data. The DOM and the keys are the same in the
+two forms.
+
+<Example @name="surfaces-board-engine" @title="Lanes from @lanes" @fullWidth={{true}} />
+
 ## Testing
 
 `@ember-lattice/test-support` has `BoardHarness`. It moves a card with the keyboard or with the
-pointer. It also reads the lanes. Read [Installation](/start/installation.md) to set up the
-harnesses. This is a part of the guide's test of the example above
-(`docs-app/tests/examples/surfaces-board-test.gts`):
+pointer. It also reads the lanes. It works with the two forms. Read
+[Installation](/start/installation.md) to set up the harnesses. This is a part of the guide's
+test of the first example (`docs-app/tests/examples/surfaces-board-test.gts`):
 
 ```ts
 import { ember } from '@harnessed-ts/ember'
 import { BoardHarness } from '@ember-lattice/test-support'
 
 const board = BoardHarness.named(ember(), 'Orders by status')
+assert.deepEqual(await board.lanes(), ['new', 'packed', 'shipped'])
+assert.strictEqual(await board.laneTitle('shipped'), 'Shipped 4 orders')
 await board.keyboardMove('1', [' '])
 await board.keyboardMove('1', ['ArrowRight', ' '])
 assert.true((await board.cardsIn('packed')).includes('1'))

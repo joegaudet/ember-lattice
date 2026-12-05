@@ -2,14 +2,12 @@
 // editor gets the args of the grid (`@id`, `@label`, `@value`, `@onChange`, `@invalid`) and puts
 // `@id` on its real input, so the grid can move the focus into it.
 import Component from '@glimmer/component'
+import { tracked } from '@glimmer/tracking'
 import type { CustomEditorSignature } from '@ember-lattice/editing'
 import type { TOC } from '@ember/component/template-only'
 import { Badge, Calendar, Combobox, Progress, Rating } from '@ember-joinery/ember'
-import { constructTable } from '@ember-lattice/core'
-import type { ColumnDef } from '@ember-lattice/core'
-import type { GridRow, LatticeCellSignature, LatticeColumnMeta } from '@ember-lattice/ember'
+import type { GridRow, LatticeCellSignature } from '@ember-lattice/ember'
 import is from '@sindresorhus/is'
-import { editFeatures } from './fixtures.ts'
 
 export interface Task {
   id: string
@@ -184,45 +182,24 @@ export const tasks = (): Task[] => [
   },
 ]
 
-type Meta = Partial<Record<keyof Task, LatticeColumnMeta>>
+/** The ID of a task, for `@getRowId`. */
+export const taskId = (task: Task) => task.id
 
 /**
- * A task table with a Joinery editor and renderer for each column. `meta` adds column options,
- * for example an `editTrigger`. `onCellEdit` writes the value into the data, or waits for `hold`.
+ * The tasks of a template-form grid with `<TaskColumns>`, for `@data`. `onCellEdit` writes the
+ * value into a new list, or first waits for the promise of `holdSaves`.
  */
-export function makeTaskTable(meta: Meta = {}) {
-  let data = tasks()
-  // Narrow columns: all six are in the view, so no column is virtual.
-  const col = (id: keyof Task, header: string, lattice: LatticeColumnMeta) => ({
-    id,
-    header,
-    accessorKey: id,
-    size: 110,
-    meta: { lattice: { ...lattice, ...meta[id] } },
-  })
-  const columns = [
-    col('title', 'Title', { editor: 'input' }),
-    col('status', 'Status', { editor: StatusEditor, cell: StatusCell }),
-    col('tags', 'Tags', { editor: TagsEditor, cell: TagsCell, editMode: 'popup' }),
-    col('rating', 'Rating', { editor: RatingEditor, cell: RatingCell }),
-    col('due', 'Due', { editor: DateEditor, editMode: 'popup' }),
-    col('done', 'Done', { editor: 'number', cell: ProgressCell }),
-  ] as Array<ColumnDef<typeof editFeatures, Task>>
-  const table = constructTable({
-    features: editFeatures,
-    columns,
-    data,
-    getRowId: (task: Task) => task.id,
-  })
-  let hold: Promise<unknown> | undefined
-  const onCellEdit = async (row: GridRow, columnId: string, value: unknown) => {
-    await hold
-    data = data.map(task => (task.id === row.id ? { ...task, [columnId]: value } : task))
-    table.setOptions(old => ({ ...old, data }))
+export class EditableTasks {
+  @tracked rows: Task[] = tasks()
+  private hold: Promise<unknown> | undefined
+
+  onCellEdit = async (row: GridRow, columnId: string, value: unknown) => {
+    await this.hold
+    this.rows = this.rows.map(task => (task.id === row.id ? { ...task, [columnId]: value } : task))
   }
+
   /** Saves wait for the promise: the cells show the optimistic value until then. */
-  const holdSaves = (until: Promise<unknown>) => {
-    hold = until
+  holdSaves = (until: Promise<unknown>) => {
+    this.hold = until
   }
-  return { table, onCellEdit, holdSaves, data: () => data }
 }

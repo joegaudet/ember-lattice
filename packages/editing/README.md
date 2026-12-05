@@ -19,8 +19,15 @@ const editing = new EditController({
   onCellEdit: (row, columnId, value) => api.save(row.id, { [columnId]: value }),
 })
 
-<template><LatticeGrid @table={{table}} @label='Orders' @editing={{editing}} /></template>
+<template>
+  <LatticeGrid @data={{orders}} @label='Orders' @editing={{editing}} as |g|>
+    <g.Column @id='customer' @label='Customer' @editor='input' />
+    <g.Column @id='total' @label='Total' @editor='number' />
+  </LatticeGrid>
+</template>
 ```
+
+A `<:editor as |e|>` block of a column is the editor of its cells, in place of `@editor`.
 
 With a data source from `@ember-lattice/data`, give its `mutate` in place of `onCellEdit`. The
 controller sends one `update` op for each value. A result with `status: 'error'` rolls the
@@ -28,15 +35,16 @@ value back.
 
 ## Column options
 
-Put these in `columnDef.meta.lattice`. A column with no `editor` does not edit.
+Give these as args of `g.Column`. In the engine form, put them in `columnDef.meta.lattice`. A
+column with no `editor` and no `<:editor>` block does not edit.
 
-| Key        | Type                         | Meaning                                                                 |
-| ---------- | ---------------------------- | ----------------------------------------------------------------------- |
-| `editor`   | control name or component    | A Formwright control (`input`, `number`, `date`, `select`, `checkbox`). |
-| `schema`   | Standard Schema or validator | Validates each value: a typed value, a paste and a fill.                |
-| `parse`    | `(text: string) => unknown`  | Makes a value from a typed key or a pasted text. Default: the text.     |
-| `options`  | `readonly unknown[]`         | The options of a `select` editor.                                       |
-| `editMode` | `'cell' \| 'popup'`          | `popup`: the editor opens under the cell. Default: `cell`.              |
+| Arg         | Type                         | Meaning                                                                 |
+| ----------- | ---------------------------- | ----------------------------------------------------------------------- |
+| `@editor`   | control name or component    | A Formwright control (`input`, `number`, `date`, `select`, `checkbox`). |
+| `@schema`   | Standard Schema or validator | Validates each value: a typed value, a paste and a fill.                |
+| `@parse`    | `(text: string) => unknown`  | Makes a value from a typed key or a pasted text. Default: the text.     |
+| `@options`  | `readonly unknown[]`         | The options of a `select` editor.                                       |
+| `@editMode` | `'cell' \| 'popup'`          | `popup`: the editor opens under the cell. Default: `cell`.              |
 
 Any component with the Formwright `ControlSignature` is an editor. Put `@id` on its focusable
 element and call `@onChange(value)`.

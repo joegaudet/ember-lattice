@@ -2,18 +2,29 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { click, render } from '@ember/test-helpers'
+import { fn } from '@ember/helper'
 import { on } from '@ember/modifier'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import './solid.css'
 import { download, fromTable, toCsv } from '@ember-lattice/export'
-import { makeGroupedTable, makeSalesTable } from 'test-app/charts/fixtures'
+import { LatticeGrid } from '@ember-lattice/ember'
+import type { GridEngineTable } from '@ember-lattice/ember'
+import SalesColumns from 'test-app/charts/sales-columns'
+import {
+  REGION_SALES,
+  SALES,
+  dollars,
+  features,
+  groupedFeatures,
+  salesId,
+} from 'test-app/charts/fixtures'
+import { renderedTable } from 'test-app/grid/table-of'
 
 module('Charts | export download', function (hooks) {
   setupRenderingTest(hooks)
 
   test('a button exports the table as CSV, and the browser gets a file', async function (assert) {
-    const table = makeSalesTable()
-    table.setSorting([{ id: 'sales', desc: true }])
+    const bySales = { sorting: [{ id: 'sales', desc: true }] }
     const saved: Array<{ name: string; href: string; text: Promise<string> }> = []
     // Read the blob URL in the click: `download` releases it in a later task.
     const capture = (event: MouseEvent) => {
@@ -23,14 +34,26 @@ module('Charts | export download', function (hooks) {
       event.preventDefault()
     }
     document.addEventListener('click', capture, true)
-    const save = () => {
+    const save = (table: GridEngineTable) => {
       const csv = toCsv(fromTable(table), { eol: '\n' })
       download(new Blob([csv], { type: 'text/csv' }), 'sales.csv')
     }
     try {
       await render(
         <template>
-          <button type="button" {{on "click" save}}>Export CSV</button>
+          <LatticeGrid
+            @data={{SALES}}
+            @getRowId={{salesId}}
+            @features={{features}}
+            @initialState={{bySales}}
+            @label="Monthly sales"
+            @rowHeight={{32}}
+          >
+            <:columns as |g|><SalesColumns @g={{g}} /></:columns>
+            <:toolbar as |grid|>
+              <button type="button" {{on "click" (fn save grid.table)}}>Export CSV</button>
+            </:toolbar>
+          </LatticeGrid>
         </template>,
       )
       await click('button')
@@ -50,7 +73,26 @@ module('Charts | export download', function (hooks) {
   })
 
   test('a grouped table: group rows with their level and aggregate, and a totals row', async function (assert) {
-    const sheet = fromTable(makeGroupedTable(), { totals: true })
+    const host = LatticeGrid.stateHost()
+    const grouped = { grouping: ['region'], expanded: true }
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{REGION_SALES}}
+          @features={{groupedFeatures}}
+          @initialState={{grouped}}
+          @stateHost={{host}}
+          @label="Sales by region"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <g.Column @id="region" @label="Region" />
+          <g.Column @id="month" @label="Month" />
+          <g.Column @id="sales" @label="Sales" @aggregate="sum" @format={{dollars}} />
+        </LatticeGrid>
+      </template>,
+    )
+    const sheet = fromTable(renderedTable(host), { totals: true })
     assert.deepEqual(
       sheet.rows.map(row => [row.group, row.level, row.cells.map(cell => cell.text)]),
       [

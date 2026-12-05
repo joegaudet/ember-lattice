@@ -1,40 +1,31 @@
-import {
-  columnSizingFeature,
-  constructTable,
-  emberReactivityBindings,
-  tableFeatures,
-} from '@ember-lattice/core'
 import { ColumnSparkline, LineSparkline } from '@ember-lattice/charts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { makeOrders } from './data/orders.ts'
+import type { Order } from './data/orders.ts'
 
-const table = constructTable({
-  features: tableFeatures({
-    coreReactivityFeature: emberReactivityBindings(),
-    columnSizingFeature,
-  }),
-  data: makeOrders(),
-  getRowId: order => String(order.id),
-  columns: [
-    { id: 'customer', accessorKey: 'customer', header: 'Customer', size: 180 },
-    // A sparkline keeps no state, so a cheap cell is correct.
-    {
-      id: 'trend',
-      accessorKey: 'trend',
-      header: 'Trend',
-      size: 140,
-      meta: { lattice: { cell: LineSparkline, cellKind: 'cheap' } },
-    },
-    {
-      id: 'days',
-      accessorKey: 'trend',
-      header: 'Days',
-      size: 140,
-      meta: { lattice: { cell: ColumnSparkline, cellKind: 'cheap' } },
-    },
-  ],
-})
+const orders = makeOrders()
+const orderId = (order: Order) => String(order.id)
 
 <template>
-  <div class='demo-frame'><LatticeGrid @table={{table}} @label='Sales trends' /></div>
+  <div class='demo-frame'>
+    <LatticeGrid @data={{orders}} @getRowId={{orderId}} @label='Sales trends' as |g|>
+      <g.Column @id='customer' @label='Customer' @size={{180}} />
+      {{! A sparkline keeps no state, so a cheap cell is correct. }}
+      <g.Column
+        @id='trend'
+        @label='Trend'
+        @size={{140}}
+        @cell={{LineSparkline}}
+        @cellKind='cheap'
+      />
+      <g.Column
+        @id='days'
+        @label='Days'
+        @field='trend'
+        @size={{140}}
+        @cell={{ColumnSparkline}}
+        @cellKind='cheap'
+      />
+    </LatticeGrid>
+  </div>
 </template>

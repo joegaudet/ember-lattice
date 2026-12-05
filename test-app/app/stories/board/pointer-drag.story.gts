@@ -1,20 +1,13 @@
 // LatticeBoard: drag a card to another lane with the pointer. A press becomes a drag after
 // 4 px, a line shows the drop place, and the drop calls @onMove. Each render gets new data.
+// The board declares its lanes in the template (`<b.Lane>`) and its card content (`<b.Card>`).
 import Component from '@glimmer/component'
 import { LatticeBoard } from '@ember-lattice/ember'
 import { createStoryActions, createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { drag, query, until } from '../play.ts'
 import Surface from '../surface.gts'
-import {
-  IssueBoard,
-  IssueCard,
-  STATUSES,
-  issueId,
-  makeIssues,
-  statusLabel,
-  statusOf,
-} from 'test-app/board/fixtures'
+import { IssueBoard, IssueCard, makeIssues, statusOf } from 'test-app/board/fixtures'
 import type { Issue, Status } from 'test-app/board/fixtures'
 import ListStyles from 'test-app/list/list-styles'
 import BoardStyles from 'test-app/board/board-styles'
@@ -39,15 +32,15 @@ class DragBoard extends Component<{ Args: { label: string; count: number; onMove
       <LatticeBoard
         @items={{this.data.issues}}
         @label={{@label}}
-        @getItemId={{issueId}}
-        @lanes={{STATUSES}}
         @laneOf={{statusOf}}
-        @laneLabel={{statusLabel}}
         @onMove={{this.move}}
         @estimateSize={{40}}
-        as |issue|
+        as |b|
       >
-        <IssueCard @issue={{issue}} />
+        <b.Lane @key="todo" @label="To do" />
+        <b.Lane @key="doing" @label="Doing" />
+        <b.Lane @key="done" @label="Done" />
+        <b.Card as |issue|><IssueCard @issue={{issue}} /></b.Card>
       </LatticeBoard>
     </Surface>
   </template>

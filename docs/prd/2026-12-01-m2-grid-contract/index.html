@@ -672,8 +672,9 @@ its cells show the 1-based display position.</p>
 first cell of a master row has <code>button.lt-group-toggle.lt-detail-toggle</code> with
 <code>aria-label=&quot;Details&quot;</code> and <code>aria-expanded</code>. A nested grid in a detail row has its own keys.</p>
 </li>
-<li><p><strong>Measured rows.</strong> With <code>@rowHeight=&quot;auto&quot;</code> or an open detail row, rows have <code>data-index</code> and
-an inline <code>block-size: auto</code>, and the grid measures them.</p>
+<li><p><strong>Measured rows.</strong> With <code>@rowHeight=&quot;auto&quot;</code> or an open detail row, rows have <code>data-index</code>,
+<code>data-measured</code> and an inline <code>block-size: auto</code>, and the grid measures them. A style rule selects
+<code>data-measured</code>, never the <code>style</code> attribute: the grid writes the style on each scroll.</p>
 </li>
 <li><p><strong>Row drag.</strong> A column with <code>meta.lattice.rowDrag</code> has <code>span.lt-row-drag-handle</code>
 (<code>aria-hidden=&quot;true&quot;</code>) in its cells. Alt+ArrowUp and Alt+ArrowDown move the row of the active
@@ -815,6 +816,46 @@ number cell is not a source and not a target. The fill handle stays <code>aria-h
 are its keyboard path.</p>
 </li>
 </ul>
+<h3 id="md-13-the-template-form-2026-12-05">13. The template form (2026-12-05)</h3>
+<p><a href="../../adr/0028-template-is-the-configuration/index.html">ADR 0028</a> has the decisions. The plan is <a href="../2026-12-04-template-configuration/index.html">Template configuration</a>.</p>
+<ul>
+<li><p><code>@data</code> (in place of <code>@table</code>): the rows. The Grid makes and owns the table. Its columns are
+the declarations of the block: <code>g.Column</code>, <code>g.ColumnGroup</code>, <code>g.SelectionColumn</code> and
+<code>g.RowNumberColumn</code>, in template order. The block is the default block, or <code>&lt;:columns&gt;</code>
+when the Grid has other named blocks. With no declarations, the Grid makes one column for each key
+of the first rows. <code>@table</code> and <code>@data</code> together fail.</p>
+</li>
+<li><p>The table that the Grid owns reads <code>data</code>, <code>columns</code> and <code>state</code> live: a tracked change needs
+no <code>setOptions</code>. Its features are <code>DEFAULT_GRID_FEATURES</code> (sizing, resizing, sorting,
+visibility, ordering, pinning, row selection) and <code>@features</code>. <code>@initialState</code>, <code>@state</code>,
+<code>@onStateChange</code> (the whole state after each change) and <code>@tableOptions</code> give the rest. The Grid
+reads <code>@features</code> and <code>@tableOptions</code> when it makes the table.</p>
+</li>
+<li><p>A declaration renders no element: only a comment marker, before <code>div.lt-grid-root</code>. It
+registers its column in its constructor. Nothing reads the columns earlier in the render, so the
+first render has the headers and the rows (no second render).</p>
+</li>
+<li><p>Blocks of a column: <code>&lt;:cell&gt;</code>, <code>&lt;:header&gt;</code>, <code>&lt;:headerEnd&gt;</code> and <code>&lt;:editor&gt;</code>. A cell of
+a column with <code>&lt;:cell&gt;</code> has one <code>span.lt-cell-block</code> (<code>display: contents</code>). The block renders
+into it with <code>in-element</code>, after <code>div.lt-grid-root</code>. Each row slot has one anchor for each block
+column, and the anchor stays with the slot. A <code>full</code> cell renders its block again for a new row ID in the slot;
+a <code>cheap</code> cell keeps its block.</p>
+</li>
+<li><p>Chrome blocks: <code>&lt;:toolbar&gt;</code> renders in <code>div.lt-toolbar-region</code> before <code>div.lt-grid-root</code>,
+and <code>&lt;:statusBar&gt;</code> in <code>div.lt-status-bar-region</code> after it. <code>&lt;:sideBar&gt;</code> renders in
+<code>div.lt-side-bar-region</code>, in the root. Each gets <code>{ table, root }</code>. The context menu API has
+<code>table</code>.</p>
+</li>
+<li><p><code>@rowModel</code> can be a function of the table: <code>ServerRowModel.forGrid({ source })</code>. The Grid
+calls it one time for each function, gives its table the <code>manual*</code> options, and <code>@data</code> is then
+optional. A row model can give <code>addedColumns</code> (the pivot columns of the server row model): the
+table of the Grid has them after the declared columns.</p>
+</li>
+<li><p><code>GridStateHandle.table</code> is the table of the Grid after its first render, else null.
+<code>onTable(listener)</code> calls the listener when the Grid attaches. <code>persistGridState(host, options)</code>
+waits for the table and restores the state before the first paint.</p>
+</li>
+</ul>
 </section>
 
 <section id="ui">
@@ -834,7 +875,7 @@ div.lt-grid  role=grid  aria-label  aria-rowcount  aria-colcount  aria-multisele
                                   aria-valuenow  aria-valuemin  aria-valuemax  aria-label
       div.lt-body  role=rowgroup
         div.lt-row  role=row  aria-rowindex  aria-selected?  data-row-id  data-lt-slot
-                    data-held?  style=&quot;transform: translateY(&lt;px&gt;)&quot;
+                    data-held?  data-measured?  style=&quot;transform: translateY(&lt;px&gt;)&quot;
           div.lt-spacer  aria-hidden=true     before the column range (inline-size)
           div.lt-cell  role=gridcell  aria-colindex  data-column-id  data-pinned?  tabindex=-1|0
           div.lt-spacer  aria-hidden=true     after the column range
@@ -1150,7 +1191,9 @@ keeps its own state there, so it stays correct when slots recycle.</p>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody><tr><td class="num">2026-12-03</td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
 <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Converted from docs/m2-grid-contract.md to this page. The text is the text of the Markdown file.</td></tr>
-<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Status Shipped: the Grid surface of this contract is in version 1.0.0 of @ember-lattice/ember on npm (tag v1.0.0).</td></tr></tbody>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Status Shipped: the Grid surface of this contract is in version 1.0.0 of @ember-lattice/ember on npm (tag v1.0.0).</td></tr>
+<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Section 13: the template form of ADR 0028 (@data, the declarations, the blocks, the chrome regions, @rowModel functions and the state host table).</td></tr>
+<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Section 13: each row slot keeps the anchor of a block cell (ADR 0029, accepted). Measured rows have <code>data-measured</code>.</td></tr></tbody>
   </table></div>
 </section>
 

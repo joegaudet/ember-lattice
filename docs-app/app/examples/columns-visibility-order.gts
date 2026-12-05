@@ -1,68 +1,57 @@
 import Component from '@glimmer/component'
+import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
 import { Button } from '@ember-joinery/ember'
-import {
-  columnOrderingFeature,
-  columnSizingFeature,
-  columnVisibilityFeature,
-  constructTable,
-  emberReactivityBindings,
-  tableFeatures,
-} from '@ember-lattice/core'
 import { LatticeGrid } from '@ember-lattice/ember'
+import type { GridState } from '@ember-lattice/ember'
 import { makeOrders, money } from './data/orders.ts'
+import type { Order } from './data/orders.ts'
 
-const features = tableFeatures({
-  coreReactivityFeature: emberReactivityBindings(),
-  columnOrderingFeature,
-  columnSizingFeature,
-  columnVisibilityFeature,
-})
+const orders = makeOrders()
+const orderId = (order: Order) => String(order.id)
 
-const IDS = ['id', 'customer', 'region', 'items', 'total']
+/** The checkboxes: the ID and the label of each column. */
+const COLUMNS = [
+  { id: 'id', label: 'Order' },
+  { id: 'customer', label: 'Customer' },
+  { id: 'region', label: 'Region' },
+  { id: 'items', label: 'Items' },
+  { id: 'total', label: 'Total' },
+]
+const IDS = COLUMNS.map(column => column.id)
 
 export default class VisibilityOrder extends Component {
-  table = constructTable({
-    features,
-    data: makeOrders(),
-    getRowId: order => String(order.id),
-    columns: [
-      { id: 'id', accessorKey: 'id', header: 'Order', size: 80 },
-      { id: 'customer', accessorKey: 'customer', header: 'Customer', size: 180 },
-      { id: 'region', accessorKey: 'region', header: 'Region', size: 110 },
-      { id: 'items', accessorKey: 'items', header: 'Items', size: 90 },
-      {
-        id: 'total',
-        accessorKey: 'total',
-        header: 'Total',
-        size: 110,
-        meta: { lattice: { format: money } },
-      },
-    ],
-  })
+  // Visibility and order are table state. The app keeps them and gives them to the grid.
+  @tracked columnVisibility: Record<string, boolean> = {}
+  /** The column order is a list of column IDs. */
+  @tracked columnOrder: string[] = IDS
 
-  get columns() {
-    return this.table.getAllLeafColumns()
+  get state(): GridState {
+    return { columnVisibility: this.columnVisibility, columnOrder: this.columnOrder }
   }
 
-  labelOf = (id: string) => String(this.table.getColumn(id)?.columnDef.header ?? id)
+  /** A drag of a header changes the order in the grid. The app keeps the new state. */
+  onStateChange = (state: GridState) => {
+    this.columnVisibility = state['columnVisibility'] as Record<string, boolean>
+    this.columnOrder = state['columnOrder'] as string[]
+  }
 
-  isVisible = (id: string) => this.table.getColumn(id)?.getIsVisible() ?? false
+  isVisible = (id: string) => this.columnVisibility[id] !== false
 
   toggle = (id: string, event: Event) => {
-    this.table.getColumn(id)?.toggleVisibility((event.target as HTMLInputElement).checked)
+    const visible = (event.target as HTMLInputElement).checked
+    this.columnVisibility = { ...this.columnVisibility, [id]: visible }
   }
 
-  /** The column order is table state: a list of column IDs. */
-  totalFirst = () => this.table.setColumnOrder(['total', ...IDS.filter(id => id !== 'total')])
-  reset = () => this.table.setColumnOrder(IDS)
+  totalFirst = () => (this.columnOrder = ['total', ...IDS.filter(id => id !== 'total')])
+  reset = () => (this.columnOrder = IDS)
 
   <template>
     <div class='demo'>
       <fieldset class='demo-controls'>
         <legend>Columns</legend>
-        {{#each this.columns as |column|}}
+        {{#each COLUMNS as |column|}}
           <label>
             <input
               type='checkbox'
@@ -70,7 +59,7 @@ export default class VisibilityOrder extends Component {
               data-column={{column.id}}
               {{on 'change' (fn this.toggle column.id)}}
             />
-            {{this.labelOf column.id}}
+            {{column.label}}
           </label>
         {{/each}}
       </fieldset>
@@ -78,7 +67,22 @@ export default class VisibilityOrder extends Component {
         <Button @variant='outline' data-test-total-first {{on 'click' this.totalFirst}}>Total first</Button>
         <Button @variant='outline' data-test-reset {{on 'click' this.reset}}>Reset order</Button>
       </div>
-      <div class='demo-frame'><LatticeGrid @table={{this.table}} @label='Orders' /></div>
+      <div class='demo-frame'>
+        <LatticeGrid
+          @data={{orders}}
+          @getRowId={{orderId}}
+          @state={{this.state}}
+          @onStateChange={{this.onStateChange}}
+          @label='Orders'
+          as |g|
+        >
+          <g.Column @id='id' @label='Order' @size={{80}} />
+          <g.Column @id='customer' @label='Customer' @size={{180}} />
+          <g.Column @id='region' @label='Region' @size={{110}} />
+          <g.Column @id='items' @label='Items' @size={{90}} />
+          <g.Column @id='total' @label='Total' @size={{110}} @format={{money}} />
+        </LatticeGrid>
+      </div>
     </div>
   </template>
 }

@@ -5,7 +5,10 @@ import { render } from '@ember/test-helpers'
 import { ember } from '@harnessed-ts/ember'
 import { ColumnMenu } from '@ember-lattice/ui'
 import { ColumnMenuHarness } from '@ember-lattice/test-support'
-import { makeOrders } from 'test-app/ui/fixtures'
+import { LatticeGrid } from '@ember-lattice/ember'
+import OrderColumns from 'test-app/ui/order-columns'
+import { features, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
+import { orderTable, uiColumn } from 'test-app/grid/table-of'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { setupPageSurface } from './page-surface.ts'
 
@@ -14,11 +17,25 @@ module('UI | column menu', function (hooks) {
   setupPageSurface(hooks)
 
   test('it opens a menu of column actions', async function (assert) {
-    const table = makeOrders(10)
-    const column = table.getColumn('amount')!
+    const rows = orderRows(10)
     await render(
       <template>
-        <div class="lt-header-cell"><span>Amount</span><ColumnMenu @column={{column}} /></div>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <div class="lt-header-cell">
+              <span>Amount</span>
+              <ColumnMenu @column={{uiColumn grid.table "amount"}} />
+            </div>
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
     const menu = ColumnMenuHarness.named(ember(), 'Amount')
@@ -40,13 +57,31 @@ module('UI | column menu', function (hooks) {
   })
 
   test('the items write sort, pin, group and visibility state', async function (assert) {
-    const table = makeOrders(10)
-    const column = table.getColumn('amount')!
+    const rows = orderRows(10)
+    const host = LatticeGrid.stateHost()
     await render(
       <template>
-        <div class="lt-header-cell"><span>Amount</span><ColumnMenu @column={{column}} /></div>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <div class="lt-header-cell">
+              <span>Amount</span>
+              <ColumnMenu @column={{uiColumn grid.table "amount"}} />
+            </div>
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
+    const table = orderTable(host)
+    const column = table.getColumn('amount')!
     const menu = ColumnMenuHarness.named(ember(), 'Amount')
     await menu.choose('Sort descending')
     assert.strictEqual(column.getIsSorted(), 'desc')
@@ -66,13 +101,31 @@ module('UI | column menu', function (hooks) {
   })
 
   test('Filter… opens the filter UI of the column in a popover', async function (assert) {
-    const table = makeOrders(10)
-    const column = table.getColumn('amount')!
+    const rows = orderRows(10)
+    const host = LatticeGrid.stateHost()
     await render(
       <template>
-        <div class="lt-header-cell"><span>Amount</span><ColumnMenu @column={{column}} /></div>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <div class="lt-header-cell">
+              <span>Amount</span>
+              <ColumnMenu @column={{uiColumn grid.table "amount"}} />
+            </div>
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
+    const table = orderTable(host)
+    const column = table.getColumn('amount')!
     const menu = ColumnMenuHarness.named(ember(), 'Amount')
     await menu.choose('Filter…')
     assert.true(await menu.isFilterOpen())

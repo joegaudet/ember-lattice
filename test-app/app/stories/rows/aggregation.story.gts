@@ -1,30 +1,36 @@
 // LatticeGrid with the server row model: group rows show the sum of the salaries, and the grand
-// total is a row pinned to the bottom of the view.
+// total is a row pinned to the bottom of the view. `ServerRowModel.forGrid` makes the model from
+// the table that the grid makes.
 import Component from '@glimmer/component'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { ServerRowModel } from '@ember-lattice/data'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { query, until } from '../play.ts'
-import { makeServerTable, peopleSource } from 'test-app/data/fixtures'
+import { peopleSource, serverFeatures } from 'test-app/data/fixtures'
 import Surface from '../surface.gts'
 import { expect, row, text } from './dom.ts'
 
 class TeamTotals extends Component<{ Args: { label: string } }> {
-  table = makeServerTable(['team'])
-  model = new ServerRowModel({
+  byTeam = { grouping: ['team'] }
+  model = ServerRowModel.forGrid({
     source: Object.assign(peopleSource(30), { auto: true }),
-    table: this.table,
     blockSize: 20,
     aggregate: [{ column: 'salary', fn: 'sum' }],
   })
   <template>
     <LatticeGrid
-      @table={{this.table}}
       @rowModel={{this.model}}
+      @features={{serverFeatures}}
+      @initialState={{this.byTeam}}
       @label={{@label}}
       @rowHeight={{32}}
-    />
+      as |g|
+    >
+      <g.Column @id="name" @label="Name" @size={{160}} />
+      <g.Column @id="team" @label="Team" @size={{100}} />
+      <g.Column @id="salary" @label="Salary" @size={{100}} />
+    </LatticeGrid>
   </template>
 }
 

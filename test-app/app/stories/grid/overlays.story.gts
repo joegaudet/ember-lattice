@@ -4,12 +4,13 @@ import { LatticeGrid } from '@ember-lattice/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { query, tick, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { expectEqual } from './helpers.ts'
 
-const full = makeTable({ rowCount: 20, colCount: 3 })
-const empty = makeTable({ rowCount: 0, colCount: 3 })
+const full = demoRows(20)
+const empty = demoRows(0)
+const columns = demoColumns(3)
 
 type OverlayState = 'rows' | 'loading' | 'empty'
 
@@ -57,15 +58,17 @@ export const story = {
 
 export const template = <template>
   <Surface @height="360px" @caption="Pick a state in the controls: rows, loading or no rows.">
-    {{#if (isState story.props.state "empty")}}
-      <LatticeGrid @table={{empty}} @label={{story.props.label}} @rowHeight={{32}} />
-    {{else}}
-      <LatticeGrid
-        @table={{full}}
-        @label={{story.props.label}}
-        @rowHeight={{32}}
-        @loading={{isState story.props.state "loading"}}
-      />
-    {{/if}}
+    <LatticeGrid
+      @data={{if (isState story.props.state "empty") empty full}}
+      @getRowId={{demoRowId}}
+      @label={{story.props.label}}
+      @rowHeight={{32}}
+      @loading={{isState story.props.state "loading"}}
+      as |g|
+    >
+      {{#each columns as |c|}}
+        <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} />
+      {{/each}}
+    </LatticeGrid>
   </Surface>
 </template>

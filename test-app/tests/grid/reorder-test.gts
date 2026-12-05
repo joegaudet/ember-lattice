@@ -4,7 +4,9 @@ import { setupRenderingTest } from 'ember-qunit'
 import { click, find, findAll, render, triggerEvent } from '@ember/test-helpers'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
-import { makeTable } from 'test-app/grid/fixtures'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
+import { demoTable } from 'test-app/grid/table-of'
 
 const header = (id: string) => `.lt-header-cell[data-column-id="${id}"]`
 const headerIds = () => findAll('.lt-header-cell').map(h => h.getAttribute('data-column-id'))
@@ -31,10 +33,23 @@ module('Grid | column reorder', function (hooks) {
   setupRenderingTest(hooks)
 
   test('a header drag moves the column, and the drag does not sort', async function (assert) {
-    const table = makeTable({ rowCount: 5, colCount: 4 })
+    const data = demoRows(5)
+    const host = LatticeGrid.stateHost()
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{4}} />
+        </LatticeGrid>
+      </template>,
     )
+    const table = demoTable(host)
     await drag('c0', 'c2')
     assert.deepEqual(headerIds(), ['c1', 'c2', 'c0', 'c3'], 'the headers are in the new order')
     assert.dom(header('c0')).hasAria('colindex', '3')
@@ -53,9 +68,19 @@ module('Grid | column reorder', function (hooks) {
   })
 
   test('a press with no move is a click: it sorts', async function (assert) {
-    const table = makeTable({ rowCount: 5, colCount: 3 })
+    const data = demoRows(5)
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} />
+        </LatticeGrid>
+      </template>,
     )
     await triggerEvent(header('c1'), 'pointerdown', { pointerId: 1, button: 0, clientX: 10 })
     await triggerEvent(document, 'pointerup', { pointerId: 1, clientX: 11 })

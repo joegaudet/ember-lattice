@@ -1,35 +1,15 @@
-import {
-  constructTable,
-  createSortedRowModel,
-  emberReactivityBindings,
-  rowSortingFeature,
-  sortFn_basic,
-  tableFeatures,
-} from '@ember-lattice/core'
 import { LatticeChart } from '@ember-lattice/charts'
 import { makeOrders } from './data/orders.ts'
 
-const table = constructTable({
-  features: tableFeatures({
-    coreReactivityFeature: emberReactivityBindings(),
-    rowSortingFeature,
-    sortedRowModel: createSortedRowModel(),
-    sortFns: { basic: sortFn_basic },
-  }),
-  data: makeOrders(6),
-  getRowId: order => String(order.id),
-  columns: [
-    { id: 'customer', accessorKey: 'customer', header: 'Customer' },
-    { id: 'total', accessorKey: 'total', header: 'Total', sortFn: 'basic' },
-    { id: 'items', accessorKey: 'items', header: 'Items', sortFn: 'basic' },
-  ],
-})
+const orders = makeOrders(6)
 
-// The chart follows the current rows of the table: its sort, its filter and its groups.
-const COLUMNS = ['total']
-
+// @data gives the rows. c.Category gives the x-axis labels. Each c.Series gives one series, with
+// its label and its color. To chart the rows of a grid, give the table of the grid to @table.
 <template>
   <div class='demo'>
-    <LatticeChart @table={{table}} @columns={{COLUMNS}} @type='bar' @label='Total by order' />
+    <LatticeChart @data={{orders}} @type='bar' @label='Total by order' as |c|>
+      <c.Category @column='customer' @label='Customer' />
+      <c.Series @column='total' @label='Order total' @color='var(--chart-3)' />
+    </LatticeChart>
   </div>
 </template>

@@ -7,18 +7,28 @@ import { EditController } from '@ember-lattice/editing'
 import { createStoryActions, createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { fillIn, keyOn, until } from '../play.ts'
-import { makeEditTable } from 'test-app/editing/fixtures'
+import {
+  EditableItems,
+  STATUSES,
+  aNumber,
+  codeOf,
+  itemId,
+  keepRanges,
+  rangeFeatures,
+  required,
+  toNumber,
+} from 'test-app/editing/fixtures'
 import { cell, control, editorOpen, expect, text } from './helpers.ts'
 import Surface from '../surface.gts'
 
 type OnSave = (rowId: string, columnId: string, value: unknown) => unknown
 
 class CellEditGrid extends Component<{ Args: { label: string; onSave: OnSave } }> {
-  edit = makeEditTable()
+  items = new EditableItems()
   editing = new EditController({
     onCellEdit: (row: GridRow, columnId: string, value: unknown) => {
       this.args.onSave(row.id, columnId, value)
-      return this.edit.onCellEdit(row, columnId, value)
+      return this.items.onCellEdit(row, columnId, value)
     },
   })
 
@@ -28,11 +38,29 @@ class CellEditGrid extends Component<{ Args: { label: string; onSave: OnSave } }
     >
       <div style="block-size: 300px">
         <LatticeGrid
-          @table={{this.edit.table}}
+          @data={{this.items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
           @label={{@label}}
           @rowHeight={{32}}
           @editing={{this.editing}}
-        />
+          as |g|
+        >
+          <g.Column @id="name" @label="Name" @editor="input" @schema={{required}} />
+          <g.Column
+            @id="qty"
+            @label="Qty"
+            @editor="number"
+            @schema={{aNumber}}
+            @parse={{toNumber}}
+            @align="end"
+          />
+          <g.Column @id="due" @label="Due" @editor="date" />
+          <g.Column @id="status" @label="Status" @editor="select" @options={{STATUSES}} />
+          <g.Column @id="done" @label="Done" @editor="checkbox" />
+          <g.Column @id="code" @label="Code" @value={{codeOf}} />
+        </LatticeGrid>
       </div>
     </Surface>
   </template>

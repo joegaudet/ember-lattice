@@ -8,7 +8,7 @@ Part of [Lattice](https://joegaudet.com/ember-lattice/). Not released yet.
 ## Configure the table
 
 Every filter UI writes a protocol `FilterNode` as the column filter value. One filter function,
-`node`, applies all of them. Register it, and give each column `filterFn: 'node'`:
+`node`, applies all of them. Register it, and give each column `@filterFn='node'`:
 
 ```ts
 import { globalFilterFn, latticeFilterFns } from '@ember-lattice/ui'
@@ -23,11 +23,26 @@ const features = tableFeatures({
   filterFns: latticeFilterFns,
   // ...
 })
-
-const table = constructTable({ features, columns, data, globalFilterFn })
 ```
 
-Set the filter UI of a column in `meta.latticeUi.filter`: `text` (the default), `number`,
+```hbs
+<LatticeGrid
+  @data={{this.orders}}
+  @features={{features}}
+  @tableOptions={{hash globalFilterFn=globalFilterFn}}
+  @label='Orders'
+  as |g|
+>
+  <g.Column @id='customer' @label='Customer' @filterFn='node' @filter='set' />
+  <g.Column @id='total' @label='Total' @filterFn='node' @filter='number' />
+</LatticeGrid>
+```
+
+In the engine form, give the same options to `constructTable({ features, columns, data,
+globalFilterFn })`.
+
+Set the filter UI of a column with `@filter` (in the engine form, `meta.latticeUi.filter`):
+`text` (the default), `number`,
 `date` or `set`.
 
 The quick filter and the advanced filter share the global filter value

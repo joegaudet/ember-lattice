@@ -4,10 +4,11 @@ import { LatticeGrid } from '@ember-lattice/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { query, tick, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 
-const table = makeTable({ rowCount: 100, colCount: 4 })
+const rows = demoRows(100)
+const columns = demoColumns(4)
 
 type Density = 'compact' | 'normal' | 'comfortable'
 
@@ -51,6 +52,16 @@ export const template = <template>
     @height="360px"
     @caption="Change the density in the controls. The row height follows the preset."
   >
-    <LatticeGrid @table={{table}} @label={{story.props.label}} @density={{story.props.density}} />
+    <LatticeGrid
+      @data={{rows}}
+      @getRowId={{demoRowId}}
+      @label={{story.props.label}}
+      @density={{story.props.density}}
+      as |g|
+    >
+      {{#each columns as |c|}}
+        <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} />
+      {{/each}}
+    </LatticeGrid>
   </Surface>
 </template>

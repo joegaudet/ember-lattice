@@ -70,10 +70,11 @@ const folders: AllowList = [
 ]
 ```
 
-The server row model loads the children of a tree row when the row expands:
+The server row model loads the children of a tree row when the row expands. Give the model to
+the grid as `@rowModel`:
 
 ```ts
-new ServerRowModel({ source, table, tree: { key: 'id', label: 'name' } })
+const rows = ServerRowModel.forGrid({ source, tree: { key: 'id', label: 'name' } })
 ```
 
 For an AG Grid client, `fromAgGrid(request, { columns, treeData: true })` reads the AG Grid

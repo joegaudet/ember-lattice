@@ -1,18 +1,19 @@
-// Typed editors: `meta.columnType` picks the editor of a column and parses the typed text. A
-// number type gets a number input, an enum a select of the type labels, a boolean a checkbox,
-// and a date the date input.
+// Typed editors: `@type` picks the editor of a column and parses the typed text. A number type
+// gets a number input, an enum a select of the type labels, a boolean a checkbox, and a date the
+// date input. `@editable` makes a typed column editable with the control of its type.
 import Component from '@glimmer/component'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { EditController } from '@ember-lattice/editing'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { keyOn, until } from '../play.ts'
+import { rangeFeatures } from 'test-app/editing/fixtures'
 import { cell, control, editorOpen, expect, text } from './helpers.ts'
-import { makeTaskTable } from './typed-fixtures.ts'
+import { Tasks, booleanType, dateType, enumType, numberType, taskId } from './typed-fixtures.ts'
 import Surface from '../surface.gts'
 
 class TypedGrid extends Component<{ Args: { label: string } }> {
-  tasks = makeTaskTable()
+  tasks = new Tasks()
   editing = new EditController({ onCellEdit: this.tasks.onCellEdit })
 
   <template>
@@ -21,11 +22,19 @@ class TypedGrid extends Component<{ Args: { label: string } }> {
     >
       <div style="block-size: 200px">
         <LatticeGrid
-          @table={{this.tasks.table}}
+          @data={{this.tasks.rows}}
+          @getRowId={{taskId}}
+          @features={{rangeFeatures}}
           @label={{@label}}
           @rowHeight={{32}}
           @editing={{this.editing}}
-        />
+          as |g|
+        >
+          <g.Column @id="qty" @label="Qty" @type={{numberType}} @editable={{true}} />
+          <g.Column @id="status" @label="Status" @type={{enumType}} @editable={{true}} />
+          <g.Column @id="done" @label="Done" @type={{booleanType}} @editable={{true}} />
+          <g.Column @id="due" @label="Due" @type={{dateType}} @editable={{true}} />
+        </LatticeGrid>
       </div>
     </Surface>
   </template>

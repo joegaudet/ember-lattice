@@ -1,14 +1,7 @@
-// The tasks of the task tracker, and an editable table of them. An edit makes a new list and
-// gives it to the table, as an app does after a save.
-import {
-  columnSizingFeature,
-  constructTable,
-  emberReactivityBindings,
-  tableFeatures,
-} from '@ember-lattice/core'
-import type { ColumnDef } from '@ember-lattice/core'
+// The tasks of the task tracker, and their save. An edit makes a new list, as an app does after
+// a save. The grid shows the new list.
+import { tracked } from '@glimmer/tracking'
 import type { GridRow } from '@ember-lattice/ember'
-import '@ember-lattice/editing'
 
 export interface Task {
   id: string
@@ -65,22 +58,16 @@ export const tasks = (): Task[] =>
     progress: STATUSES[i % STATUSES.length] === 'Done' ? 100 : (i * 17) % 90,
   }))
 
-export const taskFeatures = tableFeatures({
-  coreReactivityFeature: emberReactivityBindings(),
-  columnSizingFeature,
-})
+export const taskId = (task: Task) => task.id
 
-export function makeTaskTable(columns: Array<ColumnDef<typeof taskFeatures, Task>>) {
-  let data = tasks()
-  const table = constructTable({
-    features: taskFeatures,
-    data,
-    columns,
-    getRowId: (task: Task) => task.id,
-  })
-  const onCellEdit = (row: GridRow, columnId: string, value: unknown) => {
-    data = data.map(task => (task.id === row.id ? { ...task, [columnId]: value } : task))
-    table.setOptions(old => ({ ...old, data }))
+/** Makes a number from the text of a key or a paste. */
+export const toNumber = (text: string) => Number(text)
+
+export class TaskList {
+  @tracked rows = tasks()
+
+  /** Save one value: here, a new list. In an app, a request to the server. */
+  onCellEdit = (row: GridRow, columnId: string, value: unknown) => {
+    this.rows = this.rows.map(task => (task.id === row.id ? { ...task, [columnId]: value } : task))
   }
-  return { table, onCellEdit }
 }
