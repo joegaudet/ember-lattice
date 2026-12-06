@@ -1,5 +1,14 @@
 # @ember-lattice/charts
 
+## 1.1.1
+
+### Patch Changes
+
+- ae3ec30: Publish through OIDC trusted publishing only, with the Ember Workbench release kit. Each version from this release on has npm provenance.
+- Updated dependencies [ae3ec30]
+  - @ember-lattice/core@1.1.1
+  - @ember-lattice/ember@1.1.1
+
 ## 1.1.0
 
 ### Minor Changes
