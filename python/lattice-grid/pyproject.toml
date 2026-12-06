@@ -42,6 +42,9 @@ dev = [
   # The FastAPI example of the README runs in tests/test_fastapi.py. The TestClient uses httpx2.
   "fastapi>=0.165",
   "httpx2>=2.0",
+  # The JSON:API example of the README (millwork-fastapi) runs there too, on aiosqlite.
+  "aiosqlite>=0.20",
+  "millwork-fastapi",
   "hypothesis>=6.100",
   "mypy>=1.15",
   "psycopg[binary]>=3.1",
@@ -50,6 +53,11 @@ dev = [
   "sqlalchemy>=2.0",
   "wasmtime>=51",
 ]
+
+[tool.uv.sources]
+# millwork-fastapi is not on PyPI yet. The pip line of CI (.github/workflows/ci.yml) and of
+# "Checks" in the README has the same commit.
+millwork-fastapi = { git = "https://github.com/joegaudet/millwork", subdirectory = "python/millwork-fastapi", rev = "728bc90de793dc0d662295adc1a4649f7bc22476" }
 
 [tool.ruff]
 target-version = "py311"

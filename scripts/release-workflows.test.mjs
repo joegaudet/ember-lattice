@@ -134,6 +134,25 @@ test('ci.yml installs FastAPI and httpx2 in the Python jobs, for tests/test_fast
   }
 })
 
+test('ci.yml installs aiosqlite and millwork-fastapi at the commit of pyproject.toml', () => {
+  // millwork-fastapi is not on PyPI yet. The JSON:API example of the README needs it.
+  const pyproject = readFileSync(
+    join(WORKFLOWS, '..', '..', 'python', 'lattice-grid', 'pyproject.toml'),
+    'utf8',
+  )
+  const source = pyproject.match(
+    /^millwork-fastapi = \{ git = "https:\/\/github\.com\/joegaudet\/millwork", subdirectory = "python\/millwork-fastapi", rev = "([0-9a-f]{40})" \}$/m,
+  )
+  assert.ok(source, 'pyproject.toml gets millwork-fastapi from Git, at a commit')
+  const spec = `"millwork-fastapi @ git+https://github.com/joegaudet/millwork@${source[1]}#subdirectory=python/millwork-fastapi"`
+  const ci = read('ci.yml')
+  for (const name of ['python', 'python-postgres']) {
+    const [install = ''] = job(ci, name).match(/run: pip install -e '\.\[collab\]' .*/) ?? []
+    assert.match(install, / aiosqlite /, name)
+    assert.ok(install.includes(` ${spec}`), `${name} installs ${spec}`)
+  }
+})
+
 const PYTHON_CHECKS = [
   /run: ruff check$/m,
   /run: ruff format --check$/m,
