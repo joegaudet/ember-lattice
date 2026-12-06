@@ -34,6 +34,16 @@ const source = warpDriveDataSource({
 - When the row model aborts a block, the adapter aborts the WarpDrive request.
 - A document with no `data` array rejects with `WarpDriveDataSourceError`.
 
+## A FastAPI server
+
+A FastAPI host can serve the JSON:API collection through
+[millwork-fastapi](https://github.com/joegaudet/millwork/tree/main/python/millwork-fastapi). It
+reads `sort=-col`, `filter[col]`, `page[number]` and `page[size]`. It sends `data`, `meta.total`
+and the links `next` and `prev`. Ask for `page[number]=1` in `buildRequest`. The adapter then
+follows the links. The
+[lattice-grid README](https://github.com/joegaudet/ember-lattice/tree/main/python/lattice-grid#jsonapi-for-warpdrive)
+shows the route and the matching `buildRequest`. Use the source with `CursorRowModel`.
+
 ## Edits
 
 The adapter has no `mutate`. Save a record with your store, for example with a WarpDrive

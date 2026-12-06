@@ -66,6 +66,13 @@ const source = warpDriveDataSource({
 The adapter has no `mutate`. Save a record with your store. Default capabilities: sort, filter
 and count.
 
+A FastAPI host can serve these documents through
+[millwork-fastapi](https://github.com/joegaudet/millwork/tree/main/python/millwork-fastapi). It
+reads `sort=-col`, `filter[col]`, `page[number]` and `page[size]`, and it sends the links and
+`meta.total`. Ask for `page[number]=1` in `buildRequest`. The
+[lattice-grid README](https://github.com/joegaudet/ember-lattice/tree/main/python/lattice-grid#jsonapi-for-warpdrive)
+shows the route and the matching `buildRequest`.
+
 ## GraphQL
 
 `@ember-lattice/data-graphql` reads Relay connections, for the cursor row model. GraphQL has no
