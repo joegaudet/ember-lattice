@@ -57,7 +57,7 @@ dev = [
 [tool.uv.sources]
 # millwork-fastapi is not on PyPI yet. The pip line of CI (.github/workflows/ci.yml) and of
 # "Checks" in the README has the same commit.
-millwork-fastapi = { git = "https://github.com/joegaudet/millwork", subdirectory = "python/millwork-fastapi", rev = "728bc90de793dc0d662295adc1a4649f7bc22476" }
+millwork-fastapi = { git = "https://github.com/joegaudet/millwork", subdirectory = "python/millwork-fastapi", rev = "6638bdcf317b4564c1267cd43237d589e6009909" }
 
 [tool.ruff]
 target-version = "py311"

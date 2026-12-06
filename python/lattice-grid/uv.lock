@@ -439,7 +439,7 @@ dev = [
     { name = "fastapi", specifier = ">=0.165" },
     { name = "httpx2", specifier = ">=2.0" },
     { name = "hypothesis", specifier = ">=6.100" },
-    { name = "millwork-fastapi", git = "https://github.com/joegaudet/millwork?subdirectory=python%2Fmillwork-fastapi&rev=728bc90de793dc0d662295adc1a4649f7bc22476" },
+    { name = "millwork-fastapi", git = "https://github.com/joegaudet/millwork?subdirectory=python%2Fmillwork-fastapi&rev=6638bdcf317b4564c1267cd43237d589e6009909" },
     { name = "mypy", specifier = ">=1.15" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.1" },
     { name = "pytest", specifier = ">=8.3" },
@@ -570,7 +570,7 @@ wheels = [
 [[package]]
 name = "millwork-fastapi"
 version = "0.1.0"
-source = { git = "https://github.com/joegaudet/millwork?subdirectory=python%2Fmillwork-fastapi&rev=728bc90de793dc0d662295adc1a4649f7bc22476#728bc90de793dc0d662295adc1a4649f7bc22476" }
+source = { git = "https://github.com/joegaudet/millwork?subdirectory=python%2Fmillwork-fastapi&rev=6638bdcf317b4564c1267cd43237d589e6009909#6638bdcf317b4564c1267cd43237d589e6009909" }
 dependencies = [
     { name = "fastapi" },
     { name = "fastapi-jsonapi" },

@@ -181,7 +181,7 @@ jobs:
           python-version: ${{ matrix.python }}
       # millwork-fastapi (the JSON:API example of the README) is not on PyPI yet: Git, at the
       # commit of pyproject.toml. scripts/release-workflows.test.mjs checks the commit.
-      - run: pip install -e '.[collab]' sqlalchemy "psycopg[binary]" pytest hypothesis fastapi httpx2 aiosqlite "millwork-fastapi @ git+https://github.com/joegaudet/millwork@728bc90de793dc0d662295adc1a4649f7bc22476#subdirectory=python/millwork-fastapi" ruff mypy build
+      - run: pip install -e '.[collab]' sqlalchemy "psycopg[binary]" pytest hypothesis fastapi httpx2 aiosqlite "millwork-fastapi @ git+https://github.com/joegaudet/millwork@6638bdcf317b4564c1267cd43237d589e6009909#subdirectory=python/millwork-fastapi" ruff mypy build
       - run: ruff check
       - run: ruff format --check
       - run: mypy
@@ -219,7 +219,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
-      - run: pip install -e '.[collab]' sqlalchemy "psycopg[binary]" pytest hypothesis fastapi httpx2 aiosqlite "millwork-fastapi @ git+https://github.com/joegaudet/millwork@728bc90de793dc0d662295adc1a4649f7bc22476#subdirectory=python/millwork-fastapi"
+      - run: pip install -e '.[collab]' sqlalchemy "psycopg[binary]" pytest hypothesis fastapi httpx2 aiosqlite "millwork-fastapi @ git+https://github.com/joegaudet/millwork@6638bdcf317b4564c1267cd43237d589e6009909#subdirectory=python/millwork-fastapi"
       - run: psql -c 'select 1'
       # -rs lists the skips; the log check fails the job when the Postgres tests skip.
       - run: |
