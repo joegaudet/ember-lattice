@@ -5,6 +5,11 @@ SQLite always runs. Postgres runs when `LATTICE_TEST_POSTGRES_URL` is set, for e
 `lattice_test_py`. The tests create it and drop it. They skip when the server is not reachable.
 """
 
+# millwork_fastapi first: it must run before fastapi_jsonapi is imported (tests/test_fastapi.py).
+import millwork_fastapi  # noqa: F401
+
+# isort: split
+
 import os
 from collections.abc import Iterator
 from pathlib import Path

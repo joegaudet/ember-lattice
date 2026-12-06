@@ -191,6 +191,149 @@ async def collab_socket(websocket: WebSocket) -> None:
   `HTTPConnection` (from `fastapi.requests`): it works for HTTP and for WebSocket routes.
 - Do not accept the socket in the route. `collab` accepts it.
 
+### JSON:API for WarpDrive
+
+`@ember-lattice/data-warp-drive` reads a JSON:API collection. A FastAPI app can serve one with
+[millwork-fastapi](https://github.com/joegaudet/millwork/tree/main/python/millwork-fastapi). It is
+a thin layer on fastapi-jsonapi and its SQLAlchemy data layer. In this example, `app`,
+`people_table` and `current_account` are as above. `async_engine` is an async engine
+(`create_async_engine`) on the same database.
+
+```python
+from collections.abc import AsyncIterator
+from typing import Any, ClassVar
+
+from millwork_fastapi import ApplicationBuilder, BaseModel, Operation, OperationConfig, View
+
+# isort: split
+
+import sqlalchemy as sa
+from fastapi import Depends
+from pydantic import ConfigDict
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.orm import DeclarativeBase
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Person(Base):
+    __table__ = people_table
+
+
+class PersonSchema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str | None = None
+    dept: str | None = None
+    salary: int | None = None
+
+
+sessions = async_sessionmaker(async_engine, expire_on_commit=False)
+
+
+async def get_session() -> AsyncIterator[AsyncSession]:
+    async with sessions() as session:
+        yield session
+
+
+class PeopleDependencies(BaseModel):
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
+    session: AsyncSession = Depends(get_session)
+    account_id: int = Depends(current_account)
+
+
+def people_kwargs(view: View, dto: PeopleDependencies) -> dict[str, Any]:
+    visible = sa.select(Person).where(Person.account_id == dto.account_id)
+    return {"session": dto.session, "query": visible}
+
+
+class PeopleView(View):
+    operation_dependencies: ClassVar[dict[Operation, OperationConfig]] = {
+        Operation.ALL: OperationConfig(
+            dependencies=PeopleDependencies, prepare_data_layer_kwargs=people_kwargs
+        ),
+    }
+
+
+builder = ApplicationBuilder(app)
+builder.add_resource(
+    path="/api/people",
+    tags=["people"],
+    resource_type="person",
+    view=PeopleView,
+    model=Person,
+    schema=PersonSchema,
+    operations=[Operation.GET_LIST],
+)
+builder.initialize()
+```
+
+`GET /api/people?sort=-salary&filter[dept]=eng&page[number]=1&page[size]=1` gets the first page
+of the account (the links are cut short here):
+
+```json
+{
+  "data": [
+    { "type": "person", "attributes": { "name": "Grace", "dept": "eng", "salary": 120 }, "id": "3" }
+  ],
+  "jsonapi": { "version": "1.0" },
+  "meta": { "count": 2, "totalPages": 2, "total": 2 },
+  "links": { "self": "...", "first": "...", "last": "...", "next": "...", "prev": null }
+}
+```
+
+- Import `millwork_fastapi` before anything imports `fastapi_jsonapi`.
+- `operations=[Operation.GET_LIST]` adds only the list route.
+- The `query` of `people_kwargs` limits the rows to the account of the user. The filters, the
+  pages and `meta.total` use only these rows.
+- `account_id` is not in `PersonSchema`. So `filter[account_id]` and `sort=account_id` get a 400
+  JSON:API error.
+- `sort` takes `-` for a descending column. `filter[column]=value` is an `eq` filter.
+- Each link is a full URL. It keeps the other query parameters. `next` is `null` on the last
+  page.
+- The ids are strings, as JSON:API requires.
+- millwork-fastapi needs Python 3.11 or later. It is not on PyPI yet. Install it from Git, as its
+  README shows.
+
+On the Ember side, `buildRequest` makes the first page. The data source then follows
+`links.next` and `links.prev`, and reads `meta.total` as the count:
+
+```ts
+import type { FilterNode } from '@ember-lattice/protocol'
+import { warpDriveDataSource } from '@ember-lattice/data-warp-drive'
+
+// filter[column]=value is an "eq" filter. This API takes "eq" filters, joined with "and".
+function addFilters(node: FilterNode | null, query: URLSearchParams) {
+  if (node === null) return
+  if (node.op === 'and') for (const child of node.nodes) addFilters(child, query)
+  else if (node.op === 'eq') query.set(`filter[${node.column}]`, String(node.value))
+  else throw new Error(`/api/people has no "${node.op}" filter`)
+}
+
+const source = warpDriveDataSource({
+  store,
+  buildRequest: request => {
+    const query = new URLSearchParams()
+    const sort = request.sort.map(s => (s.dir === 'desc' ? '-' : '') + s.column).join(',')
+    if (sort) query.set('sort', sort)
+    addFilters(request.filter, query)
+    query.set('page[number]', '1')
+    query.set('page[size]', String('limit' in request.range ? request.range.limit : 100))
+    return {
+      url: `/api/people?${query}`,
+      method: 'GET',
+      headers: new Headers({ accept: 'application/vnd.api+json' }),
+    }
+  },
+})
+```
+
+Use the source with `CursorRowModel`. Each block after the first one requests the `links.next`
+URL of the block before it.
+
 ## The collab server
 
 `lattice_grid.collab` is a port of the Node op log server (`createDocServer`, ADR 0016). It has
