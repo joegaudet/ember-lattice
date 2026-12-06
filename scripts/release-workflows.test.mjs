@@ -213,7 +213,7 @@ test('site:build puts the Jig stories in docs/site/stories and the knowledge bas
   )
   assert.equal(
     scripts['site:docs'],
-    'npx -y @skillsaw/cli@0.5 publish tree --assets files --out docs/site/docs',
+    'npx -y @skillsaw/cli@0.6 publish tree --assets files --out docs/site/docs',
   )
   assert.equal(scripts['site:css'], 'node scripts/site-css.mjs')
   assert.equal(scripts['site:check'], 'node scripts/site-links.mjs')
