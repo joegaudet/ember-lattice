@@ -1,8 +1,13 @@
 // LatticeBoard: the Board surface (docs/prd/2026-12-01-m3-list-board-contract/index.html, section 2). Each lane is a
 // LatticeList listbox. A move is an edit: the board calls @onMove and does not change @items.
 // While the move promise is in progress, the card shows its new place (an override).
+//
+// Two forms give the lanes. The engine form gives `@lanes` and `@laneLabel`, and the block is the
+// content of a card. The template form (ADR 0028, FR-10) has no `@lanes`: the block declares the
+// lanes with `<b.Lane>` and the card content with `<b.Card>` (`./declarations.gts`).
 import Component from '@glimmer/component'
 import { cached, tracked } from '@glimmer/tracking'
+import { assert } from '@ember/debug'
 import { on } from '@ember/modifier'
 import { registerDestructor } from '@ember/destroyable'
 import type Owner from '@ember/owner'
@@ -18,22 +23,41 @@ import type { LatticeLocale, LatticeLocaleTextOverride } from '@ember-lattice/co
 import { isRTL } from '@ember-joinery/primitives/direction'
 import { visuallyHidden } from '@ember-joinery/primitives/visually-hidden'
 import LatticeList from '../list/lattice-list.gts'
+import { CardMode, DeclareMode, HeaderMode, laneRegistry } from './declarations.gts'
+import type { BoardDeclarations, BoardLaneHeaderBlock, DeclaredLane } from './declarations.gts'
 
-export interface LatticeBoardSignature<T, K> {
+/**
+ * What the default block gets: in the engine form (with `@lanes`), an item; in the template form
+ * (no `@lanes`), the declarations.
+ */
+export type LatticeBoardBlock<T, K, L> = [L] extends [undefined] ? BoardDeclarations<T, K> : T
+
+/**
+ * `L` is the type of `@lanes`: `undefined` in the template form. Glint infers it from the args,
+ * so the block gets the type of its form.
+ */
+export interface LatticeBoardSignature<
+  T,
+  K,
+  L extends ReadonlyArray<unknown> | undefined = ReadonlyArray<K>,
+> {
   Element: HTMLDivElement
   Args: {
     /** All the items of the board. */
     items: ReadonlyArray<T>
     /** The accessible name of the board. */
     label: string
-    /** The ID of an item. */
-    getItemId: (item: T) => string
-    /** The lane keys, in order. */
-    lanes: ReadonlyArray<K>
+    /** The ID of an item. Default: the `id` key of the item, as text. */
+    getItemId?: (item: T) => string
+    /**
+     * The engine form: the lane keys, in order. With `@lanes`, the block is the content of each
+     * card. With no `@lanes`, the block declares the lanes (`<b.Lane>`) and the card (`<b.Card>`).
+     */
+    lanes?: L & ReadonlyArray<K>
     /** The lane key of an item. */
     laneOf: (item: T) => K
-    /** The label of a lane. */
-    laneLabel: (lane: K) => string
+    /** The engine form: the label of a lane. Default: the lane key as text. */
+    laneLabel?: (lane: K) => string
     /**
      * Called when the user drops a card. `toIndex` is the index in `toLane` after the move.
      * Return a promise: the card shows the new place until it settles, and goes back on reject.
@@ -48,7 +72,13 @@ export interface LatticeBoardSignature<T, K> {
     /** Locale text that replaces the owner text and the English defaults for this board (ADR 0024). */
     localeText?: LatticeLocaleTextOverride
   }
-  Blocks: { default: [item: T] }
+  Blocks: {
+    /**
+     * The engine form (`@lanes`): the content of a card, for each item. The template form (no
+     * `@lanes`): the declarations, `<b.Lane>` for each lane and `<b.Card>` for the card content.
+     */
+    default: [LatticeBoardBlock<T, K, L>]
+  }
 }
 
 interface Place<K> {
@@ -79,6 +109,8 @@ interface LaneView<T, K> {
   label: string
   titleId: string
   items: ReadonlyArray<T>
+  /** The template form: the context of the `<:header>` block of the lane, or null. */
+  header: BoardLaneHeaderBlock<K> | null
 }
 
 /** A press must move this far, in px, before it becomes a drag. */
@@ -94,13 +126,32 @@ const SIDES: Partial<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1 }
 const px = (n: number) => `${Math.round(n * 100) / 100}px`
 const sameLane = (a: unknown, b: unknown) => Object.is(a, b)
 
+/** The default item ID: the `id` key of the item, as text. */
+function defaultItemId(item: unknown): string {
+  const id: unknown = is.object(item) ? (item as Record<string, unknown>)['id'] : undefined
+  assert(
+    'LatticeBoard: give @getItemId, or items with an `id` key',
+    is.string(id) || is.number(id) || is.bigint(id),
+  )
+  return String(id)
+}
+
+/** The keys that are in the list more than one time. */
+function duplicateKeys(keys: ReadonlyArray<unknown>): unknown[] {
+  return keys.filter((key, i) => keys.findIndex(other => sameLane(other, key)) !== i)
+}
+
 /** The rendered options of a lane, in index order. */
 const optionsIn = (lane: Element, skip: string) =>
   [...lane.querySelectorAll<HTMLElement>('.lt-list-item')]
     .filter(el => el.dataset['itemId'] !== skip)
     .sort((a, b) => Number(a.dataset['index']) - Number(b.dataset['index']))
 
-export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<T, K>> {
+export default class LatticeBoard<
+  T,
+  K,
+  L extends ReadonlyArray<unknown> | undefined = undefined,
+> extends Component<LatticeBoardSignature<T, K, L>> {
   /** The cards out of their data place: picked up, or with a move in progress. */
   @tracked private overrides: ReadonlyMap<string, { place: Place<K>; token: object }> = new Map()
   @tracked private held: Held<T, K> | null = null
@@ -113,7 +164,10 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
   private _suppressClick = false
   private _endDrag: (() => void) | null = null
 
-  constructor(owner: Owner, args: LatticeBoardSignature<T, K>['Args']) {
+  /** The template form: the `<b.Lane>` declarations of the block. */
+  registry = laneRegistry()
+
+  constructor(owner: Owner, args: LatticeBoardSignature<T, K, L>['Args']) {
     super(owner, args)
     registerDestructor(this, () => this._endDrag?.())
   }
@@ -122,13 +176,48 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
     return guidFor(this)
   }
 
+  /** True in the template form: the block declares the lanes and the card. */
+  get declared(): boolean {
+    return this.args.lanes === undefined
+  }
+
+  /** The block value of its form: the type of the block depends on `@lanes` (`L`). */
+  asBlock = (value: unknown) => value as LatticeBoardBlock<T, K, L>
+
+  // The template form reads the registry. Nothing reads it before the declarations block, which
+  // renders before `div.lt-board`: a registration writes tracked state (ADR 0028).
+
+  /** The lane keys, in order: `@lanes`, or the `<b.Lane>` declarations in template order. */
+  @cached get laneKeys(): ReadonlyArray<K> {
+    const lanes = this.args.lanes
+    if (lanes !== undefined) return lanes
+    const keys = this.registry.items.map(lane => lane.key as K)
+    const twice = duplicateKeys(keys)
+    assert(
+      `LatticeBoard "${this.args.label}": two lanes have the key "${twice.map(String).join('", "')}"`,
+      twice.length === 0,
+    )
+    return keys
+  }
+
+  /** The template form: the declared lanes by key. */
+  @cached private get declaredLanes(): Map<unknown, DeclaredLane> {
+    return new Map(this.registry.items.map(lane => [lane.key, lane]))
+  }
+
+  /** The label of a lane: `@laneLabel`, or the `@label` of its declaration. */
+  private labelOf(lane: K): string {
+    if (!this.declared) return this.args.laneLabel?.(lane) ?? String(lane)
+    return this.declaredLanes.get(lane)?.label ?? String(lane)
+  }
+
   @cached private get itemById(): Map<string, T> {
-    return new Map(this.args.items.map(item => [this.args.getItemId(item), item]))
+    return new Map(this.args.items.map(item => [this.idOf(item), item]))
   }
 
   /** The items of each lane, from the data only. */
   @cached private get baseLanes(): Map<K, T[]> {
-    const lanes = new Map<K, T[]>(this.args.lanes.map(key => [key, []]))
+    const lanes = new Map<K, T[]>(this.laneKeys.map(key => [key, []]))
     for (const item of this.args.items) lanes.get(this.args.laneOf(item))?.push(item)
     return lanes
   }
@@ -155,16 +244,22 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
 
   @cached get laneViews(): Array<LaneView<T, K>> {
     const lanes = this.laneItems
-    return this.args.lanes.map((key, i) => ({
-      key,
-      dataLane: String(key),
-      label: this.args.laneLabel(key),
-      titleId: `${this.boardId}-lane-${i}`,
-      items: lanes.get(key) ?? [],
-    }))
+    return this.laneKeys.map((key, i) => {
+      const label = this.labelOf(key)
+      const items = lanes.get(key) ?? []
+      const header = this.declared && this.declaredLanes.get(key)?.hasHeader === true
+      return {
+        key,
+        dataLane: String(key),
+        label,
+        titleId: `${this.boardId}-lane-${i}`,
+        items,
+        header: header ? { key, label, count: items.length } : null,
+      }
+    })
   }
 
-  idOf = (item: T) => this.args.getItemId(item)
+  idOf = (item: T): string => this.args.getItemId?.(item) ?? defaultItemId(item)
 
   get headingLevel() {
     return this.args.headingLevel ?? 3
@@ -213,7 +308,7 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
 
   /** The params of a place in a message: the lane label, the position and the card count. */
   private where(place: Place<K>) {
-    const lane = this.args.laneLabel(place.lane)
+    const lane = this.labelOf(place.lane)
     return { lane, position: place.index + 1, total: this.countIn(place.lane) }
   }
 
@@ -240,7 +335,7 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
       if (failed) {
         this.message = this.l.t('board.moveFailed', {
           card: card.name,
-          lane: this.args.laneLabel(card.from.lane),
+          lane: this.labelOf(card.from.lane),
         })
       }
     }
@@ -302,7 +397,7 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
   }
 
   private laneElement(lane: K): HTMLElement | null {
-    const index = this.args.lanes.indexOf(lane)
+    const index = this.laneKeys.indexOf(lane)
     return this._root?.querySelectorAll<HTMLElement>(':scope > .lt-board-lane')[index] ?? null
   }
 
@@ -404,7 +499,7 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
   private moveToLane(held: Held<T, K>, option: HTMLElement, side: number) {
     const place = this.placeOf(held.id)
     const lane =
-      place === null ? undefined : this.args.lanes[this.args.lanes.indexOf(place.lane) + side]
+      place === null ? undefined : this.laneKeys[this.laneKeys.indexOf(place.lane) + side]
     const laneEl = lane === undefined ? null : this.laneElement(lane)
     if (lane === undefined || laneEl === null) return
     const top = option.getBoundingClientRect().top
@@ -564,7 +659,7 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
     let to: Place<K> | null = null
     let line = 0
     const laneEls = root.querySelectorAll<HTMLElement>(':scope > .lt-board-lane')
-    for (const [i, lane] of this.args.lanes.entries()) {
+    for (const [i, lane] of this.laneKeys.entries()) {
       const laneEl = laneEls[i]
       const box = laneEl?.getBoundingClientRect()
       if (laneEl === undefined || box === undefined || x < box.left || x >= box.right) continue
@@ -608,6 +703,10 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
   }
 
   <template>
+    {{~! The template form (ADR 0028): the declarations render first, and render no element. ~}}
+    {{~#if this.declared~}}
+      <DeclareMode @registry={{this.registry}} as |b|>{{yield (this.asBlock b)}}</DeclareMode>
+    {{~/if~}}
     <div
       class='lt-board'
       role='region'
@@ -633,14 +732,20 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
             role='heading'
             aria-level={{this.headingLevel}}
           >
-            {{lane.label}}
-            <span class='lt-board-lane-count'>{{lane.items.length}}</span>
+            {{#if lane.header}}
+              <HeaderMode @target={{lane.key}} @ctx={{lane.header}} as |b|>{{yield
+                  (this.asBlock b)
+                }}</HeaderMode>
+            {{else}}
+              {{lane.label}}
+              <span class='lt-board-lane-count'>{{lane.items.length}}</span>
+            {{/if}}
           </div>
           <LatticeList
             @items={{lane.items}}
             @label={{lane.label}}
             @role='listbox'
-            @getItemId={{@getItemId}}
+            @getItemId={{this.idOf}}
             @estimateSize={{@estimateSize}}
             @localeText={{@localeText}}
             as |item index|
@@ -651,7 +756,11 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
               style='touch-action: none'
               {{this.card (this.idOf item) this.heldId index}}
             >
-              {{yield item}}
+              {{#if this.declared}}
+                <CardMode @item={{item}} as |b|>{{yield (this.asBlock b)}}</CardMode>
+              {{else}}
+                {{yield (this.asBlock item)}}
+              {{/if}}
             </div>
           </LatticeList>
           {{#let (this.lineFor lane.key) as |line|}}
@@ -664,7 +773,11 @@ export default class LatticeBoard<T, K> extends Component<LatticeBoardSignature<
       <div class='lt-board-live' aria-live='assertive' {{visuallyHidden}}>{{this.message}}</div>
       {{#if this.drag}}
         <div class='lt-board-drag-preview' aria-hidden='true' style={{this.previewStyle}}>
-          {{yield this.drag.item}}
+          {{#if this.declared}}
+            <CardMode @item={{this.drag.item}} as |b|>{{yield (this.asBlock b)}}</CardMode>
+          {{else}}
+            {{yield (this.asBlock this.drag.item)}}
+          {{/if}}
         </div>
       {{/if}}
     </div>

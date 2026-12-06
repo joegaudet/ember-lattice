@@ -1,39 +1,26 @@
 // Server-side tree data: the server row model loads the children of a tree row when the row
 // expands. Each level has its own block cache, and the request holds the path of keys.
+// `ServerRowModel.forGrid` makes the model from the table that the grid makes.
 import Component from '@glimmer/component'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { ServerRowModel, arrayDataSource } from '@ember-lattice/data'
-import { constructTable } from '@ember-lattice/core'
 import type { RowsRequest } from '@ember-lattice/protocol'
 import { createStoryActions, createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, until } from '../play.ts'
 import Surface from '../surface.gts'
 import { cellText, delayedSource, folderAllowList, folders, rowAt } from './fixtures.ts'
-import type { Folder } from './fixtures.ts'
 import { serverFeatures } from 'test-app/data/fixtures'
 
 class FolderGrid extends Component<{
   Args: { label: string; delay: number; onRequest: (request: RowsRequest) => unknown }
 }> {
-  table = constructTable({
-    features: serverFeatures,
-    columns: [
-      { id: 'name', accessorKey: 'name', header: 'Name', size: 200 },
-      { id: 'size', accessorKey: 'size', header: 'Size', size: 100 },
-    ],
-    data: [] as Folder[],
-    manualSorting: true,
-    manualFiltering: true,
-    manualGrouping: true,
-  })
-  model = new ServerRowModel({
+  model = ServerRowModel.forGrid({
     source: delayedSource(
       arrayDataSource(folders, folderAllowList),
       () => this.args.delay,
       request => this.args.onRequest(request),
     ),
-    table: this.table,
     blockSize: 20,
     tree: { key: 'id', label: 'name' },
   })
@@ -41,11 +28,15 @@ class FolderGrid extends Component<{
   <template>
     <div style="block-size: 320px">
       <LatticeGrid
-        @table={{this.table}}
         @rowModel={{this.model}}
+        @features={{serverFeatures}}
         @label={{@label}}
         @rowHeight={{32}}
-      />
+        as |g|
+      >
+        <g.Column @id="name" @label="Name" @size={{200}} />
+        <g.Column @id="size" @label="Size" @size={{100}} />
+      </LatticeGrid>
     </div>
   </template>
 }

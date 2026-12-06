@@ -165,3 +165,48 @@ describe('persistGridState', () => {
     persist.stop()
   })
 })
+
+/** A host that gets its table later, as the `@stateHost` handle of a template-form grid. */
+function lateHost() {
+  let listener: ((table: ReturnType<typeof makeTable>) => void) | undefined
+  const host = {
+    read: () => ({}),
+    apply: () => {},
+    onTable(fn: (table: ReturnType<typeof makeTable>) => void) {
+      listener = fn
+      return () => (listener = undefined)
+    },
+  }
+  return { host, attach: (table: ReturnType<typeof makeTable>) => listener?.(table) }
+}
+
+describe('persistGridState with a state host (the template form)', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  it('applies the stored state when the grid gives the host its table', async () => {
+    const { host, attach } = lateHost()
+    const store = memoryStore({ v: 1, grouping: ['a'] })
+    const persist = persistGridState(host, { key: 'k', stores: [store], ...quiet })
+    const table = makeTable()
+    attach(table)
+    // Before the next render.
+    expect(table.atoms.grouping.get()).toEqual(['a'])
+    await persist.ready
+    table.setGrouping(['b'])
+    await vi.advanceTimersByTimeAsync(300)
+    expect(store.saved).toEqual([{ v: 1, grouping: ['b'] }])
+    persist.stop()
+  })
+
+  it('stop() before the table comes stops the wait', async () => {
+    const { host, attach } = lateHost()
+    const store = memoryStore({ v: 1, grouping: ['a'] })
+    const persist = persistGridState(host, { key: 'k', stores: [store], ...quiet })
+    persist.stop()
+    const table = makeTable()
+    attach(table)
+    expect(table.atoms.grouping.get()).toEqual([])
+    await expect(persist.flush()).resolves.toBeUndefined()
+  })
+})

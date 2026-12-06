@@ -1,4 +1,4 @@
-// A table with every feature that owns a persistable state slice, for the state tests.
+// A grid with every feature that owns a persistable state slice, for the state tests.
 import {
   columnFilteringFeature,
   columnGroupingFeature,
@@ -6,7 +6,6 @@ import {
   columnPinningFeature,
   columnSizingFeature,
   columnVisibilityFeature,
-  constructTable,
   emberReactivityBindings,
   filterFn_includesString,
   globalFilteringFeature,
@@ -16,9 +15,11 @@ import {
   rowSortingFeature,
   tableFeatures,
 } from '@ember-lattice/core'
+import type { Table } from '@ember-lattice/core'
 import type { GridState } from '@ember-lattice/state'
 
-const features = tableFeatures({
+/** Every feature that owns a persistable state slice, for `@features`. */
+export const fullFeatures = tableFeatures({
   coreReactivityFeature: emberReactivityBindings(),
   columnFilteringFeature,
   columnGroupingFeature,
@@ -34,14 +35,21 @@ const features = tableFeatures({
   filterFns: { includesString: filterFn_includesString },
 })
 
-export function makeFullTable() {
-  return constructTable({
-    features,
-    columns: ['a', 'b', 'c', 'd'].map(id => ({ id, header: id, accessorFn: () => id })),
-    data: [{ n: 0 }, { n: 1 }, { n: 2 }],
-    getRowId: (row: { n: number }) => `r${row.n}`,
-  })
+export interface FullRow {
+  n: number
 }
+
+/** The rows of the full grid, for `@data`. */
+export const FULL_ROWS: FullRow[] = [{ n: 0 }, { n: 1 }, { n: 2 }]
+
+/** The ID of a row of the full grid, for `@getRowId`: `r0`, `r1` or `r2`. */
+export const fullRowId = (row: FullRow) => `r${row.n}`
+
+/** The value of each column of the full grid: the ID of the column. */
+export const letterOf = { a: () => 'a', b: () => 'b', c: () => 'c', d: () => 'd' }
+
+/** The table of the full grid. */
+export type FullTable = Table<typeof fullFeatures, FullRow>
 
 /** A value other than the default for each table key. */
 export const everyKey: GridState = {

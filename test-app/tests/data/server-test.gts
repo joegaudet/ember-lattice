@@ -3,12 +3,16 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { click, find, findAll, render, scrollTo, settled, waitUntil } from '@ember/test-helpers'
+import { tracked } from '@glimmer/tracking'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { ServerRowModel } from '@ember-lattice/data'
-import { constructTable, rowExpandingFeature, tableFeatures } from '@ember-lattice/core'
+import { rowExpandingFeature, tableFeatures } from '@ember-lattice/core'
 import { applyGridState, gridState } from '@ember-lattice/state'
-import { makeServerTable, peopleSource, serverFeatures } from 'test-app/data/fixtures'
+import PersonColumns from 'test-app/data/person-columns'
+import { KeptModel, peopleSource, serverFeatures } from 'test-app/data/fixtures'
+import type { Person } from 'test-app/data/fixtures'
+import { renderedTable, serverTable } from 'test-app/grid/table-of'
 
 const ROW_H = 32
 const row = (ariaRow: number) => find(`.lt-body .lt-row[aria-rowindex="${ariaRow}"]`)
@@ -17,24 +21,9 @@ const textIn = (ariaRow: number, column: string) =>
     ?.querySelector(`[data-column-id="${CSS.escape(column)}"]`)
     ?.textContent?.trim()
 
+/** The server features and the expanding feature: the expanded groups are table state. */
 const expandingFeatures = tableFeatures({ ...serverFeatures, rowExpandingFeature })
-
-/** A server table with the expanding feature: the expanded groups are table state. */
-function makeExpandingTable(grouping: string[]) {
-  return constructTable({
-    features: expandingFeatures,
-    columns: [
-      { id: 'name', accessorKey: 'name', header: 'Name', size: 160 },
-      { id: 'team', accessorKey: 'team', header: 'Team', size: 100 },
-      { id: 'salary', accessorKey: 'salary', header: 'Salary', size: 100 },
-    ],
-    data: [] as Array<{ name: string; team: string; salary: number }>,
-    manualSorting: true,
-    manualFiltering: true,
-    manualGrouping: true,
-    initialState: { grouping },
-  })
-}
+const byTeam = { grouping: ['team'] }
 
 module('Data | server row model', function (hooks) {
   setupRenderingTest(hooks)
@@ -42,18 +31,28 @@ module('Data | server row model', function (hooks) {
   test('group rows expand lazily, each with its own block cache', async function (assert) {
     const source = peopleSource(30)
     source.auto = true
-    const table = makeServerTable(['team'])
-    const model = new ServerRowModel({
-      source,
-      table,
-      blockSize: 20,
-      aggregate: [{ column: 'salary', fn: 'sum' }],
-    })
+    const kept = new KeptModel(
+      ServerRowModel.forGrid({
+        source,
+        blockSize: 20,
+        aggregate: [{ column: 'salary', fn: 'sum' }],
+      }),
+    )
     await render(
       <template>
-        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{ROW_H}} />
+        <LatticeGrid
+          @rowModel={{kept.rowModel}}
+          @features={{serverFeatures}}
+          @initialState={{byTeam}}
+          @label="People"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
+    const model = kept.model
     await waitUntil(() => row(2)?.getAttribute('aria-expanded'))
     assert
       .dom('.lt-grid')
@@ -92,11 +91,18 @@ module('Data | server row model', function (hooks) {
   test('without grouping, it is a flat grid of leaf rows', async function (assert) {
     const source = peopleSource(30)
     source.auto = true
-    const table = makeServerTable()
-    const model = new ServerRowModel({ source, table, blockSize: 20 })
+    const rows = ServerRowModel.forGrid({ source, blockSize: 20 })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{ROW_H}} />
+        <LatticeGrid
+          @rowModel={{rows}}
+          @features={{serverFeatures}}
+          @label="People"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await waitUntil(() => textIn(2, 'name') === 'Person 0')
@@ -108,36 +114,52 @@ module('Data | server row model', function (hooks) {
   test('the expanded groups are the table expanded state, so a saved view keeps them', async function (assert) {
     const source = peopleSource(30)
     source.auto = true
-    const table = makeExpandingTable(['team'])
-    const model = new ServerRowModel({ source, table, blockSize: 20 })
+    const host = LatticeGrid.stateHost()
+    const rows = ServerRowModel.forGrid({ source, blockSize: 20 })
     await render(
       <template>
-        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{ROW_H}} />
+        <LatticeGrid
+          @rowModel={{rows}}
+          @features={{expandingFeatures}}
+          @initialState={{byTeam}}
+          @stateHost={{host}}
+          @label="People"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await waitUntil(() => row(2)?.getAttribute('aria-expanded'))
     await click(row(2)!.querySelector('.lt-group-toggle')!)
     await waitUntil(() => textIn(3, 'name') === 'Person 2')
-    const saved = gridState(table)
+    const saved = gridState(renderedTable(host))
     assert.deepEqual(
       saved.expanded,
       { 'group:["blue"]': true },
       'the table holds the expanded group',
     )
 
-    const restored = makeExpandingTable(['team'])
-    applyGridState(restored, saved)
+    // The saved view goes on the new table after its first render, before the first paint.
+    const restored = LatticeGrid.stateHost()
+    restored.onTable(table => applyGridState(table, saved))
     const source2 = peopleSource(30)
     source2.auto = true
-    const model2 = new ServerRowModel({ source: source2, table: restored, blockSize: 20 })
+    const rows2 = ServerRowModel.forGrid({ source: source2, blockSize: 20 })
     await render(
       <template>
         <LatticeGrid
-          @table={{restored}}
-          @rowModel={{model2}}
+          @rowModel={{rows2}}
+          @features={{expandingFeatures}}
+          @initialState={{byTeam}}
+          @stateHost={{restored}}
           @label="People"
           @rowHeight={{ROW_H}}
-        />
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     await waitUntil(() => textIn(3, 'name') === 'Person 2')
@@ -145,7 +167,11 @@ module('Data | server row model', function (hooks) {
     assert.dom('.lt-grid').hasAria('rowcount', '14')
 
     await click(row(2)!.querySelector('.lt-group-toggle')!)
-    assert.deepEqual(gridState(restored).expanded, {}, 'a collapse writes the table state')
+    assert.deepEqual(
+      gridState(renderedTable(restored)).expanded,
+      {},
+      'a collapse writes the table state',
+    )
     assert.dom('.lt-grid').hasAria('rowcount', '4')
     await a11yAuditChecked()
   })
@@ -153,11 +179,9 @@ module('Data | server row model', function (hooks) {
   test('the grand total is a row pinned to the bottom, and pivot columns go under their keys', async function (assert) {
     const source = peopleSource(30)
     source.auto = true
-    const table = makeServerTable(['team'])
     const sum = { column: 'salary', fn: 'sum' } as const
-    const model = new ServerRowModel({
+    const rows = ServerRowModel.forGrid({
       source,
-      table,
       blockSize: 20,
       aggregate: [sum],
       pivot: { by: ['team'], values: [sum] },
@@ -165,7 +189,16 @@ module('Data | server row model', function (hooks) {
     await render(
       <template>
         <div style="block-size: 300px">
-          <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{ROW_H}} />
+          <LatticeGrid
+            @rowModel={{rows}}
+            @features={{serverFeatures}}
+            @initialState={{byTeam}}
+            @label="People"
+            @rowHeight={{ROW_H}}
+            as |g|
+          >
+            <PersonColumns @g={{g}} />
+          </LatticeGrid>
         </div>
       </template>,
     )
@@ -198,20 +231,78 @@ module('Data | server row model', function (hooks) {
     await a11yAuditChecked()
   })
 
+  test('a pivot change keeps a column that the app added after the model', async function (assert) {
+    const source = peopleSource(30)
+    source.auto = true
+    const sum = { column: 'salary', fn: 'sum' } as const
+    const rows = ServerRowModel.forGrid({
+      source,
+      blockSize: 20,
+      aggregate: [sum],
+      pivot: { by: ['team'], values: [sum] },
+    })
+    class App {
+      @tracked double = false
+    }
+    const app = new App()
+    const doubled = (p: Person) => p.salary * 2
+    const host = LatticeGrid.stateHost()
+    await render(
+      <template>
+        <div style="block-size: 300px">
+          <LatticeGrid
+            @rowModel={{rows}}
+            @features={{serverFeatures}}
+            @initialState={{byTeam}}
+            @stateHost={{host}}
+            @label="People"
+            @rowHeight={{ROW_H}}
+            as |g|
+          >
+            <PersonColumns @g={{g}} />
+            {{#if app.double}}
+              <g.Column @id="double" @label="Double" @value={{doubled}} />
+            {{/if}}
+          </LatticeGrid>
+        </div>
+      </template>,
+    )
+    await waitUntil(() => findAll('.lt-header-row').length === 2)
+    assert.dom('.lt-grid').hasAria('colcount', '6')
+
+    // The app adds a column after the row model: the model must not keep a copy of the columns.
+    app.double = true
+    await settled()
+    assert.dom('.lt-grid').hasAria('colcount', '7', 'the new column and the three pivot columns')
+
+    // A filter changes the pivot columns: one team is left.
+    serverTable(host).setColumnFilters([{ id: 'team', value: ['blue'] }])
+    await waitUntil(() => find('.lt-grid')?.getAttribute('aria-colcount') !== '7')
+    assert.dom('.lt-grid').hasAria('colcount', '5', 'four columns and one pivot column')
+    assert.dom('.lt-header-cell[data-column-id="double"]').exists('the column of the app stays')
+    await a11yAuditChecked()
+  })
+
   test('the total row stays at the bottom of the view while the rows scroll', async function (assert) {
     const source = peopleSource(300)
     source.auto = true
-    const table = makeServerTable()
-    const model = new ServerRowModel({
+    const rows = ServerRowModel.forGrid({
       source,
-      table,
       blockSize: 100,
       aggregate: [{ column: 'salary', fn: 'sum' }],
     })
     await render(
       <template>
         <div style="block-size: 300px">
-          <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{ROW_H}} />
+          <LatticeGrid
+            @rowModel={{rows}}
+            @features={{serverFeatures}}
+            @label="People"
+            @rowHeight={{ROW_H}}
+            as |g|
+          >
+            <PersonColumns @g={{g}} />
+          </LatticeGrid>
         </div>
       </template>,
     )

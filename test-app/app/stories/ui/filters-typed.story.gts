@@ -1,31 +1,41 @@
-// Typed filters: `meta.columnType` gives the filter its defaults. The type gives the condition
-// list and the parse of the input (`2,500` reads as 2500), and an enum type gets the set filter
-// with the type labels. Each render gets a new table.
-import Component from '@glimmer/component'
+// Typed filters: `@type` gives the filter its defaults (`meta.columnType`). The type gives the
+// condition list and the parse of the input (`2,500` reads as 2500), and an enum type gets the
+// set filter with the type labels. Each render gets a new table.
+import type { TOC } from '@ember/component/template-only'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { SideBar } from '@ember-lattice/ui'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { fillIn, query, until } from '../play.ts'
 import ListStyles from 'test-app/list/list-styles'
-import { inFilter, makeLedger } from './ledger.ts'
+import { features } from 'test-app/ui/fixtures'
+import { entryId, enumType, inFilter, ledgerRows, numberType } from './ledger.ts'
 import { rowIds, same, texts, untilShow } from './helpers.ts'
 import Surface from '../surface.gts'
 
-class TypedFilterDemo extends Component<{ Args: { label: string } }> {
-  table = makeLedger()
-
-  <template>
-    <ListStyles />
-    <Surface @caption="The column types of Qty and Status set the filter conditions and inputs.">
-      <div style="block-size: 420px">
-        <LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}}>
-          <:sideBar><SideBar @table={{this.table}} @defaultPanel="filters" /></:sideBar>
-        </LatticeGrid>
-      </div>
-    </Surface>
-  </template>
-}
+const TypedFilterDemo: TOC<{ Args: { label: string } }> = <template>
+  <ListStyles />
+  <Surface @caption="The column types of Qty and Status set the filter conditions and inputs.">
+    <div style="block-size: 420px">
+      <LatticeGrid
+        @data={{ledgerRows}}
+        @getRowId={{entryId}}
+        @features={{features}}
+        @label={{@label}}
+        @rowHeight={{32}}
+      >
+        <:columns as |g|>
+          <g.Column @id="serial" @label="Serial" @filterFn="node" @filter="bigint" />
+          <g.Column @id="qty" @label="Qty" @filterFn="node" @type={{numberType}} />
+          <g.Column @id="status" @label="Status" @filterFn="node" @type={{enumType}} />
+        </:columns>
+        <:sideBar as |grid|>
+          <SideBar @table={{grid.table}} @defaultPanel="filters" />
+        </:sideBar>
+      </LatticeGrid>
+    </div>
+  </Surface>
+</template>
 
 export const story = {
   name: 'Lattice/UI/Filters/Typed',

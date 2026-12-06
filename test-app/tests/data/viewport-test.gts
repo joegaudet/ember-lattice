@@ -6,7 +6,14 @@ import { find, render, scrollTo, waitUntil } from '@ember/test-helpers'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { arrayDataSource, ViewportRowModel } from '@ember-lattice/data'
-import { makeServerTable, people, peopleAllowList, ControlledSource } from 'test-app/data/fixtures'
+import PersonColumns from 'test-app/data/person-columns'
+import {
+  ControlledSource,
+  KeptModel,
+  people,
+  peopleAllowList,
+  serverFeatures,
+} from 'test-app/data/fixtures'
 import type { Person } from 'test-app/data/fixtures'
 
 const ROW_H = 32
@@ -19,21 +26,29 @@ function setup(count: number) {
   const inner = arrayDataSource(people(count), peopleAllowList)
   const source = new ControlledSource<Person>(inner)
   source.auto = true
-  const table = makeServerTable()
-  const model = new ViewportRowModel({ source, table })
-  return { inner, source, table, model }
+  const kept = new KeptModel(ViewportRowModel.forGrid({ source }))
+  return { inner, source, kept }
 }
 
 module('Data | viewport row model', function (hooks) {
   setupRenderingTest(hooks)
 
   test('asks for the rows in view and applies the pushed changes in place', async function (assert) {
-    const { inner, source, table, model } = setup(1000)
+    const { inner, source, kept } = setup(1000)
     await render(
       <template>
-        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{ROW_H}} />
+        <LatticeGrid
+          @rowModel={{kept.rowModel}}
+          @features={{serverFeatures}}
+          @label="People"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
+    const model = kept.model
     await waitUntil(() => nameIn(2) === 'Person 0')
     assert.dom('.lt-grid').hasAria('rowcount', '1001')
     const first = source.requests[0]!.range
@@ -53,12 +68,21 @@ module('Data | viewport row model', function (hooks) {
   })
 
   test('perf: 1,000 row updates a second, and the dropped frames', async function (assert) {
-    const { inner, table, model } = setup(1000)
+    const { inner, kept } = setup(1000)
     await render(
       <template>
-        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{ROW_H}} />
+        <LatticeGrid
+          @rowModel={{kept.rowModel}}
+          @features={{serverFeatures}}
+          @label="People"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
+    const model = kept.model
     await waitUntil(() => nameIn(2) === 'Person 0')
     const frames: number[] = []
     let running = true

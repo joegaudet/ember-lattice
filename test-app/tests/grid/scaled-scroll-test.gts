@@ -14,7 +14,8 @@ import {
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { SAFE_MAX } from '@ember-lattice/virtual'
 import { LatticeGrid } from '@ember-lattice/ember'
-import { makeTable } from 'test-app/grid/fixtures'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
 
 const ROW_H = 32
 const COUNT = 1_000_000
@@ -33,10 +34,19 @@ module('Grid | scaled scroll', function (hooks) {
   setupRenderingTest(hooks)
 
   test('1M rows: the sizer stays under the cap, and a scroll maps to the virtual rows', async function (assert) {
-    const table = makeTable({ rowCount: COUNT, colCount: 3 })
+    const data = demoRows(COUNT)
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} @overscan={{2}} />
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{ROW_H}}
+          @overscan={{2}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} />
+        </LatticeGrid>
       </template>,
     )
     assert.dom('.lt-grid').hasAria('rowcount', String(COUNT + 1))
@@ -59,10 +69,19 @@ module('Grid | scaled scroll', function (hooks) {
   })
 
   test('1M rows: one wheel step moves the rows by the step in virtual px', async function (assert) {
-    const table = makeTable({ rowCount: COUNT, colCount: 3 })
+    const data = demoRows(COUNT)
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} @overscan={{0}} />
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{ROW_H}}
+          @overscan={{0}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} />
+        </LatticeGrid>
       </template>,
     )
     await triggerEvent(SCROLLER, 'wheel', { deltaY: 10 * ROW_H, deltaMode: 0 })
@@ -74,9 +93,19 @@ module('Grid | scaled scroll', function (hooks) {
   })
 
   test('1M rows: Ctrl+End shows the last row', async function (assert) {
-    const table = makeTable({ rowCount: COUNT, colCount: 3 })
+    const data = demoRows(COUNT)
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{ROW_H}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} />
+        </LatticeGrid>
+      </template>,
     )
     await focus('.lt-row[aria-rowindex="2"] > [aria-colindex="1"]')
     await triggerKeyEvent(document.activeElement!, 'keydown', 'End', { ctrlKey: true })

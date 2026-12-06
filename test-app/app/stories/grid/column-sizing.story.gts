@@ -1,28 +1,15 @@
 // Column auto-size and flex: the columns "One" and "Two" have flex widths of 1 and 3, so they
 // share the free width. A double click on a separator sizes that column to its content, and the
-// button sizes the Name column. Each render gets a new table.
+// button sizes the Name column through the state host. Each render makes a new grid.
 import Component from '@glimmer/component'
 import { on } from '@ember/modifier'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { Button } from '@ember-joinery/ember'
-import {
-  columnResizingFeature,
-  columnSizingFeature,
-  constructTable,
-  emberReactivityBindings,
-  tableFeatures,
-} from '@ember-lattice/core'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, query, tick, until } from '../play.ts'
 import Surface from '../surface.gts'
 import { expectTrue, headerCell } from './helpers.ts'
-
-const features = tableFeatures({
-  coreReactivityFeature: emberReactivityBindings(),
-  columnSizingFeature,
-  columnResizingFeature,
-})
 
 interface Item {
   name: string
@@ -35,18 +22,11 @@ const items: Item[] = [
   { name: 'C', note: 'medium note' },
 ]
 
+const one = () => '1'
+const two = () => '2'
+
 class SizingGrid extends Component<{ Args: { label: string } }> {
   host = LatticeGrid.stateHost()
-  table = constructTable({
-    features,
-    columns: [
-      { id: 'name', header: 'Name', accessorKey: 'name', size: 240 },
-      { id: 'note', header: 'Note', accessorKey: 'note', size: 60 },
-      { id: 'one', header: 'One', accessorFn: () => '1', flex: 1 },
-      { id: 'two', header: 'Two', accessorFn: () => '2', flex: 3 },
-    ],
-    data: items,
-  })
 
   autoSizeName = () => this.host.autoSizeColumns(['name'])
 
@@ -62,11 +42,17 @@ class SizingGrid extends Component<{ Args: { label: string } }> {
       </:toolbar>
       <:default>
         <LatticeGrid
-          @table={{this.table}}
+          @data={{items}}
           @label={{@label}}
           @rowHeight={{32}}
           @stateHost={{this.host}}
-        />
+          as |g|
+        >
+          <g.Column @id="name" @label="Name" @size={{240}} @resizable={{true}} />
+          <g.Column @id="note" @label="Note" @size={{60}} @resizable={{true}} />
+          <g.Column @id="one" @label="One" @value={{one}} @flex={{1}} @resizable={{true}} />
+          <g.Column @id="two" @label="Two" @value={{two}} @flex={{3}} @resizable={{true}} />
+        </LatticeGrid>
       </:default>
     </Surface>
   </template>

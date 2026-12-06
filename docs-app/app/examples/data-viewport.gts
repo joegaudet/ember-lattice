@@ -1,22 +1,16 @@
 import Component from '@glimmer/component'
-import { registerDestructor } from '@ember/destroyable'
 import { on } from '@ember/modifier'
 import { Button } from '@ember-joinery/ember'
 import { arrayDataSource, ViewportRowModel } from '@ember-lattice/data'
 import { LatticeGrid } from '@ember-lattice/ember'
-import { makeOrders, ORDER_ALLOW_LIST } from './data/orders.ts'
-import { makeServerTable } from './data/server-table.ts'
+import { makeOrders, money, ORDER_ALLOW_LIST, statusText } from './data/orders.ts'
 
 export default class DataViewport extends Component {
   source = arrayDataSource(makeOrders(1000), ORDER_ALLOW_LIST)
-  table = makeServerTable()
-  // The grid tells the source which rows are in view. The source pushes changes to those rows.
-  rows = new ViewportRowModel({ source: this.source, table: this.table })
 
-  constructor(owner: unknown, args: object) {
-    super(owner as never, args as never)
-    registerDestructor(this, () => this.rows.disconnect())
-  }
+  // The grid tells the source which rows are in view. The source pushes changes to those rows.
+  // The grid makes the model from its table, and stops its live updates when the grid goes.
+  rows = ViewportRowModel.forGrid({ source: this.source })
 
   /** What a server does on a live change: it pushes a transaction to its clients. */
   tick = () => {
@@ -30,7 +24,12 @@ export default class DataViewport extends Component {
         <Button @variant='outline' data-test-tick {{on 'click' this.tick}}>Push a change to order 1</Button>
       </div>
       <div class='demo-frame'>
-        <LatticeGrid @table={{this.table}} @rowModel={{this.rows}} @label='Live orders' />
+        <LatticeGrid @rowModel={{this.rows}} @label='Live orders' as |g|>
+          <g.Column @id='id' @label='Order' @size={{90}} />
+          <g.Column @id='customer' @label='Customer' @size={{180}} />
+          <g.Column @id='status' @label='Status' @size={{110}} @format={{statusText}} />
+          <g.Column @id='total' @label='Total' @size={{110}} @format={{money}} @align='end' />
+        </LatticeGrid>
       </div>
     </div>
   </template>

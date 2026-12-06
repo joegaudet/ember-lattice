@@ -10,8 +10,11 @@ import {
   StatusBarHarness,
   ToolbarHarness,
 } from '@ember-lattice/test-support'
+import { LatticeGrid } from '@ember-lattice/ember'
 import ListStyles from 'test-app/list/list-styles'
-import { makeOrders } from 'test-app/ui/fixtures'
+import OrderColumns from 'test-app/ui/order-columns'
+import { features, makeOrders, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
+import { orderTable } from 'test-app/grid/table-of'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { setupPageSurface } from './page-surface.ts'
 
@@ -20,11 +23,21 @@ module('UI | side bar', function (hooks) {
   setupPageSurface(hooks)
 
   test('the tabs open the columns panel and the filters panel', async function (assert) {
-    const table = makeOrders(5)
+    const rows = orderRows(5)
     await render(
       <template>
         <ListStyles />
-        <SideBar @table={{table}} />
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:sideBar as |grid|><SideBar @table={{grid.table}} /></:sideBar>
+        </LatticeGrid>
       </template>,
     )
     const sideBar = new SideBarHarness(ember())
@@ -48,12 +61,27 @@ module('UI | status bar', function (hooks) {
   setupPageSurface(hooks)
 
   test('it counts the total, filtered and selected rows, and yields a slot', async function (assert) {
-    const table = makeOrders(20)
+    const rows = orderRows(20)
+    const host = LatticeGrid.stateHost()
     await render(
       <template>
-        <StatusBar @table={{table}}><span class="agg">Sum: 5</span></StatusBar>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:statusBar as |grid|>
+            <StatusBar @table={{grid.table}}><span class="agg">Sum: 5</span></StatusBar>
+          </:statusBar>
+        </LatticeGrid>
       </template>,
     )
+    const table = orderTable(host)
     const statusBar = new StatusBarHarness(ember())
     assert.strictEqual(await statusBar.text(), 'Total: 20 Sum: 5')
     assert.strictEqual(await statusBar.filtered(), null, 'no filter: no filtered count')
@@ -72,14 +100,24 @@ module('UI | toolbar', function (hooks) {
   setupPageSurface(hooks)
 
   test('a toolbar with the quick filter, the density switch and an export slot', async function (assert) {
-    const table = makeOrders(20)
-    const grid = () => document.querySelector<HTMLElement>('#ember-testing .lt-grid-root')
+    const rows = orderRows(20)
     await render(
       <template>
-        <div class="lt-grid-root"><div class="lt-grid" data-lt-density="normal"></div></div>
-        <Toolbar @table={{table}} @grid={{grid}}>
-          <:export><button type="button">Export CSV</button></:export>
-        </Toolbar>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <Toolbar @table={{grid.table}} @grid={{grid.root}}>
+              <:export><button type="button">Export CSV</button></:export>
+            </Toolbar>
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
     const toolbar = new ToolbarHarness(ember())
@@ -99,6 +137,7 @@ module('UI | find', function (hooks) {
   setupPageSurface(hooks)
 
   test('the find model searches the cell text, with next and previous', function (assert) {
+    // The engine form: FindModel takes the table when it is made, before a template-form grid.
     const table = makeOrders(20)
     const model = new FindModel(table)
     model.query = 'lima'
@@ -118,6 +157,7 @@ module('UI | find', function (hooks) {
   })
 
   test('the find bar shows the count, and Enter goes to the next match', async function (assert) {
+    // The engine form: FindModel takes the table when it is made, before a template-form grid.
     const table = makeOrders(20)
     const model = new FindModel(table)
     await render(<template><FindBar @model={{model}} /></template>)

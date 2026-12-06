@@ -5,7 +5,15 @@ import { setupRenderingTest } from 'ember-qunit'
 import { click, find, findAll, focus, render, scrollTo, triggerKeyEvent } from '@ember/test-helpers'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
-import { makeSalesTable, manySales, TREE } from 'test-app/grid/row-fixtures'
+import SaleColumns from 'test-app/grid/sale-columns'
+import {
+  SALES,
+  TREE,
+  manySales,
+  rowFeatures,
+  saleId,
+  treeOptions,
+} from 'test-app/grid/row-fixtures'
 
 const row = (ariaRow: number) => `.lt-row[aria-rowindex="${ariaRow}"]`
 const cell = (ariaRow: number, col: number) => `${row(ariaRow)} > [aria-colindex="${col}"]`
@@ -14,9 +22,21 @@ module('Grid | client row groups', function (hooks) {
   setupRenderingTest(hooks)
 
   test('group rows have a level, a toggle, a label and the aggregates', async function (assert) {
-    const table = makeSalesTable({ initialState: { grouping: ['region'] } })
+    const byRegion = { grouping: ['region'] }
     await render(
-      <template><LatticeGrid @table={{table}} @label="Sales" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{saleId}}
+          @features={{rowFeatures}}
+          @initialState={{byRegion}}
+          @label="Sales"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <SaleColumns @g={{g}} />
+        </LatticeGrid>
+      </template>,
     )
     assert.dom('.lt-grid').hasAttribute('role', 'treegrid').hasAria('rowcount', '3')
     assert.dom(row(2)).hasAria('level', '1').hasAria('expanded', 'false')
@@ -36,9 +56,21 @@ module('Grid | client row groups', function (hooks) {
   })
 
   test('Enter on a group row toggles it', async function (assert) {
-    const table = makeSalesTable({ initialState: { grouping: ['region'] } })
+    const byRegion = { grouping: ['region'] }
     await render(
-      <template><LatticeGrid @table={{table}} @label="Sales" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{saleId}}
+          @features={{rowFeatures}}
+          @initialState={{byRegion}}
+          @label="Sales"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <SaleColumns @g={{g}} />
+        </LatticeGrid>
+      </template>,
     )
     await focus(cell(3, 2))
     await triggerKeyEvent(cell(3, 2), 'keydown', 'Enter')
@@ -50,9 +82,20 @@ module('Grid | client row groups', function (hooks) {
   })
 
   test('tree data: parent rows have a toggle and the value, leaf rows a level only', async function (assert) {
-    const table = makeSalesTable({ data: TREE })
     await render(
-      <template><LatticeGrid @table={{table}} @label="Folders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{TREE}}
+          @getRowId={{saleId}}
+          @features={{rowFeatures}}
+          @tableOptions={{treeOptions}}
+          @label="Folders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <SaleColumns @g={{g}} />
+        </LatticeGrid>
+      </template>,
     )
     assert.dom('.lt-grid').hasAttribute('role', 'treegrid').hasAria('rowcount', '3')
     assert.dom(row(2)).hasAria('level', '1').hasAria('expanded', 'false')
@@ -75,12 +118,22 @@ module('Grid | client row groups', function (hooks) {
 
   test('sticky group rows: the open group row stays at the top while its rows scroll', async function (assert) {
     // 5 regions of 20 rows, all open: Region 1 is row index 21, its rows are 22 to 41.
-    const table = makeSalesTable({
-      data: manySales(5, 20),
-      initialState: { grouping: ['region'], expanded: true },
-    })
+    const sales = manySales(5, 20)
+    const open = { grouping: ['region'], expanded: true }
     await render(
-      <template><LatticeGrid @table={{table}} @label="Sales" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{sales}}
+          @getRowId={{saleId}}
+          @features={{rowFeatures}}
+          @initialState={{open}}
+          @label="Sales"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <SaleColumns @g={{g}} />
+        </LatticeGrid>
+      </template>,
     )
     const scroller = find('.lt-scroller') as HTMLElement
     // The test container can scale the page: compare in CSS px.

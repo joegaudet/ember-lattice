@@ -1,67 +1,36 @@
-import Component from '@glimmer/component'
-import {
-  columnGroupingFeature,
-  columnSizingFeature,
-  constructTable,
-  emberReactivityBindings,
-  rowExpandingFeature,
-  rowSortingFeature,
-  tableFeatures,
-} from '@ember-lattice/core'
+import { columnGroupingFeature, rowExpandingFeature } from '@ember-lattice/core'
 import { arrayDataSource, ServerRowModel } from '@ember-lattice/data'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { makeOrders, money, ORDER_ALLOW_LIST } from './data/orders.ts'
-import type { Order } from './data/orders.ts'
 
-const features = tableFeatures({
-  coreReactivityFeature: emberReactivityBindings(),
-  columnGroupingFeature,
-  columnSizingFeature,
-  rowExpandingFeature,
-  rowSortingFeature,
+// The grouping is table state. The expanding feature keeps the open groups.
+const features = { columnGroupingFeature, rowExpandingFeature }
+const initialState = { grouping: ['region'] }
+
+// The rows in memory, behind the same interface as a server. Each group row loads its rows
+// when it opens, and shows the sums of its rows. The grid makes the model from its table.
+const rows = ServerRowModel.forGrid({
+  source: arrayDataSource(makeOrders(), ORDER_ALLOW_LIST),
+  blockSize: 50,
+  aggregate: [
+    { column: 'total', fn: 'sum' },
+    { column: 'items', fn: 'sum' },
+  ],
 })
 
-// Manual mode: the row model groups and aggregates, not the table.
-const makeTable = () =>
-  constructTable({
-    features,
-    data: [] as Order[],
-    manualGrouping: true,
-    manualSorting: true,
-    initialState: { grouping: ['region'] },
-    columns: [
-      { id: 'customer', accessorKey: 'customer', header: 'Customer', size: 200 },
-      { id: 'region', accessorKey: 'region', header: 'Region', size: 110 },
-      { id: 'items', accessorKey: 'items', header: 'Items', size: 90 },
-      {
-        id: 'total',
-        accessorKey: 'total',
-        header: 'Total',
-        size: 120,
-        meta: { lattice: { format: money, align: 'end' } },
-      },
-    ],
-  })
-
-export default class RowsGrouping extends Component {
-  table = makeTable()
-  // The rows in memory, behind the same interface as a server. Each group row loads its rows
-  // when it opens, and shows the sums of its rows.
-  rows = new ServerRowModel({
-    source: arrayDataSource(makeOrders(), ORDER_ALLOW_LIST),
-    table: this.table,
-    blockSize: 50,
-    aggregate: [
-      { column: 'total', fn: 'sum' },
-      { column: 'items', fn: 'sum' },
-    ],
-  })
-
-  <template>
-    <div class='demo-frame'><LatticeGrid
-        @table={{this.table}}
-        @rowModel={{this.rows}}
-        @label='Orders by region'
-      /></div>
-  </template>
-}
+<template>
+  <div class='demo-frame'>
+    <LatticeGrid
+      @rowModel={{rows}}
+      @features={{features}}
+      @initialState={{initialState}}
+      @label='Orders by region'
+      as |g|
+    >
+      <g.Column @id='customer' @label='Customer' @size={{200}} />
+      <g.Column @id='region' @label='Region' @size={{110}} />
+      <g.Column @id='items' @label='Items' @size={{90}} />
+      <g.Column @id='total' @label='Total' @size={{120}} @format={{money}} @align='end' />
+    </LatticeGrid>
+  </div>
+</template>

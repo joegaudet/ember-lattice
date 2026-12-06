@@ -6,7 +6,8 @@ import { find, render, scrollTo, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { CursorRowModel } from '@ember-lattice/data'
-import { makeServerTable, peopleSource } from 'test-app/data/fixtures'
+import PersonColumns from 'test-app/data/person-columns'
+import { KeptModel, peopleSource, serverFeatures } from 'test-app/data/fixtures'
 
 const ROW_H = 32
 const SCROLLER = '.lt-scroller'
@@ -19,14 +20,24 @@ module('Data | cursor row model', function (hooks) {
   test('loads after and before an anchor cursor', async function (assert) {
     const source = peopleSource(200)
     source.auto = true
-    const table = makeServerTable()
     // The reference cursor is the JSON tuple of the sort values: here, the key.
-    const model = new CursorRowModel({ source, table, blockSize: 20, start: { after: '[99]' } })
+    const kept = new KeptModel(
+      CursorRowModel.forGrid({ source, blockSize: 20, start: { after: '[99]' } }),
+    )
     await render(
       <template>
-        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{ROW_H}} />
+        <LatticeGrid
+          @rowModel={{kept.rowModel}}
+          @features={{serverFeatures}}
+          @label="People"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
+    const model = kept.model
     // The grid has no scroll anchor (the list surface has one), so the view stays at the top
     // and the blocks before the anchor load until the first row.
     await waitUntil(() => model.prepended === 100 && model.idle)
@@ -45,13 +56,21 @@ module('Data | cursor row model', function (hooks) {
   test('an add at the end of a list with no more rows appends the row', async function (assert) {
     const source = peopleSource(5)
     source.auto = true
-    const table = makeServerTable()
-    const model = new CursorRowModel({ source, table, blockSize: 20 })
+    const kept = new KeptModel(CursorRowModel.forGrid({ source, blockSize: 20 }))
     await render(
       <template>
-        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{ROW_H}} />
+        <LatticeGrid
+          @rowModel={{kept.rowModel}}
+          @features={{serverFeatures}}
+          @label="People"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
+    const model = kept.model
     await waitUntil(() => nameIn(6) === 'Person 4')
     assert.dom('.lt-grid').hasAria('rowcount', '6', 'both ends are known')
     model.applyTransaction({ v: 1, add: [{ id: 5, name: 'New', team: 'red', salary: 1 }] })
@@ -64,13 +83,21 @@ module('Data | cursor row model', function (hooks) {
   test('a scroll to the end with a small maxBlocks shows every row', async function (assert) {
     const source = peopleSource(100)
     source.auto = true
-    const table = makeServerTable()
-    const model = new CursorRowModel({ source, table, blockSize: 20, maxBlocks: 2 })
+    const kept = new KeptModel(CursorRowModel.forGrid({ source, blockSize: 20, maxBlocks: 2 }))
     await render(
       <template>
-        <LatticeGrid @table={{table}} @rowModel={{model}} @label="People" @rowHeight={{ROW_H}} />
+        <LatticeGrid
+          @rowModel={{kept.rowModel}}
+          @features={{serverFeatures}}
+          @label="People"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
+    const model = kept.model
     await waitUntil(() => nameIn(2) === 'Person 0')
     for (let i = 0; i < 6 && model.rowCount === null; i++) {
       await scrollTo(SCROLLER, 0, 200 * ROW_H)

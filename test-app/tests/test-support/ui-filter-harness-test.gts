@@ -3,6 +3,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { render } from '@ember/test-helpers'
+import type { TOC } from '@ember/component/template-only'
 import { ember } from '@harnessed-ts/ember'
 import {
   AdvancedFilterBuilder,
@@ -25,9 +26,11 @@ import {
   SetFilterHarness,
 } from '@ember-lattice/test-support'
 import ListStyles from 'test-app/list/list-styles'
-import { constructTable } from '@ember-lattice/core'
-import type { ColumnDef } from '@ember-lattice/core'
-import { features, makeOrders } from 'test-app/ui/fixtures'
+import { LatticeGrid } from '@ember-lattice/ember'
+import type { GridColumns } from '@ember-lattice/ember'
+import OrderColumns from 'test-app/ui/order-columns'
+import { features, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
+import { featureTable, orderTable, uiColumn } from 'test-app/grid/table-of'
 
 interface Entry {
   serial: bigint
@@ -45,26 +48,13 @@ const numberType = {
   },
 }
 
-function makeLedger() {
-  const columns: Array<ColumnDef<typeof features, Entry>> = [
-    {
-      id: 'serial',
-      header: 'Serial',
-      accessorKey: 'serial',
-      filterFn: 'node',
-      meta: { latticeUi: { filter: 'bigint' } },
-    },
-    {
-      id: 'qty',
-      header: 'Qty',
-      accessorKey: 'qty',
-      filterFn: 'node',
-      meta: { columnType: numberType },
-    },
-  ]
-  const data: Entry[] = [0, 1, 2].map(i => ({ serial: 2n ** 63n + BigInt(i), qty: i * 1000 }))
-  return constructTable({ features, columns, data })
-}
+const ledger: Entry[] = [0, 1, 2].map(i => ({ serial: 2n ** 63n + BigInt(i), qty: i * 1000 }))
+
+/** The ledger columns: Serial (a BigInt filter) and Qty (a column type). */
+const LedgerColumns: TOC<{ Args: { g: GridColumns<Entry> } }> = <template>
+  <@g.Column @id="serial" @label="Serial" @filterFn="node" @filter="bigint" @sortable={{true}} />
+  <@g.Column @id="qty" @label="Qty" @filterFn="node" @type={{numberType}} @sortable={{true}} />
+</template>
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { setupPageSurface } from '../ui/page-surface.ts'
 
@@ -73,17 +63,30 @@ module('test-support | filter harnesses', function (hooks) {
   setupPageSurface(hooks)
 
   test('ConditionFilterHarness reads and drives the text, number and date kinds', async function (assert) {
-    const table = makeOrders(10)
-    const customer = table.getColumn('customer')!
-    const amount = table.getColumn('amount')!
-    const placed = table.getColumn('placed')!
+    const rows = orderRows(10)
+    const host = LatticeGrid.stateHost()
     await render(
       <template>
-        <TextFilter @column={{customer}} />
-        <NumberFilter @column={{amount}} />
-        <DateFilter @column={{placed}} />
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <TextFilter @column={{uiColumn grid.table "customer"}} />
+            <NumberFilter @column={{uiColumn grid.table "amount"}} />
+            <DateFilter @column={{uiColumn grid.table "placed"}} />
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
+    const table = orderTable(host)
+    const amount = table.getColumn('amount')!
     const env = ember()
     const text = ConditionFilterHarness.named(env, 'Customer')
     const number = ConditionFilterHarness.named(env, 'Amount')
@@ -111,15 +114,26 @@ module('test-support | filter harnesses', function (hooks) {
   })
 
   test('ConditionFilterHarness reads and drives the BigInt and typed kinds', async function (assert) {
-    const table = makeLedger()
-    const serial = table.getColumn('serial')!
-    const qty = table.getColumn('qty')!
+    const host = LatticeGrid.stateHost()
     await render(
       <template>
-        <ConditionFilter @column={{serial}} />
-        <ConditionFilter @column={{qty}} />
+        <LatticeGrid
+          @data={{ledger}}
+          @features={{features}}
+          @stateHost={{host}}
+          @label="Ledger"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><LedgerColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <ConditionFilter @column={{uiColumn grid.table "serial"}} />
+            <ConditionFilter @column={{uiColumn grid.table "qty"}} />
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
+    const table = featureTable<Entry>(host)
+    const qty = table.getColumn('qty')!
     const env = ember()
     const big = ConditionFilterHarness.named(env, 'Serial')
     assert.strictEqual(await big.inputType(), 'text')
@@ -137,12 +151,23 @@ module('test-support | filter harnesses', function (hooks) {
   })
 
   test('SetFilterHarness reads the values and drives the search, the values and Select all', async function (assert) {
-    const table = makeOrders(12)
-    const city = table.getColumn('city')!
+    const rows = orderRows(12)
     await render(
       <template>
         <ListStyles />
-        <SetFilter @column={{city}} />
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <SetFilter @column={{uiColumn grid.table "city"}} />
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
     const filter = SetFilterHarness.named(ember(), 'City')
@@ -160,14 +185,29 @@ module('test-support | filter harnesses', function (hooks) {
   })
 
   test('MultiFilterHarness gives the condition part and the set part', async function (assert) {
-    const table = makeOrders(12)
-    const city = table.getColumn('city')!
+    const rows = orderRows(12)
+    const host = LatticeGrid.stateHost()
     await render(
       <template>
         <ListStyles />
-        <MultiFilter @column={{city}} />
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <MultiFilter @column={{uiColumn grid.table "city"}} />
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
+    const table = orderTable(host)
+    const city = table.getColumn('city')!
     const filter = MultiFilterHarness.named(ember(), 'City')
     assert.strictEqual(await filter.count(), 1)
     await filter.condition().enter('a')
@@ -191,9 +231,28 @@ module('test-support | filter harnesses', function (hooks) {
   })
 
   test('FloatingFilterHarness types a filter and reads the current filter', async function (assert) {
-    const table = makeOrders(10)
+    const rows = orderRows(10)
+    const host = LatticeGrid.stateHost()
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <FloatingFilter @column={{uiColumn grid.table "amount"}} />
+          </:toolbar>
+        </LatticeGrid>
+      </template>,
+    )
+    const table = orderTable(host)
     const amount = table.getColumn('amount')!
-    await render(<template><FloatingFilter @column={{amount}} /></template>)
     const filter = FloatingFilterHarness.named(ember(), 'Amount')
     assert.true(await filter.isTabStop(), 'out of a grid, the input is a tab stop')
     await filter.enter('< 30')
@@ -203,13 +262,30 @@ module('test-support | filter harnesses', function (hooks) {
   })
 
   test('GroupFilterHarness picks the source column and gives its filter', async function (assert) {
-    const table = makeOrders(10, { grouping: ['city', 'customer'] })
+    const rows = orderRows(10)
+    const host = LatticeGrid.stateHost()
+    const initial = { grouping: ['city', 'customer'] }
     await render(
       <template>
         <ListStyles />
-        <GroupFilter @table={{table}} />
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @initialState={{initial}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <GroupFilter @table={{grid.table}} />
+          </:toolbar>
+        </LatticeGrid>
       </template>,
     )
+    const table = orderTable(host)
     const filter = new GroupFilterHarness(ember())
     assert.true(await filter.hasColumnChoice())
     assert.strictEqual(await filter.sourceColumn(), 'city')
@@ -226,8 +302,27 @@ module('test-support | filter harnesses', function (hooks) {
   })
 
   test('AdvancedFilterHarness finds the groups and conditions by path', async function (assert) {
-    const table = makeOrders(20)
-    await render(<template><AdvancedFilterBuilder @table={{table}} /></template>)
+    const rows = orderRows(20)
+    const host = LatticeGrid.stateHost()
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{orderId}}
+          @features={{features}}
+          @tableOptions={{orderOptions}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+        >
+          <:columns as |g|><OrderColumns @g={{g}} /></:columns>
+          <:toolbar as |grid|>
+            <AdvancedFilterBuilder @table={{grid.table}} />
+          </:toolbar>
+        </LatticeGrid>
+      </template>,
+    )
+    const table = orderTable(host)
     const builder = new AdvancedFilterHarness(ember())
     const root = await builder.group('root')
     assert.true(await root.canAddGroup())

@@ -1,5 +1,5 @@
 // External filter: the app filters the rows with `@externalFilter`. The filter reads tracked
-// state, so a new minimum in the input filters the rows again. Each render gets a new table.
+// state, so a new minimum in the input filters the rows again. Each render makes a new grid.
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
@@ -9,13 +9,15 @@ import { Input, Label } from '@ember-joinery/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { fillIn, query, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
 import type { DemoRow } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { expectEqual, firstText } from './helpers.ts'
 
+const rows = demoRows(20)
+const columns = demoColumns(3)
+
 class FilteredGrid extends Component<{ Args: { label: string } }> {
-  table = makeTable({ rowCount: 20, colCount: 3 })
   @tracked min = 10
 
   passes = (row: GridRow) => (row.original as DemoRow).index >= this.min
@@ -44,11 +46,17 @@ class FilteredGrid extends Component<{ Args: { label: string } }> {
       </:toolbar>
       <:default>
         <LatticeGrid
-          @table={{this.table}}
+          @data={{rows}}
+          @getRowId={{demoRowId}}
           @label={{@label}}
           @rowHeight={{32}}
           @externalFilter={{this.passes}}
-        />
+          as |g|
+        >
+          {{#each columns as |c|}}
+            <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} />
+          {{/each}}
+        </LatticeGrid>
       </:default>
     </Surface>
   </template>

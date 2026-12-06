@@ -1,5 +1,6 @@
 // The infinite row model: the grid loads the rows in blocks. A scroll loads the block in view,
 // and skeleton cells show while it loads. The server delay control makes the load slower.
+// `InfiniteRowModel.forGrid` makes the model from the table that the grid makes.
 import Component from '@glimmer/component'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { InfiniteRowModel, arrayDataSource } from '@ember-lattice/data'
@@ -9,32 +10,35 @@ import type { PlayContext } from '@jig-ts/ember'
 import { query, until } from '../play.ts'
 import Surface from '../surface.gts'
 import { cellText, delayedSource, rowAt, scrollTop } from './fixtures.ts'
-import { makeServerTable, people, peopleAllowList } from 'test-app/data/fixtures'
+import { people, peopleAllowList, serverFeatures } from 'test-app/data/fixtures'
 
 const ROW_H = 32
 
 class InfiniteGrid extends Component<{
   Args: { label: string; delay: number; onRequest: (request: RowsRequest) => unknown }
 }> {
-  table = makeServerTable()
-  model = new InfiniteRowModel({
+  model = InfiniteRowModel.forGrid({
     source: delayedSource(
       arrayDataSource(people(1000), peopleAllowList),
       () => this.args.delay,
       request => this.args.onRequest(request),
     ),
-    table: this.table,
     blockSize: 50,
   })
 
   <template>
     <div style="block-size: 400px">
       <LatticeGrid
-        @table={{this.table}}
         @rowModel={{this.model}}
+        @features={{serverFeatures}}
         @label={{@label}}
         @rowHeight={{ROW_H}}
-      />
+        as |g|
+      >
+        <g.Column @id="name" @label="Name" @size={{160}} />
+        <g.Column @id="team" @label="Team" @size={{100}} />
+        <g.Column @id="salary" @label="Salary" @size={{100}} />
+      </LatticeGrid>
     </div>
   </template>
 }

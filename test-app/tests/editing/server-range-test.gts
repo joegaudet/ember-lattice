@@ -8,36 +8,50 @@ import { ember } from '@harnessed-ts/ember'
 import { GridEditHarness } from '@ember-lattice/test-support'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
-import type { GridRow, GridRowModel } from '@ember-lattice/ember'
+import type { GridRow, GridRowModel, GridTable } from '@ember-lattice/ember'
 import { EditController } from '@ember-lattice/editing'
-import { makeEditTable } from 'test-app/editing/fixtures'
+import ItemColumns from 'test-app/editing/item-columns'
+import { EditableItems, itemId, keepRanges, rangeFeatures } from 'test-app/editing/fixtures'
+import type { Item } from 'test-app/editing/fixtures'
 
-/** Ten rows, and only the first five are loaded. */
-function halfLoaded(rows: () => ReadonlyArray<GridRow>): GridRowModel {
-  return {
+/** A row model of ten rows of the item grid. Only the first five are loaded. */
+function halfLoaded(items: EditableItems) {
+  /** True for a row of an item. The grid gets the row type from the model. */
+  const isItemRow = (row: GridRow | undefined): row is GridRow & { readonly original: Item } =>
+    items.rows.some(item => item === row?.original)
+  return (table: GridTable): GridRowModel<Item> => ({
     rowCount: 10,
     displayCount: 10,
-    rowAt: (index: number) => (index < 5 ? rows()[index] : undefined),
+    rowAt: (index: number) => {
+      const row = table.getRowModel().rows[index]
+      return index < 5 && isItemRow(row) ? row : undefined
+    },
     setRange: () => {},
-  }
+  })
 }
 
 module('Editing | ranges with server rows', function (hooks) {
   setupRenderingTest(hooks)
 
   test('Shift+arrows make a range over the loaded rows; a paste into unloaded rows is refused', async function (assert) {
-    const { table, onCellEdit, data } = makeEditTable(5)
-    const model = halfLoaded(() => table.getRowModel().rows)
-    const editing = new EditController({ onCellEdit })
+    const items = new EditableItems(5)
+    const model = halfLoaded(items)
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
     await render(
       <template>
         <LatticeGrid
-          @table={{table}}
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
           @rowModel={{model}}
           @label="Items"
           @rowHeight={{32}}
           @editing={{editing}}
-        />
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
       </template>,
     )
     const grid = GridEditHarness.named(ember(), 'Items')
@@ -57,13 +71,13 @@ module('Editing | ranges with server rows', function (hooks) {
     await grid.paste('A\nB\nC')
     assert.strictEqual(await grid.liveMessage(), 'Paste refused: some rows are not loaded.')
     assert.deepEqual(
-      data().map(item => item.name),
+      items.rows.map(item => item.name),
       ['Item 0', 'Item 1', 'Item 2', 'Item 3', 'Item 4'],
       'no value is written',
     )
     await grid.paste('A\nB')
     assert.deepEqual(
-      data().map(item => item.name),
+      items.rows.map(item => item.name),
       ['Item 0', 'Item 1', 'Item 2', 'A', 'B'],
       'a paste into loaded rows is written',
     )

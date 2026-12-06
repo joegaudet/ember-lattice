@@ -1,5 +1,6 @@
-// LatticeChart: a chart of the rows of a table, through @ember-joinery/chart. Each column is one
-// series, and the first column is on the x axis. The Type control picks line, area or bar.
+// LatticeChart: a chart of the rows of a table, through @ember-joinery/chart. The template
+// declares the chart: `<c.Category>` puts the month on the x axis, and each `<c.Series>` gives one
+// series with its label and its color. The Type control picks line, area or bar.
 import Component from '@glimmer/component'
 import { LatticeChart } from '@ember-lattice/charts'
 import type { LatticeChartType } from '@ember-lattice/charts'
@@ -10,14 +11,23 @@ import { makeSalesTable } from 'test-app/charts/fixtures'
 import { expect } from '../editing/helpers.ts'
 import Surface from '../surface.gts'
 
-const COLUMNS = ['sales', 'cost']
+interface ChartArgs {
+  label: string
+  type: LatticeChartType
+  salesLabel: string
+  costColor: string
+}
 
-class ChartDemo extends Component<{ Args: { label: string; type: LatticeChartType } }> {
+class ChartDemo extends Component<{ Args: ChartArgs }> {
   table = makeSalesTable()
 
   <template>
-    <Surface @caption="Sales and cost by month, one series for each column.">
-      <LatticeChart @table={{this.table}} @columns={{COLUMNS}} @type={{@type}} @label={{@label}} />
+    <Surface @caption="Sales and cost by month, one series for each c.Series.">
+      <LatticeChart @table={{this.table}} @type={{@type}} @label={{@label}} as |c|>
+        <c.Category @column="month" />
+        <c.Series @column="sales" @label={{@salesLabel}} />
+        <c.Series @column="cost" @label="Cost" @color={{@costColor}} />
+      </LatticeChart>
     </Surface>
   </template>
 }
@@ -32,9 +42,16 @@ export const story = {
       defaultValue: 'line',
       options: ['line', 'area', 'bar'],
     },
+    salesLabel: { type: 'string', label: 'Sales series label', defaultValue: 'Sales' },
+    costColor: {
+      type: 'select',
+      label: 'Cost series color',
+      defaultValue: 'var(--chart-2)',
+      options: ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)'],
+    },
   }),
   play: async ({ element, step }: PlayContext) => {
-    await step('a line for each column, and the months on the x axis', async () => {
+    await step('a line for each series, and the months on the x axis', async () => {
       await until(() => element.querySelector('figure.lt-chart') !== null, 'the chart')
       expect(
         query(element, 'figure.lt-chart figcaption').textContent?.trim(),
@@ -48,10 +65,19 @@ export const story = {
         'the x axis',
       )
       expect(element.querySelectorAll('.recharts-line').length, 2, 'the lines')
+      const names = [...element.querySelectorAll('table.lt-chart-data thead th')].map(th =>
+        th.textContent?.trim(),
+      )
+      expect(names, ['Month', 'Sales', 'Cost'], 'the series names')
     })
   },
 }
 
 export const template = <template>
-  <ChartDemo @label={{story.props.label}} @type={{story.props.type}} />
+  <ChartDemo
+    @label={{story.props.label}}
+    @type={{story.props.type}}
+    @salesLabel={{story.props.salesLabel}}
+    @costColor={{story.props.costColor}}
+  />
 </template>

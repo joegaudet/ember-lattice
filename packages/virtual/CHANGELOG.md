@@ -1,5 +1,15 @@
 # @ember-lattice/virtual
 
+## 1.1.1
+
+### Patch Changes
+
+- ae3ec30: Publish through OIDC trusted publishing only, with the Ember Workbench release kit. Each version from this release on has npm provenance.
+
+## 1.1.0
+
+No changes in this release.
+
 ## 1.0.0
 
 ### Major Changes

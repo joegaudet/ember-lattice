@@ -3,22 +3,37 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { click, find, findAll, focus, render, triggerKeyEvent } from '@ember/test-helpers'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
-import { LatticeGrid, selectionColumn } from '@ember-lattice/ember'
-import { makeTable } from 'test-app/grid/fixtures'
+import { LatticeGrid } from '@ember-lattice/ember'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
+import type { DemoTable } from 'test-app/grid/fixtures'
+import { demoTable } from 'test-app/grid/table-of'
 
 const row = (ariaRow: number) => `.lt-body .lt-row[aria-rowindex="${ariaRow}"]`
 const cell = (ariaRow: number, col: number) => `${row(ariaRow)} > [aria-colindex="${col}"]`
-const selected = (table: ReturnType<typeof makeTable>) =>
-  Object.keys(table.atoms.rowSelection.get()).sort()
+const selected = (table: DemoTable) => Object.keys(table.atoms.rowSelection.get()).sort()
 
 module('Grid | row selection', function (hooks) {
   setupRenderingTest(hooks)
 
   test('the checkbox column selects a row, and the row has aria-selected', async function (assert) {
-    const table = makeTable({ rowCount: 10, colCount: 2, before: [selectionColumn()] })
+    const data = demoRows(10)
+    const host = LatticeGrid.stateHost()
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} @selection={{true}} />
+        </LatticeGrid>
+      </template>,
     )
+    const table = demoTable(host)
     assert.dom('.lt-grid').hasAria('multiselectable', 'true').hasAria('colcount', '3')
     const checkbox = `${cell(3, 1)} [role="checkbox"]`
     assert
@@ -36,10 +51,23 @@ module('Grid | row selection', function (hooks) {
   })
 
   test('a click on a checkbox moves the focus to its selection cell, so the arrow keys work', async function (assert) {
-    const table = makeTable({ rowCount: 10, colCount: 2, before: [selectionColumn()] })
+    const data = demoRows(10)
+    const host = LatticeGrid.stateHost()
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} @selection={{true}} />
+        </LatticeGrid>
+      </template>,
     )
+    const table = demoTable(host)
     await click(`${cell(4, 1)} [role="checkbox"]`)
     assert.deepEqual(selected(table), ['r2'])
     assert.strictEqual(document.activeElement, find(cell(4, 1)), 'the selection cell has focus')
@@ -50,10 +78,23 @@ module('Grid | row selection', function (hooks) {
   })
 
   test('Space toggles the row, Shift+Space selects it, Ctrl+A selects all rows', async function (assert) {
-    const table = makeTable({ rowCount: 5, colCount: 2, before: [selectionColumn()] })
+    const data = demoRows(5)
+    const host = LatticeGrid.stateHost()
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} @selection={{true}} />
+        </LatticeGrid>
+      </template>,
     )
+    const table = demoTable(host)
     await focus(cell(2, 2))
     await triggerKeyEvent(cell(2, 2), 'keydown', ' ')
     assert.deepEqual(selected(table), ['r0'], 'Space selects')

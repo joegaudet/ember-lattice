@@ -1,5 +1,6 @@
 // The UI filter functions: column filters, the quick filter and the advanced filter, and their
 // parity with the protocol evaluator.
+// The engine form: these tests render nothing, and call the filter functions on the engine table.
 import { module, test } from 'qunit'
 import { FILTER_OPS, evaluate, parseRowsRequest } from '@ember-lattice/protocol'
 import type { AllowList, FilterNode, RowsRequest } from '@ember-lattice/protocol'

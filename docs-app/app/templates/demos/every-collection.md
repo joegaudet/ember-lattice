@@ -16,12 +16,12 @@ These demos run fully in your browser. There is no hosted server (ADR 0025).
 
 ## How it works
 
-The table, the list and the board read the same array. A board move is an edit: the app makes
-a new array, and gives it to the table.
+The table, the list and the board read the same tracked array. A board move is an edit: the app
+makes a new array. The grid gets it as `@data`, and shows the new rows.
 
 ```ts
 move = (order: Order, toLane: Status) => {
-  this.setOrders(this.orders.map(o => (o.id === order.id ? { ...o, status: toLane } : o)))
+  this.orders = this.orders.map(o => (o.id === order.id ? { ...o, status: toLane } : o))
 }
 ```
 

@@ -1,5 +1,39 @@
 # @ember-lattice/charts
 
+## 1.1.1
+
+### Patch Changes
+
+- ae3ec30: Publish through OIDC trusted publishing only, with the Ember Workbench release kit. Each version from this release on has npm provenance.
+- Updated dependencies [ae3ec30]
+  - @ember-lattice/core@1.1.1
+  - @ember-lattice/ember@1.1.1
+
+## 1.1.0
+
+### Minor Changes
+
+- f931851: `LatticeChart` has a template form (ADR 0028, FR-11). The block declares the chart:
+  `<c.Category @column>` gives the column of the x-axis labels, and each
+  `<c.Series @column @label @color>` gives one series, in template order. `@label` sets the series
+  name, and `@color` sets its color. The declarations render no element. `@columns` and
+  `@category` stay for the engine form. A chart with `@columns` and `<c.Series>`, or with
+  `@category` and `<c.Category>`, fails.
+
+  `ChartHarness.seriesColors()` reads the computed color of each series: the fill of a bar or an
+  area, and the stroke of a line.
+
+  `LatticeChart` takes `@data`: plain rows, in place of `@table`. Each declared column reads the
+  key of its ID. `<c.Category>` takes `@label`.
+
+### Patch Changes
+
+- Updated dependencies [f931851]
+- Updated dependencies [f931851]
+- Updated dependencies [f931851]
+  - @ember-lattice/ember@1.1.0
+  - @ember-lattice/core@1.1.0
+
 ## 1.0.0
 
 ### Major Changes

@@ -4,8 +4,9 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { click, find, render, scrollTo } from '@ember/test-helpers'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
-import { LatticeGrid, rowNumberColumn } from '@ember-lattice/ember'
-import { makeTable } from 'test-app/grid/fixtures'
+import { LatticeGrid } from '@ember-lattice/ember'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
 
 const row = (ariaRow: number) => `.lt-body .lt-row[aria-rowindex="${ariaRow}"]`
 const cell = (ariaRow: number, col: number) => `${row(ariaRow)} > [aria-colindex="${col}"]`
@@ -14,9 +15,19 @@ module('Grid | row numbers', function (hooks) {
   setupRenderingTest(hooks)
 
   test('the row number column shows the display position and is pinned at the start', async function (assert) {
-    const table = makeTable({ rowCount: 100, colCount: 3, before: [rowNumberColumn()] })
+    const data = demoRows(100)
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} @rowNumbers={{true}} />
+        </LatticeGrid>
+      </template>,
     )
     assert
       .dom('.lt-header-cell[aria-colindex="1"]')

@@ -4,9 +4,8 @@ import { InfiniteRowModel } from '@ember-lattice/data'
 import { fetchDataSource } from '@ember-lattice/data-fetch'
 import { evaluate, parseRowsRequest } from '@ember-lattice/protocol'
 import { LatticeGrid } from '@ember-lattice/ember'
-import { makeOrders, ORDER_ALLOW_LIST } from './data/orders.ts'
+import { makeOrders, money, ORDER_ALLOW_LIST, statusText } from './data/orders.ts'
 import type { Order } from './data/orders.ts'
-import { makeServerTable } from './data/server-table.ts'
 
 const ORDERS = makeOrders(500)
 
@@ -30,8 +29,8 @@ export default class DataFetch extends Component {
     getRowId: order => String(order.id),
   })
 
-  table = makeServerTable()
-  rows = new InfiniteRowModel({ source: this.source, table: this.table, blockSize: 50 })
+  // The grid makes the model from its table. A sort of a column goes to the server.
+  rows = InfiniteRowModel.forGrid({ source: this.source, blockSize: 50 })
 
   get request() {
     return this.lastBody ? JSON.stringify(JSON.parse(this.lastBody), null, 2) : ''
@@ -40,7 +39,19 @@ export default class DataFetch extends Component {
   <template>
     <div class='demo'>
       <div class='demo-frame'>
-        <LatticeGrid @table={{this.table}} @rowModel={{this.rows}} @label='Orders' />
+        <LatticeGrid @rowModel={{this.rows}} @label='Orders' as |g|>
+          <g.Column @id='id' @label='Order' @size={{90}} @sortable={{true}} />
+          <g.Column @id='customer' @label='Customer' @size={{180}} @sortable={{true}} />
+          <g.Column @id='status' @label='Status' @size={{110}} @format={{statusText}} />
+          <g.Column
+            @id='total'
+            @label='Total'
+            @size={{110}}
+            @sortable={{true}}
+            @format={{money}}
+            @align='end'
+          />
+        </LatticeGrid>
       </div>
       <p>The last request body:</p>
       <pre class='demo-output' tabindex='0' data-test-request>{{this.request}}</pre>

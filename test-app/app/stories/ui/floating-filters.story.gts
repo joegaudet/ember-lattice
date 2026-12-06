@@ -1,31 +1,39 @@
 // Floating filters: a filter row under the headers. A short condition such as `>= 150` in a
 // cell of the row writes the column filter. Each render gets a new table.
-import Component from '@glimmer/component'
+import type { TOC } from '@ember/component/template-only'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { GridFloatingFilter } from '@ember-lattice/ui'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { fillIn, query, until } from '../play.ts'
-import { makeOrders } from 'test-app/ui/fixtures'
+import { features, orderId, orderOptions, orderRows } from 'test-app/ui/fixtures'
 import { rowIds, same } from './helpers.ts'
 import Surface from '../surface.gts'
 
-class FloatingFiltersDemo extends Component<{ Args: { label: string; rows: number } }> {
-  table = makeOrders(this.args.rows)
-
-  <template>
-    <Surface @caption="Type a condition such as >= 150 in the filter row under the headers.">
-      <div style="block-size: 400px">
-        <LatticeGrid
-          @table={{this.table}}
-          @label={{@label}}
-          @rowHeight={{32}}
-          @floatingFilter={{GridFloatingFilter}}
-        />
-      </div>
-    </Surface>
-  </template>
-}
+const FloatingFiltersDemo: TOC<{ Args: { label: string; rows: number } }> = <template>
+  <Surface @caption="Type a condition such as >= 150 in the filter row under the headers.">
+    <div style="block-size: 400px">
+      <LatticeGrid
+        @data={{orderRows @rows}}
+        @getRowId={{orderId}}
+        @features={{features}}
+        @tableOptions={{orderOptions}}
+        @floatingFilter={{GridFloatingFilter}}
+        @label={{@label}}
+        @rowHeight={{32}}
+        as |g|
+      >
+        <g.ColumnGroup @id="who" @label="Who" as |who|>
+          <who.Column @id="customer" @label="Customer" @filterFn="node" @filter="text" />
+          <who.Column @id="city" @label="City" @filterFn="node" @filter="set" />
+        </g.ColumnGroup>
+        <g.Column @id="amount" @label="Amount" @filterFn="node" @filter="number" @sortFn="basic" />
+        <g.Column @id="placed" @label="Placed" @filterFn="node" @filter="date" />
+        <g.Column @id="sku" @label="SKU" @filterFn="node" @filter="set" />
+      </LatticeGrid>
+    </div>
+  </Surface>
+</template>
 
 export const story = {
   name: 'Lattice/UI/Floating filters',

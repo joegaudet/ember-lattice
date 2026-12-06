@@ -39,6 +39,10 @@ export const SALES: Sales[] = [
   { month: 'Apr', sales: 73, cost: 190, trend: [7] },
 ]
 
+/** The row ID of a month of `SALES`: `jan`, `feb`, `mar` or `apr`. */
+export const salesId = (row: Sales) => row.month.toLowerCase()
+
+/** The engine form of the sales table, for the chart stories. */
 export function makeSalesTable(trendCell?: LatticeColumnMeta['cell']) {
   const columns: Array<ColumnDef<typeof features, Sales>> = [
     { id: 'month', header: 'Month', accessorFn: row => row.month, sortFn: 'basic' },
@@ -55,7 +59,7 @@ export function makeSalesTable(trendCell?: LatticeColumnMeta['cell']) {
     features,
     columns,
     data: SALES,
-    getRowId: row => row.month.toLowerCase(),
+    getRowId: salesId,
   })
 }
 
@@ -71,34 +75,18 @@ export const groupedFeatures = tableFeatures({
   aggregationFns,
 })
 
-interface RegionSales {
+export interface RegionSales {
   region: string
   month: string
   sales: number
 }
 
-/** The sales of two regions, grouped by region, all groups expanded. */
-export function makeGroupedTable() {
-  const data: RegionSales[] = [
-    { region: 'East', month: 'Jan', sales: 10 },
-    { region: 'East', month: 'Feb', sales: 20 },
-    { region: 'West', month: 'Jan', sales: 5 },
-  ]
-  const columns: Array<ColumnDef<typeof groupedFeatures, RegionSales>> = [
-    { id: 'region', header: 'Region', accessorKey: 'region' },
-    { id: 'month', header: 'Month', accessorKey: 'month' },
-    {
-      id: 'sales',
-      header: 'Sales',
-      accessorKey: 'sales',
-      aggregationFn: 'sum',
-      meta: { lattice: { format: value => `$${String(value)}` } },
-    },
-  ]
-  return constructTable({
-    features: groupedFeatures,
-    columns,
-    data,
-    initialState: { grouping: ['region'], expanded: true },
-  })
-}
+/** The sales of two regions. Group them with `@features={{groupedFeatures}}`. */
+export const REGION_SALES: RegionSales[] = [
+  { region: 'East', month: 'Jan', sales: 10 },
+  { region: 'East', month: 'Feb', sales: 20 },
+  { region: 'West', month: 'Jan', sales: 5 },
+]
+
+/** The text of an amount of `REGION_SALES`: `$30`. */
+export const dollars = (value: unknown) => `$${String(value)}`

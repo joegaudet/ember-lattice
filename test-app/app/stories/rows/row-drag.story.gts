@@ -1,23 +1,25 @@
 // LatticeGrid: row drag. The handle in the first column moves a row with the pointer, and
 // Alt+ArrowUp and Alt+ArrowDown move the row of the active cell. The app moves the row in its
-// data (`@onRowMove`), and the grid announces the move.
+// data (`@onRowMove`), gives the grid the new `@data`, and the grid announces the move.
 import Component from '@glimmer/component'
+import { tracked } from '@glimmer/tracking'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridRowMove } from '@ember-lattice/ember'
 import { Kbd } from '@ember-joinery/ember'
 import { createStoryActions, createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { center, drag, keyOn, query, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows, valueIn } from 'test-app/grid/fixtures'
 import type { DemoRow } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { cell, row, text } from './dom.ts'
 
+const columns = demoColumns(3, 1)
+
 class DraggableRows extends Component<{
   Args: { label: string; onRowMove: (move: GridRowMove) => unknown }
 }> {
-  table = makeTable({ rowCount: 10, colCount: 3, lattice: { 0: { rowDrag: true } } })
-  data: DemoRow[] = [...this.table.options.data]
+  @tracked data: DemoRow[] = demoRows(10)
 
   move = (move: GridRowMove) => {
     this.args.onRowMove(move)
@@ -25,16 +27,22 @@ class DraggableRows extends Component<{
     const [moved] = data.splice(move.fromIndex, 1)
     if (moved) data.splice(move.toIndex, 0, moved)
     this.data = data
-    this.table.setOptions(old => ({ ...old, data }))
   }
 
   <template>
     <LatticeGrid
-      @table={{this.table}}
+      @data={{this.data}}
+      @getRowId={{demoRowId}}
       @label={{@label}}
       @rowHeight={{32}}
       @onRowMove={{this.move}}
-    />
+      as |g|
+    >
+      <g.Column @id="c0" @label="Column 0" @value={{valueIn 0}} @rowDrag={{true}} />
+      {{#each columns as |c|}}
+        <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} />
+      {{/each}}
+    </LatticeGrid>
   </template>
 }
 

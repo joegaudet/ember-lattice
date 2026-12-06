@@ -2,7 +2,7 @@
 // types: a table with any feature set fits, and a member of a feature that the table does not
 // have is optional. The grid checks for each optional member before it uses the feature.
 import type { ComponentLike } from '@glint/template'
-import type { CellData, RowData, TableFeatures } from '@ember-lattice/core'
+import type { CellData, RowData, Table, TableFeatures } from '@ember-lattice/core'
 import type { CellState } from './cell-state.ts'
 
 /** The column options of `LatticeGrid`, in `columnDef.meta.lattice`. */
@@ -39,6 +39,14 @@ export interface LatticeColumnMeta {
   cellDescription?: (row: GridRow, column: GridColumn) => string | undefined
   /** True: the cell gets `aria-invalid="true"`. */
   cellInvalid?: (row: GridRow, column: GridColumn) => boolean
+  /** Set by `<g.Column>`: the column has a `<:cell>` block. */
+  cellBlock?: boolean
+  /** Set by `<g.Column>`: the column has a `<:header>` block, in place of the label text. */
+  headerBlock?: boolean
+  /** Set by `<g.Column>`: the column has a `<:headerEnd>` block, after the label. */
+  headerEndBlock?: boolean
+  /** Set by `<g.Column>`: the column has an `<:editor>` block, in place of the `@editing` editor. */
+  editorBlock?: boolean
 }
 
 /** The pointer action that opens a cell editor (`@editTrigger`, `meta.lattice.editTrigger`). */
@@ -94,7 +102,20 @@ export interface GridContextTarget {
 }
 
 /** What the `contextMenu` block of `LatticeGrid` gets. */
+/**
+ * What the chrome blocks of the grid get: `<:toolbar>`, `<:statusBar>` and `<:sideBar>`. With
+ * `@data`, the grid owns the table, so the chrome gets it here (ADR 0028).
+ */
+export interface GridChromeApi {
+  /** The table of the grid: `@table`, or the table that the grid makes from `@data`. */
+  table: GridEngineTable
+  /** The grid root, `div.lt-grid-root`, after the first render. Null before. */
+  root: () => Element | null
+}
+
 export interface GridContextMenuApi {
+  /** The table of the grid. */
+  table: GridTable
   /** The cell of the open request, or null. */
   target: GridContextTarget | null
   /** The current ranges (0-based display indexes), or the active cell when there is no range. */
@@ -232,6 +253,13 @@ export interface GridTable {
     options?: { mode?: 'replace' | 'include' | 'exclude' },
   ): void
 }
+
+/**
+ * The engine table that the grid gives to its chrome blocks and to its state handle: `@table`, or
+ * the table that the grid makes from `@data`. Both come from `constructTable`, so the packages
+ * that read more than `GridTable` (`@ember-lattice/ui`, `@ember-lattice/state`) take it.
+ */
+export type GridEngineTable = Table<TableFeatures, object>
 
 /** A range of cells, as inclusive 0-based display indexes (the engine `CellSelectionBounds`). */
 export interface GridRange {
@@ -378,13 +406,16 @@ export interface GridGroupInfo {
  * grid shows the rows of the model, not `table.getRowModel()`. A row that is not loaded is a
  * skeleton row.
  */
-export interface GridRowModel {
+export interface GridRowModel<T = unknown> {
   /** The number of rows, or null when it is not known (`aria-rowcount="-1"`). */
   readonly rowCount: number | null
   /** The number of rows the grid shows: loaded rows and skeleton rows. */
   readonly displayCount: number
-  /** The row at a display index, or undefined when it is not loaded. */
-  rowAt(index: number): GridRow | undefined
+  /**
+   * The row at a display index, or undefined when it is not loaded. The type of `original` gives
+   * the row type of the grid, as `@data` does.
+   */
+  rowAt(index: number): (GridRow & { readonly original: T }) | undefined
   /** True when the load of the row failed. */
   failedAt?(index: number): boolean
   /** The grid calls this after a render with the rows in view (`end` is exclusive). */
@@ -399,4 +430,14 @@ export interface GridRowModel {
   toggleGroup?(index: number): void
   /** The grand total: a row pinned to the bottom of the grid, after the last row. */
   readonly totalRow?: GridRow
+  /**
+   * The column defs that the model adds after the columns of the table, for example the pivot
+   * columns of the server row model. A grid in the template form adds them to its table.
+   */
+  readonly addedColumns?: ReadonlyArray<object>
+  /**
+   * Stops the live updates and the requests in flight. The grid calls it for a model that it made
+   * from a `@rowModel` function: when the grid goes, or when a new function replaces the model.
+   */
+  disconnect?(): void
 }

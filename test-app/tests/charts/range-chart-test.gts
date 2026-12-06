@@ -17,8 +17,10 @@ import { GridContextMenu } from '@ember-lattice/ui'
 import { RangeChart, rangeChartArgs } from '@ember-lattice/charts'
 import type { ChartRangeTable } from '@ember-lattice/charts'
 import { ChartHarness } from '@ember-lattice/test-support'
-import { SALES } from 'test-app/charts/fixtures'
+import { SALES, salesId } from 'test-app/charts/fixtures'
 import type { Sales } from 'test-app/charts/fixtures'
+import { keepRanges, rangeFeatures } from 'test-app/editing/fixtures'
+import { rangeTable } from 'test-app/grid/table-of'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import './solid.css'
 
@@ -46,6 +48,7 @@ module('Charts | chart a range', function (hooks) {
   setupRenderingTest(hooks)
 
   test('rangeChartArgs: the rows and number columns of a range, a text column on x', function (assert) {
+    // The engine form: this test renders nothing, and calls rangeChartArgs on the engine table.
     const table = makeTable()
     const range = { minRowIndex: 1, maxRowIndex: 2, minColumnIndex: 0, maxColumnIndex: 2 }
     assert.deepEqual(rangeChartArgs(table as ChartRangeTable, range), {
@@ -62,7 +65,7 @@ module('Charts | chart a range', function (hooks) {
   })
 
   test('the context menu item opens a chart of the selected range', async function (assert) {
-    const table = makeTable()
+    const host = LatticeGrid.stateHost()
     class Open {
       @tracked value = false
     }
@@ -71,20 +74,35 @@ module('Charts | chart a range', function (hooks) {
     await render(
       <template>
         <div class="solid">
-          <LatticeGrid @table={{table}} @label="Sales" @rowHeight={{32}}>
+          <LatticeGrid
+            @data={{SALES}}
+            @getRowId={{salesId}}
+            @features={{rangeFeatures}}
+            @tableOptions={{keepRanges}}
+            @stateHost={{host}}
+            @label="Sales"
+            @rowHeight={{32}}
+          >
+            <:columns as |g|>
+              <g.Column @id="month" @label="Month" />
+              <g.Column @id="sales" @label="Sales" />
+              <g.Column @id="cost" @label="Cost" />
+            </:columns>
             <:contextMenu as |menu|>
               <GridContextMenu @menu={{menu}}>
                 <:export as |m|><m.Item @onSelect={{show}}>Chart range</m.Item></:export>
               </GridContextMenu>
             </:contextMenu>
+            <:statusBar as |grid|>
+              {{#if open.value}}
+                <RangeChart @table={{grid.table}} @type="bar" @label="Chart of the range" />
+              {{/if}}
+            </:statusBar>
           </LatticeGrid>
-          {{#if open.value}}
-            <RangeChart @table={{table}} @type="bar" @label="Chart of the range" />
-          {{/if}}
         </div>
       </template>,
     )
-    table.selectCellRange({
+    rangeTable(host).selectCellRange({
       anchorRowId: 'jan',
       anchorColumnId: 'month',
       focusRowId: 'mar',

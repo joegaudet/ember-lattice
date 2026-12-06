@@ -2,15 +2,6 @@
 // Enter renames the column and Escape cancels. The rename does not sort the grid.
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import {
-  constructTable,
-  createSortedRowModel,
-  emberReactivityBindings,
-  rowSortingFeature,
-  sortFn_basic,
-  tableFeatures,
-} from '@ember-lattice/core'
-import type { ColumnDef } from '@ember-lattice/core'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { EditableHeader } from '@ember-lattice/ui'
 import { createStoryActions, createStoryProps } from '@jig-ts/ember'
@@ -18,31 +9,9 @@ import type { PlayContext } from '@jig-ts/ember'
 import { click, fillIn, keyOn, query, until } from '../play.ts'
 import Surface from '../surface.gts'
 
-const features = tableFeatures({
-  coreReactivityFeature: emberReactivityBindings(),
-  rowSortingFeature,
-  sortedRowModel: createSortedRowModel(),
-  sortFns: { basic: sortFn_basic },
-})
-
-interface Person {
-  name: string
-}
+const people = [{ name: 'Ada' }, { name: 'Ben' }]
 
 type OnRename = (id: string, name: string) => unknown
-
-function makeTable(onRename: OnRename) {
-  const columns: Array<ColumnDef<typeof features, Person>> = [
-    {
-      id: 'name',
-      header: 'Name',
-      accessorKey: 'name',
-      sortFn: 'basic',
-      meta: { lattice: { headerLabel: EditableHeader }, latticeUi: { onRename } },
-    },
-  ]
-  return constructTable({ features, columns, data: [{ name: 'Ada' }, { name: 'Ben' }] })
-}
 
 class HeaderEditDemo extends Component<{ Args: { label: string; onRename: OnRename } }> {
   @tracked renamed = 'none'
@@ -52,14 +21,21 @@ class HeaderEditDemo extends Component<{ Args: { label: string; onRename: OnRena
     this.args.onRename(id, name)
   }
 
-  table = makeTable(this.rename)
-
   <template>
     <Surface @caption="Click the pencil in the header, or press F2, to rename the column.">
       <p style="margin: 0; font-size: 0.875rem">Last rename:
         <output class="story-last-rename">{{this.renamed}}</output></p>
       <div style="block-size: 200px">
-        <LatticeGrid @table={{this.table}} @label={{@label}} />
+        <LatticeGrid @data={{people}} @label={{@label}} as |g|>
+          <g.Column
+            @id="name"
+            @label="Name"
+            @sortable={{true}}
+            @sortFn="basic"
+            @headerLabel={{EditableHeader}}
+            @onRename={{this.rename}}
+          />
+        </LatticeGrid>
       </div>
     </Surface>
   </template>

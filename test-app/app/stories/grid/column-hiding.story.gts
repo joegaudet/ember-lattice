@@ -1,52 +1,88 @@
 // Column hiding: a switch for each column shows or hides it. A hidden column is not rendered and
-// is not in `aria-colcount`. The "Hide Column 1" control hides Column 1 too. Each render gets a
-// new table.
+// is not in `aria-colcount`. The "Hide Column 1" control hides Column 1 too. The story controls
+// the visibility with `@state` and `@onStateChange`. Each render makes a new grid.
 import Component from '@glimmer/component'
+import { tracked } from '@glimmer/tracking'
 import { fn } from '@ember/helper'
 import { modifier } from 'ember-modifier'
 import { LatticeGrid } from '@ember-lattice/ember'
+import type { GridState } from '@ember-lattice/ember'
 import { Label, Switch } from '@ember-joinery/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { click, query, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoColumns, demoRowId, demoRows } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { expectEqual, headerIds } from './helpers.ts'
 
-const COLUMNS = ['c0', 'c1', 'c2', 'c3']
+const rows = demoRows(20)
+const columns = demoColumns(4)
+
+type Visibility = Record<string, boolean>
 
 class HidingGrid extends Component<{ Args: { label: string; hideColumn1: boolean } }> {
-  table = makeTable({ rowCount: 20, colCount: 4 })
+  @tracked visibility: Visibility = {}
+  /**
+   * The last visibility, with no tracking. `setVisible` reads it, so the modifier does not read
+   * the tracked value that it then writes.
+   */
+  private latest: Visibility = {}
+
+  /** The controlled slice of the table state. */
+  get state(): GridState {
+    return { columnVisibility: this.visibility }
+  }
+
+  onStateChange = (state: GridState) => {
+    this.write((state['columnVisibility'] ?? {}) as Visibility)
+  }
+
+  private write(visibility: Visibility) {
+    this.latest = visibility
+    this.visibility = visibility
+  }
 
   /** Applies the "Hide Column 1" control after each render where it changes. */
   syncControl = modifier((_el: HTMLElement, [hide]: [boolean]) => {
     this.setVisible('c1', !hide)
   })
 
-  isVisible = (id: string) => this.table.atoms.columnVisibility.get()[id] !== false
+  isVisible = (id: string) => this.visibility[id] !== false
 
   setVisible = (id: string, visible: boolean) => {
-    this.table.setColumnVisibility(old => ({ ...old, [id]: visible }))
+    this.write({ ...this.latest, [id]: visible })
   }
 
   <template>
     <Surface @height="360px" @caption="Use the switches to show or hide a column.">
       <:toolbar>
-        {{#each COLUMNS as |id index|}}
+        {{#each columns as |column|}}
           <div style="display: flex; align-items: center; gap: 8px">
             <Switch
-              id="show-{{id}}"
-              @checked={{this.isVisible id}}
-              @onCheckedChange={{fn this.setVisible id}}
-              data-test-show={{id}}
+              id="show-{{column.id}}"
+              @checked={{this.isVisible column.id}}
+              @onCheckedChange={{fn this.setVisible column.id}}
+              data-test-show={{column.id}}
             />
-            <Label for="show-{{id}}">Column {{index}}</Label>
+            <Label for="show-{{column.id}}">{{column.label}}</Label>
           </div>
         {{/each}}
       </:toolbar>
       <:default>
         <div style="block-size: 100%" {{this.syncControl @hideColumn1}}>
-          <LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight={{32}} />
+          <LatticeGrid
+            @data={{rows}}
+            @getRowId={{demoRowId}}
+            @state={{this.state}}
+            @onStateChange={{this.onStateChange}}
+            @label={{@label}}
+            @rowHeight={{32}}
+            as |g|
+          >
+            {{#each columns as |c|}}
+              <g.Column @id={{c.id}} @label={{c.label}} @value={{c.value}} />
+            {{/each}}
+          </LatticeGrid>
         </div>
       </:default>
     </Surface>

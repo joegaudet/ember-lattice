@@ -601,6 +601,27 @@ h2:hover > .section-link,
   margin-top: var(--space-gap);
 }
 
+.points {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.points li {
+  break-inside: avoid;
+  margin-bottom: 0.5rem;
+}
+
+@media (min-width: 1000px) {
+  .points {
+    columns: 2;
+    column-gap: var(--space-gap);
+  }
+}
+
+.points + * {
+  margin-top: var(--space-gap);
+}
+
 .label-above {
   margin: 0 0 0.5rem;
   color: var(--muted-foreground);

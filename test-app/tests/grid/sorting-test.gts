@@ -4,7 +4,9 @@ import { setupRenderingTest } from 'ember-qunit'
 import { click, find, findAll, focus, render, triggerKeyEvent } from '@ember/test-helpers'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
-import { makeTable } from 'test-app/grid/fixtures'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
+import { demoTable } from 'test-app/grid/table-of'
 
 const header = (id: string) => `.lt-header-cell[data-column-id="${id}"]`
 const firstRowText = () =>
@@ -14,13 +16,23 @@ module('Grid | sorting', function (hooks) {
   setupRenderingTest(hooks)
 
   test('a header click sorts, and aria-sort shows the direction, with no write during render', async function (assert) {
-    const table = makeTable({ rowCount: 50, colCount: 3 })
+    const rows = demoRows(50)
     const errors: string[] = []
     const onError = (event: ErrorEvent) => errors.push(event.message)
     window.addEventListener('error', onError)
     try {
       await render(
-        <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+        <template>
+          <LatticeGrid
+            @data={{rows}}
+            @getRowId={{demoRowId}}
+            @label="Orders"
+            @rowHeight={{32}}
+            as |g|
+          >
+            <DemoColumns @g={{g}} @count={{3}} />
+          </LatticeGrid>
+        </template>,
       )
       assert.dom(header('c0')).hasAria('sort', 'none')
       // The engine sorts a number column descending first.
@@ -41,10 +53,23 @@ module('Grid | sorting', function (hooks) {
   })
 
   test('Shift+click adds a column to the sort', async function (assert) {
-    const table = makeTable({ rowCount: 20, colCount: 3 })
+    const rows = demoRows(20)
+    const host = LatticeGrid.stateHost()
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{demoRowId}}
+          @stateHost={{host}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} />
+        </LatticeGrid>
+      </template>,
     )
+    const table = demoTable(host)
     await click(header('c1'))
     await click(header('c2'), { shiftKey: true })
     assert.deepEqual(
@@ -63,9 +88,19 @@ module('Grid | sorting', function (hooks) {
   })
 
   test('Enter on a header toggles the sort', async function (assert) {
-    const table = makeTable({ rowCount: 20, colCount: 3 })
+    const rows = demoRows(20)
     await render(
-      <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
+      <template>
+        <LatticeGrid
+          @data={{rows}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{32}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} />
+        </LatticeGrid>
+      </template>,
     )
     await focus(header('c0'))
     await triggerKeyEvent(header('c0'), 'keydown', 'Enter')

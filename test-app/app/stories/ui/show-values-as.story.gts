@@ -1,3 +1,6 @@
+// The engine form, on purpose: `pivotView` makes a second table with generated pivot columns,
+// and `ColumnsPanel` beside the grid writes the pivot state of the source table. The template form
+// has no declaration for generated columns (ADR 0028).
 // "Show values as": the "Show as" select on a Values chip shows a pivot value as a part of a
 // total. The grid with `pivotView` shows the new values. Each render gets a new table.
 import Component from '@glimmer/component'

@@ -6,7 +6,8 @@ import { find, focus, render, triggerKeyEvent } from '@ember/test-helpers'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridRowDrop, GridRowMove } from '@ember-lattice/ember'
-import { makeTable } from 'test-app/grid/fixtures'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
 
 const row = (label: string, ariaRow: number) =>
   `[aria-label="${label}"] .lt-body .lt-row[aria-rowindex="${ariaRow}"]`
@@ -28,12 +29,22 @@ module('Grid | row drag', function (hooks) {
   setupRenderingTest(hooks)
 
   test('the pointer and Alt+arrows move a row, with an announcement', async function (assert) {
-    const table = makeTable({ rowCount: 10, colCount: 3, lattice: { 0: { rowDrag: true } } })
+    const data = demoRows(10)
+    const columnArgs = { 0: { rowDrag: true } }
     const moves: GridRowMove[] = []
     const onMove = (move: GridRowMove) => moves.push(move)
     await render(
       <template>
-        <LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} @onRowMove={{onMove}} />
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Orders"
+          @rowHeight={{32}}
+          @onRowMove={{onMove}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{3}} @args={{columnArgs}} />
+        </LatticeGrid>
       </template>,
     )
     const handle = `${cell('Orders', 3, 1)} .lt-row-drag-handle`
@@ -60,8 +71,9 @@ module('Grid | row drag', function (hooks) {
   })
 
   test('a drop on another grid gives the row to that grid', async function (assert) {
-    const left = makeTable({ rowCount: 5, colCount: 2, lattice: { 0: { rowDrag: true } } })
-    const right = makeTable({ rowCount: 5, colCount: 2 })
+    const left = demoRows(5)
+    const leftArgs = { 0: { rowDrag: true } }
+    const right = demoRows(5)
     const drops: GridRowDrop[] = []
     const onDrop = (drop: GridRowDrop) => drops.push(drop)
     const moves: GridRowMove[] = []
@@ -70,10 +82,28 @@ module('Grid | row drag', function (hooks) {
       <template>
         <div style="display: flex; block-size: 400px">
           <div style="flex: 1">
-            <LatticeGrid @table={{left}} @label="Left" @rowHeight={{32}} @onRowMove={{onMove}} />
+            <LatticeGrid
+              @data={{left}}
+              @getRowId={{demoRowId}}
+              @label="Left"
+              @rowHeight={{32}}
+              @onRowMove={{onMove}}
+              as |g|
+            >
+              <DemoColumns @g={{g}} @count={{2}} @args={{leftArgs}} />
+            </LatticeGrid>
           </div>
           <div style="flex: 1">
-            <LatticeGrid @table={{right}} @label="Right" @rowHeight={{32}} @onRowDrop={{onDrop}} />
+            <LatticeGrid
+              @data={{right}}
+              @getRowId={{demoRowId}}
+              @label="Right"
+              @rowHeight={{32}}
+              @onRowDrop={{onDrop}}
+              as |g|
+            >
+              <DemoColumns @g={{g}} @count={{2}} />
+            </LatticeGrid>
           </div>
         </div>
       </template>,

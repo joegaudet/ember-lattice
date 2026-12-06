@@ -2,12 +2,13 @@
 // the cells of the odd rows are 64px high, the cells of the even rows 20px.
 import Component from '@glimmer/component'
 import { htmlSafe } from '@ember/template'
+import type { TOC } from '@ember/component/template-only'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { LatticeCellSignature } from '@ember-lattice/ember'
 import { createStoryProps } from '@jig-ts/ember'
 import type { PlayContext } from '@jig-ts/ember'
 import { query, until } from '../play.ts'
-import { makeTable } from 'test-app/grid/fixtures'
+import { demoRowId, demoRows, valueIn } from 'test-app/grid/fixtures'
 import Surface from '../surface.gts'
 import { expect, row } from './dom.ts'
 
@@ -20,10 +21,14 @@ class TallCell extends Component<LatticeCellSignature> {
   </template>
 }
 
-class MeasuredRows extends Component<{ Args: { label: string } }> {
-  table = makeTable({ rowCount: 20, colCount: 2, lattice: { 1: { cell: TallCell } } })
-  <template><LatticeGrid @table={{this.table}} @label={{@label}} @rowHeight="auto" /></template>
-}
+const rows = demoRows(20)
+
+const MeasuredRows: TOC<{ Args: { label: string } }> = <template>
+  <LatticeGrid @data={{rows}} @getRowId={{demoRowId}} @label={{@label}} @rowHeight="auto" as |g|>
+    <g.Column @id="c0" @label="Column 0" @value={{valueIn 0}} @size={{100}} />
+    <g.Column @id="c1" @label="Column 1" @value={{valueIn 1}} @size={{100}} @cell={{TallCell}} />
+  </LatticeGrid>
+</template>
 
 export const story = {
   name: 'Lattice/Grid/Rows/Auto row height',

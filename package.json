@@ -20,7 +20,7 @@
     "clean": "rm -rf packages/*/dist packages/*/declarations packages/*/*.tsbuildinfo test-app/dist test-app/tmp",
     "changeset": "changeset",
     "upstream:diff": "node scripts/upstream-diff.mjs",
-    "release": "pnpm build && node scripts/publish.mjs",
+    "release": "pnpm build && node scripts/release-kit/publish.mjs",
     "bench": "node bench/run.mjs",
     "test:bench": "node --test bench/*.test.mjs",
     "test:guide": "pnpm --filter docs-app test",
@@ -28,6 +28,7 @@
     "stories:build": "pnpm --filter test-app build:jig",
     "site:css": "node scripts/site-css.mjs",
     "site:build": "pnpm site:css && pnpm stories:build && rm -rf docs/site/stories && cp -R test-app/dist-jig docs/site/stories && pnpm site:docs",
+    "site:highlight": "node scripts/site-highlight.mjs",
     "site:docs": "npx -y @skillsaw/cli@0.5 publish tree --assets files --out docs/site/docs",
     "site:check": "node scripts/site-links.mjs",
     "site:serve": "node scripts/site-links.mjs --serve"
