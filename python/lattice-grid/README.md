@@ -99,6 +99,98 @@ Django app. Then make a `Table` with the columns of the model:
 table = sa.Table(Person._meta.db_table, sa.MetaData(), autoload_with=engine)
 ```
 
+## FastAPI
+
+FastAPI apps use the SQLAlchemy path. In this example, `engine`, `people_table` and `columns`
+are as in "The SQLAlchemy query". `people_table` also has an `account_id` column.
+`current_account` is the auth dependency of your app. It gives the account of the user.
+
+```python
+import json
+from typing import Annotated, Any
+
+import sqlalchemy as sa
+from fastapi import Depends, FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse
+from lattice_grid import ProtocolIssue
+from lattice_grid.sqlalchemy import RowsQuery
+
+MAX_BODY = 1_000_000
+
+app = FastAPI()
+
+
+async def read_body(request: Request) -> bytes | None:
+    """The body, or None when it has more than MAX_BODY bytes."""
+    body = bytearray()
+    async for chunk in request.stream():
+        body += chunk
+        if len(body) > MAX_BODY:
+            return None
+    return bytes(body)
+
+
+def error(code: str, message: str) -> JSONResponse:
+    issue = ProtocolIssue(path="", code=code, message=message)
+    return JSONResponse({"errors": [issue.to_dict()]}, status_code=400)
+
+
+@app.post("/people/rows")
+async def people_rows(
+    request: Request, account_id: Annotated[int, Depends(current_account)]
+) -> JSONResponse:
+    body = await read_body(request)
+    if body is None:
+        return error("too_long", f"at most {MAX_BODY} bytes")
+    try:
+        data = json.loads(body)
+    except RecursionError:
+        return error("too_deep", "JSON nesting is too deep")
+    except ValueError:
+        return error("invalid", "must be JSON")
+    visible = sa.select(people_table).where(people_table.c.account_id == account_id)
+    rows = RowsQuery(visible, columns=columns, key="id")
+
+    def respond() -> dict[str, Any]:
+        with engine.connect() as conn:
+            return rows.respond(data, conn)
+
+    answer = await run_in_threadpool(respond)
+    return JSONResponse(answer, status_code=400 if "errors" in answer else 200)
+```
+
+- The route stops reading at `MAX_BODY` bytes, so a large body does not go into memory. The
+  limit, the codes and the messages are the same as those of `respond` in the Ruby gem.
+- The `Select` limits the rows to the account of the user. Filters, groups and totals use only
+  these rows. `account_id` is not in `columns`, so the client cannot read it, filter on it or
+  sort on it.
+- `RowsQuery` uses a sync `Connection`. The route runs the query in the thread pool, so the
+  query does not stop the event loop.
+
+To mount `CollabWebSocket` (see "The collab server"), give it the socket from a WebSocket route:
+
+```python
+from fastapi import WebSocket
+from lattice_grid.collab import DocServer, MemoryStore
+from lattice_grid.collab.asgi import CollabWebSocket
+from lattice_grid.collab.ironcalc import IronCalcEngine
+
+collab = CollabWebSocket(DocServer(store=MemoryStore(), engine=IronCalcEngine))
+
+
+@app.websocket("/collab", dependencies=[Depends(current_account)])
+async def collab_socket(websocket: WebSocket) -> None:
+    await collab(websocket.scope, websocket.receive, websocket.send)
+```
+
+- The dependencies run before the socket gets to `collab`. To refuse the socket, raise
+  `WebSocketException(code=status.WS_1008_POLICY_VIOLATION)` in a dependency. The server trusts
+  the client ID of the join.
+- A dependency of a WebSocket route cannot take a `Request`. Give `current_account` an
+  `HTTPConnection` (from `fastapi.requests`): it works for HTTP and for WebSocket routes.
+- Do not accept the socket in the route. `collab` accepts it.
+
 ## The collab server
 
 `lattice_grid.collab` is a port of the Node op log server (`createDocServer`, ADR 0016). It has
@@ -120,8 +212,8 @@ app = CollabWebSocket(server, max_bytes=1_000_000)  # a plain ASGI app
   order, and `close()` at the end. `send` gets each server message as a dict.
 - `CollabStore` is a protocol with async methods. `MemoryStore` is for tests and one process.
 - `CollabWebSocket` is an ASGI app for the `websocket` scope. Mount it in Starlette with
-  `WebSocketRoute("/collab", app)`. Authenticate the socket before it gets to the app: the
-  server trusts the client ID of the join.
+  `WebSocketRoute("/collab", app)`. For FastAPI, see "FastAPI". Authenticate the socket before
+  it gets to the app: the server trusts the client ID of the join.
 
 ### The formula engine
 
