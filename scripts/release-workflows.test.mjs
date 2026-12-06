@@ -127,6 +127,13 @@ test('ci.yml gives the built module to the Ruby and Python jobs, and packs it', 
   }
 })
 
+test('ci.yml installs FastAPI and httpx2 in the Python jobs, for tests/test_fastapi.py', () => {
+  const ci = read('ci.yml')
+  for (const name of ['python', 'python-postgres']) {
+    assert.match(job(ci, name), /run: pip install -e '\.\[collab\]' .*\bfastapi httpx2\b/, name)
+  }
+})
+
 const PYTHON_CHECKS = [
   /run: ruff check$/m,
   /run: ruff format --check$/m,

@@ -39,6 +39,9 @@ artifacts = ["src/lattice_grid/collab/ironcalc.wasm"]
 
 [dependency-groups]
 dev = [
+  # The FastAPI example of the README runs in tests/test_fastapi.py. The TestClient uses httpx2.
+  "fastapi>=0.165",
+  "httpx2>=2.0",
   "hypothesis>=6.100",
   "mypy>=1.15",
   "psycopg[binary]>=3.1",

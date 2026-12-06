@@ -152,7 +152,7 @@ sdist and wheel builds need the module in the package, so copy it there, as CI d
 (cd ../../wasm/ironcalc-wasi && cargo build --release --target wasm32-wasip1)
 cp ../../wasm/ironcalc-wasi/target/wasm32-wasip1/release/ironcalc_wasi.wasm src/lattice_grid/collab/ironcalc.wasm
 python3.11 -m venv .venv
-.venv/bin/pip install -e '.[collab]' sqlalchemy "psycopg[binary]" pytest hypothesis ruff mypy build
+.venv/bin/pip install -e '.[collab]' sqlalchemy "psycopg[binary]" pytest hypothesis fastapi httpx2 ruff mypy build
 .venv/bin/ruff check
 .venv/bin/ruff format --check
 .venv/bin/mypy
