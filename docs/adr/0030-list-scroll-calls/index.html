@@ -369,7 +369,7 @@ p.chosen{border-left:3px solid var(--accent);padding:var(--space-2) var(--space-
   <h1>Size estimates, stable views and a scroll handle for LatticeList</h1>
   <p class="lead">LatticeList gets an estimate for each item, stable views, a scroll handle and an event for the scroll of the user. The virtualizer core tells the scroll of the user from its own writes.</p>
   <dl class="meta">
-    <div><dt>Status</dt><dd data-meta="status" data-status="proposed"><span class="tag">Proposed</span></dd></div>
+    <div><dt>Status</dt><dd data-meta="status" data-status="accepted"><span class="tag">Accepted</span></dd></div>
     <div><dt>Deciders</dt><dd data-meta="owner">Joe Gaudet</dd></div>
     <div><dt>Created</dt><dd data-meta="created"><time>2026-12-05</time></dd></div>
     <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-05</time></dd></div>
@@ -434,14 +434,14 @@ p.chosen{border-left:3px solid var(--accent);padding:var(--space-2) var(--space-
 
 <section id="decision">
   <h2>Decision</h2>
-  <p class="chosen" data-option="OPT-1">Proposed: OPT-1. It is the only option that is good on all four drivers. It gives away three Lattice additions in the ported core. With it, LatticeList gets four calls:</p>
+  <p class="chosen" data-option="OPT-1">Accepted on 2026-12-06: OPT-1. Joe Gaudet accepted it. It is the only option that is good on all four drivers. It gives away three Lattice additions in the ported core. With it, LatticeList gets four calls:</p>
   <ol>
     <li><code>@estimateSize</code> takes a number, as before, or a function <code>(item, index) =&gt; px</code>.</li>
     <li>Stable views. An item with the same item, index, start, lane and held state keeps its view object. The view lives only while the item is in range. An item out of range loses its element, as ADR 0002 and the M3 contract say.</li>
     <li><code>LatticeList.handle()</code> and <code>@handle</code>. <code>scrollToItem(id, { align, behavior })</code> returns false for an ID that the list does not have. The core corrects the target while it measures, and <code>settled()</code> waits until it lands. The call does not move the focus.</li>
     <li><code>@onUserScroll</code> gets <code>{ scrolling, firstId, firstIndex }</code> when a scroll of the user starts and when it ends. <code>handle.isUserScrolling</code> reads the state.</li>
   </ol>
-  <p>A scroll of the user stops a <code>scrollToItem</code> that has not landed, and the list does not scroll back. A <code>scrollToItem</code> during a scroll of the user runs, because a key of the user calls it too. The app reads <code>isUserScrolling</code> before a scroll that the user did not ask for.</p>
+  <p>A scroll of the user stops a <code>scrollToItem</code> that has not landed, and the list does not scroll back. A <code>scrollToItem</code> during a scroll of the user runs, because a key of the user calls it too. The app reads <code>isUserScrolling</code> before a scroll that the user did not ask for. Joe Gaudet confirmed this rule on 2026-12-06.</p>
 </section>
 
 <section id="consequences">
@@ -487,7 +487,8 @@ p.chosen{border-left:3px solid var(--accent);padding:var(--space-2) var(--space-
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Proposed, for WI-8 of the Kiln rebuild PRD.</td></tr></tbody>
+    <tbody><tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Proposed, for WI-8 of the Kiln rebuild PRD.</td></tr>
+    <tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>Accepted: Joe Gaudet accepted OPT-1, and the rule for <code>scrollToItem</code> during a scroll of the user.</td></tr></tbody>
   </table></div>
 </section>
 
