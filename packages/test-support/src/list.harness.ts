@@ -74,6 +74,25 @@ export class ListHarness extends ComponentHarness {
     return ids.sort((a, b) => order.indexOf(a) - order.indexOf(b))
   }
 
+  /**
+   * The `data-item-id` of the first item in the view: the first rendered item, in the order of
+   * `aria-posinset`, whose box ends below the top of the scroll view. Null in an empty list.
+   * This read needs an in-page driver, as `scrollToItem` does.
+   */
+  async firstVisibleItemId(): Promise<string | null> {
+    const scroller = this.#scroller()
+    const box = scroller.getBoundingClientRect()
+    // Client px to CSS px: a transform on the page (the test container scale) changes the ratio.
+    const ratio = scroller.clientHeight > 0 ? box.height / scroller.clientHeight : 1
+    const items = [...scroller.querySelectorAll<HTMLElement>('[data-item-id]')].sort(
+      (a, b) => Number(a.getAttribute('aria-posinset')) - Number(b.getAttribute('aria-posinset')),
+    )
+    const first = items.find(
+      item => (item.getBoundingClientRect().bottom - box.top) / (ratio || 1) > 1,
+    )
+    return first?.dataset['itemId'] ?? null
+  }
+
   /** True while a load call is in progress (`aria-busy=true`). */
   async isBusy(): Promise<boolean> {
     return (await this.self.attribute('aria-busy')) === 'true'

@@ -42,6 +42,8 @@ export { rowNumberColumn } from './grid/row-number.ts'
 export type { RowNumberColumnDef } from './grid/row-number.ts'
 export { default as LatticeList } from './list/lattice-list.gts'
 export type { LatticeListSignature, ListRole, ListTable } from './list/lattice-list.gts'
+export { ListHandle } from './list/list-handle.ts'
+export type { ListScrollAlign, ListScrollOptions, ListUserScroll } from './list/list-handle.ts'
 export { default as LatticeBoard } from './board/lattice-board.gts'
 export type { LatticeBoardBlock, LatticeBoardSignature } from './board/lattice-board.gts'
 export type {

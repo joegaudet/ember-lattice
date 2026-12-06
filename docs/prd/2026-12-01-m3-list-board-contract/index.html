@@ -350,7 +350,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <div><dt>Status</dt><dd data-meta="status" data-status="shipped"><span class="tag">Shipped</span></dd></div>
     <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
     <div><dt>Created</dt><dd data-meta="created"><time>2026-12-01</time></dd></div>
-    <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-03</time></dd></div>
+    <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-05</time></dd></div>
     <div><dt>One-pager</dt><dd data-meta="one-pager">None</dd></div>
     <div><dt>Related</dt><dd data-meta="related">None</dd></div>
   </dl>
@@ -564,6 +564,28 @@ card text.</li>
 <li>The board renders its block again in each card, and in each lane title that has a header. Put only declarations in the block.</li>
 <li><code>BoardHarness</code> reads the same DOM, so its tests run on both forms.</li>
 </ul>
+<h3 id="md-8-the-calls-of-a-diff-2026-12-05">8. The calls of a diff (2026-12-05)</h3>
+<p><a href="../../adr/0030-list-scroll-calls/index.html">ADR 0030</a> adds four calls to the list, for a long diff with rows of different kinds:</p>
+<pre><code class="language-hbs">&lt;LatticeList
+  @items={{this.rows}}
+  @label=&#39;Diff&#39;
+  @getItemId={{this.idOf}}
+  @estimateSize={{this.estimate}}
+  @handle={{this.list}}
+  @onUserScroll={{this.scrolled}}
+  as |row|
+&gt;
+  &lt;DiffRow @row={{row}} /&gt;
+&lt;/LatticeList&gt;
+</code></pre>
+<ul>
+<li><code>@estimateSize</code> takes a number, or a function <code>(item, index) =&gt; px</code> that gives the estimate of each item.</li>
+<li>An item that keeps its item, index, place, lane and held state keeps its view object. A scroll renders only the blocks of the items that come into the view. An item out of range still loses its element (section 1).</li>
+<li><code>LatticeList.handle()</code> makes the handle of <code>@handle</code>. <code>handle.scrollToItem(id, { align, behavior })</code> scrolls an item into the view. <code>align</code> is <code>start</code> (default), <code>center</code>, <code>end</code> or <code>auto</code>. It returns false for an ID that the list does not have. A call before the render waits for the list. <code>settled()</code> waits until the scroll lands. The focus does not move.</li>
+<li><code>@onUserScroll</code> gets <code>{ scrolling, firstId, firstIndex }</code> when a scroll of the user starts and when it ends. A scroll of the handle, a key of the list and a size correction are not a scroll of the user. <code>handle.isUserScrolling</code> reads the state. With <code>@onUserScroll</code>, <code>settled()</code> waits until the scroll of the user ends.</li>
+<li>A scroll of the user stops a scroll of the handle that has not landed. The list does not scroll back.</li>
+<li>The DOM is the DOM of section 1. <code>ListHarness.firstVisibleItemId()</code> reads the ID of the first item in the view.</li>
+</ul>
 </section>
 
 <section id="ui">
@@ -649,7 +671,8 @@ cards, one drag. Report the numbers.</li>
     <tbody><tr><td class="num">2026-12-03</td><td>Joe Gaudet</td><td>Commit 7ce4af2: Lattice 1.0 (#1)</td></tr>
 <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Converted from docs/m3-list-board-contract.md to this page. The text is the text of the Markdown file.</td></tr>
 <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Status Shipped: the List and Board surfaces of this contract are in version 1.0.0 of @ember-lattice/ember on npm (tag v1.0.0).</td></tr>
-<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Section 7: the template form of the board (ADR 0028).</td></tr></tbody>
+<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Section 7: the template form of the board (ADR 0028).</td></tr>
+<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Section 8: the calls of a diff (ADR 0030), for WI-8 of the Kiln rebuild PRD.</td></tr></tbody>
   </table></div>
 </section>
 
