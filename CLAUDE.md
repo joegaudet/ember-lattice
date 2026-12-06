@@ -51,5 +51,6 @@ in Markdown.
 - The pages that came from Markdown keep the text of the Markdown file. A section that the
   Markdown file did not have says "Not recorded in the original ADR" (or plan), so
   `adr check` and `prd check` report those sections.
-- `pnpm site:build` copies `docs/adr/`, `docs/prd/` and `docs/index.html` into
-  `docs/site/docs/` (`pnpm site:docs`), and `pages.yml` publishes them with the site.
+- `pnpm site:build` writes the knowledge base as one bundle into `docs/site/docs/`
+  (`pnpm site:docs`, with `skillsaw publish tree`), and `pages.yml` publishes it with the site.
+  An old page address opens the page in the viewer of the bundle.
