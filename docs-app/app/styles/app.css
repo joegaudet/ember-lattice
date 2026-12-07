@@ -87,9 +87,16 @@
     }
   }
 
-  /* An anchor jump puts the heading below the sticky header (BRAND.md section 12). */
+  /*
+   * The sticky header (about 3.2rem high) covers no focused element and no anchor target. The
+   * two values add: an anchor jump puts an h2 or h3 1rem below the header (BRAND.md section 12).
+   */
+  html {
+    scroll-padding-top: 4rem;
+  }
+
   :is(h2, h3)[id] {
-    scroll-margin-top: 5rem;
+    scroll-margin-top: 1rem;
   }
 
   /* ---- header and layout ------------------------------------------------------------- */
