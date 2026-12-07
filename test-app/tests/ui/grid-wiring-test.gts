@@ -55,13 +55,15 @@ module('UI | on the grid', function (hooks) {
     const table = orderTable(host)
     const grid = GridHarness.named(ember(), 'Orders')
     const menu = ColumnMenuHarness.named(ember(), 'Amount', grid)
-    assert.false(await menu.isTabStop(), 'not a tab stop')
+    // Not a tab stop.
+    await menu.isTabStop().should.be.false()
     assert.strictEqual(findAll('[tabindex="0"]').length, 1, 'one tab stop')
     await menu.choose('Pin to end')
     assert.strictEqual(table.getColumn('amount')!.getIsPinned(), 'end', 'the menu pins')
     assert.false(table.getColumn('amount')!.getIsSorted(), 'no sort from the menu clicks')
     await menu.pressOnHeader('F2')
-    assert.true(await menu.isFocused(), 'F2 moves the focus to the menu button')
+    // F2 moves the focus to the menu button.
+    await menu.isFocused().should.be.true()
     await a11yAuditChecked()
   })
 
@@ -93,7 +95,8 @@ module('UI | on the grid', function (hooks) {
       '20 rows, 2 header rows and the floating row',
     )
     const filter = FloatingFilterHarness.named(ember(), 'Amount', grid)
-    assert.false(await filter.isTabStop(), 'not a tab stop')
+    // Not a tab stop.
+    await filter.isTabStop().should.be.false()
     await filter.enter('>= 150')
     assert.deepEqual(table.getColumn('amount')!.getFilterValue(), {
       column: 'amount',
@@ -130,13 +133,14 @@ module('UI | on the grid', function (hooks) {
     await eventually(async () => (await grid.cell(419, 'sku').count()) === 1)
     assert.strictEqual(await grid.cell(420, 'sku').count(), 1, 'the grid scrolled to the match')
     assert.strictEqual(await grid.cell(419, 'sku').count(), 1, 'the rows near it are rendered')
-    assert.strictEqual(await grid.cell(420, 'sku').findMatch(), 'current')
-    assert.true(await grid.cell(420, 'sku').isActive())
-    assert.true(await findBar.isInputFocused(), 'the focus stays in the find input')
+    await grid.cell(420, 'sku').findMatch().should.equal('current')
+    await grid.cell(420, 'sku').isActive().should.be.true()
+    // The focus stays in the find input.
+    await findBar.isInputFocused().should.be.true()
     await findBar.find('Ada')
     await eventually(async () => (await grid.cell(5, 'customer').count()) === 1)
-    assert.strictEqual(await grid.cell(0, 'customer').findMatch(), 'current')
-    assert.strictEqual(await grid.cell(5, 'customer').findMatch(), 'match')
+    await grid.cell(0, 'customer').findMatch().should.equal('current')
+    await grid.cell(5, 'customer').findMatch().should.equal('match')
     await a11yAuditChecked()
   })
 

@@ -42,7 +42,7 @@ module('UI | template form chrome', function (hooks) {
     const statusBar = new StatusBarHarness(ember())
     const boxes = findAll('.lt-body [role="checkbox"]')
     for (const box of boxes.slice(0, 3)) await click(box)
-    assert.strictEqual(await statusBar.selected(), 'Selected: 3')
+    await statusBar.selected().should.equal('Selected: 3')
     assert.dom('.lt-status-bar-region').exists('the block renders after the grid root')
     await a11yAuditChecked()
   })

@@ -313,7 +313,7 @@ module('UI | Joinery look', function (hooks) {
         </LatticeGrid>
       </template>,
     )
-    assert.strictEqual(await new SideBarHarness(ember()).openPanel(), 'Filters')
+    await new SideBarHarness(ember()).openPanel().should.equal('Filters')
     assert.dom('.lt-body [class*="jn-"]').doesNotExist('no Joinery class in the body')
     await a11yAuditChecked()
     await inDarkTheme(() => a11yAuditChecked())
