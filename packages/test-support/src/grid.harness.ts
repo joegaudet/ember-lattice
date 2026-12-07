@@ -191,6 +191,16 @@ export class HeaderCellHarness extends ComponentHarness {
     await this.self.press(key)
   }
 
+  /** The `aria-colindex` of the header. */
+  async colIndex(): Promise<number> {
+    return Number(await this.self.attribute('aria-colindex'))
+  }
+
+  /** The `aria-label` of the resize separator of the header. */
+  async resizeLabel(): Promise<string | null> {
+    return (await this.#handle()).getAttribute('aria-label')
+  }
+
   /** The `aria-valuenow` of the resize separator: the column width in px. */
   async resizeValue(): Promise<number> {
     return Number((await this.#handle()).getAttribute('aria-valuenow'))
@@ -637,12 +647,14 @@ export class GridHarness extends ComponentHarness {
   /**
    * One rendered body row at a 0-based row index (it counts the detail and full-width rows): its
    * `data-row-id`, whether it is a detail row (`.lt-detail-row`) or a measured row
-   * (`data-measured`), and each of its cells. In-page only.
+   * (`data-measured`), its pinned side (`data-row-pinned`: `top`, `bottom` or null), and each of
+   * its cells. In-page only.
    */
   async rowInfo(rowIndex: number): Promise<{
     id: string | null
     detail: boolean
     measured: boolean
+    pinned: string | null
     cells: { colIndex: number; colSpan: number; text: string; focused: boolean }[]
   }> {
     const row = await this.#rowElement(rowIndex)
@@ -653,6 +665,7 @@ export class GridHarness extends ComponentHarness {
       id: row.getAttribute('data-row-id'),
       detail: row.classList.contains('lt-detail-row'),
       measured: row.hasAttribute('data-measured'),
+      pinned: row.getAttribute('data-row-pinned'),
       cells: cells.map(cell => ({
         colIndex: Number(cell.getAttribute('aria-colindex')),
         colSpan: Number(cell.getAttribute('aria-colspan') ?? 1),
@@ -738,13 +751,27 @@ export class GridHarness extends ComponentHarness {
     return [...(root.parentElement?.children ?? [])].flatMap(name)
   }
 
-  /** The live region of the grid (`.lt-live`, outside `role=grid`): its role and its parts. */
-  async live(): Promise<{ role: string | null; message: string; edit: string; count: string }> {
+  /** The overlay message of the grid root (for example `No rows`) and its `aria-label`, or null. */
+  async overlayMessage(): Promise<{ text: string; label: string | null } | null> {
+    const message = gridRoot(this._scope).querySelector('.lt-overlay-message')
+    if (message === null) return null
+    return { text: (message.textContent ?? '').trim(), label: message.getAttribute('aria-label') }
+  }
+
+  /** The live region of the grid (`.lt-live`, outside `role=grid`): its role, its name and its parts. */
+  async live(): Promise<{
+    role: string | null
+    label: string | null
+    message: string
+    edit: string
+    count: string
+  }> {
     const live = gridRoot(this._scope).querySelector(':scope > .lt-live')
     if (live === null) throw new Error(`${PREFIX} the grid has no live region.`)
     const part = (name: string) => partText(live, `[data-live="${name}"]`) ?? ''
     return {
       role: live.getAttribute('role'),
+      label: live.getAttribute('aria-label'),
       message: part('message'),
       edit: part('edit'),
       count: part('count'),

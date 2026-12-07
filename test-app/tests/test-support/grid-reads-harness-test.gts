@@ -442,7 +442,12 @@ module('Test support | GridHarness reads', function (hooks) {
       </template>,
     )
     const grid = GridHarness.named(ember(), 'Rows')
-    await grid.rowInfo(2).should.deep.include({ id: 'r2', detail: false, measured: false })
+    await grid.rowInfo(2).should.deep.include({
+      id: 'r2',
+      detail: false,
+      measured: false,
+      pinned: null,
+    })
     const banner = await grid.rowInfo(2)
     await grid.rowInfo(2).should.eql({
       ...banner,
@@ -475,6 +480,51 @@ module('Test support | GridHarness reads', function (hooks) {
     const grid = GridHarness.named(ember(), 'Range')
     await grid.renderedColumnIndexes(1).should.eql([1, 2, 3])
     await grid.renderedColumnIndexes().should.eql([1, 2, 3])
+    await a11yAuditChecked()
+  })
+
+  test('live gives the name of the live region; overlayMessage reads the overlay status; resizeLabel reads a handle', async function () {
+    const data = demoRows(0)
+    await render(
+      <template>
+        <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Empty" as |g|>
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'Empty')
+    await grid.live().should.deep.include({ label: 'Grid messages' })
+    await grid.overlayMessage().should.eql({ text: 'No rows', label: 'Grid status' })
+    await grid.header('c1').resizeLabel().should.equal('Resize Column 1')
+    await a11yAuditChecked()
+  })
+
+  test('overlayMessage is null when the grid shows rows', async function () {
+    const data = demoRows(2)
+    await render(
+      <template>
+        <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Full" as |g|>
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
+      </template>,
+    )
+    await GridHarness.named(ember(), 'Full').overlayMessage().should.be.null()
+    await a11yAuditChecked()
+  })
+
+  test('the header colIndex reads aria-colindex, also of a group header', async function () {
+    const data = demoRows(2)
+    const groups = [{ header: 'Group A', size: 2 }]
+    await render(
+      <template>
+        <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Groups" as |g|>
+          <DemoColumns @g={{g}} @count={{3}} @groups={{groups}} />
+        </LatticeGrid>
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'Groups')
+    await grid.header('Group A').colIndex().should.equal(1)
+    await grid.header('c2').colIndex().should.equal(3)
     await a11yAuditChecked()
   })
 })
