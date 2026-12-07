@@ -89,6 +89,36 @@ module('Board | swimlanes', function (hooks) {
     await a11yAuditChecked()
   })
 
+  test('an item with a swimlane key that is not in @swimlanes is not shown', async function (assert) {
+    const issues = makeOwnedIssues(1)
+    const lanes: Owner[] = ['bob']
+    await render(
+      <template>
+        <ListStyles />
+        <BoardStyles />
+        <LatticeBoard
+          @items={{issues}}
+          @label="Issues"
+          @getItemId={{issueId}}
+          @lanes={{STATUSES}}
+          @laneOf={{statusOf}}
+          @laneLabel={{statusLabel}}
+          @swimlanes={{lanes}}
+          @swimlaneOf={{ownerOf}}
+          @swimlaneLabel={{ownerLabel}}
+          @estimateSize={{40}}
+          as |issue|
+        >
+          {{issue.title}}
+        </LatticeBoard>
+      </template>,
+    )
+    assert.strictEqual(findAll('.lt-board > .lt-board-swimlane').length, 1)
+    assert.dom('[data-item-id^="ann-"]').doesNotExist('the Ann issues are not on the board')
+    assert.deepEqual(cellIds('bob', 'todo'), ['bob-todo-0'])
+    await a11yAuditChecked()
+  })
+
   test('ArrowDown at the end of a cell moves to the next swimlane; ArrowUp goes back', async function (assert) {
     const data = new IssueBoard(makeOwnedIssues(2))
     await render(

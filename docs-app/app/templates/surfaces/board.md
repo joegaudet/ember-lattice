@@ -69,11 +69,11 @@ With a data source from `@ember-lattice/data`, a move is a `mutate` call with an
 | Space                 | Pick up the focused card, or drop the card.                |
 | ArrowUp, ArrowDown    | Move the card in its lane.                                 |
 | ArrowRight, ArrowLeft | Move the card to the next or the previous lane. RTL swaps. |
+| Enter                 | Drop the card.                                             |
+| Escape                | Cancel the move.                                           |
 
 With swimlanes, ArrowDown at the end of a cell moves the card to the next swimlane. ArrowUp at
 the start of a cell moves it to the previous swimlane.
-| Enter | Drop the card. |
-| Escape | Cancel the move. |
 
 The board announces each step in a live region.
 
