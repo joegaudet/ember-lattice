@@ -1,5 +1,5 @@
 ---
-'@ember-lattice/test-support': patch
+'@ember-lattice/test-support': minor
 ---
 
 New reads for the tests that move onto the harnesses. `GridHarness.renderedRowIds()` gives the
