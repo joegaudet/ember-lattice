@@ -211,11 +211,8 @@ module('Grid | extension points', function (hooks) {
       (await grid.header('Column 0').width()) < 400,
       'the slot sizes its column through the grid API',
     )
-    assert.strictEqual(
-      await grid.header('Column 1').width(),
-      400,
-      'the other column keeps its size',
-    )
+    // The other column keeps its size.
+    await grid.header('Column 1').width().should.equal(400)
     await a11yAuditChecked()
   })
 

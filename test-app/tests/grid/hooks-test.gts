@@ -149,7 +149,7 @@ module('Grid | hooks', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('the grid harness finds a row header cell', async function (assert) {
+  test('the grid harness finds a row header cell', async function () {
     const data = demoRows(5)
     await render(
       <template>
@@ -159,11 +159,11 @@ module('Grid | hooks', function (hooks) {
       </template>,
     )
     const grid = GridHarness.named(ember(), 'Numbers')
-    assert.strictEqual(await grid.cell(2, 'Row').text(), '3')
+    await grid.cell(2, 'Row').text().should.equal('3')
     await grid.cell(1, 'Row').click()
-    assert.deepEqual(await grid.activeCell(), { rowIndex: 1, column: '__lattice_row_number' })
+    await grid.activeCell().should.eql({ rowIndex: 1, column: '__lattice_row_number' })
     await grid.press('ArrowDown', { shiftKey: false })
-    assert.deepEqual(await grid.activeCell(), { rowIndex: 2, column: '__lattice_row_number' })
+    await grid.activeCell().should.eql({ rowIndex: 2, column: '__lattice_row_number' })
     await a11yAuditChecked()
   })
 
