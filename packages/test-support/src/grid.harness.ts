@@ -138,6 +138,11 @@ export class HeaderCellHarness extends ComponentHarness {
     await this.self.waitFor('visible')
   }
 
+  /** Presses a key on the header with the driver's own key press: Enter toggles the sort. */
+  async press(key: string): Promise<void> {
+    await this.self.press(key)
+  }
+
   /** The `aria-valuenow` of the resize separator: the column width in px. */
   async resizeValue(): Promise<number> {
     return Number((await this.#handle()).getAttribute('aria-valuenow'))

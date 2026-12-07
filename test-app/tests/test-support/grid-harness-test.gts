@@ -546,6 +546,24 @@ module('test-support | GridHarness', function (hooks) {
     await a11yAudit()
   })
 
+  test('a header presses a key on itself', async function (assert) {
+    // A grid header has a tabindex; the static fixture gives one to City.
+    find('[role="columnheader"][data-column-id="city"]')!.setAttribute('tabindex', '-1')
+    const events = recordEvents('keydown')
+    await GridHarness.named(ember(), 'Orders').header('City').press('Enter')
+    events.stop()
+    const seen = events.seen as KeyboardEvent[]
+    assert.deepEqual(
+      seen.map(event => event.key),
+      ['Enter'],
+    )
+    assert.strictEqual(
+      (seen[0]!.target as Element).closest('[role="columnheader"]')?.getAttribute('data-column-id'),
+      'city',
+    )
+    await a11yAudit()
+  })
+
   test('toggleSort with modifiers sends a click with the modifier keys', async function (assert) {
     const events = recordEvents('click')
     await GridHarness.named(ember(), 'Orders').header('City').toggleSort({ shiftKey: true })
