@@ -86,6 +86,7 @@ module('Board | swimlanes', function (hooks) {
     assert.dom('.lt-board').doesNotHaveAttribute('data-swimlanes')
     assert.dom('.lt-board-swimlane').doesNotExist()
     assert.strictEqual(findAll('.lt-board > .lt-board-lane').length, 3)
+    await a11yAuditChecked()
   })
 
   test('ArrowDown at the end of a cell moves to the next swimlane; ArrowUp goes back', async function (assert) {
@@ -166,5 +167,6 @@ module('Board | swimlanes', function (hooks) {
     await press('ArrowDown')
     await press(' ')
     assert.deepEqual(calls, [['ann-todo-0', 'todo', 0, 'todo', 'bob', 'ann']])
+    await a11yAuditChecked()
   })
 })

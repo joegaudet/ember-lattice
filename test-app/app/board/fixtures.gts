@@ -161,3 +161,26 @@ export const SwimlaneIssueBoard: TOC<IssueBoardArgs> = <template>
     <IssueCard @issue={{issue}} />
   </LatticeBoard>
 </template>
+
+/** The swimlane board in the template form: `<b.Lane>` declarations, one with a `<:header>`. */
+export const DeclaredSwimlaneIssueBoard: TOC<IssueBoardArgs> = <template>
+  <LatticeBoard
+    @items={{@data.issues}}
+    @label={{@label}}
+    @getItemId={{issueId}}
+    @laneOf={{statusOf}}
+    @swimlanes={{OWNERS}}
+    @swimlaneOf={{ownerOf}}
+    @swimlaneLabel={{ownerLabel}}
+    @onMove={{@data.move}}
+    @estimateSize={{40}}
+    as |b|
+  >
+    <b.Lane @key="todo" @label="To do" />
+    <b.Lane @key="doing" @label="Doing">
+      <:header as |lane|>{{lane.label}} {{lane.count}}</:header>
+    </b.Lane>
+    <b.Lane @key="done" @label="Done" />
+    <b.Card as |issue|><IssueCard @issue={{issue}} /></b.Card>
+  </LatticeBoard>
+</template>
