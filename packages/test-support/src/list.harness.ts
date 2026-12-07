@@ -93,6 +93,51 @@ export class ListHarness extends ComponentHarness {
     return first?.dataset['itemId'] ?? null
   }
 
+  /** The IDs of the items with `tabindex=0`. A listbox has one tab stop. In-page only. */
+  async tabStops(): Promise<string[]> {
+    return [...this.#element().querySelectorAll<HTMLElement>('[tabindex="0"]')].map(
+      el => el.closest<HTMLElement>('[data-item-id]')?.dataset['itemId'] ?? '',
+    )
+  }
+
+  /** The ID of the item that has the focus, or that holds the element with the focus, or null. */
+  async focusedItemId(): Promise<string | null> {
+    const active = document.activeElement
+    if (active === null || !this.#element().contains(active)) return null
+    return active.closest<HTMLElement>('[data-item-id]')?.dataset['itemId'] ?? null
+  }
+
+  /** The IDs of the items that the list holds out of range (`data-held`), in order. In-page only. */
+  async heldItemIds(): Promise<string[]> {
+    return [...this.#element().querySelectorAll<HTMLElement>('[data-item-id][data-held]')].map(
+      el => el.dataset['itemId'] ?? '',
+    )
+  }
+
+  /** True when the list has `aria-multiselectable=true`. */
+  async isMultiselectable(): Promise<boolean> {
+    return (await this.self.attribute('aria-multiselectable')) === 'true'
+  }
+
+  /**
+   * Sends a `keydown` of the key, with the modifiers, to a rendered item, then waits for the
+   * render. A typed character goes as a plain key, so typeahead works. In-page only.
+   */
+  async press(id: string, key: string, modifiers: KeyboardEventInit = {}): Promise<void> {
+    const item = this.#element().querySelector(`[data-item-id="${CSS.escape(id)}"]`)
+    if (item === null) throw new Error(`${PREFIX} the item "${id}" is not rendered.`)
+    item.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...modifiers }),
+    )
+    await frame()
+    await this.self.waitFor('visible')
+  }
+
+  /** Sets the `scrollTop` of the list, in CSS px, and waits for the render. In-page only. */
+  async scrollTo(top: number, options?: WaitOptions): Promise<void> {
+    await this.#scrollTo(this.#scroller(), top, options)
+  }
+
   /** True while a load call is in progress (`aria-busy=true`). */
   async isBusy(): Promise<boolean> {
     return (await this.self.attribute('aria-busy')) === 'true'
@@ -151,9 +196,16 @@ export class ListHarness extends ComponentHarness {
    * does not load. In-page drivers only.
    */
   async loadingText(): Promise<string | null> {
-    const host = this.#element().parentElement
-    const status = host?.querySelector(':scope > [role="status"]')
-    return status?.textContent?.trim() ?? null
+    return this.#loading()?.textContent?.trim() ?? null
+  }
+
+  /** The edge where the list loads (`data-edge` of the loading row), or null. In-page only. */
+  async loadingEdge(): Promise<'start' | 'end' | null> {
+    return (this.#loading()?.getAttribute('data-edge') ?? null) as 'start' | 'end' | null
+  }
+
+  #loading(): Element | null {
+    return this.#element().parentElement?.querySelector(':scope > [role="status"]') ?? null
   }
 
   /**

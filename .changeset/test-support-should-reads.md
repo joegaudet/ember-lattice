@@ -10,3 +10,7 @@ gives the text of the loading row of a list, or null.
 `BoardHarness.press(...keys)` presses keys on the element with the focus.
 `BoardHarness.focusedCard()`, `pickedUpCard()`, `cardIndex(id)`, `liveRegion()` and
 `isDragging()` read the state of a keyboard or pointer move.
+
+`ListHarness.press(id, key, modifiers)`, `scrollTo(top)`, `tabStops()`, `focusedItemId()`,
+`heldItemIds()`, `isMultiselectable()` and `loadingEdge()` drive and read the keyboard,
+the focus and the load state of a list.
