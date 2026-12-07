@@ -10,10 +10,31 @@ export interface Issue<S extends string = Status> {
   id: string
   title: string
   status: S
+  /** The swimlane of the issue, on a board with `@swimlanes`. */
+  owner?: Owner
 }
 
 export const STATUSES: Status[] = ['todo', 'doing', 'done']
 const LABELS: Record<Status, string> = { todo: 'To do', doing: 'Doing', done: 'Done' }
+
+export type Owner = 'ann' | 'bob'
+
+export const OWNERS: Owner[] = ['ann', 'bob']
+const OWNER_LABELS: Record<Owner, string> = { ann: 'Ann', bob: 'Bob' }
+
+export const ownerOf = (issue: Issue) => issue.owner ?? 'ann'
+export const ownerLabel = (owner: Owner) => OWNER_LABELS[owner]
+
+/** `count` issues in each status for each owner: ids `ann-todo-0`, `bob-doing-1`, ... */
+export const makeOwnedIssues = (count: number): Issue[] =>
+  OWNERS.flatMap(owner =>
+    makeIssues(count).map(issue => ({
+      ...issue,
+      id: `${owner}-${issue.id}`,
+      title: `${OWNER_LABELS[owner]} ${issue.title}`,
+      owner,
+    })),
+  )
 
 export const statusOf = (issue: Issue) => issue.status
 export const statusLabel = (status: Status) => LABELS[status]
@@ -34,6 +55,9 @@ export interface MoveCall {
   toLane: string
   toIndex: number
   fromLane: string
+  /** Only on a board with `@swimlanes`. */
+  toSwimlane?: Owner
+  fromSwimlane?: Owner
 }
 
 /** The data of a board: it applies each move to the items, as an app does. */
@@ -47,17 +71,27 @@ export class IssueBoard<S extends string = Status> {
     this.issues = issues
   }
 
-  move = (issue: Issue<S>, toLane: S, toIndex: number, fromLane: S) => {
-    this.calls.push({ id: issue.id, toLane, toIndex, fromLane })
-    if (this.gate === null) return this.apply(issue, toLane, toIndex)
-    return this.gate.then(() => this.apply(issue, toLane, toIndex))
+  move = (
+    issue: Issue<S>,
+    toLane: S,
+    toIndex: number,
+    fromLane: S,
+    toSwimlane?: Owner,
+    fromSwimlane?: Owner,
+  ) => {
+    const call: MoveCall = { id: issue.id, toLane, toIndex, fromLane }
+    if (toSwimlane !== undefined) Object.assign(call, { toSwimlane, fromSwimlane })
+    this.calls.push(call)
+    if (this.gate === null) return this.apply(issue, toLane, toIndex, toSwimlane)
+    return this.gate.then(() => this.apply(issue, toLane, toIndex, toSwimlane))
   }
 
-  apply(issue: Issue<S>, toLane: S, toIndex: number) {
+  apply(issue: Issue<S>, toLane: S, toIndex: number, toSwimlane?: Owner) {
     const rest = this.issues.filter(i => i.id !== issue.id)
-    const inLane = rest.filter(i => i.status === toLane)
+    const owner = toSwimlane ?? issue.owner
+    const inLane = rest.filter(i => i.status === toLane && i.owner === owner)
     const before = inLane[toIndex]
-    const moved = { ...issue, status: toLane }
+    const moved = { ...issue, status: toLane, owner }
     const at = before ? rest.indexOf(before) : rest.length
     rest.splice(at, 0, moved)
     this.issues = rest
@@ -105,5 +139,25 @@ export const DeclaredIssueBoard: TOC<IssueBoardArgs> = <template>
     <b.Lane @key="doing" @label="Doing" />
     <b.Lane @key="done" @label="Done" />
     <b.Card as |issue|><IssueCard @issue={{issue}} /></b.Card>
+  </LatticeBoard>
+</template>
+
+/** The issues board with a second dimension: one swimlane for each owner (`@swimlanes`). */
+export const SwimlaneIssueBoard: TOC<IssueBoardArgs> = <template>
+  <LatticeBoard
+    @items={{@data.issues}}
+    @label={{@label}}
+    @getItemId={{issueId}}
+    @lanes={{STATUSES}}
+    @laneOf={{statusOf}}
+    @laneLabel={{statusLabel}}
+    @swimlanes={{OWNERS}}
+    @swimlaneOf={{ownerOf}}
+    @swimlaneLabel={{ownerLabel}}
+    @onMove={{@data.move}}
+    @estimateSize={{40}}
+    as |issue|
+  >
+    <IssueCard @issue={{issue}} />
   </LatticeBoard>
 </template>

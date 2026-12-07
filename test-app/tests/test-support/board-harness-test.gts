@@ -13,7 +13,9 @@ import {
   DeclaredIssueBoard,
   EngineIssueBoard,
   IssueBoard,
+  SwimlaneIssueBoard,
   makeIssues,
+  makeOwnedIssues,
 } from 'test-app/board/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 
@@ -84,3 +86,56 @@ for (const [form, Board] of [
     })
   })
 }
+
+module('Test support | BoardHarness | swimlanes', function (hooks) {
+  setupRenderingTest(hooks)
+
+  test('reads the swimlanes and the cells; moves a card to another swimlane', async function (assert) {
+    const data = new IssueBoard(makeOwnedIssues(2))
+    await render(
+      <template>
+        <ListStyles />
+        <BoardStyles />
+        <SwimlaneIssueBoard @data={{data}} @label="Issues" />
+      </template>,
+    )
+    const board = BoardHarness.named(ember(), 'Issues')
+    assert.deepEqual(await board.swimlanes(), ['ann', 'bob'])
+    assert.deepEqual(await board.lanes(), ['todo', 'doing', 'done'], 'each lane key one time')
+    assert.strictEqual(await board.swimlaneTitle('bob'), 'Bob 6')
+    assert.strictEqual(await board.laneTitle('doing', 'bob'), 'Doing 2')
+    assert.deepEqual(await board.cardsIn('todo', 'bob'), ['bob-todo-0', 'bob-todo-1'])
+    assert.deepEqual(
+      await board.cardsIn('todo'),
+      ['ann-todo-0', 'ann-todo-1'],
+      'the first swimlane',
+    )
+    const cell = await board.lane('done', 'bob')
+    assert.strictEqual(await cell.itemCount(), 2, 'lane() gives the ListHarness of the cell')
+
+    await board.drag('ann-todo-0', 'doing', 1, 'bob')
+    assert.deepEqual(data.calls.at(-1), {
+      id: 'ann-todo-0',
+      toLane: 'doing',
+      toIndex: 1,
+      fromLane: 'todo',
+      toSwimlane: 'bob',
+      fromSwimlane: 'ann',
+    })
+    assert.deepEqual(await board.cardsIn('doing', 'bob'), [
+      'bob-doing-0',
+      'ann-todo-0',
+      'bob-doing-1',
+    ])
+    assert.strictEqual(
+      await board.announcement(),
+      'Dropped Ann To do 0 in Doing, Bob, position 2 of 3.',
+    )
+
+    await board.keyboardMove('bob-done-0', [' ', 'ArrowUp', ' '])
+    assert.deepEqual(await board.cardsIn('done', 'ann'), ['ann-done-0', 'ann-done-1', 'bob-done-0'])
+    await assert.rejects(board.swimlaneTitle('nope'), /no swimlane "nope"/)
+    await assert.rejects(board.cardsIn('todo', 'nope'), /no lane "todo" in the swimlane "nope"/)
+    await a11yAuditChecked()
+  })
+})

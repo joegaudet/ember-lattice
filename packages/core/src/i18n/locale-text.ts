@@ -193,6 +193,8 @@ export const DEFAULT_LOCALE_TEXT = {
   'board.moveCanceledRemoved': 'Move canceled. {card} is not on the board.',
   'board.pickedUp': 'Picked up {card}. Use the arrow keys to move it.',
   'board.moved': '{card}: {lane}, position {position} of {total}.',
+  // A cell of a board with swimlanes: the name of its listbox, and {lane} in the messages above.
+  'board.cell': '{lane}, {swimlane}',
 
   // @ember-lattice/ember: the timeline (ADR 0031).
   'timeline.items': 'Item',

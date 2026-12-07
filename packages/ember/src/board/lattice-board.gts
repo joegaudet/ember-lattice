@@ -5,6 +5,9 @@
 // Two forms give the lanes. The engine form gives `@lanes` and `@laneLabel`, and the block is the
 // content of a card. The template form (ADR 0028, FR-10) has no `@lanes`: the block declares the
 // lanes with `<b.Lane>` and the card content with `<b.Card>` (`./declarations.gts`).
+//
+// `@swimlanes` adds a second dimension (ADR 0034): one row for each swimlane, and in each row one
+// cell for each lane. A cell is a lane list. With no `@swimlanes`, the DOM has no row element.
 import Component from '@glimmer/component'
 import { cached, tracked } from '@glimmer/tracking'
 import { assert } from '@ember/debug'
@@ -15,6 +18,7 @@ import { getOwner } from '@ember/owner'
 import { guidFor } from '@ember/object/internals'
 import { htmlSafe } from '@ember/template'
 import type { SafeString } from '@ember/template'
+import type { TOC } from '@ember/component/template-only'
 import { modifier } from 'ember-modifier'
 import { waitForPromise } from '@ember/test-waiters'
 import is from '@sindresorhus/is'
@@ -40,6 +44,7 @@ export interface LatticeBoardSignature<
   T,
   K,
   L extends ReadonlyArray<unknown> | undefined = ReadonlyArray<K>,
+  S = unknown,
 > {
   Element: HTMLDivElement
   Args: {
@@ -59,10 +64,28 @@ export interface LatticeBoardSignature<
     /** The engine form: the label of a lane. Default: the lane key as text. */
     laneLabel?: (lane: K) => string
     /**
-     * Called when the user drops a card. `toIndex` is the index in `toLane` after the move.
-     * Return a promise: the card shows the new place until it settles, and goes back on reject.
+     * The swimlane keys, in order: a second dimension of lanes. Each swimlane is a row, with one
+     * cell for each lane. Give `@swimlaneOf` too.
      */
-    onMove?: (item: T, toLane: K, toIndex: number, fromLane: K) => unknown
+    swimlanes?: ReadonlyArray<S>
+    /** The swimlane key of an item. Required with `@swimlanes`. */
+    swimlaneOf?: (item: T) => S
+    /** The label of a swimlane. Default: the swimlane key as text. */
+    swimlaneLabel?: (swimlane: S) => string
+    /**
+     * Called when the user drops a card. `toIndex` is the index in `toLane` after the move.
+     * With `@swimlanes`, `toSwimlane` and `fromSwimlane` give the swimlanes; else they are
+     * undefined. Return a promise: the card shows the new place until it settles, and goes back
+     * on reject.
+     */
+    onMove?: (
+      item: T,
+      toLane: K,
+      toIndex: number,
+      fromLane: K,
+      toSwimlane: S | undefined,
+      fromSwimlane: S | undefined,
+    ) => unknown
     /** The estimated card height in px, before the lane measures a card. */
     estimateSize?: number
     /** The name of a card in the announcements. The default is the text of the card. */
@@ -81,8 +104,13 @@ export interface LatticeBoardSignature<
   }
 }
 
-interface Place<K> {
+/** A cell: a lane in a swimlane. With no `@swimlanes`, the swimlane is undefined. */
+interface Cell<K> {
   lane: K
+  swimlane: unknown
+}
+
+interface Place<K> extends Cell<K> {
   index: number
 }
 
@@ -106,12 +134,60 @@ interface Drag<T, K> extends Held<T, K> {
 interface LaneView<T, K> {
   key: K
   dataLane: string
+  /** The swimlane key as text, or undefined with no `@swimlanes`. */
+  dataSwimlane: string | undefined
   label: string
+  /** The name of the lane listbox: the lane label, with the swimlane label in a swimlane. */
+  listLabel: string
   titleId: string
   items: ReadonlyArray<T>
   /** The template form: the context of the `<:header>` block of the lane, or null. */
   header: BoardLaneHeaderBlock<K> | null
 }
+
+/** A swimlane row: its title and count. */
+interface SwimlaneView {
+  dataSwimlane: string
+  label: string
+  titleId: string
+  count: number
+}
+
+interface RowView<T, K> {
+  /** The key of the row in the `#each`: the swimlane key as text. */
+  key: string
+  /** Null with no `@swimlanes`: the lanes then render with no row element. */
+  swimlane: SwimlaneView | null
+  lanes: Array<LaneView<T, K>>
+}
+
+/** A swimlane row (role=group, with a heading), or only the block with no swimlane. */
+const SwimlaneRow: TOC<{
+  Args: { swimlane: SwimlaneView | null; headingLevel: number }
+  Blocks: { default: [] }
+}> = <template>
+  {{~#if @swimlane~}}
+    <div
+      class='lt-board-swimlane'
+      role='group'
+      aria-labelledby={{@swimlane.titleId}}
+      data-swimlane={{@swimlane.dataSwimlane}}
+    >
+      <div
+        class='lt-board-swimlane-title'
+        id={{@swimlane.titleId}}
+        role='heading'
+        aria-level={{@headingLevel}}
+      >
+        {{@swimlane.label}}
+        <span class='lt-board-lane-count'>{{@swimlane.count}}</span>
+      </div>
+      {{yield}}
+    </div>
+  {{~else~}}
+    {{yield}}
+  {{~/if~}}
+</template>
 
 /** A press must move this far, in px, before it becomes a drag. */
 const DRAG_THRESHOLD = 4
@@ -151,7 +227,8 @@ export default class LatticeBoard<
   T,
   K,
   L extends ReadonlyArray<unknown> | undefined = undefined,
-> extends Component<LatticeBoardSignature<T, K, L>> {
+  S = unknown,
+> extends Component<LatticeBoardSignature<T, K, L, S>> {
   /** The cards out of their data place: picked up, or with a move in progress. */
   @tracked private overrides: ReadonlyMap<string, { place: Place<K>; token: object }> = new Map()
   @tracked private held: Held<T, K> | null = null
@@ -167,7 +244,7 @@ export default class LatticeBoard<
   /** The template form: the `<b.Lane>` declarations of the block. */
   registry = laneRegistry()
 
-  constructor(owner: Owner, args: LatticeBoardSignature<T, K, L>['Args']) {
+  constructor(owner: Owner, args: LatticeBoardSignature<T, K, L, S>['Args']) {
     super(owner, args)
     registerDestructor(this, () => this._endDrag?.())
   }
@@ -215,47 +292,115 @@ export default class LatticeBoard<
     return new Map(this.args.items.map(item => [this.idOf(item), item]))
   }
 
-  /** The items of each lane, from the data only. */
-  @cached private get baseLanes(): Map<K, T[]> {
-    const lanes = new Map<K, T[]>(this.laneKeys.map(key => [key, []]))
-    for (const item of this.args.items) lanes.get(this.args.laneOf(item))?.push(item)
-    return lanes
+  /** True when the board has `@swimlanes`. */
+  get swimlaned(): boolean {
+    return this.args.swimlanes !== undefined
   }
 
-  /** The items of each lane, with the overrides. A lane with no override keeps its array. */
-  @cached get laneItems(): Map<K, ReadonlyArray<T>> {
-    const lanes = new Map<K, ReadonlyArray<T>>(this.baseLanes)
+  /** The swimlane keys, in order. With no `@swimlanes`, one swimlane with the key undefined. */
+  @cached get swimlaneKeys(): ReadonlyArray<unknown> {
+    const keys = this.args.swimlanes
+    if (keys === undefined) return [undefined]
+    assert(
+      `LatticeBoard "${this.args.label}": give @swimlaneOf with @swimlanes`,
+      this.args.swimlaneOf !== undefined,
+    )
+    const twice = duplicateKeys(keys)
+    assert(
+      `LatticeBoard "${this.args.label}": two swimlanes have the key "${twice.map(String).join('", "')}"`,
+      twice.length === 0,
+    )
+    return keys
+  }
+
+  private swimlaneOf(item: T): unknown {
+    return this.swimlaned ? this.args.swimlaneOf?.(item) : undefined
+  }
+
+  private swimlaneLabelOf(swimlane: unknown): string {
+    return this.args.swimlaneLabel?.(swimlane as S) ?? String(swimlane)
+  }
+
+  /** The name of a cell: the lane label, and the swimlane label on a board with swimlanes. */
+  private cellLabel(cell: Cell<K>): string {
+    const lane = this.labelOf(cell.lane)
+    if (!this.swimlaned) return lane
+    return this.l.t('board.cell', { lane, swimlane: this.swimlaneLabelOf(cell.swimlane) })
+  }
+
+  /** The items of each cell (swimlane, then lane), from the data only. */
+  @cached private get baseCells(): Map<unknown, Map<K, T[]>> {
+    const rows = new Map(
+      this.swimlaneKeys.map(swimlane => [
+        swimlane,
+        new Map<K, T[]>(this.laneKeys.map(key => [key, []])),
+      ]),
+    )
+    for (const item of this.args.items)
+      rows.get(this.swimlaneOf(item))?.get(this.args.laneOf(item))?.push(item)
+    return rows
+  }
+
+  /** The items of each cell, with the overrides. A cell with no override keeps its array. */
+  @cached get cellItems(): Map<unknown, Map<K, ReadonlyArray<T>>> {
+    const rows = new Map(
+      [...this.baseCells].map(([swimlane, lanes]) => [
+        swimlane,
+        new Map<K, ReadonlyArray<T>>(lanes),
+      ]),
+    )
     for (const [id, { place }] of this.overrides) {
       const item = this.itemById.get(id)
-      if (item === undefined || !lanes.has(place.lane)) continue
-      for (const [key, items] of lanes) {
-        if (items.includes(item))
-          lanes.set(
-            key,
-            items.filter(i => i !== item),
-          )
+      const row = rows.get(place.swimlane)
+      if (item === undefined || row === undefined || !row.has(place.lane)) continue
+      for (const lanes of rows.values()) {
+        for (const [key, items] of lanes) {
+          if (items.includes(item))
+            lanes.set(
+              key,
+              items.filter(i => i !== item),
+            )
+        }
       }
-      const target = [...(lanes.get(place.lane) ?? [])]
+      const target = [...(row.get(place.lane) ?? [])]
       target.splice(Math.min(place.index, target.length), 0, item)
-      lanes.set(place.lane, target)
+      row.set(place.lane, target)
     }
-    return lanes
+    return rows
   }
 
-  @cached get laneViews(): Array<LaneView<T, K>> {
-    const lanes = this.laneItems
-    return this.laneKeys.map((key, i) => {
-      const label = this.labelOf(key)
-      const items = lanes.get(key) ?? []
-      const header = this.declared && this.declaredLanes.get(key)?.hasHeader === true
-      return {
-        key,
-        dataLane: String(key),
-        label,
-        titleId: `${this.boardId}-lane-${i}`,
-        items,
-        header: header ? { key, label, count: items.length } : null,
-      }
+  private itemsIn(cell: Cell<K>): ReadonlyArray<T> {
+    return this.cellItems.get(cell.swimlane)?.get(cell.lane) ?? []
+  }
+
+  @cached get rows(): Array<RowView<T, K>> {
+    const laneCount = this.laneKeys.length
+    return this.swimlaneKeys.map((swimlane, s) => {
+      const lanes = this.laneKeys.map((key, i) => {
+        const cell = { lane: key, swimlane }
+        const label = this.labelOf(key)
+        const items = this.itemsIn(cell)
+        const header = this.declared && this.declaredLanes.get(key)?.hasHeader === true
+        return {
+          key,
+          dataLane: String(key),
+          dataSwimlane: this.swimlaned ? String(swimlane) : undefined,
+          label,
+          listLabel: this.cellLabel(cell),
+          titleId: `${this.boardId}-lane-${s * laneCount + i}`,
+          items,
+          header: header ? { key, label, count: items.length } : null,
+        }
+      })
+      const view: SwimlaneView | null = this.swimlaned
+        ? {
+            dataSwimlane: String(swimlane),
+            label: this.swimlaneLabelOf(swimlane),
+            titleId: `${this.boardId}-swimlane-${s}`,
+            count: lanes.reduce((sum, lane) => sum + lane.items.length, 0),
+          }
+        : null
+      return { key: String(swimlane), swimlane: view, lanes }
     })
   }
 
@@ -265,14 +410,20 @@ export default class LatticeBoard<
     return this.args.headingLevel ?? 3
   }
 
+  /** The heading level of the lane titles: one more, under a swimlane title. */
+  get laneHeadingLevel() {
+    return this.headingLevel + (this.swimlaned ? 1 : 0)
+  }
+
   get heldId() {
     return this.held?.id
   }
 
   /** The style of the drop line in a lane, or undefined. It reads only the drag. */
-  lineFor = (lane: K): SafeString | undefined => {
+  lineFor = (lane: K, swimlane: string | undefined): SafeString | undefined => {
     const drag = this.drag
     if (drag === null || drag.to === null || !sameLane(drag.to.lane, lane)) return undefined
+    if (this.swimlaned && String(drag.to.swimlane) !== swimlane) return undefined
     return htmlSafe(`inset-block-start: ${px(drag.line)}`)
   }
 
@@ -295,21 +446,23 @@ export default class LatticeBoard<
   private placeOf(id: string): Place<K> | null {
     const item = this.itemById.get(id)
     if (item === undefined) return null
-    for (const [lane, items] of this.laneItems) {
-      const index = items.indexOf(item)
-      if (index >= 0) return { lane, index }
+    for (const [swimlane, lanes] of this.cellItems) {
+      for (const [lane, items] of lanes) {
+        const index = items.indexOf(item)
+        if (index >= 0) return { lane, swimlane, index }
+      }
     }
     return null
   }
 
-  private countIn(lane: K) {
-    return this.laneItems.get(lane)?.length ?? 0
+  private countIn(cell: Cell<K>) {
+    return this.itemsIn(cell).length
   }
 
-  /** The params of a place in a message: the lane label, the position and the card count. */
+  /** The params of a place in a message: the cell label, the position and the card count. */
   private where(place: Place<K>) {
-    const lane = this.labelOf(place.lane)
-    return { lane, position: place.index + 1, total: this.countIn(place.lane) }
+    const lane = this.cellLabel(place)
+    return { lane, position: place.index + 1, total: this.countIn(place) }
   }
 
   private setOverride(id: string, place: Place<K> | null): object {
@@ -325,7 +478,11 @@ export default class LatticeBoard<
   private commit(card: Held<T, K>, to: Place<K>) {
     const token = this.setOverride(card.id, to)
     this.message = this.l.t('board.dropped', { card: card.name, ...this.where(to) })
-    if (sameLane(to.lane, card.from.lane) && to.index === card.from.index) {
+    if (
+      sameLane(to.lane, card.from.lane) &&
+      sameLane(to.swimlane, card.from.swimlane) &&
+      to.index === card.from.index
+    ) {
       this.setOverride(card.id, null)
       return
     }
@@ -335,13 +492,20 @@ export default class LatticeBoard<
       if (failed) {
         this.message = this.l.t('board.moveFailed', {
           card: card.name,
-          lane: this.labelOf(card.from.lane),
+          lane: this.cellLabel(card.from),
         })
       }
     }
     let result: unknown
     try {
-      result = this.args.onMove?.(card.item, to.lane, to.index, card.from.lane)
+      result = this.args.onMove?.(
+        card.item,
+        to.lane,
+        to.index,
+        card.from.lane,
+        to.swimlane as S | undefined,
+        card.from.swimlane as S | undefined,
+      )
     } catch (error) {
       // A throw is a failure, as a reject is. The app still gets its error.
       settle(true)
@@ -393,12 +557,24 @@ export default class LatticeBoard<
   private cardOf(target: EventTarget | null): HTMLElement | null {
     if (!(target instanceof HTMLElement) || !target.classList.contains('lt-list-item')) return null
     const lane = target.closest('.lt-board-lane')
-    return lane !== null && lane.parentElement === this._root ? target : null
+    return lane !== null && lane.closest('.lt-board') === this._root ? target : null
   }
 
-  private laneElement(lane: K): HTMLElement | null {
-    const index = this.laneKeys.indexOf(lane)
-    return this._root?.querySelectorAll<HTMLElement>(':scope > .lt-board-lane')[index] ?? null
+  /** The lane elements of this board (not of a board in a card), in cell order. */
+  private laneElements(): HTMLElement[] {
+    const root = this._root
+    if (root === null) return []
+    return [...root.querySelectorAll<HTMLElement>('.lt-board-lane')].filter(
+      el => el.closest('.lt-board') === root,
+    )
+  }
+
+  /** The DOM order is the cell order: the swimlanes, then the lanes in each one. */
+  private laneElement(cell: Cell<K>): HTMLElement | null {
+    const lane = this.laneKeys.indexOf(cell.lane)
+    const swimlane = this.swimlaneKeys.indexOf(cell.swimlane)
+    if (lane < 0 || swimlane < 0) return null
+    return this.laneElements()[swimlane * this.laneKeys.length + lane] ?? null
   }
 
   // In the capture phase: the lane listbox must not see Space (select) or the arrows of a move.
@@ -488,11 +664,19 @@ export default class LatticeBoard<
     this.message = this.l.t('board.pickedUp', { card: name })
   }
 
+  /** Move up or down in the cell. Past the end of the cell, go to the next or previous swimlane. */
   private moveInLane(held: Held<T, K>, step: number) {
     const place = this.placeOf(held.id)
     if (place === null) return
-    const index = Math.max(0, Math.min(place.index + step, this.countIn(place.lane) - 1))
-    if (index !== place.index) this.moveTo(held, { lane: place.lane, index })
+    const index = place.index + step
+    if (index >= 0 && index < this.countIn(place)) {
+      this.moveTo(held, { ...place, index })
+      return
+    }
+    const next = this.swimlaneKeys.indexOf(place.swimlane) + step
+    if (!this.swimlaned || next < 0 || next >= this.swimlaneKeys.length) return
+    const cell = { lane: place.lane, swimlane: this.swimlaneKeys[next] }
+    this.moveTo(held, { ...cell, index: step < 0 ? this.countIn(cell) : 0 })
   }
 
   /** Move to the next or the previous lane, at the height of the card in the view. */
@@ -500,8 +684,11 @@ export default class LatticeBoard<
     const place = this.placeOf(held.id)
     const lane =
       place === null ? undefined : this.laneKeys[this.laneKeys.indexOf(place.lane) + side]
-    const laneEl = lane === undefined ? null : this.laneElement(lane)
-    if (lane === undefined || laneEl === null) return
+    const laneEl =
+      place === null || lane === undefined
+        ? null
+        : this.laneElement({ lane, swimlane: place.swimlane })
+    if (place === null || lane === undefined || laneEl === null) return
     const top = option.getBoundingClientRect().top
     const options = optionsIn(laneEl, held.id)
     const next = options.find(el => {
@@ -515,7 +702,7 @@ export default class LatticeBoard<
         : last !== undefined
           ? Number(last.dataset['index']) + 1
           : 0
-    this.moveTo(held, { lane, index })
+    this.moveTo(held, { lane, swimlane: place.swimlane, index })
   }
 
   private moveTo(held: Held<T, K>, place: Place<K>) {
@@ -544,7 +731,7 @@ export default class LatticeBoard<
     const scrollLoop = () => {
       frame = 0
       if (this.drag === null) return
-      const lane = this.drag.to === null ? null : this.laneElement(this.drag.to.lane)
+      const lane = this.drag.to === null ? null : this.laneElement(this.drag.to)
       const scroller = lane?.querySelector<HTMLElement>('.lt-list-scroller')
       const box = scroller?.getBoundingClientRect()
       if (!scroller || box === undefined) return
@@ -658,11 +845,18 @@ export default class LatticeBoard<
     const board = root.getBoundingClientRect()
     let to: Place<K> | null = null
     let line = 0
-    const laneEls = root.querySelectorAll<HTMLElement>(':scope > .lt-board-lane')
-    for (const [i, lane] of this.laneKeys.entries()) {
+    const laneEls = this.laneElements()
+    const cells = this.swimlaneKeys.flatMap(swimlane =>
+      this.laneKeys.map(lane => ({ lane, swimlane })),
+    )
+    for (const [i, { lane, swimlane }] of cells.entries()) {
       const laneEl = laneEls[i]
       const box = laneEl?.getBoundingClientRect()
       if (laneEl === undefined || box === undefined || x < box.left || x >= box.right) continue
+      // With swimlanes, the pointer must also be in the row (its title, or its cells).
+      const row = this.swimlaned ? laneEl.closest('.lt-board-swimlane') : null
+      const rowBox = row?.getBoundingClientRect()
+      if (rowBox !== undefined && (y < rowBox.top || y >= rowBox.bottom)) continue
       const scroller = laneEl.querySelector<HTMLElement>('.lt-list-scroller')
       const view = scroller?.getBoundingClientRect() ?? box
       const options = optionsIn(laneEl, card.id)
@@ -681,8 +875,13 @@ export default class LatticeBoard<
         at = prev.getBoundingClientRect().bottom
       }
       // The index after the card leaves its own lane.
-      if (sameLane(lane, card.from.lane) && card.from.index < index) index -= 1
-      to = { lane, index }
+      if (
+        sameLane(lane, card.from.lane) &&
+        sameLane(swimlane, card.from.swimlane) &&
+        card.from.index < index
+      )
+        index -= 1
+      to = { lane, swimlane, index }
       line = (Math.max(view.top, Math.min(at, view.bottom)) - box.top) / ratio
     }
     this.drag = {
@@ -711,6 +910,7 @@ export default class LatticeBoard<
       class='lt-board'
       role='region'
       aria-label={{@label}}
+      data-swimlanes={{if this.swimlaned ''}}
       {{this.setup}}
       {{on 'keydown' this.onKeyDown capture=true}}
       {{on 'click' this.onClick capture=true}}
@@ -718,57 +918,62 @@ export default class LatticeBoard<
       {{on 'focusout' this.onFocusOut}}
       ...attributes
     >
-      {{#each this.laneViews key='dataLane' as |lane|}}
-        <div
-          class='lt-board-lane'
-          role='group'
-          aria-labelledby={{lane.titleId}}
-          data-lane={{lane.dataLane}}
-        >
-          {{! Glimmer has no dynamic tag, so the title is a heading by role at any level. }}
-          <div
-            class='lt-board-lane-title'
-            id={{lane.titleId}}
-            role='heading'
-            aria-level={{this.headingLevel}}
-          >
-            {{#if lane.header}}
-              <HeaderMode @target={{lane.key}} @ctx={{lane.header}} as |b|>{{yield
-                  (this.asBlock b)
-                }}</HeaderMode>
-            {{else}}
-              {{lane.label}}
-              <span class='lt-board-lane-count'>{{lane.items.length}}</span>
-            {{/if}}
-          </div>
-          <LatticeList
-            @items={{lane.items}}
-            @label={{lane.label}}
-            @role='listbox'
-            @getItemId={{this.idOf}}
-            @estimateSize={{@estimateSize}}
-            @localeText={{@localeText}}
-            as |item index|
-          >
-            {{! A touch pan on a card starts a drag: the browser does not scroll. }}
+      {{#each this.rows key='key' as |row|}}
+        <SwimlaneRow @swimlane={{row.swimlane}} @headingLevel={{this.headingLevel}}>
+          {{#each row.lanes key='dataLane' as |lane|}}
             <div
-              class='lt-board-card'
-              style='touch-action: none'
-              {{this.card (this.idOf item) this.heldId index}}
+              class='lt-board-lane'
+              role='group'
+              aria-labelledby={{lane.titleId}}
+              data-lane={{lane.dataLane}}
+              data-swimlane={{lane.dataSwimlane}}
             >
-              {{#if this.declared}}
-                <CardMode @item={{item}} as |b|>{{yield (this.asBlock b)}}</CardMode>
-              {{else}}
-                {{yield (this.asBlock item)}}
-              {{/if}}
+              {{! Glimmer has no dynamic tag, so the title is a heading by role at any level. }}
+              <div
+                class='lt-board-lane-title'
+                id={{lane.titleId}}
+                role='heading'
+                aria-level={{this.laneHeadingLevel}}
+              >
+                {{#if lane.header}}
+                  <HeaderMode @target={{lane.key}} @ctx={{lane.header}} as |b|>{{yield
+                      (this.asBlock b)
+                    }}</HeaderMode>
+                {{else}}
+                  {{lane.label}}
+                  <span class='lt-board-lane-count'>{{lane.items.length}}</span>
+                {{/if}}
+              </div>
+              <LatticeList
+                @items={{lane.items}}
+                @label={{lane.listLabel}}
+                @role='listbox'
+                @getItemId={{this.idOf}}
+                @estimateSize={{@estimateSize}}
+                @localeText={{@localeText}}
+                as |item index|
+              >
+                {{! A touch pan on a card starts a drag: the browser does not scroll. }}
+                <div
+                  class='lt-board-card'
+                  style='touch-action: none'
+                  {{this.card (this.idOf item) this.heldId index}}
+                >
+                  {{#if this.declared}}
+                    <CardMode @item={{item}} as |b|>{{yield (this.asBlock b)}}</CardMode>
+                  {{else}}
+                    {{yield (this.asBlock item)}}
+                  {{/if}}
+                </div>
+              </LatticeList>
+              {{#let (this.lineFor lane.key lane.dataSwimlane) as |line|}}
+                {{#if line}}
+                  <div class='lt-board-drop-line' style={{line}}></div>
+                {{/if}}
+              {{/let}}
             </div>
-          </LatticeList>
-          {{#let (this.lineFor lane.key) as |line|}}
-            {{#if line}}
-              <div class='lt-board-drop-line' style={{line}}></div>
-            {{/if}}
-          {{/let}}
-        </div>
+          {{/each}}
+        </SwimlaneRow>
       {{/each}}
       <div class='lt-board-live' aria-live='assertive' {{visuallyHidden}}>{{this.message}}</div>
       {{#if this.drag}}
