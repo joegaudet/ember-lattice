@@ -88,7 +88,7 @@
   }
 
   /*
-   * The sticky header (about 3.2rem high) covers no focused element and no anchor target. The
+   * The sticky header (56px high) covers no focused element and no anchor target. The
    * two values add: an anchor jump puts an h2 or h3 1rem below the header (BRAND.md section 12).
    */
   html {
@@ -101,6 +101,10 @@
 
   /* ---- header and layout ------------------------------------------------------------- */
 
+  /*
+   * The bar of the landing page (BRAND.md sections 2 and 12): dark in both themes, 56px high,
+   * with the same line, colours and type. Pixels, as on the landing page.
+   */
   .guide-header {
     position: sticky;
     top: 0;
@@ -109,36 +113,45 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.7rem clamp(var(--g-gutter), 3vw, 2rem);
-    background: color-mix(in srgb, var(--g-bg) 85%, transparent);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--g-border);
+    /* 56px and the 1px line, as the bar of the landing page. */
+    min-height: 57px;
+    padding: 0 clamp(var(--g-gutter), 3vw, 2rem);
+    background: #0b0b14;
+    border-bottom: 1px solid rgb(255 255 255 / 0.12);
+    color: #f8fafc;
+    color-scheme: dark;
   }
 
   .guide-brand {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: inherit;
+    color: #f8fafc;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
     text-decoration: none;
   }
 
+  .guide-brand strong {
+    font-weight: 800;
+  }
+
+  /* The dark accent of the guide: it reads on the dark bar in both themes. */
   .guide-tag {
     padding: 0.05rem 0.5rem;
     border-radius: 999px;
-    background: var(--g-accent-soft);
-    color: var(--g-accent);
-    font-size: 0.75rem;
+    background: rgb(240 171 252 / 0.12);
+    color: #f0abfc;
+    font-size: 12px;
     font-weight: 700;
+    letter-spacing: 0;
   }
 
   .guide-header nav {
     display: flex;
-    gap: 1.25rem;
-  }
-
-  .guide-header nav {
     align-items: center;
+    gap: 1.25rem;
   }
 
   /* ---- the Scribe palette (guide-palette.gts) ----------------------------------------- */
@@ -162,14 +175,19 @@
     --ring: var(--g-accent);
   }
 
-  /* The header's backdrop-filter holds fixed children in its box: let the backdrop cover the page. */
-  .guide-header:has(.scribe-palette-backdrop) {
-    backdrop-filter: none;
-  }
-
+  /* The search button is in the dark bar: it takes the colours of the bar, in both themes. */
   .guide-search {
     gap: 0.75rem;
-    color: var(--g-muted);
+    --background: rgb(255 255 255 / 0.08);
+    --foreground: #f8fafc;
+    --accent: rgb(255 255 255 / 0.14);
+    --accent-foreground: #f8fafc;
+    --muted: rgb(255 255 255 / 0.12);
+    --muted-foreground: #cbd5e1;
+    --border: rgb(255 255 255 / 0.12);
+    --input: rgb(255 255 255 / 0.12);
+    --ring: #f8fafc;
+    color: #cbd5e1;
   }
 
   .guide-search-keys {
@@ -190,13 +208,24 @@
   }
 
   .guide-header nav a {
-    color: var(--g-muted);
+    color: #cbd5e1;
+    font-size: 15px;
     font-weight: 500;
     text-decoration: none;
   }
 
   .guide-header nav a:hover {
-    color: var(--g-fg);
+    color: #f8fafc;
+  }
+
+  .guide-header :focus-visible {
+    outline-color: #f8fafc;
+  }
+
+  @media (max-width: 575px) {
+    .guide-header nav a {
+      font-size: 14px;
+    }
   }
 
   .guide-layout {
