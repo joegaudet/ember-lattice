@@ -2,7 +2,7 @@
 // section 1.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { find, findAll, render, scrollTo, settled, waitUntil } from '@ember/test-helpers'
+import { find, render, scrollTo, settled, waitUntil } from '@ember/test-helpers'
 import { createQuery, role } from '@harnessed-ts/core'
 import { ember } from '@harnessed-ts/ember'
 import { ListHarness } from '@ember-lattice/test-support'
