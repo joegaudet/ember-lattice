@@ -188,14 +188,21 @@ export class GridEditHarness extends GridHarness {
 
   /**
    * Focuses and clicks the one button, option or input in the editor whose accessible name
-   * (`aria-label`, else its text) matches: for example a calendar day, a list item or a star.
+   * (`aria-label`, else the text of its `<label>`, else its text) matches: for example a
+   * calendar day, a list item or a star.
    */
   async clickInEditor(name: string | RegExp): Promise<void> {
     const controls = this.#editorBox()?.querySelectorAll<HTMLElement>(
       'button, input, [role="option"]',
     )
     const found = [...(controls ?? [])].filter(control => {
-      const text = control.getAttribute('aria-label') ?? control.textContent?.trim() ?? ''
+      const text =
+        control.getAttribute('aria-label') ??
+        (control instanceof HTMLInputElement
+          ? control.labels?.[0]?.textContent?.trim()
+          : undefined) ??
+        control.textContent?.trim() ??
+        ''
       return name instanceof RegExp ? name.test(text) : text === name
     })
     if (found.length !== 1) {

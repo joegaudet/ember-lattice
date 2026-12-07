@@ -37,3 +37,6 @@ the focus in the page. `BoardHarness.markup()`, `isFirstInParent()`, `laneHeadin
 a template-form grid. `HeaderCellHarness.name()`, `ariaSort()`, `colSpan()` and
 `hasResizeHandle()` read a header, and `GridHarness.header()` also finds a header by its
 `data-column-id`. `CellHarness.contentTags()` gives the tags of the elements in a cell.
+
+`GridEditHarness.clickInEditor(name)` also finds an input by the text of its `<label>`, for
+example a star of a rating.

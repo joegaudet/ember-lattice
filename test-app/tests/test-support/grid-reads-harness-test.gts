@@ -177,6 +177,11 @@ module('Test support | GridHarness reads', function (hooks) {
     await grid.cell(0, 'rating').clickContent()
     await editor.isEditorOpen().should.be.true()
     await editor.focusedEditorControl().should.deep.include({ checked: true })
+    // clickInEditor finds a radio by its label: the star "2 stars".
+    await editor.clickInEditor(/^2 /)
+    await editor.focusedEditorControl().should.deep.include({ checked: true })
+    await editor.pressInEditor('Enter')
+    assert.strictEqual(tasks.rows[0]!.rating, 2)
   })
 
   test('scrollInline scrolls the grid to the inline end; focusedName reads the focus in the page', async function (assert) {
