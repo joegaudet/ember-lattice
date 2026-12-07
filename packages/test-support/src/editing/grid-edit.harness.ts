@@ -140,6 +140,29 @@ export class GridEditHarness extends GridHarness {
     return this.#editorBox()?.contains(active) ?? false
   }
 
+  /** The text of the open editor, with the spaces collapsed: for example the chips of a tag input. */
+  async editorText(): Promise<string> {
+    return (this.#openEditor().textContent ?? '').replace(/\s+/g, ' ').trim()
+  }
+
+  /**
+   * The control in the editor with the focus: its accessible name (`aria-label`, else its text)
+   * and its checked state (a radio or a checkbox). `null` when the focus is not in the editor.
+   */
+  async focusedEditorControl(): Promise<{ name: string; checked: boolean } | null> {
+    const active = pageDocument().activeElement
+    if (!(active instanceof HTMLElement) || !this.#editorBox()?.contains(active)) return null
+    return {
+      name: active.getAttribute('aria-label') ?? (active.textContent ?? '').trim(),
+      checked: active instanceof HTMLInputElement ? active.checked : false,
+    }
+  }
+
+  /** True when the focused editor control shows its list (`aria-expanded=true`, a combobox). */
+  async isEditorListOpen(): Promise<boolean> {
+    return this.#focusInEditor().getAttribute('aria-expanded') === 'true'
+  }
+
   /** Presses a key on the element in the editor that has the focus. */
   async pressInEditor(key: string, modifiers: Modifiers = {}): Promise<void> {
     sendKey(this.#focusInEditor(), key, modifiers)

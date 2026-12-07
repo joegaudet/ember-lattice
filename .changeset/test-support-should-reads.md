@@ -25,3 +25,10 @@ toolbar, side bar and status bar regions, its live region and the part with the 
 `HeaderCellHarness.isFocused()`, `labelText()` and `slotText()` read a header and its blocks.
 `CellHarness.isFocused()`, `role()` and `dispatch(type, init)` read a cell and send one DOM
 event to it, for example `contextmenu`.
+
+`GridHarness.viewBounds()` and `scrollInline(left)` read and scroll the view of the grid.
+`CellHarness.valueNow()` reads a progress bar in a cell, and `clickContent()` clicks the
+content of a cell renderer. `GridEditHarness.editorText()`, `focusedEditorControl()` and
+`isEditorListOpen()` read the open editor. `focusedName()` gives the name of the element with
+the focus in the page. `BoardHarness.markup()`, `isFirstInParent()`, `laneHeading(key)`,
+`startDrag(id)`, `endDrag()` and `dragPreview()` read the board and a pointer drag.

@@ -68,6 +68,59 @@ export class BoardHarness extends ComponentHarness {
     }
   }
 
+  /**
+   * The inner markup of the board, without comments, without the space between tags and
+   * without the generated `emberN` IDs: to compare two boards.
+   */
+  async markup(): Promise<string> {
+    return this.#board()
+      .innerHTML.replace(/<!--.*?-->/g, '')
+      .replace(/>\s+</g, '><')
+      .replace(/ember\d+/g, 'ember')
+  }
+
+  /** True when the board is the first element in its parent: no element renders before it. */
+  async isFirstInParent(): Promise<boolean> {
+    return this.#board().previousElementSibling === null
+  }
+
+  /** The role of the lane title, and whether it is the label of the lane (`aria-labelledby`). */
+  async laneHeading(key: string): Promise<{ role: string | null; labelsLane: boolean }> {
+    const lane = this.#lane(key)
+    const title = lane.querySelector('.lt-board-lane-title')
+    if (title === null) throw new Error(`${PREFIX} the lane "${key}" has no title.`)
+    return {
+      role: title.getAttribute('role'),
+      labelsLane: title.id !== '' && lane.getAttribute('aria-labelledby') === title.id,
+    }
+  }
+
+  /** The text of the pointer drag preview (`.lt-board-drag-preview`), or `null`. */
+  async dragPreview(): Promise<string | null> {
+    const preview = document.querySelector('.lt-board-drag-preview')
+    return preview === null ? null : (preview.textContent ?? '').replace(/\s+/g, ' ').trim()
+  }
+
+  /** Starts a pointer drag of a card: `pointerdown` at its center, then a move of 10 px down. */
+  async startDrag(cardId: string): Promise<void> {
+    const card = this.#card(cardId)
+    this.#dragAt = center(card)
+    await this.#pointer(card, 'pointerdown', this.#dragAt)
+    await this.#pointer(document.documentElement, 'pointermove', {
+      ...this.#dragAt,
+      clientY: this.#dragAt.clientY + 10,
+    })
+  }
+
+  /** Ends the drag of `startDrag`: `pointerup` at the start point. */
+  async endDrag(): Promise<void> {
+    if (this.#dragAt === undefined) throw new Error(`${PREFIX} no drag started.`)
+    await this.#pointer(document.documentElement, 'pointerup', this.#dragAt)
+    this.#dragAt = undefined
+  }
+
+  #dragAt: Point | undefined
+
   /** True while a pointer drag shows its preview (`.lt-board-drag-preview`). */
   async isDragging(): Promise<boolean> {
     return document.querySelector('.lt-board-drag-preview') !== null
@@ -152,7 +205,7 @@ export class BoardHarness extends ComponentHarness {
     throw new Error(`${PREFIX} the place ${toIndex} in the lane "${toLane}" is not rendered.`)
   }
 
-  async #pointer(target: HTMLElement, type: string, at: Point) {
+  async #pointer(target: Element, type: string, at: Point) {
     target.dispatchEvent(
       new PointerEvent(type, {
         pointerId: 1,

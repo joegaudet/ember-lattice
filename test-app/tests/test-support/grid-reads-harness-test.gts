@@ -6,7 +6,12 @@ import { setupRenderingTest } from 'ember-qunit'
 import { render } from '@ember/test-helpers'
 import type { TOC } from '@ember/component/template-only'
 import { ember } from '@harnessed-ts/ember'
-import { GridHarness } from '@ember-lattice/test-support'
+import { focusedName, GridEditHarness, GridHarness } from '@ember-lattice/test-support'
+import { createQuery, role } from '@harnessed-ts/core'
+import { EditController } from '@ember-lattice/editing'
+import { EditableTasks, taskId } from 'test-app/editing/joinery-editors'
+import TaskColumns from 'test-app/editing/task-columns'
+import { rangeFeatures } from 'test-app/editing/fixtures'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridColumn, GridContextTarget } from '@ember-lattice/ember'
 import DemoColumns from 'test-app/grid/demo-columns'
@@ -132,5 +137,65 @@ module('Test support | GridHarness reads', function (hooks) {
     await grid.cell(1, 'c1').dispatch('contextmenu', { clientX: 5, clientY: 5 })
     assert.deepEqual(calls, ['r1/c1'])
     await grid.activeCell().should.eql({ rowIndex: 1, column: 'c1' })
+  })
+
+  test('editor reads: the list state, the text and the focused control; cell valueNow and clickContent; viewBounds', async function (assert) {
+    const tasks = new EditableTasks()
+    const trigger = { rating: 'singleClick' } as const
+    const editing = new EditController({ onCellEdit: tasks.onCellEdit })
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{tasks.rows}}
+          @getRowId={{taskId}}
+          @features={{rangeFeatures}}
+          @label="Tasks"
+          @rowHeight={{40}}
+          @editing={{editing}}
+          as |g|
+        >
+          <TaskColumns @g={{g}} @trigger={{trigger}} />
+        </LatticeGrid>
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'Tasks')
+    const editor = GridEditHarness.named(ember(), 'Tasks')
+    await grid.cell(0, 'done').valueNow().should.equal(0)
+    await grid.cell(0, 'title').valueNow().should.be.null()
+    const view = await grid.viewBounds()
+    assert.true(view.width > 0 && view.height > 0, 'the view has a size')
+    await grid.cell(2, 'tags').doubleClick()
+    await editor.editorText().should.include('design')
+    await editor.focusedEditorControl().should.deep.include({ name: 'Tags', checked: false })
+    await editor.isEditorListOpen().should.be.false()
+    await editor.pressInEditor('Escape')
+    await grid.cell(1, 'status').doubleClick()
+    await editor.typeInEditor('D')
+    await editor.isEditorListOpen().should.be.true()
+    await editor.pressInEditor('Escape')
+    await editor.pressInEditor('Escape')
+    await grid.cell(0, 'rating').clickContent()
+    await editor.isEditorOpen().should.be.true()
+    await editor.focusedEditorControl().should.deep.include({ checked: true })
+  })
+
+  test('scrollInline scrolls the grid to the inline end; focusedName reads the focus in the page', async function (assert) {
+    const data = demoRows(3)
+    await render(
+      <template>
+        <div style="inline-size: 300px">
+          <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Wide" as |g|>
+            <DemoColumns @g={{g}} @count={{20}} />
+          </LatticeGrid>
+        </div>
+        <button type="button">Outside</button>
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'Wide')
+    await grid.scrollInline(5000)
+    await grid.cell(0, 'c19').text().should.not.equal('')
+    assert.strictEqual(focusedName(), null, 'nothing has the focus')
+    await createQuery(ember(), [], role('button', { name: 'Outside' })).focus()
+    assert.strictEqual(focusedName(), 'Outside')
   })
 })

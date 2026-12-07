@@ -91,6 +91,28 @@ for (const [form, Board] of [
       await a11yAuditChecked()
     })
 
+    test('markup, isFirstInParent, laneHeading and a started drag with its preview', async function () {
+      const data = new IssueBoard(makeIssues(2))
+      await render(
+        <template>
+          <ListStyles />
+          <BoardStyles />
+          <div><Board @data={{data}} @label="Issues" /></div>
+        </template>,
+      )
+      const board = BoardHarness.named(ember(), 'Issues')
+      await board.isFirstInParent().should.be.true()
+      await board.markup().should.include('data-lane="todo"')
+      await board.markup().should.not.match(/<!--|ember\d/)
+      await board.laneHeading('done').should.eql({ role: 'heading', labelsLane: true })
+      await board.dragPreview().should.be.null()
+      await board.startDrag('todo-1')
+      await board.dragPreview().should.equal('To do 1')
+      await board.endDrag()
+      await board.dragPreview().should.be.null()
+      await a11yAuditChecked()
+    })
+
     test('laneTitle reads the heading of a lane, with its count', async function (assert) {
       const data = new IssueBoard(makeIssues(2))
       await render(

@@ -8,7 +8,7 @@ import {
   role,
   timeoutFor,
 } from '@harnessed-ts/core'
-import type { EnvConfig, Query, Selector, WaitOptions } from '@harnessed-ts/core'
+import type { BoundingBox, EnvConfig, Query, Selector, WaitOptions } from '@harnessed-ts/core'
 import { LazyQuery } from './lazy-query.ts'
 import { sendKey } from './in-page.ts'
 
@@ -296,6 +296,31 @@ export class CellHarness extends ComponentHarness {
     await this.self.waitFor('visible')
   }
 
+  /** The `aria-valuenow` of a progress bar, meter or slider in the cell, or `null`. */
+  async valueNow(): Promise<number | null> {
+    const bar = (await this.#element()).querySelector(
+      '[role="progressbar"], [role="meter"], [role="slider"]',
+    )
+    const value = bar?.getAttribute('aria-valuenow')
+    return value == null ? null : Number(value)
+  }
+
+  /** Clicks the first element in the cell content (for example a star of a rating renderer). */
+  async clickContent(): Promise<void> {
+    const cell = await this.#element()
+    const content =
+      cell.querySelector<HTMLElement>('input, svg, label') ?? cell.querySelector<HTMLElement>('*')
+    if (content === null) throw new Error(`${PREFIX} the cell has no content element.`)
+    const init = { bubbles: true, cancelable: true, composed: true, button: 0 }
+    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup']) {
+      content.dispatchEvent(
+        type.startsWith('pointer') ? new PointerEvent(type, init) : new MouseEvent(type, init),
+      )
+    }
+    content.dispatchEvent(new MouseEvent('click', { ...init, detail: 1 }))
+    await this.self.waitFor('visible')
+  }
+
   /** The pinned side of the cell (`data-pinned`), or null. */
   async isPinned(): Promise<'start' | 'end' | null> {
     return (await this.self.attribute('data-pinned')) as 'start' | 'end' | null
@@ -452,6 +477,23 @@ export class GridHarness extends ComponentHarness {
       }
     }
     return texts.sort((a, b) => a.at - b.at).map(cell => cell.text)
+  }
+
+  /** The box of the scroll view (`.lt-scroller`) in the viewport: the part of the grid in view. */
+  async viewBounds(): Promise<BoundingBox> {
+    const scroller = gridElement(this._scope).querySelector('.lt-scroller')
+    if (scroller === null) throw new Error(`${PREFIX} the grid has no .lt-scroller.`)
+    const box = scroller.getBoundingClientRect()
+    return { x: box.x, y: box.y, width: box.width, height: box.height }
+  }
+
+  /** Sets the `scrollLeft` of `.lt-scroller` in px, then waits for a frame and the render. */
+  async scrollInline(left: number): Promise<void> {
+    const scroller = gridElement(this._scope).querySelector('.lt-scroller')
+    if (scroller === null) throw new Error(`${PREFIX} the grid has no .lt-scroller.`)
+    scroller.scrollLeft = left
+    await new Promise(resolve => requestAnimationFrame(resolve))
+    await this.self.waitFor('visible')
   }
 
   /** The density of the grid (`data-lt-density`): `compact`, `normal` or `comfortable`. */
