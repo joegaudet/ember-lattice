@@ -87,9 +87,9 @@
     }
   }
 
-  /* Anchor jumps land below the sticky header. */
-  html {
-    scroll-padding-top: 5rem;
+  /* An anchor jump puts the heading below the sticky header (BRAND.md section 12). */
+  :is(h2, h3)[id] {
+    scroll-margin-top: 5rem;
   }
 
   /* ---- header and layout ------------------------------------------------------------- */
@@ -296,8 +296,9 @@
 
   /* ---- prose ------------------------------------------------------------------------- */
 
+  /* The text of a page is 46rem wide or less (BRAND.md section 12). */
   .guide-prose {
-    max-width: 50rem;
+    max-width: 46rem;
   }
 
   /*
