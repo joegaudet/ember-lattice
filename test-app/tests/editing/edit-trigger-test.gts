@@ -59,10 +59,13 @@ module('Editing | edit triggers', function (hooks) {
       </template>,
     )
     await grid.cell(1, 'name').click()
-    assert.false(await editor.isEditorOpen(), 'a single click selects only')
+    // A single click selects only.
+    await editor.isEditorOpen().should.be.false()
     await grid.cell(1, 'name').doubleClick()
-    assert.true(await editor.isEditorOpen(), 'a double click opens the editor')
-    assert.true(await editor.isEditorFocused(), 'the focus is in the control')
+    // A double click opens the editor.
+    await editor.isEditorOpen().should.be.true()
+    // The focus is in the control.
+    await editor.isEditorFocused().should.be.true()
     assert.dom(control).hasValue('Item 1')
     assert.deepEqual(activated, [], 'an edit is not an activation')
     await editor.pressInEditor('Escape')
@@ -71,7 +74,7 @@ module('Editing | edit triggers', function (hooks) {
     await new Promise(resolve => requestAnimationFrame(resolve))
     await settled()
     await grid.cell(1, 'code').doubleClick()
-    assert.false(await editor.isEditorOpen())
+    await editor.isEditorOpen().should.be.false()
     assert.deepEqual(activated, ['code'], 'a cell with no editor activates')
     await a11yAuditChecked()
   })
@@ -99,23 +102,25 @@ module('Editing | edit triggers', function (hooks) {
       </template>,
     )
     await grid.cell(0, 'name').click()
-    assert.true(await editor.isEditorOpen())
-    assert.true(await editor.isEditorFocused())
+    await editor.isEditorOpen().should.be.true()
+    await editor.isEditorFocused().should.be.true()
     await fillIn(control, 'Bolt')
     await grid.cell(2, 'name').click()
     assert.strictEqual(items.rows[0]!.name, 'Bolt', 'the first edit is saved')
-    assert.true(await editor.isEditorOpen(), 'the clicked cell is in edit')
+    // The clicked cell is in edit.
+    await editor.isEditorOpen().should.be.true()
     assert.dom(control).hasValue('Item 2')
     await fillIn(control, '')
     await grid.cell(3, 'name').click()
-    assert.deepEqual(await editor.editorErrors(), ['A name is required'], 'a bad value stays open')
+    // A bad value stays open.
+    await editor.editorErrors().should.eql(['A name is required'])
     assert.dom(control).hasValue('')
     await editor.pressInEditor('Escape')
-    assert.false(await editor.isEditorOpen())
+    await editor.isEditorOpen().should.be.false()
     await a11yAuditChecked()
   })
 
-  test('a column editTrigger wins over the grid; "none" leaves only the keys', async function (assert) {
+  test('a column editTrigger wins over the grid; "none" leaves only the keys', async function () {
     const items = new EditableItems(5)
     const trigger = { qty: 'none' } as const
     const editing = new EditController({ onCellEdit: items.onCellEdit })
@@ -139,15 +144,18 @@ module('Editing | edit triggers', function (hooks) {
       </template>,
     )
     await grid.cell(0, 'qty').click()
-    assert.false(await editor.isEditorOpen(), 'a click does not open it')
+    // A click does not open it.
+    await editor.isEditorOpen().should.be.false()
     await grid.cell(0, 'qty').doubleClick()
-    assert.false(await editor.isEditorOpen(), 'a double click does not open it')
+    // A double click does not open it.
+    await editor.isEditorOpen().should.be.false()
     await grid.press('F2')
-    assert.true(await editor.isEditorOpen(), 'F2 opens it')
+    // F2 opens it.
+    await editor.isEditorOpen().should.be.true()
     await a11yAuditChecked()
   })
 
-  test('@editTrigger="none": no pointer edit; Enter opens the editor', async function (assert) {
+  test('@editTrigger="none": no pointer edit; Enter opens the editor', async function () {
     const items = new EditableItems()
     const editing = new EditController({ onCellEdit: items.onCellEdit })
     const grid = GridHarness.named(ember(), 'Items')
@@ -170,9 +178,9 @@ module('Editing | edit triggers', function (hooks) {
       </template>,
     )
     await grid.cell(0, 'name').doubleClick()
-    assert.false(await editor.isEditorOpen())
+    await editor.isEditorOpen().should.be.false()
     await grid.press('Enter')
-    assert.true(await editor.isEditorOpen())
+    await editor.isEditorOpen().should.be.true()
     await a11yAuditChecked()
   })
 
@@ -202,7 +210,8 @@ module('Editing | edit triggers', function (hooks) {
     await triggerKeyEvent(cell(0, 'name'), 'keydown', 'Enter')
     await fillIn(control, 'Bolt')
     await focus('[data-test-outside]')
-    assert.false(await editor.isEditorOpen(), 'the edit is over')
+    // The edit is over.
+    await editor.isEditorOpen().should.be.false()
     assert.strictEqual(items.rows[0]!.name, 'Bolt', 'the value is saved')
     assert.dom('[data-test-outside]').isFocused('the focus stays where it went')
     await a11yAuditChecked()
@@ -233,7 +242,7 @@ module('Editing | edit triggers', function (hooks) {
     await triggerKeyEvent(cell(0, 'name'), 'keydown', 'Enter')
     await fillIn(control, 'Bolt')
     await click('[data-test-outside]')
-    assert.true(await editor.isEditorOpen())
+    await editor.isEditorOpen().should.be.true()
     assert.strictEqual(items.rows[0]!.name, 'Item 0')
     await a11yAuditChecked()
   })
@@ -261,11 +270,11 @@ module('Editing | edit triggers', function (hooks) {
     )
     await doubleClick(groupCell)
     assert.dom('.lt-row[aria-rowindex="2"]').hasAria('expanded', 'true', 'the double click toggles')
-    assert.false(await editor.isEditorOpen())
+    await editor.isEditorOpen().should.be.false()
     await focus(groupCell)
     await triggerKeyEvent(groupCell, 'keydown', 'Enter')
     assert.dom('.lt-row[aria-rowindex="2"]').hasAria('expanded', 'false', 'Enter toggles')
-    assert.false(await editor.isEditorOpen())
+    await editor.isEditorOpen().should.be.false()
     await a11yAuditChecked()
   })
 })
@@ -301,16 +310,17 @@ module('Editing | start an edit from app code', function (hooks) {
     const grid = GridEditHarness.named(ember(), 'Items')
     assert.true(handle.startEditing('i30', 'name'))
     await settled()
-    assert.true(await grid.isEditorOpen())
-    assert.true(await grid.isEditorFocused('name'), 'the focus is in the editor')
+    await grid.isEditorOpen().should.be.true()
+    // The focus is in the editor.
+    await grid.isEditorFocused('name').should.be.true()
     assert.strictEqual(await grid.editor('name').inputValue(), 'Item 30')
-    assert.deepEqual(await grid.activeCell(), { rowIndex: 30, column: 'name' })
+    await grid.activeCell().should.eql({ rowIndex: 30, column: 'name' })
     await grid.editor('name').fill('Bolt')
     await grid.editor('name').press('Enter')
     await assert.harness(grid.cell(30, 'name')).readsAs('Bolt')
     assert.false(handle.startEditing('i1', 'nope'), 'false for a column that is not there')
     assert.false(handle.startEditing('nope', 'name'), 'false for a row that is not there')
-    assert.false(await grid.isEditorOpen())
+    await grid.isEditorOpen().should.be.false()
     await a11yAuditChecked()
   })
 })
