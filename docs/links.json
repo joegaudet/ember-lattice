@@ -385,6 +385,13 @@
       "title": "Size estimates, stable views and a scroll handle for LatticeList",
       "tracker": null
     },
+    "adr/0031-collab-on-dovetail": {
+      "kind": "adr",
+      "onePager": null,
+      "path": "docs/adr/0031-collab-on-dovetail/index.html",
+      "title": "Move Lattice collab onto Dovetail",
+      "tracker": null
+    },
     "prd/2026-12-01-lattice-plan": {
       "kind": "prd",
       "onePager": null,
