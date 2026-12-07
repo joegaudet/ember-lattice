@@ -212,6 +212,44 @@ describe('CollabSession', () => {
     expect(a.book.sheet('s1').frozen).toEqual({ rows: 2, cols: 0 })
   })
 
+  it('ignores an echo of its own presence in a batch, and takes the rest of the batch', async () => {
+    const { a } = await setup()
+    type Message = Parameters<typeof a.session.receive>[0]
+    const state = { cursor: { sheet: 's1', row: 'r1', col: 'c1' }, selection: null, editing: null }
+    const peer: Message = {
+      v: 1,
+      type: 'presence',
+      docId: 'd1',
+      clientId: 'z',
+      name: 'Zed',
+      ...state,
+    }
+    // A replay after a reconnect gives the session its own message. That message has no clientId.
+    const echo = {
+      v: 1,
+      type: 'presence',
+      docId: 'd1',
+      name: 'Ann',
+      ...state,
+    } as unknown as Message
+    const own: Message = { ...peer, clientId: 'a', name: 'Ann' }
+    const batch = [echo, own, peer, peer]
+    expect(() => {
+      for (const m of batch) a.session.receive(m)
+    }).not.toThrow()
+    expect(a.session.peers.map(p => p.clientId)).toEqual(['z'])
+  })
+
+  it('ignores a snapshot with a seq below the seq that the view holds', async () => {
+    const { net, a } = await setup()
+    void a.session.apply([set('r3', 'c1', 10)])
+    await net.flush()
+    expect(a.session.seq).toBe(1)
+    a.session.receive({ v: 1, type: 'snapshot', docId: 'd1', seq: 0, doc: doc() })
+    expect(a.session.seq).toBe(1)
+    expect(cell(a, 'r3', 'c1')?.value).toBe(10)
+  })
+
   it('tells the view about the ops of other users', async () => {
     const { net, a, b } = await setup()
     const seen: CollabOp[][] = []

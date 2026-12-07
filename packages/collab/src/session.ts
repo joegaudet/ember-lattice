@@ -456,6 +456,7 @@ export class CollabSession {
     if (m.docId !== this.#docId && m.docId !== '') return
     switch (m.type) {
       case 'snapshot':
+        if (this.#seq !== null && m.seq < this.#seq) return
         this.#track(load(this.#shadow, m.doc))
         this.#seq = m.seq
         this.#rebuild()
@@ -480,6 +481,8 @@ export class CollabSession {
         return
       }
       case 'presence': {
+        // A replay after a reconnect can give the session its own message, with no clientId.
+        if (!m.clientId || m.clientId === this.#clientId) return
         const { v: _v, type: _t, docId: _d, ...peer } = m
         const peers = new Map(this.#peerMap)
         peers.set(m.clientId, { ...peer, color: colorOf(m.clientId), seen: this.#now() })
