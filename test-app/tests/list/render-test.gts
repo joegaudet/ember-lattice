@@ -2,7 +2,7 @@
 // section 1.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { find, render, scrollTo, settled, waitUntil } from '@ember/test-helpers'
+import { find, render, settled, waitUntil } from '@ember/test-helpers'
 import { createQuery, role } from '@harnessed-ts/core'
 import { ember } from '@harnessed-ts/ember'
 import { ListHarness } from '@ember-lattice/test-support'
@@ -145,13 +145,15 @@ module('List | render', function (hooks) {
         </LatticeList>
       </template>,
     )
+    const list = ListHarness.named(ember(), 'Messages')
+    // shortcut: a harness reads ARIA and text, not element identity, so this check reads the DOM.
     const before = find('.lt-list-item[data-item-id="m5"]')
-    await scrollTo('.lt-list-scroller', 0, 120)
+    await list.scrollTo(120)
 
     assert.strictEqual(find('.lt-list-item[data-item-id="m5"]'), before, 'the same element')
-    await scrollTo('.lt-list-scroller', 0, 6000)
-    await waitUntil(() => find('.lt-list-item[data-item-id="m5"]') === null)
-    assert.dom('.lt-list-item[data-item-id="m5"]').doesNotExist('it goes when out of range')
+    await list.scrollTo(6000)
+    // It goes when out of range.
+    await list.item('m5').should.be.absent()
     await a11yAuditChecked()
   })
 

@@ -4,14 +4,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
 import { tracked } from '@glimmer/tracking'
-import {
-  find,
-  render,
-  resetOnerror,
-  settled,
-  setupOnerror,
-  getRootElement,
-} from '@ember/test-helpers'
+import { render, resetOnerror, settled, setupOnerror, getRootElement } from '@ember/test-helpers'
 import { ember } from '@harnessed-ts/ember'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import './solid.css'
@@ -66,12 +59,9 @@ module('Charts | LatticeChart | template form', function (hooks) {
         </LatticeGrid>
       </template>,
     )
-    assert.strictEqual(
-      find('.solid')!.firstElementChild?.tagName,
-      'FIGURE',
-      'the declarations render no element',
-    )
     const chart = ChartHarness.named(ember(), 'Revenue')
+    // The declarations render no element.
+    await chart.isFirstInParent().should.be.true()
     await chart.seriesCount('bar').should.equal(1)
     // The series name is @label.
     await chart.series().should.eql(['Revenue'])
