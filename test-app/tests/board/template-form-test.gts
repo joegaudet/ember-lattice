@@ -83,11 +83,11 @@ module('Board | template form', function (hooks) {
       </template>,
     )
     const board = BoardHarness.named(ember(), 'Issues')
-    assert.deepEqual(await board.lanes(), ['todo', 'doing', 'done'])
+    await board.lanes().should.eql(['todo', 'doing', 'done'])
     for (const label of ['To do', 'Doing', 'Done']) {
       await assert.harness(ListHarness.named(ember(), label, 'listbox')).isPresent()
     }
-    assert.strictEqual(await board.laneTitle('done'), 'Done 2')
+    await board.laneTitle('done').should.equal('Done 2')
 
     await board.keyboardMove('todo-0', [' ', 'ArrowRight', 'ArrowRight', ' '])
     assert.deepEqual(data.calls.at(-1), {
@@ -96,8 +96,8 @@ module('Board | template form', function (hooks) {
       toIndex: 0,
       fromLane: 'todo',
     })
-    assert.strictEqual(await board.announcement(), 'Dropped To do 0 in Done, position 1 of 3.')
-    assert.deepEqual(await board.cardsIn('done'), ['todo-0', 'done-0', 'done-1'])
+    await board.announcement().should.equal('Dropped To do 0 in Done, position 1 of 3.')
+    await board.cardsIn('done').should.eql(['todo-0', 'done-0', 'done-1'])
     await a11yAuditChecked()
   })
 
@@ -126,8 +126,9 @@ module('Board | template form', function (hooks) {
       </template>,
     )
     const board = BoardHarness.named(ember(), 'Issues')
-    assert.strictEqual(await board.laneTitle('done'), 'Done (2, done)')
-    assert.strictEqual(await board.laneTitle('todo'), 'To do 2', 'a lane with no block')
+    await board.laneTitle('done').should.equal('Done (2, done)')
+    // A lane with no block.
+    await board.laneTitle('todo').should.equal('To do 2')
     const title = find('.lt-board-lane[data-lane="done"] .lt-board-lane-title')!
     assert.strictEqual(title.getAttribute('role'), 'heading', 'the title stays a heading')
     assert.strictEqual(
@@ -140,7 +141,7 @@ module('Board | template form', function (hooks) {
     assert.dom('.custom-title').exists({ count: 1 }, 'the block renders only in its lane')
 
     await board.keyboardMove('todo-0', [' ', 'ArrowRight', ' '])
-    assert.strictEqual(await board.laneTitle('done'), 'Done (3, done)')
+    await board.laneTitle('done').should.equal('Done (3, done)')
     assert.true((await board.announcement()).startsWith('Dropped To do 0 in Done'))
     await a11yAuditChecked()
   })
@@ -174,18 +175,16 @@ module('Board | template form', function (hooks) {
         </template>,
       )
       const board = BoardHarness.named(ember(), 'Issues')
-      assert.deepEqual(await board.lanes(), ['todo', 'done'])
+      await board.lanes().should.eql(['todo', 'done'])
       model.showDoing = true
       await settled()
-      assert.deepEqual(await board.lanes(), ['todo', 'doing', 'done'], 'the template order')
-      assert.deepEqual(await board.cardsIn('doing'), ['doing-0'])
+      // The template order.
+      await board.lanes().should.eql(['todo', 'doing', 'done'])
+      await board.cardsIn('doing').should.eql(['doing-0'])
       model.showDoing = false
       await settled()
-      assert.deepEqual(
-        await board.lanes(),
-        ['todo', 'done'],
-        'a removed declaration removes its lane',
-      )
+      // A removed declaration removes its lane.
+      await board.lanes().should.eql(['todo', 'done'])
     } finally {
       watch.stop()
     }
