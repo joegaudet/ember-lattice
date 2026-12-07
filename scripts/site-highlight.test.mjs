@@ -24,7 +24,11 @@ describe('pnpm site:highlight', () => {
   it('highlights a block from its text, and gives the same block when it runs again', async () => {
     const plain = '<pre data-lang="bash"><code>pnpm add a &amp;&amp; echo &lt;b&gt;</code></pre>'
     const once = await highlightPage(plain)
-    assert.match(once, /^<pre data-lang="bash"><code><span class="line"><span style="color:#/)
+    // The two themes of BRAND.md section 11: the block follows the light or dark page.
+    assert.match(
+      once,
+      /^<pre data-lang="bash"><code><span class="line"><span style="color:light-dark\(#[0-9A-F]{6}, #[0-9A-F]{6}\)[;"]/,
+    )
     assert.equal(text(once), 'pnpm add a && echo <b>')
     assert.equal(await highlightPage(once), once)
   })
@@ -32,7 +36,10 @@ describe('pnpm site:highlight', () => {
   it('finds a block after Prettier puts its attribute on a line of its own', async () => {
     const wrapped = '<pre\n  data-lang="css"\n><code>.a { color: red; }</code></pre>'
     const once = await highlightPage(wrapped)
-    assert.match(once, /^<pre\n {2}data-lang="css"\n><code><span class="line"><span style="color:#/)
+    assert.match(
+      once,
+      /^<pre\n {2}data-lang="css"\n><code><span class="line"><span style="color:light-dark\(/,
+    )
     assert.equal(text(once), '.a { color: red; }')
     assert.equal(await highlightPage(once), once)
   })

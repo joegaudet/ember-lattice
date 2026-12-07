@@ -23,7 +23,10 @@
     --g-accent: #a21caf;
     --g-accent-soft: rgb(162 28 175 / 0.1);
     --g-coral: #c81e3a;
-    --g-code-bg: #f8f7f4;
+    /* A code block follows the page: the GitHub high-contrast pair (BRAND.md section 11). */
+    --code-bg: light-dark(#ffffff, #0a0c10);
+    --code-fg: light-dark(#0e1116, #f0f3f6);
+    --code-line: light-dark(#d1d9e0, #3d444d);
     --g-gutter: 16px;
     color-scheme: light dark;
   }
@@ -39,7 +42,6 @@
       --g-accent: #f0abfc;
       --g-accent-soft: rgb(240 171 252 / 0.12);
       --g-coral: #fb7185;
-      --g-code-bg: #161512;
     }
   }
 
@@ -56,7 +58,6 @@
     --g-accent: #f0abfc;
     --g-accent-soft: rgb(240 171 252 / 0.12);
     --g-coral: #fb7185;
-    --g-code-bg: #161512;
     color-scheme: dark;
   }
 
@@ -349,11 +350,12 @@
 
     pre {
       margin: 1.25rem 0;
-      padding: 1rem 1.25rem;
+      padding: 1rem 1.1rem;
       overflow-x: auto;
-      border: 1px solid var(--g-border);
-      border-radius: 12px;
-      background: var(--g-code-bg) !important;
+      border: 1px solid var(--code-line);
+      border-radius: 0.7rem;
+      background: var(--code-bg) !important;
+      color: var(--code-fg);
       font: 0.82rem/1.7 var(--g-mono);
     }
 
@@ -668,7 +670,8 @@
     position: relative;
     max-height: 34rem;
     overflow: auto;
-    background: var(--g-code-bg);
+    background: var(--code-bg);
+    color: var(--code-fg);
   }
 
   .example-code pre {
