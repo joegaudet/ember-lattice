@@ -158,6 +158,18 @@ export class GridEditHarness extends GridHarness {
     }
   }
 
+  /** The text of each `option` in the open editor, trimmed: the choices of a select editor. */
+  async editorOptions(): Promise<string[]> {
+    return [...this.#openEditor().querySelectorAll('option')].map(
+      option => option.textContent?.trim() ?? '',
+    )
+  }
+
+  /** True when the open editor is inside a grid. The contract puts it beside the grid (section 8). */
+  async isEditorInGrid(): Promise<boolean> {
+    return this.#openEditor().closest('[role="grid"], [role="treegrid"]') !== null
+  }
+
   /** True when the focused editor control shows its list (`aria-expanded=true`, a combobox). */
   async isEditorListOpen(): Promise<boolean> {
     return this.#focusInEditor().getAttribute('aria-expanded') === 'true'
