@@ -15,6 +15,13 @@ import { rangeFeatures } from 'test-app/editing/fixtures'
 import { LatticeGrid } from '@ember-lattice/ember'
 import type { GridColumn, GridContextTarget } from '@ember-lattice/ember'
 import DemoColumns from 'test-app/grid/demo-columns'
+import SaleColumns from 'test-app/grid/sale-columns'
+import PersonColumns from 'test-app/data/person-columns'
+import { peopleSource, serverFeatures } from 'test-app/data/fixtures'
+import { ServerRowModel } from '@ember-lattice/data'
+import { SALES, TREE, rowFeatures, saleId, treeOptions } from 'test-app/grid/row-fixtures'
+import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+import { until } from '../helpers/until.ts'
 import { demoRowId, demoRows } from 'test-app/grid/fixtures'
 import {
   cellSelectionFeature,
@@ -236,5 +243,100 @@ module('Test support | GridHarness reads', function (hooks) {
     await grid.header('B').ariaSort().should.be.null()
     await grid.cell(0, 'b').contentTags().should.include('strong')
     await grid.cell(0, 'a').contentTags().should.not.include('strong')
+  })
+
+  test('group rows: the group label, the toggle label and the expandable state of a cell', async function () {
+    const byRegion = { grouping: ['region'] }
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{SALES}}
+          @getRowId={{saleId}}
+          @features={{rowFeatures}}
+          @initialState={{byRegion}}
+          @label="Sales"
+          as |g|
+        >
+          <SaleColumns @g={{g}} />
+        </LatticeGrid>
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'Sales', [], 'treegrid')
+    await grid.cell(0, 'region').groupLabel().should.equal('East (3)')
+    await grid.cell(0, 'region').toggleLabel().should.equal('Expand')
+    await grid.cell(0, 'region').isExpandable().should.be.true()
+    await grid.cell(0, 'amount').groupLabel().should.be.null()
+    await a11yAuditChecked()
+  })
+
+  test('tree rows: a leaf row has no toggle and is not expandable', async function () {
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{TREE}}
+          @getRowId={{saleId}}
+          @features={{rowFeatures}}
+          @tableOptions={{treeOptions}}
+          @label="Folders"
+          as |g|
+        >
+          <SaleColumns @g={{g}} />
+        </LatticeGrid>
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'Folders', [], 'treegrid')
+    await grid.cell(0, 'region').toggleLabel().should.equal('Expand')
+    await grid.cell(1, 'region').toggleLabel().should.be.null()
+    await grid.cell(1, 'region').isExpandable().should.be.false()
+    await grid.cell(1, 'region').groupLabel().should.be.null()
+    await a11yAuditChecked()
+  })
+
+  test('totalRow reads the total row in the footer, and groupHeaderLabels the pivot keys', async function (assert) {
+    const source = peopleSource(30)
+    source.auto = true
+    const sum = { column: 'salary', fn: 'sum' } as const
+    const rows = ServerRowModel.forGrid({
+      source,
+      blockSize: 20,
+      aggregate: [sum],
+      pivot: { by: ['team'], values: [sum] },
+    })
+    const byTeam = { grouping: ['team'] }
+    await render(
+      <template>
+        <LatticeGrid
+          @rowModel={{rows}}
+          @features={{serverFeatures}}
+          @initialState={{byTeam}}
+          @label="People"
+          as |g|
+        >
+          <PersonColumns @g={{g}} />
+        </LatticeGrid>
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'People', [], 'treegrid')
+    await until(async () => (await grid.totalRow()) !== null, { message: 'the total row' })
+    await grid.headerRowCount().should.equal(2)
+    await grid.groupHeaderLabels().should.eql(['blue', 'green', 'red'])
+    await grid.totalRow().should.deep.include({ rowIndex: 6 })
+    assert.strictEqual((await grid.totalRow())?.cells['salary'], '30435')
+    await a11yAuditChecked()
+  })
+
+  test('totalRow is null when the grid has no total row', async function () {
+    const data = demoRows(3)
+    await render(
+      <template>
+        <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Plain" as |g|>
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'Plain')
+    await grid.totalRow().should.be.null()
+    await grid.groupHeaderLabels().should.eql([])
+    await a11yAuditChecked()
   })
 })

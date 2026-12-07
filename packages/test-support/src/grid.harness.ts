@@ -382,6 +382,23 @@ export class CellHarness extends ComponentHarness {
     return (await this.#row.attribute('aria-expanded')) === 'true'
   }
 
+  /** True when the row of the cell has `aria-expanded`: a group row or a tree row with children. */
+  async isExpandable(): Promise<boolean> {
+    return (await this.#row.attribute('aria-expanded')) !== null
+  }
+
+  /** The label of a group row in the cell (`.lt-group-label`, for example `East (3)`), or null. */
+  async groupLabel(): Promise<string | null> {
+    const label = (await this.#element()).querySelector('.lt-group-label')
+    return label === null ? null : (label.textContent ?? '').trim()
+  }
+
+  /** The `aria-label` of the expand or collapse button in the cell, or null when it has none. */
+  async toggleLabel(): Promise<string | null> {
+    const button = (await this.#element()).querySelector('button')
+    return button === null ? null : button.getAttribute('aria-label')
+  }
+
   /** Clicks the expand or collapse button in the cell (the first cell of a group row). */
   async toggleGroup(): Promise<void> {
     const button = (await this.#element()).querySelector<HTMLElement>('button')
@@ -528,6 +545,35 @@ export class GridHarness extends ComponentHarness {
     return [...(leaf?.querySelectorAll('[role="columnheader"]') ?? [])].map(
       header => partText(header, '.lt-header-label') ?? '',
     )
+  }
+
+  /**
+   * The label of each group header (the header rows above the leaf row), in DOM order: for
+   * example the pivot keys. In-page only.
+   */
+  async groupHeaderLabels(): Promise<string[]> {
+    const rows = [...gridElement(this._scope).querySelectorAll('.lt-header [role="row"]')].filter(
+      row => !row.classList.contains('lt-floating-row'),
+    )
+    return rows
+      .slice(0, -1)
+      .flatMap(row => [...row.querySelectorAll('[role="columnheader"]')])
+      .map(header => partText(header, '.lt-header-label') ?? '')
+  }
+
+  /**
+   * The total row in the footer row group (contract section 7): its `aria-rowindex` and the text
+   * of each cell by `data-column-id`. Null when the grid has no total row. In-page only.
+   */
+  async totalRow(): Promise<{ rowIndex: number; cells: Record<string, string> } | null> {
+    const groups = gridElement(this._scope).querySelectorAll('[role="rowgroup"]')
+    const row = groups[2]?.querySelector('[role="row"]')
+    if (!row) return null
+    const cells: Record<string, string> = {}
+    for (const cell of row.querySelectorAll('[data-column-id]')) {
+      cells[cell.getAttribute('data-column-id') ?? ''] = (cell.textContent ?? '').trim()
+    }
+    return { rowIndex: Number(row.getAttribute('aria-rowindex')), cells }
   }
 
   /** True when the grid root is the first element in its parent: no element renders before it. */
