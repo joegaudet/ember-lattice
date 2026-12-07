@@ -751,9 +751,12 @@ export class GridHarness extends ComponentHarness {
     return [...(root.parentElement?.children ?? [])].flatMap(name)
   }
 
-  /** The overlay message of the grid root (for example `No rows`) and its `aria-label`, or null. */
+  /**
+   * The overlay message (for example `No rows`), a child of the grid root outside `role=grid`:
+   * its text and its `aria-label`, or null.
+   */
   async overlayMessage(): Promise<{ text: string; label: string | null } | null> {
-    const message = gridRoot(this._scope).querySelector('.lt-overlay-message')
+    const message = gridRoot(this._scope).querySelector(':scope > .lt-overlay-message')
     if (message === null) return null
     return { text: (message.textContent ?? '').trim(), label: message.getAttribute('aria-label') }
   }
