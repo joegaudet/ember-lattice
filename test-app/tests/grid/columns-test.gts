@@ -1,15 +1,7 @@
 // LatticeGrid: column virtualization, pinned columns and RTL (ADR 0004).
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import {
-  find,
-  findAll,
-  focus,
-  render,
-  scrollTo,
-  settled,
-  triggerKeyEvent,
-} from '@ember/test-helpers'
+import { find, findAll, focus, render, scrollTo, settled } from '@ember/test-helpers'
 import { ember } from '@harnessed-ts/ember'
 import { GridHarness } from '@ember-lattice/test-support'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
@@ -146,7 +138,7 @@ module('Grid | columns', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('ArrowRight to a column outside the range scrolls it into view', async function (assert) {
+  test('ArrowRight to a column outside the range scrolls it into view', async function () {
     const data = demoRows(10)
     await render(
       <template>

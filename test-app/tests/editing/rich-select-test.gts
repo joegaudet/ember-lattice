@@ -108,7 +108,7 @@ module('Editing | rich select', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('in the grid: Enter opens it, ArrowDown picks, Enter commits', async function (assert) {
+  test('in the grid: Enter opens it, ArrowDown picks, Enter commits', async function () {
     let data = [{ id: 'a', status: 'open' }]
     const columns: Array<ColumnDef<typeof editFeatures, { id: string; status: string }>> = [
       {

@@ -24,7 +24,7 @@ const treegrid = (label: string) => GridHarness.named(ember(), label, [], 'treeg
 module('Grid | client row groups', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('group rows have a level, a toggle, a label and the aggregates', async function (assert) {
+  test('group rows have a level, a toggle, a label and the aggregates', async function () {
     const byRegion = { grouping: ['region'] }
     await render(
       <template>
@@ -63,7 +63,7 @@ module('Grid | client row groups', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('Enter on a group row toggles it', async function (assert) {
+  test('Enter on a group row toggles it', async function () {
     const byRegion = { grouping: ['region'] }
     await render(
       <template>
@@ -92,7 +92,7 @@ module('Grid | client row groups', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('tree data: parent rows have a toggle and the value, leaf rows a level only', async function (assert) {
+  test('tree data: parent rows have a toggle and the value, leaf rows a level only', async function () {
     await render(
       <template>
         <LatticeGrid

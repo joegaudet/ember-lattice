@@ -109,7 +109,7 @@ module('Data | server row model', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('without grouping, it is a flat grid of leaf rows', async function (assert) {
+  test('without grouping, it is a flat grid of leaf rows', async function () {
     const source = peopleSource(30)
     source.auto = true
     const rows = ServerRowModel.forGrid({ source, blockSize: 20 })
@@ -263,7 +263,7 @@ module('Data | server row model', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('a pivot change keeps a column that the app added after the model', async function (assert) {
+  test('a pivot change keeps a column that the app added after the model', async function () {
     const source = peopleSource(30)
     source.auto = true
     const sum = { column: 'salary', fn: 'sum' } as const

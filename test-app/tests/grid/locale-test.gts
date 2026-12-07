@@ -17,7 +17,7 @@ const orders = () => GridHarness.named(ember(), 'Orders')
 module('Grid | locale', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the owner text replaces an aria-label, the sort announcement and the row count', async function (assert) {
+  test('the owner text replaces an aria-label, the sort announcement and the row count', async function () {
     setLatticeLocale(this.owner, {
       locale: 'de-DE',
       text: {
@@ -49,7 +49,7 @@ module('Grid | locale', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('the live regions have names from the locale text', async function (assert) {
+  test('the live regions have names from the locale text', async function () {
     setLatticeLocale(this.owner, {
       text: { 'grid.messages': 'Tabellenmeldungen', 'grid.status': 'Tabellenstatus' },
     })
@@ -73,7 +73,7 @@ module('Grid | locale', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('the @localeText arg replaces the owner text, and an RTL grid keeps its direction', async function (assert) {
+  test('the @localeText arg replaces the owner text, and an RTL grid keeps its direction', async function () {
     setLatticeLocale(this.owner, { text: { 'grid.resizeColumn': 'Owner {column}' } })
     const data = demoRows(3)
     const text = {
@@ -103,7 +103,7 @@ module('Grid | locale', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('the owner locale goes to the column type format', async function (assert) {
+  test('the owner locale goes to the column type format', async function () {
     setLatticeLocale(this.owner, { locale: 'de-DE' })
     const numberType = {
       name: 'number',

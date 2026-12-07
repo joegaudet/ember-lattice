@@ -40,3 +40,18 @@ a template-form grid. `HeaderCellHarness.name()`, `ariaSort()`, `colSpan()` and
 
 `GridEditHarness.clickInEditor(name)` also finds an input by the text of its `<label>`, for
 example a star of a rating.
+
+`GridEditHarness.editorOptions()` and `isEditorInGrid()` read the open editor. New
+`RichSelectHarness` drives the rich select combobox: its list, its options, the active option,
+keys, typed text and a click on an option.
+
+`CellHarness.isExpandable()`, `groupLabel()`, `toggleLabel()` and `isToggleExpanded()` read a
+group row, a tree row and a detail toggle. `CellHarness.hasNote()`, `isInvalid()`,
+`describedBy()`, `descriptions()` and `style(property)` read a cell note, `aria-invalid`, the
+`aria-describedby` of a cell and a computed style.
+
+`GridHarness.totalRow()`, `groupHeaderLabels()`, `popup(kind)`, `scrollLeft()`, `rootLayout()`,
+`rowInfo(rowIndex)`, `renderedColumnIndexes(rowIndex)` and `overlayMessage()` read the total
+row, the group headers, an open tooltip or note, the inline scroll, the grid root, one body row,
+the rendered columns and the overlay message. `GridHarness.live()` also gives the name of the
+live region. `HeaderCellHarness.colIndex()` and `resizeLabel()` read a header.

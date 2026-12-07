@@ -127,7 +127,7 @@ module('Grid | tooltips', function (hooks) {
 module('Grid | touch', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a touch scroll moves the rows, and a tap focuses a cell', async function (assert) {
+  test('a touch scroll moves the rows, and a tap focuses a cell', async function () {
     const data = demoRows(1000)
     await render(
       <template>

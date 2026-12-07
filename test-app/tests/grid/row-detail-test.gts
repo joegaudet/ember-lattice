@@ -191,7 +191,7 @@ module('Grid | full-width and detail rows', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('a row of a fixed height has no data-measured, and its text does not wrap', async function (assert) {
+  test('a row of a fixed height has no data-measured, and its text does not wrap', async function () {
     const data = demoRows(5)
     await render(
       <template>

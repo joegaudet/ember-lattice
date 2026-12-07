@@ -16,7 +16,7 @@ const orders = () => GridHarness.named(ember(), 'Orders')
 module('Grid | render', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('renders the headers and the rows with the ARIA of a grid', async function (assert) {
+  test('renders the headers and the rows with the ARIA of a grid', async function () {
     const table = makeTable({ rowCount: 5, colCount: 3 })
     await render(
       <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,
@@ -53,7 +53,7 @@ module('Grid | render', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('the demo: 100k rows, 51 columns, selection, pinning, a group and full cells', async function (assert) {
+  test('the demo: 100k rows, 51 columns, selection, pinning, a group and full cells', async function () {
     await render(<template><DemoGrid /></template>)
     const grid = orders()
     await grid.headerRowCount().should.equal(2)
@@ -82,7 +82,7 @@ module('Grid | render', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('the root has the direction of the grid, so the overlay has it too', async function (assert) {
+  test('the root has the direction of the grid, so the overlay has it too', async function () {
     const table = makeTable({ rowCount: 3, colCount: 2 })
     await render(
       <template>
@@ -95,7 +95,7 @@ module('Grid | render', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('an LTR grid in an RTL page keeps LTR on the root', async function (assert) {
+  test('an LTR grid in an RTL page keeps LTR on the root', async function () {
     const table = makeTable({ rowCount: 3, colCount: 2 })
     await render(
       <template>
@@ -110,7 +110,7 @@ module('Grid | render', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('an empty table renders the headers and one tab stop', async function (assert) {
+  test('an empty table renders the headers and one tab stop', async function () {
     const table = makeTable({ rowCount: 0, colCount: 3 })
     await render(
       <template><LatticeGrid @table={{table}} @label="Orders" @rowHeight={{32}} /></template>,

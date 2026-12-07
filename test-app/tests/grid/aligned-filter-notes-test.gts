@@ -143,7 +143,7 @@ module('Grid | aligned grids', function (hooks) {
 module('Grid | external filter', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('@externalFilter hides the rows that fail; tracked state filters again', async function (assert) {
+  test('@externalFilter hides the rows that fail; tracked state filters again', async function () {
     const data = demoRows(10)
     const filter = new Filter()
     filter.min = 6
@@ -260,7 +260,7 @@ module('Grid | notes', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('meta.lattice.cellDescription and cellInvalid: the grid merges the description with the note', async function (assert) {
+  test('meta.lattice.cellDescription and cellInvalid: the grid merges the description with the note', async function () {
     const describe = (row: GridRow, column: GridColumn) =>
       row.id === 'r1' ? `Out of stock (${column.id})` : undefined
     const invalid = (row: GridRow) => row.id === 'r1'
