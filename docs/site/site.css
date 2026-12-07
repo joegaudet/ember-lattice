@@ -16,7 +16,7 @@
 :root {
   --font-sans:
     Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* The accent of Lattice: the gem tile. AA on white. */
   --site-accent: #a21caf;
   /* The hero and the code blocks are dark in the two schemes, as an editor is. */
@@ -72,8 +72,11 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     color: var(--foreground);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
 
@@ -88,7 +91,7 @@
     color: var(--foreground);
     border-radius: calc(var(--radius) * 0.6);
     background: var(--muted);
-    font-size: 0.88em;
+    font-size: 0.86em;
     overflow-wrap: anywhere;
   }
 
@@ -261,10 +264,10 @@
 .hero h1 {
   margin: 0 0 1.25rem;
   color: var(--site-ink-text);
-  font-size: clamp(2.5rem, 6vw, 4.25rem);
+  font-size: clamp(2.4rem, 6vw, 4.25rem);
   font-weight: 800;
   line-height: 1.05;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
 }
 
 .accent-text {
@@ -540,10 +543,9 @@ main > section {
 
 main > section > h2 {
   margin: 0 0 1rem;
-  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
 }
 
 main > section > h2 + p {
@@ -704,8 +706,8 @@ pre {
   border-radius: calc(var(--radius) * 1.4);
   background: var(--site-code);
   color: var(--site-code-text);
-  font-size: clamp(0.75rem, 0.65rem + 0.35vw, 0.875rem);
-  line-height: 1.65;
+  font-size: 0.82rem;
+  line-height: 1.7;
   tab-size: 2;
 }
 
