@@ -220,7 +220,10 @@ module('Grid | hooks', function (hooks) {
     await target.press('Enter')
     const editor = RowEditorHarness.any(ember())
     const top = (await editor.self.boundingBox()).y
-    assert.true(Math.abs(top - (await target.self.boundingBox()).y) < 1, 'the editor is over the outer row')
+    assert.true(
+      Math.abs(top - (await target.self.boundingBox()).y) < 1,
+      'the editor is over the outer row',
+    )
     await editor.self.press('Escape')
     await a11yAuditChecked()
   })
