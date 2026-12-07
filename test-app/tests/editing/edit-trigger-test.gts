@@ -5,20 +5,12 @@ import { module, test } from 'qunit'
 import * as QUnit from 'qunit'
 import { install } from '@harnessed-ts/qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import {
-  click,
-  doubleClick,
-  fillIn,
-  find,
-  focus,
-  render,
-  settled,
-  triggerKeyEvent,
-} from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { EditController } from '@ember-lattice/editing'
-import { GridEditHarness, GridHarness } from '@ember-lattice/test-support'
+import { focusedName, GridEditHarness, GridHarness } from '@ember-lattice/test-support'
+import { createQuery, role } from '@harnessed-ts/core'
 import { ember } from '@harnessed-ts/ember'
 import ItemColumns from 'test-app/editing/item-columns'
 import { EditableItems, itemId, keepRanges, rangeFeatures } from 'test-app/editing/fixtures'
@@ -27,9 +19,7 @@ import { SALES, rowFeatures, saleId } from 'test-app/grid/row-fixtures'
 
 install(QUnit)
 
-const control = '.lt-overlay .lt-editor .fw-control'
-const cell = (row: number, column: string) =>
-  find(`.lt-body .lt-row[aria-rowindex="${row + 2}"] > [data-column-id="${column}"]`)!
+const outside = () => createQuery(ember(), [], role('button', { name: 'Outside' }))
 
 module('Editing | edit triggers', function (hooks) {
   setupRenderingTest(hooks)
@@ -66,13 +56,11 @@ module('Editing | edit triggers', function (hooks) {
     await editor.isEditorOpen().should.be.true()
     // The focus is in the control.
     await editor.isEditorFocused().should.be.true()
-    assert.dom(control).hasValue('Item 1')
+    assert.strictEqual(await editor.editor('name').inputValue(), 'Item 1')
     assert.deepEqual(activated, [], 'an edit is not an activation')
     await editor.pressInEditor('Escape')
     // The Code column is at the inline end: scroll it into the view.
-    find('.lt-scroller')!.scrollLeft = 2000
-    await new Promise(resolve => requestAnimationFrame(resolve))
-    await settled()
+    await grid.scrollInline(2000)
     await grid.cell(1, 'code').doubleClick()
     await editor.isEditorOpen().should.be.false()
     assert.deepEqual(activated, ['code'], 'a cell with no editor activates')
@@ -104,17 +92,17 @@ module('Editing | edit triggers', function (hooks) {
     await grid.cell(0, 'name').click()
     await editor.isEditorOpen().should.be.true()
     await editor.isEditorFocused().should.be.true()
-    await fillIn(control, 'Bolt')
+    await editor.editor('name').fill('Bolt')
     await grid.cell(2, 'name').click()
     assert.strictEqual(items.rows[0]!.name, 'Bolt', 'the first edit is saved')
     // The clicked cell is in edit.
     await editor.isEditorOpen().should.be.true()
-    assert.dom(control).hasValue('Item 2')
-    await fillIn(control, '')
+    assert.strictEqual(await editor.editor('name').inputValue(), 'Item 2')
+    await editor.editor('name').fill('')
     await grid.cell(3, 'name').click()
     // A bad value stays open.
     await editor.editorErrors().should.eql(['A name is required'])
-    assert.dom(control).hasValue('')
+    assert.strictEqual(await editor.editor('name').inputValue(), '')
     await editor.pressInEditor('Escape')
     await editor.isEditorOpen().should.be.false()
     await a11yAuditChecked()
@@ -203,17 +191,16 @@ module('Editing | edit triggers', function (hooks) {
         >
           <ItemColumns @g={{g}} />
         </LatticeGrid>
-        <button type="button" data-test-outside>Outside</button>
+        <button type="button">Outside</button>
       </template>,
     )
-    await focus(cell(0, 'name'))
-    await triggerKeyEvent(cell(0, 'name'), 'keydown', 'Enter')
-    await fillIn(control, 'Bolt')
-    await focus('[data-test-outside]')
+    await editor.openEditor(0, 'name')
+    await editor.editor('name').fill('Bolt')
+    await outside().focus()
     // The edit is over.
     await editor.isEditorOpen().should.be.false()
     assert.strictEqual(items.rows[0]!.name, 'Bolt', 'the value is saved')
-    assert.dom('[data-test-outside]').isFocused('the focus stays where it went')
+    assert.strictEqual(focusedName(), 'Outside', 'the focus stays where it went')
     await a11yAuditChecked()
   })
 
@@ -235,23 +222,21 @@ module('Editing | edit triggers', function (hooks) {
         >
           <ItemColumns @g={{g}} />
         </LatticeGrid>
-        <button type="button" data-test-outside>Outside</button>
+        <button type="button">Outside</button>
       </template>,
     )
-    await focus(cell(0, 'name'))
-    await triggerKeyEvent(cell(0, 'name'), 'keydown', 'Enter')
-    await fillIn(control, 'Bolt')
-    await click('[data-test-outside]')
+    await editor.openEditor(0, 'name')
+    await editor.editor('name').fill('Bolt')
+    await outside().click()
     await editor.isEditorOpen().should.be.true()
     assert.strictEqual(items.rows[0]!.name, 'Item 0')
     await a11yAuditChecked()
   })
 
-  test('a group row toggles on a double click and on Enter; it never opens an editor', async function (assert) {
+  test('a group row toggles on a double click and on Enter; it never opens an editor', async function () {
     const byRegion = { grouping: ['region'] }
     const editing = new EditController({ onCellEdit: () => Promise.resolve() })
     const editor = GridEditHarness.named(ember(), 'Sales')
-    const groupCell = '.lt-row[aria-rowindex="2"] > [aria-colindex="2"]'
     await render(
       <template>
         <LatticeGrid
@@ -268,12 +253,17 @@ module('Editing | edit triggers', function (hooks) {
         </LatticeGrid>
       </template>,
     )
-    await doubleClick(groupCell)
-    assert.dom('.lt-row[aria-rowindex="2"]').hasAria('expanded', 'true', 'the double click toggles')
+    // The cell at aria-colindex 2 of the first group row.
+    const sales = GridHarness.named(ember(), 'Sales', [], 'treegrid')
+    const groupCell = sales.cell(0, (await sales.columnIds())[1]!)
+    await groupCell.doubleClick()
+    // The double click toggles.
+    await groupCell.isExpanded().should.be.true()
     await editor.isEditorOpen().should.be.false()
-    await focus(groupCell)
-    await triggerKeyEvent(groupCell, 'keydown', 'Enter')
-    assert.dom('.lt-row[aria-rowindex="2"]').hasAria('expanded', 'false', 'Enter toggles')
+    await groupCell.focus()
+    await groupCell.press('Enter')
+    // Enter toggles.
+    await groupCell.isExpanded().should.be.false()
     await editor.isEditorOpen().should.be.false()
     await a11yAuditChecked()
   })
