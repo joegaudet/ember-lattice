@@ -382,6 +382,17 @@ export class CellHarness extends ComponentHarness {
     return (await this.#row.attribute('aria-expanded')) === 'true'
   }
 
+  /** The `aria-expanded` of the toggle button in the cell (a detail toggle), or null with no toggle. */
+  async isToggleExpanded(): Promise<boolean | null> {
+    const button = (await this.#element()).querySelector('button')
+    return button === null ? null : button.getAttribute('aria-expanded') === 'true'
+  }
+
+  /** The computed value of a CSS property of the cell, for example `text-wrap-mode`. In-page only. */
+  async style(property: string): Promise<string> {
+    return getComputedStyle(await this.#element()).getPropertyValue(property)
+  }
+
   /** True when the cell has a note (`data-note`, contract section 11). */
   async hasNote(): Promise<boolean> {
     return (await this.self.attribute('data-note')) !== null
@@ -595,6 +606,60 @@ export class GridHarness extends ComponentHarness {
       cells[cell.getAttribute('data-column-id') ?? ''] = (cell.textContent ?? '').trim()
     }
     return { rowIndex: Number(row.getAttribute('aria-rowindex')), cells }
+  }
+
+  /**
+   * The grid root (contract section 2): its role and `dir`, whether the grid is its child, and the
+   * overlay, which is a child of the root outside `role=grid` (its CSS `direction`, or null when
+   * the root has no overlay). Also the `tabindex` of `.lt-scroller`. In-page only.
+   */
+  async rootLayout(): Promise<{
+    role: string | null
+    dir: string | null
+    gridInRoot: boolean
+    overlayDirection: string | null
+    overlayInGrid: boolean
+    scrollerTabIndex: string | null
+  }> {
+    const grid = gridElement(this._scope)
+    const root = gridRoot(this._scope)
+    const overlay = root.querySelector(':scope > .lt-overlay')
+    return {
+      role: root.getAttribute('role'),
+      dir: root.getAttribute('dir'),
+      gridInRoot: grid.parentElement === root,
+      overlayDirection: overlay === null ? null : getComputedStyle(overlay).direction,
+      overlayInGrid: grid.querySelector('.lt-overlay') !== null,
+      scrollerTabIndex: grid.querySelector('.lt-scroller')?.getAttribute('tabindex') ?? null,
+    }
+  }
+
+  /**
+   * One rendered body row at a 0-based row index (it counts the detail and full-width rows): its
+   * `data-row-id`, whether it is a detail row (`.lt-detail-row`) or a measured row
+   * (`data-measured`), and each of its cells. In-page only.
+   */
+  async rowInfo(rowIndex: number): Promise<{
+    id: string | null
+    detail: boolean
+    measured: boolean
+    cells: { colIndex: number; colSpan: number; text: string; focused: boolean }[]
+  }> {
+    const row = await this.#rowElement(rowIndex)
+    const cells = [...row.children].filter(cell =>
+      CELL_ROLES.includes(cell.getAttribute('role') as (typeof CELL_ROLES)[number]),
+    )
+    return {
+      id: row.getAttribute('data-row-id'),
+      detail: row.classList.contains('lt-detail-row'),
+      measured: row.hasAttribute('data-measured'),
+      cells: cells.map(cell => ({
+        colIndex: Number(cell.getAttribute('aria-colindex')),
+        colSpan: Number(cell.getAttribute('aria-colspan') ?? 1),
+        text: (cell.textContent ?? '').trim(),
+        focused: document.activeElement === cell,
+      })),
+    }
   }
 
   /** The `scrollLeft` of the grid view (`.lt-scroller`) in px. In-page only. */

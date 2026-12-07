@@ -13,7 +13,7 @@ import { EditableTasks, taskId } from 'test-app/editing/joinery-editors'
 import TaskColumns from 'test-app/editing/task-columns'
 import { rangeFeatures } from 'test-app/editing/fixtures'
 import { LatticeGrid } from '@ember-lattice/ember'
-import type { GridColumn, GridContextTarget } from '@ember-lattice/ember'
+import type { GridColumn, GridContextTarget, GridRow } from '@ember-lattice/ember'
 import DemoColumns from 'test-app/grid/demo-columns'
 import SaleColumns from 'test-app/grid/sale-columns'
 import PersonColumns from 'test-app/data/person-columns'
@@ -373,12 +373,18 @@ module('Test support | GridHarness reads', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('scrollLeft reads the inline scroll of the grid view', async function () {
+  test('scrollLeft reads the inline scroll of the grid view; style reads a cell', async function () {
     const data = demoRows(3)
     await render(
       <template>
         <div style="inline-size: 300px">
-          <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Wide" as |g|>
+          <LatticeGrid
+            @data={{data}}
+            @getRowId={{demoRowId}}
+            @label="Wide"
+            @rowHeight={{32}}
+            as |g|
+          >
             <DemoColumns @g={{g}} @count={{12}} />
           </LatticeGrid>
         </div>
@@ -388,6 +394,64 @@ module('Test support | GridHarness reads', function (hooks) {
     await grid.scrollLeft().should.equal(0)
     await grid.scrollInline(120)
     await grid.scrollLeft().should.equal(120)
+    // A row of a fixed height does not wrap its text.
+    await grid.cell(0, 'c0').style('text-wrap-mode').should.equal('nowrap')
+    await a11yAuditChecked()
+  })
+
+  test('rootLayout reads the grid root: its role, its direction and the overlay beside the grid', async function () {
+    const data = demoRows(3)
+    await render(
+      <template>
+        <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Root" dir="rtl" as |g|>
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'Root')
+    await grid.rootLayout().should.eql({
+      role: null,
+      dir: 'rtl',
+      gridInRoot: true,
+      overlayDirection: 'rtl',
+      overlayInGrid: false,
+      scrollerTabIndex: null,
+    })
+    await a11yAuditChecked()
+  })
+
+  test('rowInfo reads a full-width row and a detail row; isToggleExpanded reads the detail toggle', async function () {
+    const data = demoRows(4)
+    const isBanner = (row: GridRow) => row.id === 'r2'
+    const Banner: TOC<{ Args: { row: GridRow } }> = <template>Banner {{@row.id}}</template>
+    const Detail: TOC<{ Args: { row: GridRow } }> = <template>Detail of {{@row.id}}</template>
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Rows"
+          @rowHeight={{32}}
+          @isFullWidthRow={{isBanner}}
+          @fullWidthRow={{Banner}}
+          @detailRow={{Detail}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'Rows')
+    await grid.rowInfo(2).should.deep.include({ id: 'r2', detail: false, measured: false })
+    const banner = await grid.rowInfo(2)
+    await grid.rowInfo(2).should.eql({
+      ...banner,
+      cells: [{ colIndex: 1, colSpan: 2, text: 'Banner r2', focused: false }],
+    })
+    await grid.cell(0, 'c0').isToggleExpanded().should.be.false()
+    await grid.cell(0, 'c0').toggleGroup()
+    await grid.cell(0, 'c0').isToggleExpanded().should.be.true()
+    await grid.rowInfo(1).should.deep.include({ detail: true })
     await a11yAuditChecked()
   })
 })
