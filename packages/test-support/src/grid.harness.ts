@@ -10,7 +10,7 @@ import {
 } from '@harnessed-ts/core'
 import type { BoundingBox, EnvConfig, Query, Selector, WaitOptions } from '@harnessed-ts/core'
 import { LazyQuery } from './lazy-query.ts'
-import { sendKey } from './in-page.ts'
+import { headerNameOf, sendKey } from './in-page.ts'
 
 /** The modifier keys for `GridHarness.press`, with the names of `KeyboardEventInit`. */
 export type Modifiers = Pick<KeyboardEventInit, 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'>
@@ -262,6 +262,50 @@ export class HeaderCellHarness extends ComponentHarness {
     handle.dispatchEvent(new PointerEvent('pointerup', { ...init, clientX: x + dx, buttons: 0 }))
     await this.self.waitFor('visible')
   }
+
+  /**
+   * Drags the header with the pointer to the center of the header of another column (a
+   * `data-column-id` or a header name), then sends the click that the browser sends after the
+   * press. A drag moves the column and does not sort. In-page only.
+   */
+  async dragTo(column: string): Promise<void> {
+    const header = await this.#element()
+    const end = [...gridElement(this._scope).querySelectorAll('[role="columnheader"]')]
+      .find(
+        other => other.getAttribute('data-column-id') === column || headerNameOf(other) === column,
+      )
+      ?.getBoundingClientRect()
+    if (end === undefined) throw new Error(`${PREFIX} the header "${column}" is not rendered.`)
+    await this.#drag(header, end.left + end.width / 2, end.top + end.height / 2)
+  }
+
+  /**
+   * Presses the header with the pointer, moves it by `dx` px and releases it, then sends the
+   * click that the browser sends. A move below the drag threshold is a click: it sorts.
+   */
+  async dragBy(dx: number): Promise<void> {
+    const header = await this.#element()
+    const start = header.getBoundingClientRect()
+    await this.#drag(header, start.left + 4 + dx, start.top + start.height / 2)
+  }
+
+  async #drag(header: HTMLElement, clientX: number, clientY: number): Promise<void> {
+    const start = header.getBoundingClientRect()
+    const init = { bubbles: true, cancelable: true, composed: true, pointerId: 1, button: 0 }
+    const at = { clientX, clientY }
+    header.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        ...init,
+        clientX: start.left + 4,
+        clientY: start.top + start.height / 2,
+      }),
+    )
+    document.dispatchEvent(new PointerEvent('pointermove', { ...init, ...at }))
+    document.dispatchEvent(new PointerEvent('pointerup', { ...init, ...at }))
+    header.dispatchEvent(new MouseEvent('click', { ...init, detail: 1 }))
+    await new Promise(resolve => requestAnimationFrame(resolve))
+    await this.self.waitFor('visible')
+  }
 }
 
 /** One body cell. Get it from `GridHarness.cell()`. It finds its cell again on each call. */
@@ -311,6 +355,32 @@ export class CellHarness extends ComponentHarness {
   /** The role of the cell: `gridcell`, or `rowheader` for a row number cell. */
   async role(): Promise<string | null> {
     return this.self.attribute('role')
+  }
+
+  /** The number of rows that the cell spans (`aria-rowspan`, 1 when not set). */
+  async rowSpan(): Promise<number> {
+    return Number((await this.self.attribute('aria-rowspan')) ?? '1')
+  }
+
+  /** The number of columns that the cell spans (`aria-colspan`, 1 when not set). */
+  async colSpan(): Promise<number> {
+    return Number((await this.self.attribute('aria-colspan')) ?? '1')
+  }
+
+  /** The size of the cell in CSS px (`offsetWidth`, `offsetHeight`), not scaled by a transform. */
+  async size(): Promise<{ width: number; height: number }> {
+    const element = (await this.#element()) as HTMLElement
+    return { width: element.offsetWidth, height: element.offsetHeight }
+  }
+
+  /** The box of the cell in the viewport. It is scaled by a transform on the page. */
+  async bounds(): Promise<BoundingBox> {
+    return this.self.boundingBox()
+  }
+
+  /** True when the cell is a skeleton cell of a row that loads (`data-loading`). */
+  async isLoading(): Promise<boolean> {
+    return (await this.self.attribute('data-loading')) !== null
   }
 
   /**
@@ -523,6 +593,63 @@ export class GridHarness extends ComponentHarness {
 
   async columnCount(): Promise<number> {
     return Number(await this.self.attribute('aria-colcount'))
+  }
+
+  /** The raw `aria-rowcount` of the grid: all rows with the header rows, or -1 when not known. */
+  async ariaRowCount(): Promise<number> {
+    return Number(await this.self.attribute('aria-rowcount'))
+  }
+
+  /**
+   * The text of a body cell, or null when its row is not rendered. A wait can call it before the
+   * row renders. `column` is a `data-column-id` or a header name.
+   */
+  async cellText(rowIndex: number, column: string): Promise<string | null> {
+    const cell = this.cell(rowIndex, column)
+    return (await cell.self.isAbsent()) ? null : cell.text()
+  }
+
+  /** The 0-based index of each rendered body row with `aria-busy=true` (a skeleton row). */
+  async busyRows(): Promise<number[]> {
+    return this.#rowsWith(async row => (await row.attribute('aria-busy')) === 'true')
+  }
+
+  /** The 0-based index of each rendered body row of a block that failed (`data-failed`). */
+  async failedRows(): Promise<number[]> {
+    return this.#rowsWith(async row => (await row.attribute('data-failed')) !== null)
+  }
+
+  /** The `data-column-id` of each cell of a rendered body row, in DOM order. In-page only. */
+  async rowColumnIds(rowIndex: number): Promise<string[]> {
+    const row = await this.#rowElement(rowIndex)
+    return [...row.children]
+      .filter(cell => cell.hasAttribute('data-column-id'))
+      .map(cell => cell.getAttribute('data-column-id') ?? '')
+  }
+
+  /** The `scrollTop` of the grid view (`.lt-scroller`) in px. In-page only. */
+  async scrollTop(): Promise<number> {
+    return this.#scroller().scrollTop
+  }
+
+  /** Sets the `scrollTop` of `.lt-scroller` in px, then waits for a frame and the render. */
+  async scrollBlock(top: number): Promise<void> {
+    this.#scroller().scrollTop = top
+    await new Promise(resolve => requestAnimationFrame(resolve))
+    await this.self.waitFor('visible')
+  }
+
+  #scroller(): HTMLElement {
+    const scroller = gridElement(this._scope).querySelector<HTMLElement>('.lt-scroller')
+    if (scroller === null) throw new Error(`${PREFIX} the grid has no .lt-scroller.`)
+    return scroller
+  }
+
+  async #rowsWith(match: (row: Query) => Promise<boolean>): Promise<number[]> {
+    const headers = await this.headerRowCount()
+    const rows = await this.#bodyRows().filter(match)
+    const indexes = await Promise.all(rows.map(row => row.attribute('aria-rowindex')))
+    return indexes.map(at => Number(at) - headers - 1).sort((a, b) => a - b)
   }
 
   /** The `aria-rowindex` of each rendered body row, in ascending order. */

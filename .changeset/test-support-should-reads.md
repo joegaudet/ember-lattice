@@ -55,3 +55,10 @@ group row, a tree row and a detail toggle. `CellHarness.hasNote()`, `isInvalid()
 row, the group headers, an open tooltip or note, the inline scroll, the grid root, one body row,
 the rendered columns and the overlay message. `GridHarness.live()` also gives the name of the
 live region. `HeaderCellHarness.colIndex()` and `resizeLabel()` read a header.
+
+`GridHarness.ariaRowCount()`, `cellText(rowIndex, column)`, `busyRows()`, `failedRows()` and
+`rowColumnIds(rowIndex)` read a server model that loads and the cells of one row.
+`GridHarness.scrollTop()` and `scrollBlock(top)` read and set the vertical scroll.
+`CellHarness.rowSpan()`, `colSpan()`, `size()`, `bounds()` and `isLoading()` read a merged
+cell and a skeleton cell. `HeaderCellHarness.dragTo(column)` and `dragBy(dx)` drag a header with
+the pointer. `ChartHarness.isFirstInParent()` reads where the chart renders.

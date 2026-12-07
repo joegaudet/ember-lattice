@@ -43,6 +43,8 @@ module('Test support | ChartHarness', function (hooks) {
     await assert.harness(chart).isPresent()
     await assert.harness(ChartHarness.named(ember(), 'Other')).isAbsent()
     await chart.caption().should.equal('Sales')
+    // The chart is the first element in its parent: the declarations render no element.
+    await chart.isFirstInParent().should.be.true()
     await chart.title().should.equal('Sales')
     await chart.description().should.equal('Bar chart of Sales and Cost by Month, 4 points.')
     await chart.xTicks().should.eql(['Jan', 'Feb', 'Mar', 'Apr'])
