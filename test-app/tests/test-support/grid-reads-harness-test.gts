@@ -198,4 +198,38 @@ module('Test support | GridHarness reads', function (hooks) {
     await createQuery(ember(), [], role('button', { name: 'Outside' })).focus()
     assert.strictEqual(focusedName(), 'Outside')
   })
+
+  test('the template form reads: column labels, the root markup, the header parts and the cell tags', async function () {
+    const data = demoRows(3)
+    await render(
+      <template>
+        <div>
+          <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Form" as |g|>
+            <g.RowNumberColumn />
+            <g.SelectionColumn />
+            <g.ColumnGroup @id="money" @label="Money" as |m|>
+              <m.Column @id="a" @label="A" @value={{demoRowId}} @resizable={{true}} />
+              <m.Column @id="b" @label="B" @value={{demoRowId}}>
+                <:cell as |c|><strong>{{c.text}}</strong></:cell>
+              </m.Column>
+            </g.ColumnGroup>
+          </LatticeGrid>
+        </div>
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'Form')
+    await grid.columnLabels().should.eql(['Row', 'Selected', 'A', 'B'])
+    await grid.isFirstInParent().should.be.true()
+    await grid.isMultiselectable().should.be.true()
+    await grid.rootMarkup().should.match(/^<div class="lt-grid-root"/)
+    await grid.header('Money').colSpan().should.equal(2)
+    await grid.header('A').colSpan().should.equal(1)
+    await grid.header('a').labelText().should.equal('A')
+    await grid.header('a').name().should.be.null()
+    await grid.header('A').hasResizeHandle().should.be.true()
+    await grid.header('B').hasResizeHandle().should.be.false()
+    await grid.header('B').ariaSort().should.be.null()
+    await grid.cell(0, 'b').contentTags().should.include('strong')
+    await grid.cell(0, 'a').contentTags().should.not.include('strong')
+  })
 })

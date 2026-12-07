@@ -32,3 +32,8 @@ content of a cell renderer. `GridEditHarness.editorText()`, `focusedEditorContro
 `isEditorListOpen()` read the open editor. `focusedName()` gives the name of the element with
 the focus in the page. `BoardHarness.markup()`, `isFirstInParent()`, `laneHeading(key)`,
 `startDrag(id)`, `endDrag()` and `dragPreview()` read the board and a pointer drag.
+
+`GridHarness.columnLabels()`, `isFirstInParent()`, `isMultiselectable()` and `rootMarkup()` read
+a template-form grid. `HeaderCellHarness.name()`, `ariaSort()`, `colSpan()` and
+`hasResizeHandle()` read a header, and `GridHarness.header()` also finds a header by its
+`data-column-id`. `CellHarness.contentTags()` gives the tags of the elements in a cell.

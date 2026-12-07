@@ -141,6 +141,26 @@ export class HeaderCellHarness extends ComponentHarness {
     return document.activeElement === (await this.#element())
   }
 
+  /** The accessible name of the header (`aria-label`), or `null`. */
+  async name(): Promise<string | null> {
+    return this.self.attribute('aria-label')
+  }
+
+  /** The raw `aria-sort` of the header, or `null` when the header has none (not sortable). */
+  async ariaSort(): Promise<string | null> {
+    return this.self.attribute('aria-sort')
+  }
+
+  /** The number of columns that the header spans (`aria-colspan`, 1 when not set). */
+  async colSpan(): Promise<number> {
+    return Number((await this.self.attribute('aria-colspan')) ?? '1')
+  }
+
+  /** True when the header has a resize handle (`role=separator`). */
+  async hasResizeHandle(): Promise<boolean> {
+    return (await this.#element()).querySelector('[role="separator"]') !== null
+  }
+
   /** The text of the label part (`.lt-header-label`): the label, or the `headerLabel` block. */
   async labelText(): Promise<string> {
     return partText(await this.#element(), '.lt-header-label') ?? ''
@@ -321,6 +341,11 @@ export class CellHarness extends ComponentHarness {
     await this.self.waitFor('visible')
   }
 
+  /** The tag names of the elements in the cell, in DOM order: for example `strong` from a block. */
+  async contentTags(): Promise<string[]> {
+    return [...(await this.#element()).querySelectorAll('*')].map(el => el.localName)
+  }
+
   /** The pinned side of the cell (`data-pinned`), or null. */
   async isPinned(): Promise<'start' | 'end' | null> {
     return (await this.self.attribute('data-pinned')) as 'start' | 'end' | null
@@ -496,6 +521,30 @@ export class GridHarness extends ComponentHarness {
     await this.self.waitFor('visible')
   }
 
+  /** The text of the label part of each leaf column header, in DOM order. In-page only. */
+  async columnLabels(): Promise<string[]> {
+    const rows = gridElement(this._scope).querySelectorAll('.lt-header [role="row"]')
+    const leaf = [...rows].findLast(row => !row.classList.contains('lt-floating-row'))
+    return [...(leaf?.querySelectorAll('[role="columnheader"]') ?? [])].map(
+      header => partText(header, '.lt-header-label') ?? '',
+    )
+  }
+
+  /** True when the grid root is the first element in its parent: no element renders before it. */
+  async isFirstInParent(): Promise<boolean> {
+    return gridRoot(this._scope).previousElementSibling === null
+  }
+
+  /** True when the grid has `aria-multiselectable=true`. */
+  async isMultiselectable(): Promise<boolean> {
+    return (await this.self.attribute('aria-multiselectable')) === 'true'
+  }
+
+  /** The `outerHTML` of the grid root: to compare two grids. */
+  async rootMarkup(): Promise<string> {
+    return gridRoot(this._scope).outerHTML
+  }
+
   /** The density of the grid (`data-lt-density`): `compact`, `normal` or `comfortable`. */
   async density(): Promise<string | null> {
     return this.self.attribute('data-lt-density')
@@ -659,12 +708,17 @@ export class GridHarness extends ComponentHarness {
     return this.headerList
   }
 
-  /** The column header with this name: its label, without the controls of a header slot. */
+  /**
+   * The column header with this name (its label, without the controls of a header slot), or
+   * with this `data-column-id`.
+   */
   header(name: string): HeaderCellHarness {
     return new HeaderCellHarness(this._env, this._scope, () =>
       only(
         this.headerCells,
-        async header => (await headerName(header)) === name,
+        async header =>
+          (await headerName(header)) === name ||
+          (await header.attribute('data-column-id')) === name,
         `header "${name}"`,
       ),
     )
