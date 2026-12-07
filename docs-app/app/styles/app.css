@@ -476,26 +476,13 @@
     background: var(--g-surface);
   }
 
-  .example-tabs button {
-    font: 500 0.82rem var(--g-font);
-    color: var(--g-muted);
-    background: transparent;
-    border: 0;
-    border-radius: 8px;
-    padding: 0.3rem 0.7rem;
-    cursor: pointer;
-  }
-
+  /* The tabs are Joinery ghost buttons; the selected one stands out as a segment. */
   .example-tabs [aria-selected='true'] {
     background: var(--g-bg);
     color: var(--g-fg);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
-  }
-
-  .example-tabs button:focus-visible,
-  .example-copy:focus-visible {
-    outline: 2px solid var(--g-accent);
-    outline-offset: 2px;
+    box-shadow:
+      inset 0 0 0 1px var(--g-border),
+      0 1px 3px rgb(0 0 0 / 0.12);
   }
 
   /* The preview's switchers: style, base colour, radius, dark, RTL and width. */
@@ -515,28 +502,6 @@
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-  }
-
-  .example-tools select,
-  .example-tools button {
-    font: 500 0.8rem var(--g-font);
-    color: var(--g-fg);
-    background: var(--g-surface);
-    border: 1px solid var(--g-border);
-    border-radius: 7px;
-    padding: 0.2rem 0.5rem;
-    cursor: pointer;
-  }
-
-  .example-tools [aria-pressed='true'] {
-    background: var(--g-accent-soft);
-    border-color: var(--g-accent);
-    color: var(--g-accent);
-  }
-
-  .example-tools :focus-visible {
-    outline: 2px solid var(--g-accent);
-    outline-offset: 2px;
   }
 
   .example-widths {
@@ -630,13 +595,6 @@
     float: right;
     top: 0.6rem;
     margin: 0.6rem 0.6rem 0 0;
-    font: 500 0.78rem var(--g-font);
-    color: var(--g-fg);
-    background: var(--g-bg);
-    border: 1px solid var(--g-border);
-    border-radius: 8px;
-    padding: 0.25rem 0.7rem;
-    cursor: pointer;
   }
 
   /* Announced to screen readers; the button's own label shows it on screen. */
