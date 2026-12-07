@@ -347,6 +347,8 @@
       border-radius: 5px;
       background: var(--g-accent-soft);
       font: 0.86em var(--g-mono);
+      /* JetBrains Mono joins `|>` into one glyph: `as |g|>` then reads wrong. */
+      font-variant-ligatures: none;
     }
 
     pre {
@@ -358,6 +360,8 @@
       background: var(--code-bg) !important;
       color: var(--code-fg);
       font: 0.82rem/1.7 var(--g-mono);
+      /* JetBrains Mono joins `|>` into one glyph: `as |g|>` then reads wrong. */
+      font-variant-ligatures: none;
     }
 
     table {
@@ -680,6 +684,8 @@
     padding: 1rem 1.25rem;
     background: transparent !important;
     font: 0.82rem/1.7 var(--g-mono);
+    /* JetBrains Mono joins `|>` into one glyph: `as |g|>` then reads wrong. */
+    font-variant-ligatures: none;
   }
 
   /* The name of a file the example imports, above its source. */
@@ -688,6 +694,8 @@
     padding: 0.6rem 1.25rem;
     border-top: 1px solid var(--g-border);
     font: 500 0.78rem var(--g-mono);
+    /* JetBrains Mono joins `|>` into one glyph: `as |g|>` then reads wrong. */
+    font-variant-ligatures: none;
     color: var(--g-muted);
   }
 

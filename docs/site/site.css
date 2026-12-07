@@ -83,9 +83,11 @@
     text-wrap: balance;
   }
 
+  /* No ligatures: JetBrains Mono joins `|>` into one glyph, and `as |g|>` then reads wrong. */
   code,
   pre {
     font-family: var(--font-mono);
+    font-variant-ligatures: none;
   }
 
   /* In the foreground colour, also in muted text: muted on muted is not AA. */
