@@ -2,7 +2,7 @@
 // the floating filter row, find with scroll to the match, and the side bar region.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { findAll, render } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
 import { ember } from '@harnessed-ts/ember'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { FindBar, FindModel, GridFloatingFilter, SideBar } from '@ember-lattice/ui'
@@ -57,7 +57,7 @@ module('UI | on the grid', function (hooks) {
     const menu = ColumnMenuHarness.named(ember(), 'Amount', grid)
     // Not a tab stop.
     await menu.isTabStop().should.be.false()
-    assert.strictEqual(findAll('[tabindex="0"]').length, 1, 'one tab stop')
+    await grid.tabStopCount().should.equal(1)
     await menu.choose('Pin to end')
     assert.strictEqual(table.getColumn('amount')!.getIsPinned(), 'end', 'the menu pins')
     assert.false(table.getColumn('amount')!.getIsSorted(), 'no sort from the menu clicks')
@@ -103,7 +103,8 @@ module('UI | on the grid', function (hooks) {
       op: 'gte',
       value: 150,
     })
-    assert.dom('.lt-live [data-live="count"]').hasText('5 rows', 'the live region counts')
+    // The live region counts.
+    await GridHarness.named(ember(), 'Orders').live().should.deep.include({ count: '5 rows' })
     await a11yAuditChecked()
   })
 
@@ -164,8 +165,9 @@ module('UI | on the grid', function (hooks) {
         </LatticeGrid>
       </template>,
     )
-    assert.dom('.lt-grid-root > .lt-side-bar-region [role="tablist"]').exists()
+    await GridHarness.named(ember(), 'Orders').regions().should.eql(['grid', 'side-bar'])
     const sideBar = new SideBarHarness(ember())
+    await sideBar.should.not.be.absent()
     const grid = await GridHarness.named(ember(), 'Orders').self.boundingBox()
     const side = await sideBar.self.boundingBox()
     assert.true(side.x >= grid.x + grid.width - 1, 'the side bar is at the inline end')

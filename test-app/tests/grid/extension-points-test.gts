@@ -52,7 +52,7 @@ class Density {
 module('Grid | extension points', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('@density sets data-lt-density; the default is normal', async function (assert) {
+  test('@density sets data-lt-density; the default is normal', async function () {
     const data = demoRows(5)
     const density = new Density()
     await render(
@@ -119,7 +119,7 @@ module('Grid | extension points', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('the sideBar block renders at the inline end of .lt-grid-root, outside role=grid', async function (assert) {
+  test('the sideBar block renders at the inline end of .lt-grid-root, outside role=grid', async function () {
     const rows = demoRows(5)
     await render(
       <template>
@@ -135,7 +135,7 @@ module('Grid | extension points', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('meta.lattice.header renders in the header cell; a click in it does not sort', async function (assert) {
+  test('meta.lattice.header renders in the header cell; a click in it does not sort', async function () {
     const Slot: TOC<{ Args: { column: GridColumn } }> = <template>
       <button type="button" class="slot" tabindex="-1">{{@column.id}} menu</button>
     </template>
@@ -198,7 +198,7 @@ module('Grid | extension points', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('@floatingFilter adds a header row; aria-rowcount and the body row indexes count it', async function (assert) {
+  test('@floatingFilter adds a header row; aria-rowcount and the body row indexes count it', async function () {
     const Floating: TOC<{ Args: { column: GridColumn } }> = <template>
       <input type="text" tabindex="-1" aria-label="Filter {{@column.id}}" class="ff" />
     </template>
@@ -237,7 +237,7 @@ module('Grid | extension points', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('the live region announces a sort change and the row count', async function (assert) {
+  test('the live region announces a sort change and the row count', async function () {
     const data = demoRows(5)
     await render(
       <template>
@@ -286,7 +286,7 @@ module('Grid | extension points', function (hooks) {
     await a11yAuditChecked()
   })
 
-  test('the contextMenu block renders in the overlay with the target', async function (assert) {
+  test('the contextMenu block renders in the overlay with the target', async function () {
     const rows = demoRows(5)
     await render(
       <template>
