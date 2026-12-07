@@ -8,7 +8,6 @@ import { LatticeGrid } from '@ember-lattice/ember'
 import { EditController } from '@ember-lattice/editing'
 import { GridEditHarness, GridHarness } from '@ember-lattice/test-support'
 import { ember } from '@harnessed-ts/ember'
-import { createQuery, role } from '@harnessed-ts/core'
 import type { BoundingBox } from '@harnessed-ts/core'
 import { EditableTasks, taskId } from 'test-app/editing/joinery-editors'
 import TaskColumns from 'test-app/editing/task-columns'
@@ -163,9 +162,7 @@ module('Editing | custom editors', function (hooks) {
     await editor.isEditorFocused().should.be.true()
     // The checked star has the focus.
     await editor.focusedEditorControl().should.deep.include({ checked: true })
-    const star = createQuery(ember(), [], role('radio')).nth(1)
-    await star.focus()
-    await star.click()
+    await editor.clickInEditor(/^2 /)
     await editor.pressInEditor('Enter')
     await editor.isEditorOpen().should.be.false()
     assert.strictEqual(tasks.rows[1]!.rating, 2)
