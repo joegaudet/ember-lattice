@@ -382,6 +382,27 @@ export class CellHarness extends ComponentHarness {
     return (await this.#row.attribute('aria-expanded')) === 'true'
   }
 
+  /** True when the cell has a note (`data-note`, contract section 11). */
+  async hasNote(): Promise<boolean> {
+    return (await this.self.attribute('data-note')) !== null
+  }
+
+  /** True when the cell has `aria-invalid=true`. */
+  async isInvalid(): Promise<boolean> {
+    return (await this.self.attribute('aria-invalid')) === 'true'
+  }
+
+  /** The IDs in the `aria-describedby` of the cell, in order. */
+  async describedBy(): Promise<string[]> {
+    return ((await this.self.attribute('aria-describedby')) ?? '').split(' ').filter(Boolean)
+  }
+
+  /** The text of each element that the `aria-describedby` of the cell names, in order. In-page only. */
+  async descriptions(): Promise<string[]> {
+    const ids = await this.describedBy()
+    return ids.map(id => (document.getElementById(id)?.textContent ?? '').trim())
+  }
+
   /** True when the row of the cell has `aria-expanded`: a group row or a tree row with children. */
   async isExpandable(): Promise<boolean> {
     return (await this.#row.attribute('aria-expanded')) !== null
@@ -574,6 +595,31 @@ export class GridHarness extends ComponentHarness {
       cells[cell.getAttribute('data-column-id') ?? ''] = (cell.textContent ?? '').trim()
     }
     return { rowIndex: Number(row.getAttribute('aria-rowindex')), cells }
+  }
+
+  /** The `scrollLeft` of the grid view (`.lt-scroller`) in px. In-page only. */
+  async scrollLeft(): Promise<number> {
+    const scroller = gridElement(this._scope).querySelector('.lt-scroller')
+    if (scroller === null) throw new Error(`${PREFIX} the grid has no .lt-scroller.`)
+    return scroller.scrollLeft
+  }
+
+  /**
+   * The open tooltip or cell note of the grid: its ID, its text and its box in the viewport. It
+   * is a child of the grid root, beside the grid (contract section 11). Null when none is open.
+   * In-page only.
+   */
+  async popup(
+    kind: 'tooltip' | 'note',
+  ): Promise<{ id: string; text: string; bounds: BoundingBox } | null> {
+    const popup = gridRoot(this._scope).querySelector(`:scope > [role="${kind}"]`)
+    if (popup === null) return null
+    const box = popup.getBoundingClientRect()
+    return {
+      id: popup.id,
+      text: (popup.textContent ?? '').trim(),
+      bounds: { x: box.x, y: box.y, width: box.width, height: box.height },
+    }
   }
 
   /** True when the grid root is the first element in its parent: no element renders before it. */

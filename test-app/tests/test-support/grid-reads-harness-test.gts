@@ -339,4 +339,55 @@ module('Test support | GridHarness reads', function (hooks) {
     await grid.groupHeaderLabels().should.eql([])
     await a11yAuditChecked()
   })
+
+  test('popup, describedBy, descriptions, hasNote and isInvalid read a cell note and a tooltip', async function (assert) {
+    const data = demoRows(3)
+    const invalid = (row: { id: string }) => row.id === 'r1'
+    const columnArgs = { 1: { tooltip: () => 'The tooltip', cellInvalid: invalid } }
+    const notes = {
+      noteAt: (rowId: string, columnId: string) =>
+        rowId === 'r1' && columnId === 'c1' ? 'The note' : undefined,
+    }
+    await render(
+      <template>
+        <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Popups" @notes={{notes}} as |g|>
+          <DemoColumns @g={{g}} @count={{2}} @args={{columnArgs}} />
+        </LatticeGrid>
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'Popups')
+    await grid.cell(1, 'c1').hasNote().should.be.true()
+    await grid.cell(0, 'c1').hasNote().should.be.false()
+    await grid.cell(1, 'c1').isInvalid().should.be.true()
+    await grid.cell(0, 'c1').isInvalid().should.be.false()
+    await grid.popup('note').should.be.null()
+    await grid.cell(1, 'c1').describedBy().should.eql([])
+    await grid.cell(1, 'c1').dispatch('mouseover')
+    await grid.popup('note').should.deep.include({ text: 'The note' })
+    await grid.popup('tooltip').should.deep.include({ text: 'The tooltip' })
+    const note = await grid.popup('note')
+    const tip = await grid.popup('tooltip')
+    await grid.cell(1, 'c1').describedBy().should.eql([tip!.id, note!.id])
+    await grid.cell(1, 'c1').descriptions().should.eql(['The tooltip', 'The note'])
+    assert.true(note!.bounds.height > 0, 'the popup has a box')
+    await a11yAuditChecked()
+  })
+
+  test('scrollLeft reads the inline scroll of the grid view', async function () {
+    const data = demoRows(3)
+    await render(
+      <template>
+        <div style="inline-size: 300px">
+          <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Wide" as |g|>
+            <DemoColumns @g={{g}} @count={{12}} />
+          </LatticeGrid>
+        </div>
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'Wide')
+    await grid.scrollLeft().should.equal(0)
+    await grid.scrollInline(120)
+    await grid.scrollLeft().should.equal(120)
+    await a11yAuditChecked()
+  })
 })
