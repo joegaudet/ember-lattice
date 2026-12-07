@@ -236,6 +236,11 @@ export class CellHarness extends ComponentHarness {
     return (await this.self.attribute('tabindex')) === '0'
   }
 
+  /** The pinned side of the cell (`data-pinned`), or null. */
+  async isPinned(): Promise<'start' | 'end' | null> {
+    return (await this.self.attribute('data-pinned')) as 'start' | 'end' | null
+  }
+
   /** True when the row of the cell has `aria-selected=true`. */
   async isSelected(): Promise<boolean> {
     return (await this.#row.attribute('aria-selected')) === 'true'
@@ -427,12 +432,40 @@ export class GridHarness extends ComponentHarness {
 
   /** Clicks the select checkbox (`role=checkbox`) in a rendered row. */
   async toggleRowSelection(rowIndex: number): Promise<void> {
+    await (await this.#rowCheckbox(rowIndex)).click()
+  }
+
+  /** The select checkbox of a rendered row: its name, its `aria-checked` and its `tabindex`. */
+  async rowCheckbox(
+    rowIndex: number,
+  ): Promise<{ name: string | null; checked: string | null; tabIndex: string | null }> {
+    const box = await this.#rowCheckbox(rowIndex)
+    return {
+      name: await box.attribute('aria-label'),
+      checked: await box.attribute('aria-checked'),
+      tabIndex: await box.attribute('tabindex'),
+    }
+  }
+
+  /** The position of the cell with the focus, or `null` when no body cell has it. In-page only. */
+  async focusedCell(): Promise<CellPosition | null> {
+    const active = document.activeElement
+    const cell = active?.closest<HTMLElement>('[role="gridcell"], [role="rowheader"]')
+    if (cell == null || !gridElement(this._scope).contains(cell)) return null
+    const rowAria = Number(cell.closest('[role="row"]')?.getAttribute('aria-rowindex'))
+    return {
+      rowIndex: rowAria - (await this.headerRowCount()) - 1,
+      column: cell.getAttribute('data-column-id') ?? '',
+    }
+  }
+
+  async #rowCheckbox(rowIndex: number): Promise<Query> {
     const rowAria = rowIndex + (await this.headerRowCount()) + 1
     const rows = await this.#bodyRows().map(row => row.attribute('aria-rowindex'))
     const index = rows.indexOf(String(rowAria))
     if (index === -1) throw new Error(`${PREFIX} row ${rowIndex} is not rendered.`)
     const rowScope = [...this.#rowGroup(1), nth(role('row'), index)]
-    await createQuery(this._env, rowScope, role('checkbox')).click()
+    return createQuery(this._env, rowScope, role('checkbox'))
   }
 
   /** All column headers, also group headers, in DOM order (header rows from top to bottom). */

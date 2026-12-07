@@ -318,6 +318,16 @@ module('test-support | GridHarness', function (hooks) {
     await a11yAudit()
   })
 
+  test('focusedCell reads the cell with the focus; a cell reads its pinned side', async function () {
+    const grid = GridHarness.named(ember(), 'Orders')
+    await grid.focusedCell.should.be.null()
+    await grid.cell(1, 'city').focus()
+    await grid.focusedCell.should.eql({ rowIndex: 1, column: 'city' })
+    await grid.cell(0, 'name').isPinned.should.equal('start')
+    await grid.cell(0, 'city').isPinned.should.be.null()
+    await a11yAudit()
+  })
+
   test('rowCount, columnCount and renderedRowIndexes read the ARIA counts', async function () {
     const grid = GridHarness.named(ember(), 'Orders')
     // Aria-rowcount minus the 2 header rows.
@@ -794,6 +804,11 @@ module('test-support | GridHarness on a treegrid', function (hooks) {
         </div>
       </template>,
     )
+    await GridHarness.named(ember(), 'Picks').rowCheckbox(0).should.eql({
+      name: 'Select row',
+      checked: null,
+      tabIndex: null,
+    })
     await GridHarness.named(ember(), 'Picks').toggleRowSelection(0)
     assert.true((find('input') as HTMLInputElement).checked)
     await assert.rejects(GridHarness.named(ember(), 'Picks').toggleRowSelection(5), /row 5/)

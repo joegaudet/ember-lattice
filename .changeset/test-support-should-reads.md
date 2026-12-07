@@ -14,3 +14,7 @@ gives the text of the loading row of a list, or null.
 `ListHarness.press(id, key, modifiers)`, `scrollTo(top)`, `tabStops()`, `focusedItemId()`,
 `heldItemIds()`, `isMultiselectable()` and `loadingEdge()` drive and read the keyboard,
 the focus and the load state of a list.
+
+`GridHarness.rowCheckbox(rowIndex)` reads the select checkbox of a row,
+`GridHarness.focusedCell()` gives the cell with the focus, and `CellHarness.isPinned()` reads
+the pinned side of a cell.
