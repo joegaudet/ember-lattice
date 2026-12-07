@@ -66,6 +66,19 @@ function gridElement(scope: readonly Selector[]): HTMLElement {
   return grids[0]!
 }
 
+/** The grid root (`.lt-grid-root`): the grid, its side bar, live region and overlay. */
+function gridRoot(scope: readonly Selector[]): HTMLElement {
+  const root = gridElement(scope).closest<HTMLElement>('.lt-grid-root')
+  if (root === null) throw new Error(`${PREFIX} the grid has no .lt-grid-root.`)
+  return root
+}
+
+/** The trimmed text of the first part that matches, or `null`. */
+function partText(parent: Element, selector: string): string | null {
+  const part = parent.querySelector(selector)
+  return part === null ? null : (part.textContent ?? '').replace(/\s+/g, ' ').trim()
+}
+
 function columnSelector(kind: string, columnId: string): string {
   return `[role="${kind}"][data-column-id="${CSS.escape(columnId)}"]`
 }
@@ -123,6 +136,21 @@ export class HeaderCellHarness extends ComponentHarness {
     return (await this.self.attribute('tabindex')) === '0'
   }
 
+  /** True when the header element has the focus. In-page only. */
+  async isFocused(): Promise<boolean> {
+    return document.activeElement === (await this.#element())
+  }
+
+  /** The text of the label part (`.lt-header-label`): the label, or the `headerLabel` block. */
+  async labelText(): Promise<string> {
+    return partText(await this.#element(), '.lt-header-label') ?? ''
+  }
+
+  /** The text of the slot part (`.lt-header-slot`, the `headerEnd` block), or `null`. */
+  async slotText(): Promise<string | null> {
+    return partText(await this.#element(), '.lt-header-slot')
+  }
+
   /** Clicks the header. With modifiers (Shift adds a sort) it sends a `click` event. */
   async toggleSort(modifiers?: Modifiers): Promise<void> {
     if (modifiers === undefined) {
@@ -154,6 +182,15 @@ export class HeaderCellHarness extends ComponentHarness {
     handle.focus()
     sendKey(handle, key)
     await this.self.waitFor('visible')
+  }
+
+  async #element(): Promise<HTMLElement> {
+    const id = (await this.self.attribute('data-column-id')) ?? ''
+    const header = gridElement(this._scope).querySelector<HTMLElement>(
+      columnSelector('columnheader', id),
+    )
+    if (header === null) throw new Error(`${PREFIX} the header "${id}" is not rendered.`)
+    return header
   }
 
   async #handle(): Promise<HTMLElement> {
@@ -234,6 +271,29 @@ export class CellHarness extends ComponentHarness {
   /** True when the cell is the tab stop (`tabindex=0`). */
   async isActive(): Promise<boolean> {
     return (await this.self.attribute('tabindex')) === '0'
+  }
+
+  /** True when the cell element has the focus. In-page only. */
+  async isFocused(): Promise<boolean> {
+    return document.activeElement === (await this.#element())
+  }
+
+  /** The role of the cell: `gridcell`, or `rowheader` for a row number cell. */
+  async role(): Promise<string | null> {
+    return this.self.attribute('role')
+  }
+
+  /**
+   * Sends one DOM event to the cell, for example `contextmenu` or a touch `pointerdown`. A
+   * `pointer*` type sends a `PointerEvent`, other types a `MouseEvent`. It does not focus the cell.
+   */
+  async dispatch(type: string, init: PointerEventInit = {}): Promise<void> {
+    const options = { bubbles: true, cancelable: true, composed: true, ...init }
+    const element = await this.#element()
+    element.dispatchEvent(
+      type.startsWith('pointer') ? new PointerEvent(type, options) : new MouseEvent(type, options),
+    )
+    await this.self.waitFor('visible')
   }
 
   /** The pinned side of the cell (`data-pinned`), or null. */
@@ -392,6 +452,90 @@ export class GridHarness extends ComponentHarness {
       }
     }
     return texts.sort((a, b) => a.at - b.at).map(cell => cell.text)
+  }
+
+  /** The density of the grid (`data-lt-density`): `compact`, `normal` or `comfortable`. */
+  async density(): Promise<string | null> {
+    return this.self.attribute('data-lt-density')
+  }
+
+  /**
+   * The parts of the grid in DOM order: `toolbar` (before `.lt-grid-root`), `grid` and
+   * `side-bar` (in the root), `status-bar` (after the root). In-page only.
+   */
+  async regions(): Promise<string[]> {
+    const root = gridRoot(this._scope)
+    const name = (element: Element): string[] => {
+      if (element === root) return [...root.children].flatMap(name)
+      if (element.matches('.lt-grid')) return ['grid']
+      const region = /^lt-(toolbar|side-bar|status-bar)-region$/.exec(element.className)
+      return region ? [region[1]!] : []
+    }
+    return [...(root.parentElement?.children ?? [])].flatMap(name)
+  }
+
+  /** The live region of the grid (`.lt-live`, outside `role=grid`): its role and its parts. */
+  async live(): Promise<{ role: string | null; message: string; edit: string; count: string }> {
+    const live = gridRoot(this._scope).querySelector(':scope > .lt-live')
+    if (live === null) throw new Error(`${PREFIX} the grid has no live region.`)
+    const part = (name: string) => partText(live, `[data-live="${name}"]`) ?? ''
+    return {
+      role: live.getAttribute('role'),
+      message: part('message'),
+      edit: part('edit'),
+      count: part('count'),
+    }
+  }
+
+  /**
+   * What in the grid root has the focus: `header <column>`, `filter <column>` (a cell of the
+   * floating filter row), `cell <row> <column>` (a body cell, 0-based row), or else the
+   * accessible name of the focused control. `null` when the focus is outside the grid root.
+   * In-page only.
+   */
+  async focusedPart(): Promise<string | null> {
+    const active = document.activeElement
+    if (!(active instanceof HTMLElement) || !gridRoot(this._scope).contains(active)) return null
+    const column = active.getAttribute('data-column-id') ?? ''
+    if (active.getAttribute('role') === 'columnheader') return `header ${column}`
+    if (active.closest('.lt-floating-row') !== null && active.hasAttribute('data-column-id')) {
+      return `filter ${column}`
+    }
+    const row = active.closest('.lt-body [role="row"]')
+    if (row !== null && active.hasAttribute('data-column-id')) {
+      const rowIndex = Number(row.getAttribute('aria-rowindex')) - (await this.headerRowCount()) - 1
+      return `cell ${rowIndex} ${column}`
+    }
+    return active.getAttribute('aria-label') ?? (active.textContent ?? '').trim()
+  }
+
+  /**
+   * Presses a key on the element with the focus in the grid root (a floating filter cell, its
+   * input, a header slot control). It sends `keydown` and `keyup`. In-page only.
+   */
+  async pressFocused(key: string, modifiers?: Modifiers): Promise<void> {
+    const active = document.activeElement
+    if (!(active instanceof HTMLElement) || !gridRoot(this._scope).contains(active)) {
+      throw new Error(`${PREFIX} no element in the grid has the focus.`)
+    }
+    sendKey(active, key, modifiers)
+    await this.self.waitFor('visible')
+  }
+
+  /** The number of body cells with `aria-selected=true` (the cells of a cell range). */
+  async selectedCellCount(): Promise<number> {
+    const cells = await createQuery(this._env, this.#rowGroup(1), role('gridcell')).filter(
+      async cell => (await cell.attribute('aria-selected')) === 'true',
+    )
+    return cells.length
+  }
+
+  /** The `data-row-id` of each rendered body row with `aria-selected=true`, in DOM order. */
+  async selectedRowIds(): Promise<string[]> {
+    const rows = await this.#bodyRows().filter(
+      async row => (await row.attribute('aria-selected')) === 'true',
+    )
+    return Promise.all(rows.map(async row => (await row.attribute('data-row-id')) ?? ''))
   }
 
   /** The number of header rows: the group header rows and the leaf header row. */

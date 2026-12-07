@@ -18,3 +18,10 @@ the focus and the load state of a list.
 `GridHarness.rowCheckbox(rowIndex)` reads the select checkbox of a row,
 `GridHarness.focusedCell()` gives the cell with the focus, and `CellHarness.isPinned()` reads
 the pinned side of a cell.
+
+`GridHarness.density()`, `regions()`, `live()`, `focusedPart()`, `pressFocused(key)`,
+`selectedCellCount()` and `selectedRowIds()` read and drive the grid root: its density, its
+toolbar, side bar and status bar regions, its live region and the part with the focus.
+`HeaderCellHarness.isFocused()`, `labelText()` and `slotText()` read a header and its blocks.
+`CellHarness.isFocused()`, `role()` and `dispatch(type, init)` read a cell and send one DOM
+event to it, for example `contextmenu`.

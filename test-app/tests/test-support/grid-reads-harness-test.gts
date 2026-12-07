@@ -1,0 +1,136 @@
+// The GridHarness reads for the grid parts outside the cells: the density, the regions of the
+// root, the live region, the focused part, the cell selection, the header slots and a cell event.
+// The values come from the templates below, not from the DOM.
+import { module, test } from 'qunit'
+import { setupRenderingTest } from 'ember-qunit'
+import { render } from '@ember/test-helpers'
+import type { TOC } from '@ember/component/template-only'
+import { ember } from '@harnessed-ts/ember'
+import { GridHarness } from '@ember-lattice/test-support'
+import { LatticeGrid } from '@ember-lattice/ember'
+import type { GridColumn, GridContextTarget } from '@ember-lattice/ember'
+import DemoColumns from 'test-app/grid/demo-columns'
+import { demoRowId, demoRows } from 'test-app/grid/fixtures'
+import {
+  cellSelectionFeature,
+  constructTable,
+  emberReactivityBindings,
+  tableFeatures,
+} from '@ember-lattice/core'
+
+const Slot: TOC<{ Args: { column: GridColumn } }> = <template>
+  <button type="button" tabindex="-1">{{@column.id}} menu</button>
+</template>
+
+const Label: TOC<{ Args: { column: GridColumn; label: string } }> = <template>
+  <button type="button" tabindex="-1">Edit {{@label}}</button>
+</template>
+
+module('Test support | GridHarness reads', function (hooks) {
+  setupRenderingTest(hooks)
+
+  test('density, regions and live read the grid root', async function () {
+    const data = demoRows(3)
+    await render(
+      <template>
+        <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Root" @density="compact">
+          <:toolbar>Top</:toolbar>
+          <:columns as |g|><DemoColumns @g={{g}} @count={{2}} /></:columns>
+          <:sideBar>Side</:sideBar>
+          <:statusBar>Status</:statusBar>
+        </LatticeGrid>
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'Root')
+    await grid.density().should.equal('compact')
+    await grid.regions().should.eql(['toolbar', 'grid', 'side-bar', 'status-bar'])
+    await grid.live().should.deep.include({ role: 'status', count: '3 rows', message: '' })
+  })
+
+  test('regions gives only the grid when the grid has no chrome blocks', async function () {
+    const data = demoRows(3)
+    await render(
+      <template>
+        <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Plain" as |g|>
+          <DemoColumns @g={{g}} @count={{2}} />
+        </LatticeGrid>
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'Plain')
+    await grid.density().should.equal('normal')
+    await grid.regions().should.eql(['grid'])
+  })
+
+  test('focusedPart names the focused header, cell or control; pressFocused sends a key to it; header reads the slots', async function () {
+    const data = demoRows(3)
+    const columnArgs = { 0: { headerEnd: Slot }, 1: { headerLabel: Label } }
+    await render(
+      <template>
+        <LatticeGrid @data={{data}} @getRowId={{demoRowId}} @label="Focus" as |g|>
+          <DemoColumns @g={{g}} @count={{2}} @args={{columnArgs}} />
+        </LatticeGrid>
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'Focus')
+    await grid.focusedPart().should.be.null()
+    await grid.header('Column 0').slotText().should.equal('c0 menu')
+    await grid.header('Column 0').labelText().should.equal('Column 0')
+    await grid.header('Edit Column 1').slotText().should.be.null()
+    await grid.header('Edit Column 1').labelText().should.equal('Edit Column 1')
+    await grid.cell(1, 'c1').click()
+    await grid.focusedPart().should.equal('cell 1 c1')
+    await grid.cell(1, 'c1').isFocused().should.be.true()
+    await grid.header('Column 0').isFocused().should.be.false()
+    await grid.header('Column 0').press('F2')
+    await grid.focusedPart().should.equal('c0 menu')
+    await grid.pressFocused('Escape')
+    await grid.focusedPart().should.equal('header c0')
+    await grid.header('Column 0').isFocused().should.be.true()
+  })
+
+  test('selectedCellCount and selectedRowIds count the selected cells and rows', async function () {
+    const table = constructTable({
+      features: tableFeatures({
+        coreReactivityFeature: emberReactivityBindings(),
+        cellSelectionFeature,
+      }),
+      columns: [
+        { id: 'a', header: 'A', accessorFn: (row: { i: number }) => `a${row.i}` },
+        { id: 'b', header: 'B', accessorFn: (row: { i: number }) => `b${row.i}` },
+      ],
+      data: Array.from({ length: 3 }, (_, i) => ({ i })),
+      getRowId: (row: { i: number }) => `r${row.i}`,
+    })
+    await render(<template><LatticeGrid @table={{table}} @label="Cells" /></template>)
+    const grid = GridHarness.named(ember(), 'Cells')
+    await grid.cell(0, 'a').click()
+    await grid.press('ArrowDown', { shiftKey: true })
+    await grid.selectedCellCount().should.equal(2)
+    await grid.selectedRowIds().should.eql([])
+  })
+
+  test('a cell sends a DOM event and reads its role', async function (assert) {
+    const data = demoRows(3)
+    const calls: string[] = []
+    const onMenu = (target: GridContextTarget) => calls.push(`${target.row.id}/${target.column.id}`)
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{data}}
+          @getRowId={{demoRowId}}
+          @label="Events"
+          @onCellContextMenu={{onMenu}}
+          as |g|
+        >
+          <DemoColumns @g={{g}} @count={{2}} @rowNumbers={{true}} />
+        </LatticeGrid>
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'Events')
+    await grid.cell(0, 'c0').role().should.equal('gridcell')
+    await grid.cell(0, 'Row').role().should.equal('rowheader')
+    await grid.cell(1, 'c1').dispatch('contextmenu', { clientX: 5, clientY: 5 })
+    assert.deepEqual(calls, ['r1/c1'])
+    await grid.activeCell().should.eql({ rowIndex: 1, column: 'c1' })
+  })
+})
