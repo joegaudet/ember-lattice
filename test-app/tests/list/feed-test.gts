@@ -2,7 +2,7 @@
 // PageUp move between articles, and an article is labelled by its title.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { render, waitUntil } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
 import { createQuery, role } from '@harnessed-ts/core'
 import { ember } from '@harnessed-ts/ember'
 import { ListHarness } from '@ember-lattice/test-support'
@@ -10,6 +10,7 @@ import { LatticeList } from '@ember-lattice/ember'
 import ListStyles from 'test-app/list/list-styles'
 import { MessageArticle, makeMessages, messageId } from 'test-app/list/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+import { until } from 'test-app/tests/helpers/until'
 
 const feed = () => ListHarness.named(ember(), 'News', 'feed')
 
@@ -74,7 +75,7 @@ module('List | feed', function (hooks) {
     for (let i = 0; i < 30; i++) {
       await feed().press(id, 'PageDown')
       id = `m${i + 1}`
-      await waitUntil(async () => (await feed().focusedItemId()) === id)
+      await until(async () => (await feed().focusedItemId()) === id)
     }
     // PageDown reaches an article out of the first view.
     await feed().focusedItemId.should.equal('m30')

@@ -12,6 +12,7 @@ import { ListHarness } from '@ember-lattice/test-support'
 import ListStyles from 'test-app/list/list-styles'
 import { MessageCard, MessageText, makeMessages, messageId } from 'test-app/list/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+import { until } from 'test-app/tests/helpers/until'
 
 install(QUnit)
 
@@ -87,7 +88,7 @@ module('Test support | ListHarness', function (hooks) {
     await list.loadingText.should.equal('Loading…')
     await list.loadingEdge.should.equal('end')
     source.resolve?.()
-    await waitUntil(async () => !(await list.isBusy()))
+    await until(async () => !(await list.isBusy()))
     await list.isBusy.should.be.false()
     await list.loadingText.should.be.null()
     await list.loadingEdge.should.be.null()

@@ -2,7 +2,7 @@
 // Space drops, Escape cancels, and each step is announced in `.lt-board-live`.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { render, settled, triggerEvent, waitUntil } from '@ember/test-helpers'
+import { render, settled, triggerEvent } from '@ember/test-helpers'
 import { createQuery, role } from '@harnessed-ts/core'
 import { ember } from '@harnessed-ts/ember'
 import { BoardHarness } from '@ember-lattice/test-support'
@@ -21,6 +21,7 @@ import {
 } from 'test-app/board/fixtures'
 import type { Issue } from 'test-app/board/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+import { until } from 'test-app/tests/helpers/until'
 
 const board = () => BoardHarness.named(ember(), 'Issues')
 const outside = () => createQuery(ember(), [], role('button', { name: 'Outside' }))
@@ -116,24 +117,24 @@ module('Board | keyboard', function (hooks) {
     )
     await board().keyboardMove('todo-1', [' '])
     await board().press('ArrowRight')
-    await waitUntil(async () => (await board().focusedCard()) === 'todo-1')
+    await until(async () => (await board().focusedCard()) === 'todo-1')
     await board().cardsIn('todo').should.eql(['todo-0'])
     // Same height in the lane.
     await board().cardsIn('doing').should.eql(['doing-0', 'todo-1', 'doing-1'])
     await board().laneTitle('doing').should.equal('Doing 3')
     await board().announcement().should.equal('To do 1: Doing, position 2 of 3.')
     await board().press('ArrowRight')
-    await waitUntil(async () => (await board().focusedCard()) === 'todo-1')
+    await until(async () => (await board().focusedCard()) === 'todo-1')
     await board().cardsIn('done').should.include('todo-1')
     await board().press('ArrowRight')
     // No lane after the last.
     await board().cardsIn('done').should.include('todo-1')
     await board().press('ArrowLeft')
-    await waitUntil(async () => (await board().focusedCard()) === 'todo-1')
+    await until(async () => (await board().focusedCard()) === 'todo-1')
     await board().cardsIn('doing').should.include('todo-1')
 
     await board().press('Escape')
-    await waitUntil(async () => (await board().focusedCard()) === 'todo-1')
+    await until(async () => (await board().focusedCard()) === 'todo-1')
     // The card goes back.
     await board().cardsIn('todo').should.eql(['todo-0', 'todo-1'])
     await board().cardsIn('doing').should.eql(['doing-0', 'doing-1'])
@@ -169,11 +170,11 @@ module('Board | keyboard', function (hooks) {
     )
     await board().keyboardMove('todo-0', [' '])
     await board().press('ArrowLeft')
-    await waitUntil(async () => (await board().focusedCard()) === 'todo-0')
+    await until(async () => (await board().focusedCard()) === 'todo-0')
     // ArrowLeft goes to the next lane.
     await board().cardsIn('doing').should.include('todo-0')
     await board().press('ArrowRight')
-    await waitUntil(async () => (await board().focusedCard()) === 'todo-0')
+    await until(async () => (await board().focusedCard()) === 'todo-0')
     // ArrowRight goes back.
     await board().cardsIn('todo').should.include('todo-0')
     await board().press('Escape')
@@ -204,7 +205,7 @@ module('Board | keyboard', function (hooks) {
     await (await board().lane('doing')).scrollToItem('doing-100')
     await board().keyboardMove('todo-0', [' '])
     await board().press('ArrowRight')
-    await waitUntil(async () => (await board().focusedCard()) === 'todo-0')
+    await until(async () => (await board().focusedCard()) === 'todo-0')
     const index = await board().cardIndex('todo-0')
     assert.true(index >= 90 && index <= 110, `the card is near the view (index ${index})`)
     await board().press(' ')
@@ -219,7 +220,7 @@ module('Board | keyboard', function (hooks) {
     await render(<template><Board @data={{data}} /></template>)
     await board().keyboardMove('todo-0', [' '])
     await board().press('ArrowRight')
-    await waitUntil(async () => (await board().focusedCard()) === 'todo-0')
+    await until(async () => (await board().focusedCard()) === 'todo-0')
     await outside().focus()
     // The card goes back.
     await board().cardsIn('todo').should.eql(['todo-0', 'todo-1'])
@@ -279,7 +280,7 @@ module('Board | keyboard', function (hooks) {
     await board().keyboardMove('todo-0', [' '])
     await board().press('ArrowRight')
     await settled()
-    await waitUntil(async () => (await board().focusedCard()) === 'todo-0')
+    await until(async () => (await board().focusedCard()) === 'todo-0')
     await board().press('ArrowDown')
     await settled()
     await board().pickedUpCard().should.equal('todo-0')

@@ -2,7 +2,7 @@
 // input with chips, a star rating, a calendar in a popup editor, a badge and a progress bar).
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { render, waitUntil } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
 import { EditController } from '@ember-lattice/editing'
@@ -13,6 +13,7 @@ import { EditableTasks, taskId } from 'test-app/editing/joinery-editors'
 import TaskColumns from 'test-app/editing/task-columns'
 import ItemColumns from 'test-app/editing/item-columns'
 import { EditableItems, itemId, keepRanges, rangeFeatures } from 'test-app/editing/fixtures'
+import { until } from 'test-app/tests/helpers/until'
 
 const bottom = (box: BoundingBox) => box.y + box.height
 /** The name of the day button (`dateStyle: full`). */
@@ -230,7 +231,7 @@ module('Editing | custom editors', function (hooks) {
     await editor.openEditor(0, 'done')
     await editor.editor('done').fill('75')
     const saved = editor.pressInEditor('Enter')
-    await waitUntil(async () => (await done.valueNow()) === 75)
+    await until(async () => (await done.valueNow()) === 75)
     // The renderer shows the new value.
     await done.valueNow().should.equal(75)
     assert.strictEqual(tasks.rows[0]!.done, 0, 'the save waits')

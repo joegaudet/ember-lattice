@@ -14,6 +14,7 @@ import { MessageCard, heightAt, makeMessages, messageId } from 'test-app/list/fi
 import type { Message } from 'test-app/list/fixtures'
 import { makeTable } from 'test-app/grid/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+import { until } from 'test-app/tests/helpers/until'
 
 const translateY = (el: Element) =>
   Number(/translateY\(([-\d.]+)px\)/.exec(el.getAttribute('style') ?? '')?.[1] ?? NaN)
@@ -289,7 +290,7 @@ module('List | render', function (hooks) {
         for (let f = 0; f < 4; f++) await nextFrame()
       }
       const list = ListHarness.named(ember(), 'Messages')
-      await waitUntil(async () => (await list.renderedItemIds()).length > 4)
+      await until(async () => (await list.renderedItemIds()).length > 4)
     } finally {
       window.removeEventListener('error', onError)
     }

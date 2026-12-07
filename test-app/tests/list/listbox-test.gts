@@ -2,7 +2,7 @@
 // typeahead, Space to select, Shift+arrows to extend), and the held active option.
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { find, render, waitUntil } from '@ember/test-helpers'
+import { find, render } from '@ember/test-helpers'
 import { ember } from '@harnessed-ts/ember'
 import { ListHarness } from '@ember-lattice/test-support'
 import { tracked } from '@glimmer/tracking'
@@ -10,6 +10,7 @@ import { LatticeList } from '@ember-lattice/ember'
 import ListStyles from 'test-app/list/list-styles'
 import { MessageText, makeMessages, messageId } from 'test-app/list/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+import { until } from 'test-app/tests/helpers/until'
 
 class Selection {
   @tracked selected = new Set<string>()
@@ -84,11 +85,11 @@ module('List | listbox', function (hooks) {
     await list().focusedItemId.should.equal('m0')
 
     await press('m0', 'End')
-    await waitUntil(async () => (await list().focusedItemId()) === 'm199')
+    await until(async () => (await list().focusedItemId()) === 'm199')
     // End goes to the last option.
     await list().focusedItemId.should.equal('m199')
     await press('m199', 'Home')
-    await waitUntil(async () => (await list().focusedItemId()) === 'm0')
+    await until(async () => (await list().focusedItemId()) === 'm0')
     // Home goes to the first option.
     await list().focusedItemId.should.equal('m0')
 

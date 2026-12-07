@@ -11,6 +11,7 @@ import ListStyles from 'test-app/list/list-styles'
 import { MessageCard, makeMessages, messageId } from 'test-app/list/fixtures'
 import type { Message } from 'test-app/list/fixtures'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
+import { until } from 'test-app/tests/helpers/until'
 
 class Source {
   @tracked items: Message[]
@@ -158,7 +159,7 @@ module('List | load', function (hooks) {
     }
     const before = top()
     await source.resolveAll()
-    await waitUntil(async () => !(await list.item('m100').isAbsent()))
+    await until(async () => !(await list.item('m100').isAbsent()))
     await new Promise(resolve => requestAnimationFrame(resolve))
     await settled()
     assert.strictEqual(source.items[0]?.id, 'm80')
