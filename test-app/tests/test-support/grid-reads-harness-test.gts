@@ -454,4 +454,27 @@ module('Test support | GridHarness reads', function (hooks) {
     await grid.rowInfo(1).should.deep.include({ detail: true })
     await a11yAuditChecked()
   })
+
+  test('renderedColumnIndexes reads the aria-colindex of the cells of a row or of the header row', async function () {
+    const data = demoRows(3)
+    await render(
+      <template>
+        <div style="inline-size: 300px">
+          <LatticeGrid
+            @data={{data}}
+            @getRowId={{demoRowId}}
+            @label="Range"
+            @rowHeight={{32}}
+            as |g|
+          >
+            <DemoColumns @g={{g}} @count={{3}} />
+          </LatticeGrid>
+        </div>
+      </template>,
+    )
+    const grid = GridHarness.named(ember(), 'Range')
+    await grid.renderedColumnIndexes(1).should.eql([1, 2, 3])
+    await grid.renderedColumnIndexes().should.eql([1, 2, 3])
+    await a11yAuditChecked()
+  })
 })

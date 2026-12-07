@@ -662,6 +662,22 @@ export class GridHarness extends ComponentHarness {
     }
   }
 
+  /**
+   * The `aria-colindex` of each rendered cell of a body row (a 0-based row index), or of the leaf
+   * header row with no row index, in DOM order. The grid renders only the columns in view.
+   * In-page only.
+   */
+  async renderedColumnIndexes(rowIndex?: number): Promise<number[]> {
+    const rows = [...gridElement(this._scope).querySelectorAll('.lt-header [role="row"]')]
+    const row =
+      rowIndex === undefined
+        ? rows.findLast(header => !header.classList.contains('lt-floating-row'))
+        : await this.#rowElement(rowIndex)
+    return [...(row?.querySelectorAll('[aria-colindex]') ?? [])].map(cell =>
+      Number(cell.getAttribute('aria-colindex')),
+    )
+  }
+
   /** The `scrollLeft` of the grid view (`.lt-scroller`) in px. In-page only. */
   async scrollLeft(): Promise<number> {
     const scroller = gridElement(this._scope).querySelector('.lt-scroller')
