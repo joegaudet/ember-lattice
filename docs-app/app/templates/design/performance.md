@@ -9,7 +9,7 @@ columns. Scroll it: the DOM keeps about one screen of cells.
 
 All numbers below come from the ADRs and READMEs of the packages. The ADRs have the date
 2026-12-01. Each number names its machine and its conditions. The machine often had other loads.
-Thus compare the rows of one table with each other, not with other tables.
+So compare the rows of one table only with each other.
 
 **Reactivity (ADR 0001).** Apple M4, Node 24.11.1, ember-source 7.3.1, development build, a
 machine with no other load. To make the tags and read them all one time:
@@ -20,8 +20,8 @@ machine with no other load. To make the tags and read them all one time:
 | raw tag    | 1 per cell | 1,000,000 | 67 ms  | +308 MB | 327 ms     |
 | raw tag    | 1 per row  | 100,000   | 7 ms   | +42 MB  | 17 ms      |
 
-Thus Lattice uses raw Glimmer tags, and one tag for each row (`row.version`), not one for each
-cell.
+So Lattice uses raw Glimmer tags, and one tag for each row (`row.version`). A cell has no tag
+of its own.
 
 **Row recycling (ADR 0002).** Headless Chrome 158, the median of 5 runs. Four suite runs on a
 machine with other loads. "Slots" reuse row elements. "Keyed" makes new elements for each row.
@@ -51,13 +51,13 @@ the Lattice rules, it took 200 to 275 ms.
 
 - Load `joinery.css` only if your app uses the Joinery components.
 - An app that loads it must measure the grid layout with it.
-- This guide loads the Joinery styles for its previews. Thus the examples here are slower than in
+- This guide loads the Joinery styles for its previews. So the examples here are slower than in
   an app with the Lattice CSS alone.
 
 ## Gates
 
 The plan sets these gates. The `bench` package measures them, and compares Lattice with AG Grid
-Community on the same fixtures. CI compares ratios, not absolute times (ADR 0008).
+Community on the same fixtures. CI compares the ratios of the times (ADR 0008).
 
 | Gate                                                | Target                       | Status        |
 | --------------------------------------------------- | ---------------------------- | ------------- |

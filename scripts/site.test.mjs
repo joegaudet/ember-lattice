@@ -233,7 +233,7 @@ describe('docs/site links and files', () => {
 
   it('#template sells the template form, and sends the engine form to the Engine API page', () => {
     const body = section('template')
-    assert.match(body, /The template is the configuration/)
+    assert.match(body, /Declare the columns in the template/)
     assert.match(text(body), /<:columns as \|g\|>/)
     assert.match(text(body), /<:cell as \|c\|>/)
     assert.doesNotMatch(body, /constructTable\(/)

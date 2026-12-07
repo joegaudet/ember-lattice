@@ -69,7 +69,7 @@ const table = constructTable({
 - The table has only the features that you give it. The default features of the grid do not
   apply. To use them, spread `DEFAULT_GRID_FEATURES` from `@ember-lattice/ember` into
   `tableFeatures`.
-- Give `@table` or `@data`, not both. The grid asserts this.
+- Give `@table` or `@data`. Do not give the two: the grid asserts this.
 - `@features`, `@initialState`, `@state`, `@onStateChange` and `@tableOptions` are for the
   template form. In the engine form, give these values to `constructTable`.
 - To show new rows, call `table.setOptions(old => ({ ...old, data: rows }))`.

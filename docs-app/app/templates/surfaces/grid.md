@@ -81,7 +81,7 @@ A `<:cell>` block gives the content of each cell. It gets `text`, `value`, `data
 A cell can also be a component. Give it as `@cell`. The component gets `@cell`, `@row`,
 `@column`, `@value` and `@state`.
 
-The grid reuses row elements when you scroll. Thus cell content has two kinds (`@cellKind`):
+The grid reuses row elements when you scroll. So cell content has two kinds (`@cellKind`):
 
 - `'full'` (the default for a block or a component). The grid keys the content by its row ID.
   When a different row comes into the slot, the grid makes new content. A `@tracked` field goes
@@ -102,8 +102,8 @@ scales the scroll range (ADR 0003). The wheel and the keys still move by the sam
 ## Testing
 
 `@ember-lattice/test-support` has `GridHarness`. It reads only the grid DOM and the ARIA
-attributes. Thus a test uses the grid as a user does. Read [Installation](/start/installation.md)
-to set up the harnesses. This is a part of the guide's test of the example above
+attributes. So a test uses the grid as a user does. Read [Installation](/start/installation.md)
+to configure the harnesses. This is a part of the guide's test of the example above
 (`docs-app/tests/examples/surfaces-grid-test.gts`):
 
 ```ts

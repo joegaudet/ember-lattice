@@ -22,7 +22,7 @@ if (table) {
 
 - The quotes follow RFC 4180.
 - `safe` is on by default. It puts `'` before text that starts with `=`, `+`, `-`, `@`, a tab
-  or a CR. Thus a spreadsheet does not run the text as a formula.
+  or a CR. So a spreadsheet does not run the text as a formula.
 - `fromTable` options: `visibleOnly` (default `true`), `selectedOnly`, `formatted` (default
   `true`) and `totals`.
 
@@ -82,7 +82,7 @@ Declare the chart in its block. `<c.Category>` gives the column of the x-axis la
 | Argument    | Effect                                            |
 | ----------- | ------------------------------------------------- |
 | `@data`     | The rows. Each column reads the key of its ID.    |
-| `@table`    | A table. Give `@table` or `@data`, not both.      |
+| `@table`    | A table. Do not also give `@data`.                |
 | `@type`     | `line`, `area` or `bar`.                          |
 | `@label`    | The caption and the SVG title. It is necessary.   |
 | `@rowIds`   | Only these rows, for a chart of a selected range. |
@@ -123,7 +123,7 @@ Open it from an item in the `export` block of `GridContextMenu`:
 {{/if}}
 ```
 
-With `@rowModel`, the grid keeps its range in the grid, not in the table. `RangeChart` then
+With `@rowModel`, the grid keeps its range in the grid. The table does not have it. `RangeChart` then
 needs `@range`, and the grid does not give it yet.
 
 ## Testing

@@ -531,8 +531,8 @@
         </h2>
         <p>
           Each surface reads the same table: the same columns, row models, sorts, filters and state.
-          Thus one data set can show as a table, a list or a board. An edit on the board is an edit
-          of the data.
+          So one data set can show as a table, a list or a board. An edit on the board is an edit of
+          the data.
         </p>
         <div class="features four">
           <article class="jn-card group/card" data-slot="card" data-size="default">
@@ -541,8 +541,8 @@
                 <code>LatticeGrid</code>
               </h3>
               <p class="jn-card-description" data-slot="card-description">
-                Tables and data grids, with every grid feature. Declare the columns in the template.
-                Rows and columns are virtual, and a block can be a cell.
+                Tables and data grids, with the features of the parity matrix. Declare the columns
+                in the template. Rows and columns are virtual, and a block can be a cell.
               </p>
             </div>
           </article>
@@ -591,10 +591,10 @@
       <section id="template">
         <p class="eyebrow">Declarative</p>
         <h2>
-          The template is the configuration<a
+          Declare the columns in the template<a
             class="section-link"
             href="#template"
-            aria-label="Link to “The template is the configuration”"
+            aria-label="Link to “Declare the columns in the template”"
             >#</a
           >
         </h2>
@@ -882,10 +882,10 @@
         </div>
         <ul class="checklist">
           <li>
-            Each server allow-lists every column, aggregate function and op. The allow-list is the
-            trust boundary.
+            Each server allow-lists every column, aggregate function and op. A request can use only
+            what is on the list.
           </li>
-          <li>Each value goes to the database as a bound parameter, never into the SQL text.</li>
+          <li>Each value goes to the database as a bound parameter. The SQL text has no values.</li>
           <li>Keyset paging for a cursor, and a count only when the request asks for one.</li>
           <li>Group rows, pivot columns and server-side tree data.</li>
         </ul>
@@ -927,7 +927,7 @@
           <article class="jn-card group/card" data-slot="card" data-size="default">
             <div class="jn-card-header group/card-header" data-slot="card-header">
               <h3 class="jn-card-title jn-font-heading" data-slot="card-title">
-                The server keeps the truth
+                The server orders the edits
               </h3>
               <p class="jn-card-description" data-slot="card-description">
                 The server orders each op in a log and sends it to every client. A client shows its
@@ -946,7 +946,7 @@
           </article>
         </div>
         <p>
-          The sheet stores each reference by row and column ID. Thus a reference stays correct when
+          The sheet stores each reference by row and column ID. So a reference stays correct when
           rows and columns move. The sheet also has number formats, conditional formats, data
           validation, notes and named ranges. Read
           <a href="guide/surfaces/sheet.md">the sheet page</a>.

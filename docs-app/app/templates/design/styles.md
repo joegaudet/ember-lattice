@@ -1,6 +1,6 @@
 # Styles
 
-`@ember-lattice/theme` styles the grid and the list with the Joinery tokens. Thus all Joinery
+`@ember-lattice/theme` styles the grid and the list with the Joinery tokens. So all Joinery
 themes, styles and the dark mode work with no more configuration. Each example in this guide has
 switchers above it. Use them to see the example in a different Joinery style, base colour,
 radius, dark mode or RTL.
@@ -38,7 +38,7 @@ Set a token on `.lt-grid`, on `.lt-list-root` or on a parent element:
 | `--lt-range-bg`            | `--primary` at 8%                        |
 | `--lt-pinned-shadow`       | a line and a shadow on the inner edge    |
 
-Some tokens mix two Joinery colours. Thus the text and the focus ring meet the WCAG contrast
+Some tokens mix two Joinery colours. So the text and the focus ring meet the WCAG contrast
 ratios in the light Joinery themes. The README of `@ember-lattice/theme` lists all tokens and
 the reasons.
 

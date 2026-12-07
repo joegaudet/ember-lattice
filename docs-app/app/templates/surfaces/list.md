@@ -70,12 +70,12 @@ the target. Before your code scrolls the list for a reason that the user did not
 `handle.isUserScrolling`, and do not scroll while it is `true`.
 
 An item that keeps its place keeps its view. A scroll renders only the items that come into the
-view, not the items that stay.
+view.
 
 ## Testing
 
 `@ember-lattice/test-support` has `ListHarness`. It reads only the list DOM and the ARIA
-attributes. Read [Installation](/start/installation.md) to set up the harnesses.
+attributes. Read [Installation](/start/installation.md) to configure the harnesses.
 This is a part of the guide's test of the example above
 (`docs-app/tests/examples/surfaces-list-test.gts`):
 

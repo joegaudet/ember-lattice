@@ -96,7 +96,7 @@ two forms.
 
 `@ember-lattice/test-support` has `BoardHarness`. It moves a card with the keyboard or with the
 pointer. It also reads the lanes. It works with the two forms. Read
-[Installation](/start/installation.md) to set up the harnesses. This is a part of the guide's
+[Installation](/start/installation.md) to configure the harnesses. This is a part of the guide's
 test of the first example (`docs-app/tests/examples/surfaces-board-test.gts`):
 
 ```ts

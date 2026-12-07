@@ -58,7 +58,7 @@ const StatusEditor: TOC<CustomEditorSignature> = <template>
 - A column with `@editMode='popup'` opens its editor under the cell. The editor can be larger
   than the cell, as the calendar and the tag input are. When it does not fit under the cell, it
   opens over the cell or moves up into the view.
-- A popover of a Joinery component stays in the editor. Thus a click in the popover does not end
+- A popover of a Joinery component stays in the editor. So a click in the popover does not end
   the edit.
 - `@cell` of the column is the component that shows the value. It gets `@value`, which is the
   new value at once, also while the save waits.

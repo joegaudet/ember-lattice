@@ -41,7 +41,7 @@ model marks the block failed. `retryFailed()` loads the block again.
 ## Rows in memory
 
 `arrayDataSource(rows, allowList)` answers each request with the reference evaluator of the
-protocol. Thus it gives the same answers as a server that passes the conformance suite. Its
+protocol. So it gives the same answers as a server that passes the conformance suite. Its
 `push(tx)` sends a transaction to the subscribers. Use it for tests, demos and small sets. Most
 examples in this guide use it.
 
