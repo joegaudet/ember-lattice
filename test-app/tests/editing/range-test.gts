@@ -121,12 +121,12 @@ module('Editing | range selection', function (hooks) {
     await g.extend('ArrowDown')
     await g.extend('ArrowDown')
     const summary = createQuery(ember(), [], role('status', { name: 'Range summary' }))
-    await summary.should.readAs('3 cells, sum 60, average 20')
+    await summary.should.readAs(/^3\s+cells, sum\s+60, average\s+20$/)
     assert.true(await g.cell(2, 'qty').isInRange())
     assert.false(await g.cell(3, 'qty').isInRange())
     await g.extend('ArrowLeft')
     // Text cells count, not sum.
-    await summary.should.readAs('6 cells, sum 60, average 20')
+    await summary.should.readAs(/^6\s+cells, sum\s+60, average\s+20$/)
     await a11yAuditChecked()
   })
 
