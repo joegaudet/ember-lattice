@@ -318,11 +318,20 @@ module('test-support | GridHarness', function (hooks) {
     await a11yAudit()
   })
 
-  test('rowCount, columnCount and renderedRowIndexes read the ARIA counts', async function (assert) {
+  test('rowCount, columnCount and renderedRowIndexes read the ARIA counts', async function () {
     const grid = GridHarness.named(ember(), 'Orders')
-    assert.strictEqual(await grid.rowCount(), 100, 'aria-rowcount minus the 2 header rows')
-    assert.strictEqual(await grid.columnCount(), 3)
-    assert.deepEqual(await grid.renderedRowIndexes(), [3, 4, 5])
+    // Aria-rowcount minus the 2 header rows.
+    await grid.rowCount().should.equal(100)
+    await grid.columnCount().should.equal(3)
+    await grid.renderedRowIndexes().should.eql([3, 4, 5])
+    await a11yAudit()
+  })
+
+  test('renderedRowIds and columnTexts read the rendered rows in aria-rowindex order', async function () {
+    const grid = GridHarness.named(ember(), 'Orders')
+    await grid.renderedRowIds().should.eql(['r0', 'r1', 'r2'])
+    await grid.columnTexts('name').should.eql(['Ada', 'Grace', 'Linus'])
+    await grid.columnTexts('City').should.eql(['London', 'Arlington', 'Helsinki'])
     await a11yAudit()
   })
 
@@ -342,14 +351,14 @@ module('test-support | GridHarness', function (hooks) {
   test('header(name) reads the sort, the width and the pin side', async function (assert) {
     const grid = GridHarness.named(ember(), 'Orders')
     const name = grid.header('Name')
-    assert.strictEqual(await name.text(), 'Name')
-    assert.strictEqual(await name.sort(), 'none')
-    assert.strictEqual(await name.width(), 120)
-    assert.strictEqual(await name.isPinned(), 'start')
-    assert.strictEqual(await grid.header('City').isPinned(), null)
-    assert.strictEqual(await grid.header('City').width(), 150)
-    assert.strictEqual(await grid.header('Total').sort(), 'ascending')
-    assert.strictEqual(await grid.header('Total').isPinned(), 'end')
+    await name.text().should.equal('Name')
+    await name.sort().should.equal('none')
+    await name.width().should.equal(120)
+    await name.isPinned().should.equal('start')
+    await grid.header('City').isPinned().should.be.null()
+    await grid.header('City').width().should.equal(150)
+    await grid.header('Total').sort().should.equal('ascending')
+    await grid.header('Total').isPinned().should.equal('end')
     await assert.harness(grid.header('Nope')).isAbsent()
     await a11yAudit()
   })
@@ -398,28 +407,28 @@ module('test-support | GridHarness', function (hooks) {
 
   test('cell(rowIndex, column) finds a cell by column id or by header text', async function (assert) {
     const grid = GridHarness.named(ember(), 'Orders')
-    assert.strictEqual(await grid.cell(0, 'name').text(), 'Ada')
-    assert.strictEqual(await grid.cell(1, 'City').text(), 'Arlington')
-    assert.strictEqual(await grid.cell(2, 'total').text(), '30')
+    await grid.cell(0, 'name').text().should.equal('Ada')
+    await grid.cell(1, 'City').text().should.equal('Arlington')
+    await grid.cell(2, 'total').text().should.equal('30')
     await assert.harness(grid.cell(1, 'Name')).readsAs('Grace')
     await assert.harness(grid.cell(60, 'name')).isAbsent()
     await a11yAudit()
   })
 
-  test('a cell reports if it is active or selected', async function (assert) {
+  test('a cell reports if it is active or selected', async function () {
     const grid = GridHarness.named(ember(), 'Orders')
-    assert.true(await grid.cell(0, 'city').isActive())
-    assert.false(await grid.cell(0, 'name').isActive())
-    assert.true(await grid.cell(1, 'name').isSelected())
-    assert.false(await grid.cell(0, 'name').isSelected())
+    await grid.cell(0, 'city').isActive().should.be.true()
+    await grid.cell(0, 'name').isActive().should.be.false()
+    await grid.cell(1, 'name').isSelected().should.be.true()
+    await grid.cell(0, 'name').isSelected().should.be.false()
     await a11yAudit()
   })
 
-  test('activeCell gives the position of the tab stop', async function (assert) {
+  test('activeCell gives the position of the tab stop', async function () {
     const grid = GridHarness.named(ember(), 'Orders')
-    assert.deepEqual(await grid.activeCell(), { rowIndex: 0, column: 'city' })
+    await grid.activeCell().should.eql({ rowIndex: 0, column: 'city' })
     find('[tabindex="0"]')!.setAttribute('tabindex', '-1')
-    assert.strictEqual(await grid.activeCell(), null)
+    await grid.activeCell().should.be.null()
     await a11yAudit()
   })
 
@@ -482,8 +491,8 @@ module('test-support | GridHarness', function (hooks) {
     const grid = GridHarness.named(ember(), 'Orders')
     await grid.scrollToRow(49)
     assert.strictEqual(find('.lt-scroller')!.scrollTop, 49 * 32)
-    assert.deepEqual(await grid.renderedRowIndexes(), [3, 4, 5, 52])
-    assert.strictEqual(await grid.cell(49, 'name').text(), 'Late')
+    await grid.renderedRowIndexes().should.eql([3, 4, 5, 52])
+    await grid.cell(49, 'name').text().should.equal('Late')
     await a11yAudit()
   })
 
@@ -511,29 +520,33 @@ module('test-support | GridHarness', function (hooks) {
     await a11yAudit()
   })
 
-  test('headerRowCount, columnIds and renderedCellCount read the header and body rows', async function (assert) {
+  test('headerRowCount, columnIds and renderedCellCount read the header and body rows', async function () {
     const grid = GridHarness.named(ember(), 'Orders')
-    assert.strictEqual(await grid.headerRowCount(), 2, 'the group row and the leaf row')
-    assert.deepEqual(await grid.columnIds(), ['name', 'city', 'total'], 'the leaf row only')
-    assert.strictEqual(await grid.renderedCellCount(), 9, '3 rendered rows of 3 cells')
+    // The group row and the leaf row.
+    await grid.headerRowCount().should.equal(2)
+    // The leaf row only.
+    await grid.columnIds().should.eql(['name', 'city', 'total'])
+    // 3 rendered rows of 3 cells.
+    await grid.renderedCellCount().should.equal(9)
     await a11yAudit()
   })
 
-  test('tabStopCount counts the cells and headers with tabindex=0; a header can be active', async function (assert) {
+  test('tabStopCount counts the cells and headers with tabindex=0; a header can be active', async function () {
     const grid = GridHarness.named(ember(), 'Orders')
-    assert.strictEqual(await grid.tabStopCount(), 1)
-    assert.false(await grid.header('Name').isActive())
+    await grid.tabStopCount().should.equal(1)
+    await grid.header('Name').isActive().should.be.false()
     find('[role="gridcell"][tabindex="0"]')!.setAttribute('tabindex', '-1')
     find('[role="columnheader"][data-column-id="name"]')!.setAttribute('tabindex', '0')
-    assert.strictEqual(await grid.tabStopCount(), 1)
-    assert.true(await grid.header('Name').isActive())
-    assert.strictEqual(await grid.activeCell(), null, 'activeCell sees body cells only')
+    await grid.tabStopCount().should.equal(1)
+    await grid.header('Name').isActive().should.be.true()
+    // ActiveCell sees body cells only.
+    await grid.activeCell().should.be.null()
     await a11yAudit()
   })
 
   test('a header reads its separator value and resizes with a key', async function (assert) {
     const name = GridHarness.named(ember(), 'Orders').header('Name')
-    assert.strictEqual(await name.resizeValue(), 120)
+    await name.resizeValue().should.equal(120)
     const events = recordEvents('keydown')
     await name.resizeWithKey('ArrowRight')
     events.stop()
@@ -597,10 +610,10 @@ module('test-support | GridHarness', function (hooks) {
 
   test('rowHeight and rowOffset read the height and the translateY of a rendered row', async function (assert) {
     const grid = GridHarness.named(ember(), 'Orders')
-    assert.strictEqual(await grid.rowHeight(1), 32)
-    assert.strictEqual(await grid.rowOffset(0), 0)
-    assert.strictEqual(await grid.rowOffset(1), 32)
-    assert.strictEqual(await grid.rowOffset(2), 64)
+    await grid.rowHeight(1).should.equal(32)
+    await grid.rowOffset(0).should.equal(0)
+    await grid.rowOffset(1).should.equal(32)
+    await grid.rowOffset(2).should.equal(64)
     await assert.rejects(grid.rowHeight(60), /row 60/)
     await assert.rejects(grid.rowOffset(60), /row 60/)
     await a11yAudit()
@@ -610,7 +623,7 @@ module('test-support | GridHarness', function (hooks) {
     const grid = GridHarness.named(ember(), 'Orders')
     setTimeout(() => (state.scrolled = true), 50)
     await grid.cell(49, 'name').self.waitFor('visible', { timeout: 2000 })
-    assert.strictEqual(await grid.cell(49, 'name').text(), 'Late')
+    await grid.cell(49, 'name').text().should.equal('Late')
     await assert.rejects(grid.cell(80, 'name').self.waitFor('visible', { timeout: 50 }))
     await a11yAudit()
   })
@@ -640,18 +653,20 @@ module('test-support | GridHarness on a treegrid', function (hooks) {
     await waitUntil(() => find('.lt-group-label'))
     const grid = GridHarness.named(ember(), 'People', [], 'treegrid')
     await assert.harness(grid).isPresent()
-    assert.strictEqual(await grid.rowCount(), 3, 'three group rows')
-    assert.strictEqual(await grid.columnCount(), 3)
-    assert.deepEqual(await grid.renderedRowIndexes(), [2, 3, 4])
-    assert.strictEqual(await grid.cell(0, 'Team').text(), 'blue (10)', 'the group cell')
+    // Three group rows.
+    await grid.rowCount().should.equal(3)
+    await grid.columnCount().should.equal(3)
+    await grid.renderedRowIndexes().should.eql([2, 3, 4])
+    // The group cell.
+    await grid.cell(0, 'Team').text().should.equal('blue (10)')
     await grid.cell(0, 'name').click()
-    assert.deepEqual(await grid.activeCell(), { rowIndex: 0, column: 'name' })
+    await grid.activeCell().should.eql({ rowIndex: 0, column: 'name' })
     await grid.scrollToRow(2)
     await assert.harness(GridHarness.named(ember(), 'People')).isAbsent()
     await a11yAudit()
   })
 
-  test('rowCount does not count the grand total row', async function (assert) {
+  test('rowCount does not count the grand total row', async function () {
     const source = peopleSource(30)
     source.auto = true
     const rows = ServerRowModel.forGrid({
@@ -675,11 +690,12 @@ module('test-support | GridHarness on a treegrid', function (hooks) {
     )
     await waitUntil(() => find('.lt-total-row') && find('.lt-group-label'))
     const grid = GridHarness.named(ember(), 'People', [], 'treegrid')
-    assert.strictEqual(await grid.rowCount(), 3, 'three group rows, not the total row')
+    // Three group rows, not the total row.
+    await grid.rowCount().should.equal(3)
     await a11yAudit()
   })
 
-  test('findMatch reads data-find-match; rowCount does not count the floating filter row', async function (assert) {
+  test('findMatch reads data-find-match; rowCount does not count the floating filter row', async function () {
     const FloatingInput: TOC<{ Args: { column: { id: string } } }> = <template>
       <input type="text" tabindex="-1" aria-label="Filter {{@column.id}}" />
     </template>
@@ -707,7 +723,8 @@ module('test-support | GridHarness on a treegrid', function (hooks) {
       </template>,
     )
     const grid = GridHarness.named(ember(), 'People')
-    assert.strictEqual(await grid.rowCount(), 3, 'not the floating filter row')
+    // Not the floating filter row.
+    await grid.rowCount().should.equal(3)
     await render(
       <template>
         <div role="grid" aria-label="Found" aria-rowcount="2">
@@ -726,7 +743,7 @@ module('test-support | GridHarness on a treegrid', function (hooks) {
       </template>,
     )
     const found = GridHarness.named(ember(), 'Found')
-    assert.strictEqual(await found.cell(0, 'a').findMatch(), 'current')
+    await found.cell(0, 'a').findMatch().should.equal('current')
     await a11yAudit()
   })
 
@@ -756,7 +773,8 @@ module('test-support | GridHarness on a treegrid', function (hooks) {
     await blue.toggleGroup()
     assert.true(await blue.isExpanded())
     await grid.cell(1, 'Team').self.waitFor('visible', { timeout: 5000 })
-    assert.strictEqual(await grid.cell(1, 'Team').level(), 2, 'a row of the group')
+    // A row of the group.
+    await grid.cell(1, 'Team').level().should.equal(2)
     await a11yAudit()
   })
 

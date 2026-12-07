@@ -147,10 +147,27 @@ export class ListHarness extends ComponentHarness {
   }
 
   /**
+   * The text of the loading row (`role=status`, outside the list element), or null when the list
+   * does not load. In-page drivers only.
+   */
+  async loadingText(): Promise<string | null> {
+    const host = this.#element().parentElement
+    const status = host?.querySelector(':scope > [role="status"]')
+    return status?.textContent?.trim() ?? null
+  }
+
+  /**
    * The scroll element of the list, for the actions that the harnessed `Query` API does not
    * have. This works only with an in-page driver (`@harnessed-ts/ember`, `@harnessed-ts/dom`).
    */
   #scroller(): HTMLElement {
+    const scroller = this.#element().querySelector<HTMLElement>('.lt-list-scroller')
+    if (scroller === null) throw new Error(`${PREFIX} the list has no scroller.`)
+    return scroller
+  }
+
+  /** The list element (the role element). In-page drivers only. */
+  #element(): HTMLElement {
     if (globalThis.document === undefined) {
       throw new Error(`${PREFIX} this action needs an in-page driver (ember or dom).`)
     }
@@ -164,11 +181,9 @@ export class ListHarness extends ComponentHarness {
         return name instanceof RegExp ? name.test(label) : label === name
       },
     )
-    const scroller =
-      lists.length === 1 ? lists[0]!.querySelector<HTMLElement>('.lt-list-scroller') : null
-    if (scroller === null) {
-      throw new Error(`${PREFIX} expected 1 list named "${String(name)}" with a scroller.`)
+    if (lists.length !== 1) {
+      throw new Error(`${PREFIX} expected 1 list named "${String(name)}", found ${lists.length}.`)
     }
-    return scroller
+    return lists[0]!
   }
 }

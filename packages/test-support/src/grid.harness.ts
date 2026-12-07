@@ -357,6 +357,38 @@ export class GridHarness extends ComponentHarness {
     return indexes.map(Number).sort((a, b) => a - b)
   }
 
+  /** The `data-row-id` of each rendered body row, in the order of `aria-rowindex`. */
+  async renderedRowIds(): Promise<string[]> {
+    const rows = await this.#bodyRows().map(async row => ({
+      id: (await row.attribute('data-row-id')) ?? '',
+      at: Number(await row.attribute('aria-rowindex')),
+    }))
+    return rows.sort((a, b) => a.at - b.at).map(row => row.id)
+  }
+
+  /**
+   * The text of each rendered body cell in a column, in the order of `aria-rowindex`. `column`
+   * is a `data-column-id` or a header name.
+   */
+  async columnTexts(column: string): Promise<string[]> {
+    const id = await this.#columnId(column)
+    if (id === undefined) throw new Error(`${PREFIX} no column "${column}".`)
+    const rows = await this.#bodyRows().all()
+    const texts: { at: number; text: string }[] = []
+    for (const [index, row] of rows.entries()) {
+      const rowScope = [...this.#rowGroup(1), nth(role('row'), index)]
+      for (const kind of CELL_ROLES) {
+        const cells = await createQuery(this._env, rowScope, role(kind)).filter(
+          async cell => (await cell.attribute('data-column-id')) === id,
+        )
+        for (const cell of cells) {
+          texts.push({ at: Number(await row.attribute('aria-rowindex')), text: await cell.text() })
+        }
+      }
+    }
+    return texts.sort((a, b) => a.at - b.at).map(cell => cell.text)
+  }
+
   /** The number of header rows: the group header rows and the leaf header row. */
   headerRowCount(): Promise<number> {
     return createQuery(this._env, this.#rowGroup(0), role('row')).count()
