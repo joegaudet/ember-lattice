@@ -385,6 +385,13 @@
       "title": "Size estimates, stable views and a scroll handle for LatticeList",
       "tracker": null
     },
+    "adr/0031-timeline-view": {
+      "kind": "adr",
+      "onePager": null,
+      "path": "docs/adr/0031-timeline-view/index.html",
+      "title": "LatticeTimeline: bars on a number axis",
+      "tracker": null
+    },
     "prd/2026-12-01-lattice-plan": {
       "kind": "prd",
       "onePager": null,
