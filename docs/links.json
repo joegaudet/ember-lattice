@@ -392,6 +392,13 @@
       "title": "LatticeTimeline: bars on a number axis",
       "tracker": null
     },
+    "adr/0034-board-swimlanes": {
+      "kind": "adr",
+      "onePager": null,
+      "path": "docs/adr/0034-board-swimlanes/index.html",
+      "title": "Swimlanes on the board",
+      "tracker": null
+    },
     "prd/2026-12-01-lattice-plan": {
       "kind": "prd",
       "onePager": null,
