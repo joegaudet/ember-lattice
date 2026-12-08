@@ -1,5 +1,16 @@
 # @ember-lattice/data
 
+## 1.2.0
+
+### Patch Changes
+
+- 5794e50: The homepage and the docs links are now on https://ember-workbench.dev/.
+- Updated dependencies [b4f44dd]
+- Updated dependencies [5794e50]
+- Updated dependencies [50820d3]
+  - @ember-lattice/core@1.2.0
+  - @ember-lattice/protocol@1.2.0
+
 ## 1.1.1
 
 ### Patch Changes

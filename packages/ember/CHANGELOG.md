@@ -1,5 +1,55 @@
 # @ember-lattice/ember
 
+## 1.2.0
+
+### Minor Changes
+
+- b4f44dd: `LatticeBoard` gets swimlanes, a second dimension of lanes (ADR 0034).
+
+  - `@swimlanes`, `@swimlaneOf` and `@swimlaneLabel` put the cards in one row for each swimlane,
+    with one cell for each lane. A row is a group with a heading. A cell is a lane listbox.
+  - `@onMove` gets two more arguments: `toSwimlane` and `fromSwimlane`.
+  - A drag can drop a card in any cell. With the keyboard, ArrowDown at the end of a cell goes to
+    the next swimlane, and ArrowUp at the start goes to the previous swimlane.
+  - The locale text gets `board.cell`: the name of a cell listbox and the place in the messages.
+  - The theme styles the swimlane rows. A board with no `@swimlanes` has the same DOM as before.
+
+- ab999fe: `LatticeList` gets the calls that a diff view needs (ADR 0030):
+
+  - `@estimateSize` takes a function `(item, index) => px`, or a number as before.
+  - The block gets the same item while the item, its index and its place do not change. So a
+    scroll does not render the items again that stay in range.
+  - `LatticeList.handle()` makes a `ListHandle`. Give it to `@handle`. Then
+    `handle.scrollToItem(id, { align, behavior })` scrolls an item into the view.
+  - `@onUserScroll` gets `{ scrolling, firstId, firstIndex }` when a scroll of the user starts and
+    ends. `handle.isUserScrolling` is true during the scroll. A scroll of the user stops a handle
+    scroll that has not landed.
+
+- 50820d3: `LatticeTimeline`, a new surface (ADR 0031): one row for each item, with a bar on a number axis.
+
+  - The rows of one group are together, under a group row.
+  - `after` draws a link from the end of each blocker to the start of the item.
+  - `range` draws a range line under the bar, and `@band` draws a span in a foot row, with marks.
+  - The rows are virtual, and the ticks of the axis are on the horizontal virtualizer.
+  - One tab stop. The arrow keys, PageUp, PageDown, Home and End move between the bars. Enter,
+    Space and a click call `@onSelect`.
+  - The locale text gets `timeline.items`, `timeline.axis`, `timeline.bar` and `timeline.span`.
+  - The theme styles the timeline. The app styles the tones of the bars with `data-tone`.
+
+### Patch Changes
+
+- 5794e50: The homepage and the docs links are now on https://ember-workbench.dev/.
+- ab999fe: `LatticeGrid` runs the flex pass for a new `@table` when the grid width does not change. Before
+  this fix, a `flex` column of the new table kept its `size` and did not fill the grid. A resize or
+  an auto-size takes a flex column out of flex only in its own table.
+- Updated dependencies [b4f44dd]
+- Updated dependencies [5794e50]
+- Updated dependencies [50820d3]
+- Updated dependencies [ab999fe]
+  - @ember-lattice/core@1.2.0
+  - @ember-lattice/data@1.2.0
+  - @ember-lattice/virtual@1.2.0
+
 ## 1.1.1
 
 ### Patch Changes
