@@ -54,18 +54,35 @@ the block holds the declarations. The two forms make the same DOM.
 
 ## Arguments
 
-| Argument        | Meaning                                                                                                |
-| --------------- | ------------------------------------------------------------------------------------------------------ |
-| `@items`        | All the items of the board.                                                                            |
-| `@label`        | Required. The accessible name of the board.                                                            |
-| `@getItemId`    | The ID of an item. The default is the `id` key of the item, as text.                                   |
-| `@lanes`        | The engine form: the lane keys, in order. An item with a lane key that is not here is not shown.       |
-| `@laneOf`       | The lane key of an item.                                                                               |
-| `@laneLabel`    | The engine form: the label of a lane. The default is the key as text.                                  |
-| `@onMove`       | `(item, toLane, toIndex, fromLane)`. The board calls it when a card drops.                             |
-| `@estimateSize` | The card height in px before the lane measures a card.                                                 |
-| `@cardLabel`    | `item => string`. The card name in the announcements. The default is the card text.                    |
-| `@headingLevel` | The heading level of the lane titles. Use one more than the heading above the board. The default is 3. |
+| Argument         | Meaning                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------ |
+| `@items`         | All the items of the board.                                                                            |
+| `@label`         | Required. The accessible name of the board.                                                            |
+| `@getItemId`     | The ID of an item. The default is the `id` key of the item, as text.                                   |
+| `@lanes`         | The engine form: the lane keys, in order. An item with a lane key that is not here is not shown.       |
+| `@laneOf`        | The lane key of an item.                                                                               |
+| `@laneLabel`     | The engine form: the label of a lane. The default is the key as text.                                  |
+| `@onMove`        | `(item, toLane, toIndex, fromLane, toSwimlane, fromSwimlane)`. The board calls it when a card drops.   |
+| `@estimateSize`  | The card height in px before the lane measures a card.                                                 |
+| `@cardLabel`     | `item => string`. The card name in the announcements. The default is the card text.                    |
+| `@headingLevel`  | The heading level of the lane titles. Use one more than the heading above the board. The default is 3. |
+| `@swimlanes`     | The swimlane keys, in order: a second dimension of lanes. See "Swimlanes".                             |
+| `@swimlaneOf`    | The swimlane key of an item. Required with `@swimlanes`.                                               |
+| `@swimlaneLabel` | The label of a swimlane. The default is the key as text.                                               |
+
+## Swimlanes
+
+`@swimlanes` adds a second dimension (ADR 0034). The board shows one row for each swimlane, and
+in each row one cell for each lane. An item with a swimlane key that is not in `@swimlanes` is
+not shown.
+
+- A row is `.lt-board-swimlane` (`role="group"`, `data-swimlane`). Its title is a heading at
+  `@headingLevel`, with the swimlane label and its card count. The lane titles in the row are
+  one level lower.
+- A cell is a `.lt-board-lane` with `data-lane` and `data-swimlane`. The name of its listbox is
+  the locale text `board.cell`: "To do, Ann". The announcements use the same name.
+- `@onMove` gets `toSwimlane` and `fromSwimlane`. With no `@swimlanes`, they are undefined.
+- With no `@swimlanes`, the board renders no row element, and the DOM is the same as before.
 
 ## A move is an edit
 
@@ -101,6 +118,9 @@ The board follows the APG advice for drag and drop.
 2. Press ArrowUp or ArrowDown to move the card in its lane.
 3. Press ArrowRight or ArrowLeft to move the card to the next or the previous lane. In RTL, the
    two keys swap. The card goes to the place at its height in the view of the new lane.
+   With swimlanes, the card stays in its swimlane. ArrowDown at the end of a cell moves the
+   card to the start of the same lane in the next swimlane. ArrowUp at the start of a cell
+   moves it to the end of the same lane in the previous swimlane.
 4. Press Space (or Enter) to drop the card. Press Escape to cancel.
 
 The move also cancels, and the card goes back to its old place, when:
@@ -121,6 +141,8 @@ picked up has the `data-picked-up` attribute.
 | ------------------------ | ------------------------------------------------------------------- |
 | `.lt-board`              | The board. Give it `position: relative`: the preview is in it.      |
 | `.lt-board-lane`         | A lane. Give it a fixed `inline-size` and `position: relative`.     |
+| `.lt-board-swimlane`     | A swimlane row, with `.lt-board-swimlane-title` and its cells.      |
+| `[data-swimlanes]`       | On `.lt-board` when the board has `@swimlanes`.                     |
 | `.lt-board-lane-title`   | The title: the label and `.lt-board-lane-count`, or `<:header>`.    |
 | `.lt-board-card`         | A wrapper around the card block, in the listbox option.             |
 | `.lt-board-drop-line`    | The drop line. The board sets `inset-block-start` in the lane.      |

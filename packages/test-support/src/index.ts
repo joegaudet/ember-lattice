@@ -12,3 +12,10 @@ export type { SparklineShape } from './charts/sparkline.harness.ts'
 export { GridEditHarness } from './editing/grid-edit.harness.ts'
 export { RowEditorHarness } from './editing/row-editor.harness.ts'
 export type { ClipboardResult } from './in-page.ts'
+export { TimelineHarness } from './timeline.harness.ts'
+export type {
+  TimelineBandMark,
+  TimelineBandRead,
+  TimelineLink,
+  TimelineSpan,
+} from './timeline.harness.ts'
