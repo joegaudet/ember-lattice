@@ -40,7 +40,7 @@ Run the gate; do not assume it. Use Node 24: prefix each command with
 
 The plan, the M2 and M3 contracts and the ADRs are skillsaw pages: one HTML file for each, and
 the HTML is the source. `docs/index.html` is their knowledge base. The site has it at
-https://joegaudet.com/ember-lattice/docs/index.html. Do not write a new plan, contract or ADR
+https://ember-workbench.dev/lattice/docs/index.html. Do not write a new plan, contract or ADR
 in Markdown.
 
 - A new decision: `npx @skillsaw/cli adr new <slug> --title "<Decision>" --owner "<Deciders>" --prd docs/prd/2026-12-01-lattice-plan`.

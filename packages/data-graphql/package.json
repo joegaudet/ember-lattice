@@ -1,6 +1,6 @@
 {
   "name": "@ember-lattice/data-graphql",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "A Lattice DataSource over GraphQL Relay connections, for infinite lists.",
   "keywords": [
     "data-grid",
@@ -14,7 +14,7 @@
     "url": "git+https://github.com/joegaudet/ember-lattice.git",
     "directory": "packages/data-graphql"
   },
-  "homepage": "https://joegaudet.com/ember-lattice/",
+  "homepage": "https://ember-workbench.dev/lattice/",
   "bugs": "https://github.com/joegaudet/ember-lattice/issues",
   "type": "module",
   "types": "./dist/index.d.ts",

@@ -58,6 +58,35 @@
     block-size: var(--lt-board-list-block-size);
   }
 
+  /*
+   * @swimlanes (ADR 0034): one row for each swimlane. The swimlane title takes the full row, and
+   * the cells follow it. A cell list is lower, so more rows show in the view.
+   */
+  :where(.lt-board[data-swimlanes]) {
+    --lt-board-swimlane-list-block-size: 14rem;
+    flex-direction: column;
+  }
+  :where(.lt-board-swimlane) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  :where(.lt-board-swimlane-title) {
+    display: flex;
+    flex: 0 0 100%;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding-block: 0.25rem;
+    font-size: 1em;
+    font-weight: 600;
+    color: var(--lt-fg);
+    border-block-end: 1px solid var(--lt-border-color);
+  }
+  :where(.lt-board-swimlane .lt-list-root) {
+    block-size: var(--lt-board-swimlane-list-block-size);
+  }
+
   /* A mouse drag must not select the text of the cards. */
   :where(.lt-board-card) {
     user-select: none;
