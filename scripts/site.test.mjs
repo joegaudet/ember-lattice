@@ -222,13 +222,18 @@ describe('docs/site links and files', () => {
     assert.ok(blocks.length >= 5)
     for (const [, attrs, body] of blocks) {
       assert.match(attrs, /data-lang="[\w-]+"/, 'each code block names its language')
-      assert.match(body, /<span style="color:#[0-9a-fA-F]{6}">/, text(body).slice(0, 40))
+      // The light and the dark theme, so the block follows the page (BRAND.md section 11).
+      assert.match(
+        body,
+        /<span style="color:light-dark\(#[0-9a-fA-F]{6}, #[0-9a-fA-F]{6}\)[;"]/,
+        text(body).slice(0, 40),
+      )
     }
   })
 
   it('#template sells the template form, and sends the engine form to the Engine API page', () => {
     const body = section('template')
-    assert.match(body, /The template is the configuration/)
+    assert.match(body, /Declare the columns in the template/)
     assert.match(text(body), /<:columns as \|g\|>/)
     assert.match(text(body), /<:cell as \|c\|>/)
     assert.doesNotMatch(body, /constructTable\(/)

@@ -49,10 +49,10 @@ controller declares.
 
 `resolveState({ url, personal, shared, defaults })` gives the state to show. The first available
 layer gives the full state. The order is the URL, then the personal view, then the shared view.
-Thus a shared link shows the same grid to each person.
+So a shared link shows the same grid to each person.
 
 ## Migrations
 
 `migrate(state)` upgrades an old state one version at a time. Then it checks each key. It drops
 an unknown key or a key with a bad value, and it shows a warning. The input can come from a URL.
-Thus the migration never drops the full state for one bad key, and never throws.
+So the migration never drops the full state for one bad key, and never throws.

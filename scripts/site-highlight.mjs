@@ -15,9 +15,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const page = join(repoRoot, 'docs', 'site', 'index.html')
 
-// The code blocks are dark in the two schemes, so one theme: the guide's dark theme, whose
-// tokens meet WCAG AA contrast on a dark background.
-const THEME = 'github-dark-high-contrast'
+// The themes of the guide (BRAND.md section 11). A code block follows the light or dark page:
+// each token gets `color: light-dark(<light>, <dark>)`, and `color-scheme` on <html> selects one.
+const THEMES = { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' }
 
 // Prettier can put the attribute on a line of its own: `<pre\n  data-lang="css"\n>`.
 const BLOCK = /(<pre\s+data-lang="([\w-]+)"\s*>)<code>([\s\S]*?)<\/code><\/pre>/g
@@ -39,7 +39,11 @@ export async function highlightPage(html) {
   const blocks = [...html.matchAll(BLOCK)]
   const highlighted = await Promise.all(
     blocks.map(async ([, open, lang, body]) => {
-      const shiki = await codeToHtml(decode(body), { lang, theme: THEME })
+      const shiki = await codeToHtml(decode(body), {
+        lang,
+        themes: THEMES,
+        defaultColor: 'light-dark()',
+      })
       return `${open}<code>${shiki.match(/<code>([\s\S]*)<\/code>/)[1]}</code></pre>`
     }),
   )

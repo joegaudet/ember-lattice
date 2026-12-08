@@ -34,6 +34,7 @@ Run the gate; do not assume it. Use Node 24: prefix each command with
   test in `test-app/tests/test-support/`.
 - Type checks use `@sindresorhus/is`, not `typeof`, where a check is needed at runtime.
 - Write all prose in ASD-STE100 Simplified Technical English.
+- Before a change to the site or the guide, read https://ember-workbench.dev/BRAND.md.
 
 ## Plans and decisions
 
