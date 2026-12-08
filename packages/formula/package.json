@@ -14,7 +14,7 @@
     "url": "git+https://github.com/joegaudet/ember-lattice.git",
     "directory": "packages/formula"
   },
-  "homepage": "https://joegaudet.com/ember-lattice/",
+  "homepage": "https://ember-workbench.dev/lattice/",
   "bugs": "https://github.com/joegaudet/ember-lattice/issues",
   "type": "module",
   "types": "./dist/index.d.ts",
