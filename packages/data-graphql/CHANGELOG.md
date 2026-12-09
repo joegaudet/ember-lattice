@@ -1,5 +1,12 @@
 # @ember-lattice/data-graphql
 
+## 1.4.0
+
+### Patch Changes
+
+- @ember-lattice/data@1.4.0
+  - @ember-lattice/protocol@1.4.0
+
 ## 1.3.0
 
 ### Patch Changes

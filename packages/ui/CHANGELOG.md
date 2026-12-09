@@ -1,5 +1,15 @@
 # @ember-lattice/ui
 
+## 1.4.0
+
+### Patch Changes
+
+- Updated dependencies [9e2eb2b]
+- Updated dependencies [d12b5da]
+  - @ember-lattice/ember@1.4.0
+  - @ember-lattice/core@1.4.0
+  - @ember-lattice/protocol@1.4.0
+
 ## 1.3.0
 
 ### Patch Changes
