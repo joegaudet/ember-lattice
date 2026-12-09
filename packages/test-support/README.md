@@ -1,8 +1,8 @@
 # @ember-lattice/test-support
 
-Part of [Lattice](https://joegaudet.com/ember-lattice/). Not released yet.
+Part of [Lattice](https://ember-workbench.dev/lattice/). Not released yet.
 
-Test harnesses for the Lattice grid, built on [harnessed](https://joegaudet.com/harnessed/).
+Test harnesses for the Lattice grid, built on [harnessed](https://ember-workbench.dev/harnessed/).
 A test uses the harness to drive the grid as a person does. The harness reads only the grid DOM
 and the ARIA attributes, not Lattice internals.
 

@@ -50,6 +50,23 @@ const BoardStyles = <template>
         box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
         background: var(--lt-bg, Canvas);
       }
+      /* @swimlanes: one row for each swimlane, with its title on the full width. */
+      :where(.lt-board[data-swimlanes]) {
+        flex-direction: column;
+      }
+      :where(.lt-board-swimlane) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      :where(.lt-board-swimlane-title) {
+        flex: 0 0 100%;
+        margin: 0;
+        font-size: 1em;
+      }
+      :where(.lt-board-swimlane .lt-list) {
+        block-size: 150px;
+      }
       :where(.lt-list-item[data-picked-up]) {
         outline: 2px dashed var(--lt-focus-ring, Highlight);
         outline-offset: -2px;

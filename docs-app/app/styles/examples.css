@@ -118,6 +118,11 @@
   overflow-x: auto;
 }
 
+/* A swimlane cell of the guide holds one or two cards. */
+.demo-board .lt-board[data-swimlanes] {
+  --lt-board-swimlane-list-block-size: 4.5rem;
+}
+
 /* The demos (guide/demos): a Joinery card around each surface. */
 @layer guide {
   .demo-shell {
