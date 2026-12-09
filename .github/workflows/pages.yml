@@ -1,6 +1,6 @@
 name: pages
 
-# Publishes docs/site to GitHub Pages at joegaudet.com/ember-lattice/.
+# Publishes docs/site to GitHub Pages at ember-workbench.dev/lattice/.
 #
 # docs/site/index.html is the landing page, with the Joinery tokens in docs/site/joinery
 # (`pnpm site:css`). The guide build writes docs/site/guide and docs/site/404.html, so the deep
@@ -77,3 +77,16 @@ jobs:
       - id: retry
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+      # Each guide page has its own file (docs-app/scripts/page-files.mjs). If a deep link gets
+      # the 404 fallback again, this fails. Pages can need some time before it serves a deploy.
+      - name: Check that a guide deep link answers 200
+        env:
+          URL: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}guide/start/introduction.md
+        run: |
+          for _ in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$URL")
+            [ "$code" = 200 ] && exit 0
+            sleep 20
+          done
+          echo "::error::$URL answers $code, not 200"
+          exit 1

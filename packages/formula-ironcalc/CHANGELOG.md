@@ -1,5 +1,13 @@
 # @ember-lattice/formula-ironcalc
 
+## 1.2.0
+
+### Patch Changes
+
+- 5794e50: The homepage and the docs links are now on https://ember-workbench.dev/.
+- Updated dependencies [5794e50]
+  - @ember-lattice/formula@1.2.0
+
 ## 1.1.1
 
 ### Patch Changes

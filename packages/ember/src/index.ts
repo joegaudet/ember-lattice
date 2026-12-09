@@ -52,6 +52,15 @@ export type {
   LatticeBoardCardSignature,
   LatticeBoardLaneSignature,
 } from './board/declarations.gts'
+export { default as LatticeTimeline, tickStep } from './timeline/lattice-timeline.gts'
+export type {
+  LatticeTimelineSignature,
+  TimelineBand,
+  TimelineItem,
+  TimelineMark,
+  TimelineMarkShape,
+  TimelineRange,
+} from './timeline/lattice-timeline.gts'
 export { ColumnRegistry as DeclarationRegistry } from './grid/columns/registry.ts'
 export type { Registered } from './grid/columns/registry.ts'
 export { autoColumns } from './grid/auto-columns.ts'

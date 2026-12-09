@@ -1,6 +1,6 @@
 {
   "name": "@ember-lattice/editing",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Cell editing for Lattice: Formwright controls as editors, row, popup and batch edit, undo and redo, range selection, clipboard and the fill handle.",
   "keywords": [
     "ember-addon",
@@ -16,7 +16,7 @@
     "url": "git+https://github.com/joegaudet/ember-lattice.git",
     "directory": "packages/editing"
   },
-  "homepage": "https://joegaudet.com/ember-lattice/",
+  "homepage": "https://ember-workbench.dev/lattice/",
   "bugs": "https://github.com/joegaudet/ember-lattice/issues",
   "exports": {
     ".": {

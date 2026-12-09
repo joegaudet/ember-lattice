@@ -15,3 +15,10 @@ export { RichSelectHarness } from './editing/rich-select.harness.ts'
 export type { RichSelectOption } from './editing/rich-select.harness.ts'
 export { focusedName } from './in-page.ts'
 export type { ClipboardResult } from './in-page.ts'
+export { TimelineHarness } from './timeline.harness.ts'
+export type {
+  TimelineBandMark,
+  TimelineBandRead,
+  TimelineLink,
+  TimelineSpan,
+} from './timeline.harness.ts'

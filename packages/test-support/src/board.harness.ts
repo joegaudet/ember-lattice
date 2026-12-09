@@ -16,6 +16,9 @@ interface Point {
  * its accessible name. It reads only the DOM and the ARIA in the M3 contract, section 2. The
  * card reads see the rendered cards only: each lane is a virtual list. The moves send DOM events,
  * so they need an in-page driver (`@harnessed-ts/ember`, `@harnessed-ts/dom`).
+ *
+ * On a board with `@swimlanes`, each lane read and action takes an optional swimlane key. With
+ * no swimlane key, it uses the lane in the first swimlane.
  */
 @Harness({ host: role('region') })
 export class BoardHarness extends ComponentHarness {
@@ -31,26 +34,42 @@ export class BoardHarness extends ComponentHarness {
     return board
   }
 
-  /** The lane keys (`data-lane`), in order. */
+  /** The lane keys (`data-lane`), in order. With swimlanes, each key one time. */
   async lanes(): Promise<string[]> {
-    return this.#lanes().map(lane => lane.dataset['lane'] ?? '')
+    return [...new Set(this.#lanes().map(lane => lane.dataset['lane'] ?? ''))]
   }
 
-  /** The `ListHarness` of the listbox in a lane. */
-  async lane(key: string): Promise<ListHarness> {
-    const label = this.#lane(key).querySelector('.lt-list')?.getAttribute('aria-label') ?? ''
-    return ListHarness.named(this._env, label, 'listbox', this._scope)
+  /** The swimlane keys (`data-swimlane`), in order. Empty on a board with no swimlanes. */
+  async swimlanes(): Promise<string[]> {
+    return this.#swimlanes().map(row => row.dataset['swimlane'] ?? '')
   }
 
-  /** The IDs of the rendered cards in a lane, in order. */
-  async cardsIn(key: string): Promise<string[]> {
-    return this.#options(this.#lane(key)).map(card => card.dataset['itemId'] ?? '')
+  /** The `ListHarness` of the listbox in a lane (in a swimlane). */
+  async lane(key: string, swimlane?: string): Promise<ListHarness> {
+    const list = this.#lane(key, swimlane).querySelector('.lt-list')
+    return ListHarness.named(
+      this._env,
+      list?.getAttribute('aria-label') ?? '',
+      'listbox',
+      this._scope,
+    )
+  }
+
+  /** The IDs of the rendered cards in a lane (in a swimlane), in order. */
+  async cardsIn(key: string, swimlane?: string): Promise<string[]> {
+    return this.#options(this.#lane(key, swimlane)).map(card => card.dataset['itemId'] ?? '')
   }
 
   /** The text of the lane heading (`role=heading`): the lane label and its card count. */
-  async laneTitle(key: string): Promise<string> {
-    const title = this.#lane(key).querySelector('[role="heading"]')
-    return title?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+  async laneTitle(key: string, swimlane?: string): Promise<string> {
+    return text(this.#lane(key, swimlane).querySelector('[role="heading"]'))
+  }
+
+  /** The text of the swimlane heading: the swimlane label and its card count. */
+  async swimlaneTitle(key: string): Promise<string> {
+    const row = this.#swimlanes().find(el => el.dataset['swimlane'] === key)
+    if (row === undefined) throw new Error(`${PREFIX} the board has no swimlane "${key}".`)
+    return text(row.querySelector(':scope > [role="heading"]'))
   }
 
   /** The text of the live region (`.lt-board-live`). */
@@ -128,12 +147,13 @@ export class BoardHarness extends ComponentHarness {
 
   /**
    * Drags a card with the pointer to `toIndex` in `toLane` (the index after the move), and drops
-   * it. shortcut: the drop place must be rendered; scroll the lane first for a place far down.
+   * it. On a board with swimlanes, `toSwimlane` gives the swimlane of the drop.
+   * shortcut: the drop place must be rendered; scroll the lane first for a place far down.
    */
-  async drag(cardId: string, toLane: string, toIndex: number): Promise<void> {
+  async drag(cardId: string, toLane: string, toIndex: number, toSwimlane?: string): Promise<void> {
     const card = this.#card(cardId)
     const start = center(card)
-    const target = this.#dropPoint(card, cardId, toLane, toIndex)
+    const target = this.#dropPoint(card, cardId, this.#lane(toLane, toSwimlane), toIndex)
     await this.#pointer(card, 'pointerdown', start)
     await this.#pointer(card, 'pointermove', { ...start, clientY: start.clientY + 5 })
     await this.#pointer(card, 'pointermove', target)
@@ -183,8 +203,7 @@ export class BoardHarness extends ComponentHarness {
   }
 
   /** A point that drops at `toIndex`: in the upper half of the card that is there now. */
-  #dropPoint(card: HTMLElement, cardId: string, toLane: string, toIndex: number): Point {
-    const lane = this.#lane(toLane)
+  #dropPoint(card: HTMLElement, cardId: string, lane: HTMLElement, toIndex: number): Point {
     const sameLane = card.closest('.lt-board-lane') === lane
     const from = Number(card.dataset['index'])
     // The data-index of the card that the dropped card goes before.
@@ -202,7 +221,8 @@ export class BoardHarness extends ComponentHarness {
     }
     const scroller = lane.querySelector<HTMLElement>('.lt-list-scroller')
     if (options.length === 0 && toIndex === 0 && scroller) return center(scroller)
-    throw new Error(`${PREFIX} the place ${toIndex} in the lane "${toLane}" is not rendered.`)
+    const name = lane.dataset['lane'] ?? ''
+    throw new Error(`${PREFIX} the place ${toIndex} in the lane "${name}" is not rendered.`)
   }
 
   async #pointer(target: Element, type: string, at: Point) {
@@ -241,14 +261,27 @@ export class BoardHarness extends ComponentHarness {
     return boards[0]!
   }
 
+  /** The lanes of this board, not of a board in a card. With swimlanes, the lanes of each row. */
   #lanes(): HTMLElement[] {
-    return [...this.#board().querySelectorAll<HTMLElement>(':scope > .lt-board-lane')]
+    const board = this.#board()
+    return [...board.querySelectorAll<HTMLElement>('.lt-board-lane')].filter(
+      lane => lane.closest('.lt-board') === board,
+    )
   }
 
-  #lane(key: string): HTMLElement {
-    const lane = this.#lanes().find(el => el.dataset['lane'] === key)
-    if (lane === undefined) throw new Error(`${PREFIX} the board has no lane "${key}".`)
-    return lane
+  #swimlanes(): HTMLElement[] {
+    return [...this.#board().querySelectorAll<HTMLElement>(':scope > .lt-board-swimlane')]
+  }
+
+  #lane(key: string, swimlane?: string): HTMLElement {
+    const lane = this.#lanes().find(
+      el =>
+        el.dataset['lane'] === key &&
+        (swimlane === undefined || el.dataset['swimlane'] === swimlane),
+    )
+    if (lane !== undefined) return lane
+    const where = swimlane === undefined ? '' : ` in the swimlane "${swimlane}"`
+    throw new Error(`${PREFIX} the board has no lane "${key}"${where}.`)
   }
 
   #options(lane: HTMLElement): HTMLElement[] {
@@ -264,6 +297,10 @@ export class BoardHarness extends ComponentHarness {
     if (card === null) throw new Error(`${PREFIX} the card "${id}" is not rendered.`)
     return card
   }
+}
+
+function text(el: Element | null): string {
+  return el?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
 }
 
 function center(el: Element): Point {
