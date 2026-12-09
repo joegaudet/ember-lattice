@@ -504,9 +504,10 @@ export class SheetSurface {
     const now = Date.now()
     if (phase === 'end' || now - drag.sent >= RESIZE_THROTTLE) {
       drag.sent = now
-      void this.apply([{ type: 'resizeCols', sheet: this.sheetId, sizes: { ...drag.sizes } }], {
+      // The grid shows the new width already: a failed op only logs.
+      this.apply([{ type: 'resizeCols', sheet: this.sheetId, sizes: { ...drag.sizes } }], {
         group: drag.group,
-      })
+      }).catch((error: unknown) => console.error(error))
     }
     if (phase === 'end') this.#drag = null
   }
