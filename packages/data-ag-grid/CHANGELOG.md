@@ -1,5 +1,12 @@
 # @ember-lattice/data-ag-grid
 
+## 1.3.0
+
+### Patch Changes
+
+- @ember-lattice/data@1.3.0
+  - @ember-lattice/protocol@1.3.0
+
 ## 1.2.0
 
 ### Patch Changes

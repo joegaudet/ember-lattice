@@ -1,5 +1,16 @@
 # @ember-lattice/collab
 
+## 1.3.0
+
+### Patch Changes
+
+- 686c75a: `CollabSession.receive` ignores a presence message with no `clientId` or with the `clientId` of
+  the session, and a snapshot with a seq below the seq that the view holds. After a reconnect, a
+  replay can give the session its own presence message. Before this fix, that message made
+  `receive` throw, and the other messages of the batch were lost (ADR 0031, WI-1).
+- @ember-lattice/formula@1.3.0
+  - @ember-lattice/sheet@1.3.0
+
 ## 1.2.0
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @ember-lattice/charts
 
+## 1.3.0
+
+### Patch Changes
+
+- @ember-lattice/core@1.3.0
+  - @ember-lattice/ember@1.3.0
+
 ## 1.2.0
 
 ### Patch Changes
