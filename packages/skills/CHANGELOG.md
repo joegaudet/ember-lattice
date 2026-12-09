@@ -1,0 +1,7 @@
+# @ember-lattice/skills
+
+## 1.3.0
+
+### Minor Changes
+
+- a22cb2f: Add `@ember-lattice/skills`. Its `lattice-skills` command installs the `lattice` skill into the `.claude/` directory of a repo. The skill tells a coding agent how to use Lattice and the Workbench rules.

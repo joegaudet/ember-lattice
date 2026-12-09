@@ -1,6 +1,6 @@
 {
   "name": "ember-lattice",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "The Lattice CLI: copy a Grid, List, Board or Sheet preset into your Ember app.",
   "keywords": [
     "ember",
