@@ -387,6 +387,7 @@ export default class LatticeSheet extends Component<LatticeSheetSignature> {
       >
         <LatticeGrid
           @table={{this.surface.table}}
+          @onColumnResize={{this.surface.columnResized}}
           @label={{@label}}
           @rowHeight={{this.surface.rowHeight}}
           @editing={{@editing}}

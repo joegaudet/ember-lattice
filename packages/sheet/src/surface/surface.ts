@@ -6,11 +6,13 @@ import {
   cellSelectionFeature,
   cellSpanningFeature,
   columnPinningFeature,
+  columnResizingFeature,
   columnSizingFeature,
   constructTable,
   emberReactivityBindings,
   rowPinningFeature,
   tableFeatures,
+  untrack,
 } from '@ember-lattice/core'
 import { latticeLocale } from '@ember-lattice/core'
 import type { ColumnDef, LatticeLocale } from '@ember-lattice/core'
@@ -50,7 +52,11 @@ export interface SheetCollab {
   onPresence: ((peers: SheetPeer[]) => void) | undefined
   /** The ops of another user are in the model now. */
   onRemote: ((ops: SheetWireOp[]) => void) | undefined
-  apply(ops: SheetWireOp[]): Promise<void>
+  /**
+   * Applies local ops. Applies in a row with the same `group` are one undo step: the Sheet gives
+   * each op of one resize drag the same group. A session without groups can ignore it.
+   */
+  apply(ops: SheetWireOp[], options?: { group?: string }): Promise<void>
   undo(): Promise<SheetWireOp[]>
   redo(): Promise<SheetWireOp[]>
   setPresence(state: { cursor: CellRef | null; selection: RangeRef | null }): void
@@ -68,6 +74,7 @@ export const ROW_COLUMN = ':row'
 const features = tableFeatures({
   coreReactivityFeature: emberReactivityBindings(),
   columnSizingFeature,
+  columnResizingFeature,
   columnPinningFeature,
   rowPinningFeature,
   cellSpanningFeature,
@@ -77,6 +84,8 @@ const features = tableFeatures({
 /** The model ops that stay local with `@collab`: the wire has no op for them yet. */
 const LOCAL_OPS = new Set<string>(['addRule', 'removeRule', 'addValidation', 'removeValidation'])
 const COLUMN_SIZE = 100
+/** The least time in ms between two resize ops of one drag: about 10 ops each second. */
+const RESIZE_THROTTLE = 100
 /** The rows before and after the first row in view that the engine watches. */
 const WATCH_BEFORE = 40
 const WATCH_AFTER = 120
@@ -143,6 +152,9 @@ export class SheetSurface {
   #again = false
   #watchKey = ''
   #destroyed = false
+  /** The column resize drag in progress: its undo group, its sizes and the time of the last op. */
+  #drag: { group: string; sizes: Record<string, number | null>; sent: number } | null = null
+  #drags = 0
 
   constructor(
     workbook: SheetBook,
@@ -168,6 +180,7 @@ export class SheetSurface {
         this.#remote?.(ops)
         if (this.#destroyed) return
         this.#forgetOps(ops)
+        this.#syncSizes(ops)
         this.editor?.remoteChange()
       }
     }
@@ -334,6 +347,7 @@ export class SheetSurface {
       {
         ...rowNumberColumn({ header: this.locale().t('sheet.rowHeader'), size: 48 }),
         id: ROW_COLUMN,
+        enableResizing: false,
       },
       ...sheet.cols.map((col, i): ColumnDef<typeof features, SheetRowRef> => ({
         id: col,
@@ -366,6 +380,8 @@ export class SheetSurface {
       // No span index for a sheet without merges (the 100k row gate has none).
       enableCellSpanning: merges.size > 0,
       initialState: {
+        // Untracked: a size change goes to the table state, and does not make a new table.
+        columnSizing: untrack(() => ({ ...sheet.colSizes })),
         columnPinning: { start: [ROW_COLUMN, ...sheet.cols.slice(0, frozen)], end: [] },
         rowPinning: { top: sheet.rows.slice(0, sheet.frozen.rows), bottom: [] },
       },
@@ -441,8 +457,11 @@ export class SheetSurface {
       : { type: 'setCell', sheet, row, col, value: input.value ?? null }
   }
 
-  /** Applies ops: wire ops through the session; rules and validations on the local model. */
-  async apply(ops: WorkbookOp[]): Promise<void> {
+  /**
+   * Applies ops: wire ops through the session; rules and validations on the local model. Ops
+   * with the same `group` are one undo step of the session.
+   */
+  async apply(ops: WorkbookOp[], options: { group?: string } = {}): Promise<void> {
     if (!this.collab) {
       await this.workbook.apply(ops)
       return
@@ -450,16 +469,63 @@ export class SheetSurface {
     const local = ops.filter(op => LOCAL_OPS.has(op.type))
     const remote = ops.filter((op): op is SheetWireOp => !LOCAL_OPS.has(op.type))
     if (local.length) await this.workbook.apply(local)
-    if (remote.length) await this.collab.apply(remote)
+    if (remote.length) await this.collab.apply(remote, options)
   }
 
   /** Undo through the session (with `@collab`): later writes of other users stay. */
   async undo(): Promise<void> {
-    if (this.collab) this.#forgetOps(await this.collab.undo())
+    if (this.collab) this.#after(await this.collab.undo())
   }
 
   async redo(): Promise<void> {
-    if (this.collab) this.#forgetOps(await this.collab.redo())
+    if (this.collab) this.#after(await this.collab.redo())
+  }
+
+  #after(ops: readonly SheetWireOp[]) {
+    this.#forgetOps(ops)
+    this.#syncSizes(ops)
+  }
+
+  /**
+   * The `@onColumnResize` of the grid. Each step of a drag is a `resizeCols` op, at most one
+   * each `RESIZE_THROTTLE` ms, and the end sends the final size. With `@collab`, the other users
+   * see the drag, and the ops of one drag are one undo step.
+   */
+  columnResized = (columnId: string, size: number, phase: 'move' | 'end'): void => {
+    if (columnId === ROW_COLUMN) return
+    const value = size === COLUMN_SIZE ? null : size
+    if (!this.#drag) {
+      // A click on the separator, or a step with no change: no drag starts, no op.
+      if (value === (untrack(() => this.sheet.colSizes)[columnId] ?? null)) return
+      this.#drag = { group: `resize ${++this.#drags}`, sizes: {}, sent: -Infinity }
+    }
+    const drag = this.#drag
+    drag.sizes[columnId] = value
+    const now = Date.now()
+    if (phase === 'end' || now - drag.sent >= RESIZE_THROTTLE) {
+      drag.sent = now
+      void this.apply([{ type: 'resizeCols', sheet: this.sheetId, sizes: { ...drag.sizes } }], {
+        group: drag.group,
+      })
+    }
+    if (phase === 'end') this.#drag = null
+  }
+
+  /** Puts the column widths that ops changed into the table state (a remote op, an undo). */
+  #syncSizes(ops: readonly SheetWireOp[]) {
+    const sizes = this.sheet.colSizes
+    const changed = ops.flatMap(op =>
+      op.type === 'resizeCols' && op.sheet === this.sheetId ? Object.keys(op.sizes) : [],
+    )
+    if (changed.length === 0) return
+    this.table.setColumnSizing(old => {
+      const next = { ...old }
+      for (const id of changed) {
+        if (Object.hasOwn(sizes, id)) next[id] = sizes[id]!
+        else delete next[id]
+      }
+      return next
+    })
   }
 
   /** Removes the cached table values of the cells that ops wrote. */

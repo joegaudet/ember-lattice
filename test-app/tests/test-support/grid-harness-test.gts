@@ -404,6 +404,31 @@ module('test-support | GridHarness', function (hooks) {
     await a11yAudit()
   })
 
+  test('resizeTo drags the separator by the CSS px to a width, in steps', async function (assert) {
+    const events = recordEvents('pointerdown', 'pointermove', 'pointerup')
+    const city = GridHarness.named(ember(), 'Orders').header('City')
+    await city.width().should.equal(150)
+    const header = document.querySelector<HTMLElement>(
+      '[role="columnheader"][data-column-id="city"]',
+    )!
+    // The test container is scaled: a CSS px is this many pointer px.
+    const scale = header.getBoundingClientRect().width / header.offsetWidth
+    await city.resizeTo(190, 3)
+    events.stop()
+    const seen = events.seen as PointerEvent[]
+    assert.deepEqual(
+      seen.map(event => event.type),
+      ['pointerdown', 'pointermove', 'pointermove', 'pointermove', 'pointerup'],
+    )
+    const moved = seen.map(event => event.clientX - seen[0]!.clientX)
+    assert.deepEqual(
+      moved.map(px => Math.round(px / scale)),
+      [0, 13, 27, 40, 40],
+      'three steps to 40 CSS px more',
+    )
+    await a11yAudit()
+  })
+
   test('a header from headers() can resize too', async function (assert) {
     const events = recordEvents('pointerdown')
     await GridHarness.named(ember(), 'Orders').headers().nth(2).resizeBy(-10)

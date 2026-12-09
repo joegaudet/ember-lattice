@@ -96,6 +96,19 @@ export class SheetHarness extends ComponentHarness {
     return this.#grid.cell(rowIndex, column)
   }
 
+  /** The width in CSS px of a column, by its letters (for example `B`). */
+  async columnWidth(column: string): Promise<number> {
+    return this.#grid.header(column).width()
+  }
+
+  /**
+   * Drags the separator of a column (by its letters) until the column is `width` CSS px wide, in
+   * `steps` pointer moves. With `@collab`, the other users see each step. In-page only.
+   */
+  async resizeColumn(column: string, width: number, steps = 1): Promise<void> {
+    await this.#grid.header(column).resizeTo(width, steps)
+  }
+
   /** The text of the cell that a reader gets: the value, without the labels of other users. */
   async text(ref: string): Promise<string> {
     return readText(await this.#cellElement(ref))
