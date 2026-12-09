@@ -68,6 +68,54 @@ for (const [form, Board] of [
       await a11yAuditChecked()
     })
 
+    test('press, focusedCard, pickedUpCard and cardIndex follow a keyboard move', async function () {
+      const data = new IssueBoard(makeIssues(3))
+      await render(
+        <template>
+          <ListStyles />
+          <BoardStyles />
+          <Board @data={{data}} @label="Issues" />
+        </template>,
+      )
+      const board = BoardHarness.named(ember(), 'Issues')
+      await board.focusedCard.should.be.null()
+      await board.pickedUpCard.should.be.null()
+      await board.isDragging.should.be.false()
+      await board.liveRegion().should.eql({ live: 'assertive', hidden: true })
+      await board.cardIndex('todo-1').should.equal(1)
+      await board.keyboardMove('todo-0', [' '])
+      await board.pickedUpCard.should.equal('todo-0')
+      await board.press('ArrowDown')
+      await board.focusedCard.should.equal('todo-0')
+      await board.cardIndex('todo-0').should.equal(1)
+      await board.press('Escape')
+      await board.pickedUpCard.should.be.null()
+      await board.cardIndex('todo-0').should.equal(0)
+      await a11yAuditChecked()
+    })
+
+    test('markup, isFirstInParent, laneHeading and a started drag with its preview', async function () {
+      const data = new IssueBoard(makeIssues(2))
+      await render(
+        <template>
+          <ListStyles />
+          <BoardStyles />
+          <div><Board @data={{data}} @label="Issues" /></div>
+        </template>,
+      )
+      const board = BoardHarness.named(ember(), 'Issues')
+      await board.isFirstInParent().should.be.true()
+      await board.markup().should.include('data-lane="todo"')
+      await board.markup().should.not.match(/<!--|ember\d/)
+      await board.laneHeading('done').should.eql({ role: 'heading', labelsLane: true })
+      await board.dragPreview().should.be.null()
+      await board.startDrag('todo-1')
+      await board.dragPreview().should.equal('To do 1')
+      await board.endDrag()
+      await board.dragPreview().should.be.null()
+      await a11yAuditChecked()
+    })
+
     test('laneTitle reads the heading of a lane, with its count', async function (assert) {
       const data = new IssueBoard(makeIssues(2))
       await render(
