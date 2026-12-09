@@ -1735,9 +1735,11 @@ export default class LatticeGrid<T = unknown>
     const end = top + this.rowsHeight(index, last)
     const offset = (level - 1) * this.rowHeight + this.pinnedTopHeight
     const stuck = `calc(var(--lt-view-top, 0px) + ${px(offset)})`
+    const height = this.heightAt(index)
+    const own = height === this.rowHeight ? '' : `; --lt-row-height: ${px(height)}`
     return htmlSafe(
       `transform: translateY(clamp(${px(top)}, ${stuck}, ${px(end)})); z-index: 1; ` +
-        `inline-size: ${px(this.totalWidth)}`,
+        `inline-size: ${px(this.totalWidth)}${own}`,
     )
   }
 
