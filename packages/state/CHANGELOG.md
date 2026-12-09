@@ -1,5 +1,12 @@
 # @ember-lattice/state
 
+## 1.4.0
+
+### Patch Changes
+
+- Updated dependencies [d12b5da]
+  - @ember-lattice/core@1.4.0
+
 ## 1.3.0
 
 ### Patch Changes

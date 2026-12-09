@@ -1,6 +1,6 @@
 {
   "name": "@ember-lattice/state",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Grid state that lasts: a StateStore interface with URL, localStorage and server adapters, saved views and state migrations.",
   "keywords": [
     "ember-addon",

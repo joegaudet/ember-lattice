@@ -1,5 +1,11 @@
 # @ember-lattice/formula-ironcalc
 
+## 1.4.0
+
+### Patch Changes
+
+- @ember-lattice/formula@1.4.0
+
 ## 1.3.0
 
 ### Patch Changes
