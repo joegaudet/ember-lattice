@@ -155,6 +155,8 @@ A cell is an A1 ref: `B3` is the cell under the header `B` in the row number 3.
 | `fill(from, to)`, `paste(ref, text)`, `undo()`, `redo()`   | The fill handle, a paste, Ctrl+Z and Ctrl+Y.                             |
 | `scrollTo({ left, top })`                                  | Scrolls the grid, then waits for the render.                             |
 | `columnWidth(col)`, `resizeColumn(col, width, steps?)`     | The width of a column (`B`), and a drag of its edge to a width.          |
+| `rowHeight(row)`, `cellHeight(ref)`                        | The height of a row (by its number), and of a cell or a merge.           |
+| `resizeRow(row, height, steps?)`                           | A drag of the separator on the row header to a height.                   |
 
 ## Editing
 

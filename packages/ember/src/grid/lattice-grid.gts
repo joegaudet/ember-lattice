@@ -112,6 +112,18 @@ export interface LatticeGridSignature<T = unknown> {
      * has the measured height of its content.
      */
     rowHeight?: number | 'auto'
+    /**
+     * Fixed heights in px for some rows, by row ID. A row that is not in it has `@rowHeight`.
+     * The pinned rows, the row spans and the scroll range use these heights.
+     */
+    rowSizes?: Readonly<Record<string, number>>
+    /**
+     * Called when the user resizes a row on its row header (a row number column): `move` for
+     * each step of a separator drag, and `end` when the drag stops. A key resize gives `end`. A
+     * double click gives `end` with the row height. The grid shows the drag size; after `end`,
+     * the row has its `@rowSizes` height again. Without it, the row header has no separator.
+     */
+    onRowResize?: (rowId: string, size: number, phase: 'move' | 'end') => void
     /** True for a row that renders one cell across all columns, with `@fullWidthRow`. */
     isFullWidthRow?: (row: GridRow) => boolean
     /** The component of a full-width row. */
@@ -214,6 +226,10 @@ const DEFAULT_COLUMN_SIZE = 150
 const MIN_COLUMN_SIZE = 20
 const MAX_COLUMN_SIZE = 2000
 const RESIZE_STEP = 10
+/** The limits of a row height in a row resize: `SIZE_LIMITS.row` of `@ember-lattice/sheet`. */
+const MIN_ROW_SIZE = 16
+const MAX_ROW_SIZE = 400
+const NO_SIZES: Readonly<Record<string, number>> = Object.freeze({})
 /** A header must move this far, in px, before a press becomes a reorder drag. */
 const DRAG_THRESHOLD = 4
 /** Above this row count, a full cell column gets a dev-mode warning (ADR 0002 cost). */
@@ -650,6 +666,22 @@ class LatticeRow extends Component<{
                     {{/if}}
                     {{#if slot.rowNumber}}
                       {{rowNumberOf @view.index}}
+                      {{#if @grid.canResizeRows}}
+                        <div
+                          class='lt-row-resize-handle'
+                          role='separator'
+                          aria-orientation='horizontal'
+                          aria-valuenow={{@grid.heightAt @view.index}}
+                          aria-valuemin={{MIN_ROW_SIZE}}
+                          aria-valuemax={{MAX_ROW_SIZE}}
+                          aria-label={{@grid.l.t 'grid.resizeRow' row=(rowNumberOf @view.index)}}
+                          tabindex='-1'
+                          {{on 'pointerdown' (fn @grid.onRowResizeStart @view.row @view.index)}}
+                          {{on 'keydown' (fn @grid.onRowResizeKey @view.row @view.index)}}
+                          {{on 'click' @grid.stopClick}}
+                          {{on 'dblclick' (fn @grid.onRowResizeDoubleClick @view.row)}}
+                        ></div>
+                      {{/if}}
                     {{else if slot.block}}
                       {{! The template form: the <:cell> block of the column renders into the anchor. }}
                       {{@grid.anchorFor @slot slot}}
@@ -1075,11 +1107,11 @@ export default class LatticeGrid<T = unknown>
 
   /** The heights of the pinned top rows and bottom rows. */
   get pinnedTopHeight() {
-    return this.pinnedRows.top.length * this.rowHeight
+    return this.rowsHeight(0, this.pinnedRows.top.length)
   }
 
   get pinnedBottomHeight() {
-    return this.pinnedRows.bottom.length * this.rowHeight
+    return this.rowsHeight(this.rowCount - this.pinnedRows.bottom.length, this.rowCount)
   }
 
   /** True when rows float: sticky group rows or pinned rows read the view offsets from CSS. */
@@ -1108,6 +1140,39 @@ export default class LatticeGrid<T = unknown>
   rowAt(index: number): GridRow | undefined {
     const model = this.rowModel
     return model ? model.rowAt(index) : this.display.rows[index]
+  }
+
+  // Row sizes -----------------------------------------------------------------------------------
+
+  /** The row in a resize drag and its height: the grid shows it before the app has it. */
+  @tracked private _rowDraft: { id: string; size: number } | null = null
+
+  /** The fixed heights of rows by row ID: `@rowSizes`, and the row in a resize drag. */
+  @cached get rowSizes(): Readonly<Record<string, number>> {
+    const sizes = this.args.rowSizes ?? NO_SIZES
+    const draft = this._rowDraft
+    return draft ? { ...sizes, [draft.id]: draft.size } : sizes
+  }
+
+  /** True when some rows have their own height. Without it, each row has `rowHeight`. */
+  @cached get sized() {
+    return Object.keys(this.rowSizes).length > 0
+  }
+
+  /** The height of the row at an index. */
+  heightAt = (index: number): number => {
+    if (!this.sized) return this.rowHeight
+    const row = this.rowAt(index)
+    return (row && this.rowSizes[this.rowIdOf(row)]) ?? this.rowHeight
+  }
+
+  /** The height of the rows from `from` up to `to` (not included). */
+  private rowsHeight(from: number, to: number) {
+    if (!this.sized) return Math.max(to - from, 0) * this.rowHeight
+    // shortcut: a sum over the range; the callers give short ranges (pinned rows, spans, groups).
+    let height = 0
+    for (let i = from; i < to; i++) height += this.heightAt(i)
+    return height
   }
 
   // Row drag (ADR 0018) -------------------------------------------------------------------------
@@ -1185,8 +1250,10 @@ export default class LatticeGrid<T = unknown>
       .reduce((n, c) => n + sizeOf(c), 0)
     // A cell under a merge of many columns leaves a spacer as wide as the merge.
     if (rowSpan === 0) return { covered: true, spacer: htmlSafe(`inline-size: ${px(width)}`) }
-    const height =
-      rowSpan > 1 ? `; block-size: ${px(rowSpan * this.rowHeight)}; align-self: flex-start` : ''
+    const index = this.sized ? (this.clientIndexes.get(row.id) ?? -1) : -1
+    const spanHeight =
+      index < 0 ? rowSpan * this.rowHeight : this.rowsHeight(index, index + rowSpan)
+    const height = rowSpan > 1 ? `; block-size: ${px(spanHeight)}; align-self: flex-start` : ''
     return {
       covered: false,
       spacer: null,
@@ -1283,7 +1350,7 @@ export default class LatticeGrid<T = unknown>
 
   /** The virtual start of a row: measured, or the fixed row height. */
   private startOf(index: number) {
-    if (!this.measured) return this.headerHeight + index * this.rowHeight
+    if (!this.measured && !this.sized) return this.headerHeight + index * this.rowHeight
     return this.rowState.virtualizer.measurementsCache[index]?.start ?? this.headerHeight
   }
 
@@ -1593,13 +1660,14 @@ export default class LatticeGrid<T = unknown>
     const top = clamp(
       start + shift - this.headerHeight,
       0,
-      Math.max(this.bodyHeight - this.rowHeight, 0),
+      Math.max(this.bodyHeight - this.heightAt(index), 0),
     )
-    const measured = this.measured
-      ? `; block-size: auto; min-block-size: ${px(this.rowHeight)}`
-      : ''
+    const height = this.heightAt(index)
+    const measured = this.measured ? `; block-size: auto; min-block-size: ${px(height)}` : ''
+    // A row with its own height sets the row height token, so its cells follow it.
+    const own = height === this.rowHeight ? '' : `; --lt-row-height: ${px(height)}`
     let style = htmlSafe(
-      `transform: translateY(${px(top)}); inline-size: ${px(this.totalWidth)}${measured}`,
+      `transform: translateY(${px(top)}); inline-size: ${px(this.totalWidth)}${measured}${own}`,
     )
     const master = this.display.details.get(index)
     if (master && !this.rowModel) {
@@ -1664,12 +1732,14 @@ export default class LatticeGrid<T = unknown>
    */
   private stickyStyle(index: number, top: number, level: number) {
     const last = this.groupEnds.get(index) ?? index
-    const end = top + (last - index) * this.rowHeight
+    const end = top + this.rowsHeight(index, last)
     const offset = (level - 1) * this.rowHeight + this.pinnedTopHeight
     const stuck = `calc(var(--lt-view-top, 0px) + ${px(offset)})`
+    const height = this.heightAt(index)
+    const own = height === this.rowHeight ? '' : `; --lt-row-height: ${px(height)}`
     return htmlSafe(
       `transform: translateY(clamp(${px(top)}, ${stuck}, ${px(end)})); z-index: 1; ` +
-        `inline-size: ${px(this.totalWidth)}`,
+        `inline-size: ${px(this.totalWidth)}${own}`,
     )
   }
 
@@ -1709,9 +1779,13 @@ export default class LatticeGrid<T = unknown>
   private pinnedStyle(index: number, top: number, pinned: 'top' | 'bottom') {
     const at =
       pinned === 'top'
-        ? `max(${px(top)}, calc(var(--lt-view-top, 0px) + ${px(index * this.rowHeight)}))`
-        : `min(${px(top)}, calc(var(--lt-view-bottom, 0px) - ${px((this.rowCount - index) * this.rowHeight)}))`
-    return htmlSafe(`transform: translateY(${at}); z-index: 2; inline-size: ${px(this.totalWidth)}`)
+        ? `max(${px(top)}, calc(var(--lt-view-top, 0px) + ${px(this.rowsHeight(0, index))}))`
+        : `min(${px(top)}, calc(var(--lt-view-bottom, 0px) - ${px(this.rowsHeight(index, this.rowCount))}))`
+    const height = this.heightAt(index)
+    const own = height === this.rowHeight ? '' : `; --lt-row-height: ${px(height)}`
+    return htmlSafe(
+      `transform: translateY(${at}); z-index: 2; inline-size: ${px(this.totalWidth)}${own}`,
+    )
   }
 
   /** The index of each client row by its row ID, to find the parent rows of a row. */
@@ -1829,14 +1903,18 @@ export default class LatticeGrid<T = unknown>
         number,
         boolean,
         unknown,
+        unknown,
       ],
     ) => {
       // A detail row is estimated larger than a row: it is measured after it renders.
       const details = this.display.details
       this.rowState.setOptions({
         count,
-        estimateSize: i => (details.has(i) ? rowHeight * 4 : rowHeight),
-        ...(measured && { getItemKey: this.keyAt }),
+        estimateSize: this.sized
+          ? i => (details.has(i) ? rowHeight * 4 : this.heightAt(i))
+          : i => (details.has(i) ? rowHeight * 4 : rowHeight),
+        // A size stays with its row ID when rows move.
+        ...((measured || this.sized) && { getItemKey: this.keyAt }),
         overscan,
         paddingStart: headerHeight,
         // The pinned top rows and the sticky header cover the start of the view.
@@ -3212,6 +3290,74 @@ export default class LatticeGrid<T = unknown>
 
   stopClick = (event: MouseEvent) => event.stopPropagation()
 
+  /** The row header has a separator when the app takes row resizes (`@onRowResize`). */
+  get canResizeRows() {
+    return this.args.onRowResize !== undefined && !this.rowModel
+  }
+
+  private resizeRow(row: GridRow, size: number, phase: 'move' | 'end') {
+    const id = this.rowIdOf(row)
+    const next = Math.round(clamp(size, MIN_ROW_SIZE, MAX_ROW_SIZE))
+    // The grid shows a drag step at once; after the end, the row has its `@rowSizes` height.
+    this._rowDraft = phase === 'move' ? { id, size: next } : null
+    this.args.onRowResize?.(id, next, phase)
+  }
+
+  onRowResizeKey = (row: GridRow, index: number, event: KeyboardEvent) => {
+    const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
+    if (step === 0) return
+    event.preventDefault()
+    event.stopPropagation()
+    this.resizeRow(row, this.heightAt(index) + step * RESIZE_STEP, 'end')
+  }
+
+  onRowResizeStart = (row: GridRow, index: number, event: PointerEvent) => {
+    if (event.button !== 0) return
+    event.preventDefault()
+    event.stopPropagation()
+    const handle = event.currentTarget
+    if (!(handle instanceof HTMLElement)) return
+    const cell = handle.parentElement ?? handle
+    // Pointer px to CSS px: a transform on the page (a zoom, a scale) changes the ratio.
+    const ratio =
+      cell.offsetHeight > 0 ? cell.getBoundingClientRect().height / cell.offsetHeight : 1
+    const startY = event.clientY
+    const startSize = this.heightAt(index)
+    const doc = handle.ownerDocument
+    let size = startSize
+    const move = (e: PointerEvent) => {
+      if (e.pointerId !== event.pointerId) return
+      size = startSize + (e.clientY - startY) / (ratio || 1)
+      this.resizeRow(row, size, 'move')
+    }
+    const end = (e: PointerEvent) => {
+      if (e.pointerId !== event.pointerId) return
+      doc.removeEventListener('pointermove', move)
+      doc.removeEventListener('pointerup', end)
+      doc.removeEventListener('pointercancel', end)
+      this.resizeRow(row, size, 'end')
+      try {
+        if (handle.hasPointerCapture(event.pointerId)) handle.releasePointerCapture(event.pointerId)
+      } catch {
+        // An event that a test makes has no pointer to capture.
+      }
+    }
+    doc.addEventListener('pointermove', move)
+    doc.addEventListener('pointerup', end)
+    doc.addEventListener('pointercancel', end)
+    try {
+      handle.setPointerCapture(event.pointerId)
+    } catch {
+      // An event that a test makes has no pointer to capture.
+    }
+  }
+
+  /** A double click on the row separator gives the row the row height again. */
+  onRowResizeDoubleClick = (row: GridRow, event: MouseEvent) => {
+    event.stopPropagation()
+    this.resizeRow(row, this.rowHeight, 'end')
+  }
+
   /** A double click on the separator sizes the column to its content. */
   onResizeDoubleClick = (column: GridColumn, event: MouseEvent) => {
     event.stopPropagation()
@@ -3584,6 +3730,7 @@ export default class LatticeGrid<T = unknown>
             this.pinnedBottomHeight
             this.measured
             this.display
+            this.rowSizes
           }}
           {{this.syncModel this.rowModel this.rangeStart this.rangeEnd this.rowModel.queryKey}}
           {{this.syncAligned @aligned (if @aligned this.alignedKey)}}

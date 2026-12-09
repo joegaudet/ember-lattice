@@ -176,6 +176,7 @@ export const DEFAULT_LOCALE_TEXT = {
   'grid.loading': 'Loading…',
   'grid.noRows': 'No rows',
   'grid.resizeColumn': 'Resize {column}',
+  'grid.resizeRow': 'Resize row {row}',
   'grid.editRow': 'Edit row {row}',
   'grid.selectRow': 'Select row',
   'grid.selectedHeader': 'Selected',

@@ -64,6 +64,10 @@ op with the final width when you release the pointer. The arrow keys on the edge
 click (a fit to the content) send an op too. The whole drag is one undo step. The workbook keeps
 the widths in `colSizes` of each sheet, so they load again with the doc (ADR 0035).
 
+Drag the bottom edge of a row number to change the row height. It works as a column resize, with
+`resizeRows` ops and `rowSizes`. The arrow keys on the edge change the height, and a double click
+gives the row the default height again. A frozen row and a merge use the row heights.
+
 The Node, Rails and Python servers each have a doc server. See
 [the collaborative sheet demo](/demos/collab-sheet.md).
 
