@@ -141,9 +141,9 @@ import { ember } from '@harnessed-ts/ember'
 import { BoardHarness } from '@ember-lattice/test-support'
 
 const board = BoardHarness.named(ember(), 'Orders by status')
-assert.deepEqual(await board.lanes(), ['new', 'packed', 'shipped'])
-assert.strictEqual(await board.laneTitle('shipped'), 'Shipped 4 orders')
+await board.lanes().should.eql(['new', 'packed', 'shipped'])
+await board.laneTitle('shipped').should.equal('Shipped 4 orders')
 await board.keyboardMove('1', [' '])
 await board.keyboardMove('1', ['ArrowRight', ' '])
-assert.true((await board.cardsIn('packed')).includes('1'))
+await board.cardsIn('packed').should.include('1')
 ```

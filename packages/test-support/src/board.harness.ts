@@ -77,6 +77,74 @@ export class BoardHarness extends ComponentHarness {
     return this.#board().querySelector('.lt-board-live')?.textContent?.trim() ?? ''
   }
 
+  /** The `aria-live` value of the live region, and whether it is visually hidden (1px or less). */
+  async liveRegion(): Promise<{ live: string | null; hidden: boolean }> {
+    const live = this.#board().querySelector('.lt-board-live')
+    if (live === null) throw new Error(`${PREFIX} the board has no live region.`)
+    return {
+      live: live.getAttribute('aria-live'),
+      hidden: live.getBoundingClientRect().width <= 1,
+    }
+  }
+
+  /**
+   * The inner markup of the board, without comments, without the space between tags and
+   * without the generated `emberN` IDs: to compare two boards.
+   */
+  async markup(): Promise<string> {
+    return this.#board()
+      .innerHTML.replace(/<!--.*?-->/g, '')
+      .replace(/>\s+</g, '><')
+      .replace(/ember\d+/g, 'ember')
+  }
+
+  /** True when the board is the first element in its parent: no element renders before it. */
+  async isFirstInParent(): Promise<boolean> {
+    return this.#board().previousElementSibling === null
+  }
+
+  /** The role of the lane title, and whether it is the label of the lane (`aria-labelledby`). */
+  async laneHeading(key: string): Promise<{ role: string | null; labelsLane: boolean }> {
+    const lane = this.#lane(key)
+    const title = lane.querySelector('.lt-board-lane-title')
+    if (title === null) throw new Error(`${PREFIX} the lane "${key}" has no title.`)
+    return {
+      role: title.getAttribute('role'),
+      labelsLane: title.id !== '' && lane.getAttribute('aria-labelledby') === title.id,
+    }
+  }
+
+  /** The text of the pointer drag preview (`.lt-board-drag-preview`), or `null`. */
+  async dragPreview(): Promise<string | null> {
+    const preview = document.querySelector('.lt-board-drag-preview')
+    return preview === null ? null : (preview.textContent ?? '').replace(/\s+/g, ' ').trim()
+  }
+
+  /** Starts a pointer drag of a card: `pointerdown` at its center, then a move of 10 px down. */
+  async startDrag(cardId: string): Promise<void> {
+    const card = this.#card(cardId)
+    this.#dragAt = center(card)
+    await this.#pointer(card, 'pointerdown', this.#dragAt)
+    await this.#pointer(document.documentElement, 'pointermove', {
+      ...this.#dragAt,
+      clientY: this.#dragAt.clientY + 10,
+    })
+  }
+
+  /** Ends the drag of `startDrag`: `pointerup` at the start point. */
+  async endDrag(): Promise<void> {
+    if (this.#dragAt === undefined) throw new Error(`${PREFIX} no drag started.`)
+    await this.#pointer(document.documentElement, 'pointerup', this.#dragAt)
+    this.#dragAt = undefined
+  }
+
+  #dragAt: Point | undefined
+
+  /** True while a pointer drag shows its preview (`.lt-board-drag-preview`). */
+  async isDragging(): Promise<boolean> {
+    return document.querySelector('.lt-board-drag-preview') !== null
+  }
+
   /**
    * Drags a card with the pointer to `toIndex` in `toLane` (the index after the move), and drops
    * it. On a board with swimlanes, `toSwimlane` gives the swimlane of the drop.
@@ -98,6 +166,11 @@ export class BoardHarness extends ComponentHarness {
    */
   async keyboardMove(cardId: string, keys: readonly string[]): Promise<void> {
     this.#card(cardId).focus()
+    await this.press(...keys)
+  }
+
+  /** Presses the keys on the element with the focus, one at a time, as `keyboardMove` does. */
+  async press(...keys: string[]): Promise<void> {
     for (const key of keys) {
       const target = document.activeElement ?? this.#board()
       for (const type of ['keydown', 'keyup']) {
@@ -109,6 +182,24 @@ export class BoardHarness extends ComponentHarness {
       await this.self.waitFor('visible')
       await frame()
     }
+  }
+
+  /** The ID of the card with the focus, or null when no card of the board has it. */
+  async focusedCard(): Promise<string | null> {
+    const active = document.activeElement
+    if (!(active instanceof HTMLElement) || !this.#board().contains(active)) return null
+    return active.closest<HTMLElement>('.lt-list-item')?.dataset['itemId'] ?? null
+  }
+
+  /** The ID of the card that a keyboard move holds (`data-picked-up`), or null. */
+  async pickedUpCard(): Promise<string | null> {
+    const card = this.#board().querySelector<HTMLElement>('.lt-list-item[data-picked-up]')
+    return card?.dataset['itemId'] ?? null
+  }
+
+  /** The 0-based place of a rendered card in its lane (`data-index`). */
+  async cardIndex(cardId: string): Promise<number> {
+    return Number(this.#card(cardId).dataset['index'])
   }
 
   /** A point that drops at `toIndex`: in the upper half of the card that is there now. */
@@ -134,7 +225,7 @@ export class BoardHarness extends ComponentHarness {
     throw new Error(`${PREFIX} the place ${toIndex} in the lane "${name}" is not rendered.`)
   }
 
-  async #pointer(target: HTMLElement, type: string, at: Point) {
+  async #pointer(target: Element, type: string, at: Point) {
     target.dispatchEvent(
       new PointerEvent(type, {
         pointerId: 1,
