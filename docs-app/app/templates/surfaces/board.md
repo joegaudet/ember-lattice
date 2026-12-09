@@ -45,19 +45,22 @@ With a data source from `@ember-lattice/data`, a move is a `mutate` call with an
 
 ## Arguments
 
-| Argument        | Meaning                                                               |
-| --------------- | --------------------------------------------------------------------- |
-| `@items`        | All the items of the board.                                           |
-| `@label`        | Required. The accessible name of the board.                           |
-| `@getItemId`    | The ID of an item. The default is the `id` key of the item, as text.  |
-| `@laneOf`       | The lane key of an item.                                              |
-| `@onMove`       | `(item, toLane, toIndex, fromLane)`. Called when a card drops.        |
-| `@estimateSize` | The card height in px before the lane measures a card.                |
-| `@cardLabel`    | `item => string`. The card name in the announcements.                 |
-| `@headingLevel` | The heading level of the lane titles. The default is 3.               |
-| `@localeText`   | Locale text for the announcements (`board.*`). See Locale.            |
-| `@lanes`        | The engine form: the lane keys, in order. See "The engine form".      |
-| `@laneLabel`    | The engine form: the label of a lane. The default is the key as text. |
+| Argument         | Meaning                                                               |
+| ---------------- | --------------------------------------------------------------------- |
+| `@items`         | All the items of the board.                                           |
+| `@label`         | Required. The accessible name of the board.                           |
+| `@getItemId`     | The ID of an item. The default is the `id` key of the item, as text.  |
+| `@laneOf`        | The lane key of an item.                                              |
+| `@onMove`        | `(item, toLane, toIndex, fromLane, toSwimlane, fromSwimlane)`.        |
+| `@estimateSize`  | The card height in px before the lane measures a card.                |
+| `@cardLabel`     | `item => string`. The card name in the announcements.                 |
+| `@headingLevel`  | The heading level of the lane titles. The default is 3.               |
+| `@localeText`    | Locale text for the announcements (`board.*`). See Locale.            |
+| `@lanes`         | The engine form: the lane keys, in order. See "The engine form".      |
+| `@laneLabel`     | The engine form: the label of a lane. The default is the key as text. |
+| `@swimlanes`     | The swimlane keys, in order. See "Swimlanes".                         |
+| `@swimlaneOf`    | The swimlane key of an item. Required with `@swimlanes`.              |
+| `@swimlaneLabel` | The label of a swimlane. The default is the key as text.              |
 
 ## Keyboard
 
@@ -68,6 +71,9 @@ With a data source from `@ember-lattice/data`, a move is a `mutate` call with an
 | ArrowRight, ArrowLeft | Move the card to the next or the previous lane. RTL swaps. |
 | Enter                 | Drop the card.                                             |
 | Escape                | Cancel the move.                                           |
+
+With swimlanes, ArrowDown at the end of a cell moves the card to the next swimlane. ArrowUp at
+the start of a cell moves it to the previous swimlane.
 
 The board announces each step in a live region.
 
@@ -92,6 +98,37 @@ two forms.
 
 <Example @name="surfaces-board-engine" @title="Lanes from @lanes" @fullWidth={{true}} />
 
+## Swimlanes
+
+`@swimlanes` adds a second dimension of lanes. The board shows one row for each swimlane. Each
+row has one cell for each lane. Give `@swimlaneOf`, the swimlane key of an item, and
+`@swimlaneLabel` if the key is not the label. Swimlanes work in the two forms.
+
+This example has one swimlane for each region. Under the `##` heading of this section,
+`@headingLevel` is 3: the region titles are at level 3, and the lane titles at level 4.
+
+<Example @name="surfaces-board-swimlanes" @title="Orders by status and region" @fullWidth={{true}} />
+
+- A row is a group. Its title is a heading with the swimlane label and its card count.
+- The name of each cell listbox is the lane label and the swimlane label, for example
+  "New, South". The announcements use the same name. The locale key is `board.cell`.
+- A drag drops a card in any cell. With the keyboard, ArrowDown at the end of a cell goes to
+  the same lane in the next swimlane.
+- `@onMove` gets `toSwimlane` and `fromSwimlane` after `fromLane`. Change the two keys of the
+  item, its lane and its swimlane.
+- The theme token `--lt-board-swimlane-list-block-size` sets the list height of a cell. The
+  default is `14rem`.
+
+`BoardHarness` reads the rows with `swimlanes()` and `swimlaneTitle(key)`. `cardsIn`, `lane`,
+`laneTitle` and `drag` take a swimlane key:
+
+```ts
+const board = BoardHarness.named(ember(), 'Orders by status and region')
+assert.deepEqual(await board.swimlanes(), ['North', 'South', 'East', 'West'])
+await board.drag('5', 'shipped', 0, 'East')
+assert.deepEqual(await board.cardsIn('shipped', 'East'), ['5', '3'])
+```
+
 ## Testing
 
 `@ember-lattice/test-support` has `BoardHarness`. It moves a card with the keyboard or with the
@@ -104,9 +141,9 @@ import { ember } from '@harnessed-ts/ember'
 import { BoardHarness } from '@ember-lattice/test-support'
 
 const board = BoardHarness.named(ember(), 'Orders by status')
-assert.deepEqual(await board.lanes(), ['new', 'packed', 'shipped'])
-assert.strictEqual(await board.laneTitle('shipped'), 'Shipped 4 orders')
+await board.lanes().should.eql(['new', 'packed', 'shipped'])
+await board.laneTitle('shipped').should.equal('Shipped 4 orders')
 await board.keyboardMove('1', [' '])
 await board.keyboardMove('1', ['ArrowRight', ' '])
-assert.true((await board.cardsIn('packed')).includes('1'))
+await board.cardsIn('packed').should.include('1')
 ```

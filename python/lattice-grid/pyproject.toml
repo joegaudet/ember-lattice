@@ -19,7 +19,7 @@ postgres = ["sqlalchemy>=2.0", "psycopg[binary]>=3.1"]
 collab = ["wasmtime>=51"]
 
 [project.urls]
-Homepage = "https://joegaudet.com/ember-lattice/"
+Homepage = "https://ember-workbench.dev/lattice/"
 Source = "https://github.com/joegaudet/ember-lattice/tree/main/python/lattice-grid"
 Issues = "https://github.com/joegaudet/ember-lattice/issues"
 

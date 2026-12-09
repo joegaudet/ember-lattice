@@ -18,7 +18,7 @@ Gem::Specification.new do |spec|
   spec.email = ["joe@joegaudet.com"]
 
   spec.summary = "The Lattice grid wire protocol for Rails and ActiveRecord."
-  spec.homepage = "https://joegaudet.com/ember-lattice/"
+  spec.homepage = "https://ember-workbench.dev/lattice/"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2"
 

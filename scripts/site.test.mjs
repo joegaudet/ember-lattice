@@ -82,11 +82,11 @@ describe('docs/site page', () => {
   })
 
   it('has the meta for search and link previews', () => {
-    assert.match(html, /<link\s+rel="canonical"\s+href="https:\/\/joegaudet\.com\/ember-lattice\/"/)
+    assert.match(html, /<link\s+rel="canonical"\s+href="https:\/\/ember-workbench\.dev\/lattice\/"/)
     assert.match(html, /<meta\s+name="description"\s+content="[^"]{50,}"/)
     assert.match(
       html,
-      /<meta\s+property="og:image"\s+content="https:\/\/joegaudet\.com\/ember-lattice\/social-card\.png"/,
+      /<meta\s+property="og:image"\s+content="https:\/\/ember-workbench\.dev\/lattice\/social-card\.png"/,
     )
     assert.match(html, /<meta\s+name="twitter:card"\s+content="summary_large_image"/)
     assert.match(html, /<link\s+rel="icon"\s+href="favicon\.svg"\s+type="image\/svg\+xml"/)
@@ -203,7 +203,7 @@ describe('docs/site links and files', () => {
   it('llms.txt names the packages and links the guide', () => {
     const llms = readFileSync(join(site, 'llms.txt'), 'utf8')
     assert.match(llms, /^# Lattice$/m)
-    assert.match(llms, /https:\/\/joegaudet\.com\/ember-lattice\/guide\//)
+    assert.match(llms, /https:\/\/ember-workbench\.dev\/lattice\/guide\//)
     assert.match(llms, /@ember-lattice\/core/)
   })
 
@@ -324,7 +324,7 @@ const axeSource = readFileSync(
 )
 const FONT_HOSTS = new Set(['fonts.googleapis.com', 'fonts.gstatic.com'])
 // The shared Ember Workbench footer loads its gems and the photo of the holder from here.
-const WORKBENCH_IMAGES = 'https://joegaudet.com/ember-workbench/images/'
+const WORKBENCH_IMAGES = 'https://ember-workbench.dev/images/'
 
 describe('docs/site in a browser', () => {
   let browser
@@ -355,7 +355,7 @@ describe('docs/site in a browser', () => {
       if (!url.href.startsWith(WORKBENCH_IMAGES)) external.push(url.hostname)
       return route.abort()
     })
-    await page.goto(`${served.url}ember-lattice/`)
+    await page.goto(`${served.url}lattice/`)
     return { context, page, external, errors, missing }
   }
 
