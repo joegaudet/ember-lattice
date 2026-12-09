@@ -144,6 +144,24 @@ module('Test support | SheetHarness', function (hooks) {
     collab.close()
   })
 
+  test('resizeColumn drags a column separator, and columnWidth reads the width', async function (assert) {
+    const { book, editing } = await setup()
+    await render(
+      <template>
+        <div style="block-size: 400px">
+          <LatticeSheet @workbook={{book}} @label="Budget" @editing={{editing}} />
+        </div>
+      </template>,
+    )
+    const sheet = SheetHarness.named(ember(), 'Budget')
+    assert.strictEqual(await sheet.columnWidth('B'), 100)
+    await sheet.resizeColumn('B', 160, 4)
+    await settled()
+    assert.strictEqual(await sheet.columnWidth('B'), 160)
+    assert.deepEqual(book.sheet('s1').colSizes, { c2: 160 }, 'the width is in the workbook')
+    await a11yAuditChecked()
+  })
+
   test('reads merges, notes, frozen panes, the list validation and the invalid marker', async function (assert) {
     const { engine, book, editing, collab } = await setup()
     await book.apply([{ type: 'freeze', sheet: 's1', rows: 0, cols: 1 }])

@@ -169,6 +169,12 @@ export interface LatticeGridSignature<T = unknown> {
     floatingFilter?: ComponentLike<LatticeHeaderSignature>
     /** Called on a right click, Shift+F10 or the ContextMenu key on a body cell. */
     onCellContextMenu?: (target: GridContextTarget) => void
+    /**
+     * Called when the user resizes a column: with `move` for each step of a separator drag, and
+     * with `end` when the drag stops. A key resize and an auto-size (a double click on the
+     * separator, `autoSizeColumns`) give `end` only. The size is in CSS px.
+     */
+    onColumnResize?: (columnId: string, size: number, phase: 'move' | 'end') => void
     /** The external filter: client rows (not pinned rows) that give false do not show. */
     externalFilter?: (row: GridRow) => boolean
     /** The notes hook: a cell with a note has a mark, and hover or focus shows the note. */
@@ -3148,11 +3154,12 @@ export default class LatticeGrid<T = unknown>
     column.getSize !== undefined &&
     column.getCanResize?.() === true
 
-  private resize(column: GridColumn, size: number) {
+  private resize(column: GridColumn, size: number, phase: 'move' | 'end') {
     // A resize takes a flex column out of flex, so the next flex pass keeps its size.
     this.flexState().fixed.add(column.id)
     const next = Math.round(clamp(size, MIN_COLUMN_SIZE, MAX_COLUMN_SIZE))
     this.table.setColumnSizing?.(old => ({ ...old, [column.id]: next }))
+    this.args.onColumnResize?.(column.id, next, phase)
   }
 
   onResizeKey = (column: GridColumn, event: KeyboardEvent) => {
@@ -3161,7 +3168,7 @@ export default class LatticeGrid<T = unknown>
     if (step === 0) return
     event.preventDefault()
     event.stopPropagation()
-    this.resize(column, sizeOf(column) + step * RESIZE_STEP)
+    this.resize(column, sizeOf(column) + step * RESIZE_STEP, 'end')
   }
 
   onResizeStart = (column: GridColumn, event: PointerEvent) => {
@@ -3179,13 +3186,14 @@ export default class LatticeGrid<T = unknown>
     const doc = handle.ownerDocument
     const move = (e: PointerEvent) => {
       if (e.pointerId !== event.pointerId) return
-      this.resize(column, startSize + (direction * (e.clientX - startX)) / (ratio || 1))
+      this.resize(column, startSize + (direction * (e.clientX - startX)) / (ratio || 1), 'move')
     }
     const end = (e: PointerEvent) => {
       if (e.pointerId !== event.pointerId) return
       doc.removeEventListener('pointermove', move)
       doc.removeEventListener('pointerup', end)
       doc.removeEventListener('pointercancel', end)
+      this.args.onColumnResize?.(column.id, sizeOf(column), 'end')
       try {
         if (handle.hasPointerCapture(event.pointerId)) handle.releasePointerCapture(event.pointerId)
       } catch {
@@ -3298,7 +3306,10 @@ export default class LatticeGrid<T = unknown>
   autoSizeColumns(columnIds?: ReadonlyArray<string>) {
     if (!this.table.setColumnSizing) return
     const sizes = autoSizeEngine(this.sizingTable, c => this.measureColumn(c.id), columnIds)
-    for (const id of Object.keys(sizes)) this.flexState().fixed.add(id)
+    for (const [id, size] of Object.entries(sizes)) {
+      this.flexState().fixed.add(id)
+      this.args.onColumnResize?.(id, size, 'end')
+    }
   }
 
   /**

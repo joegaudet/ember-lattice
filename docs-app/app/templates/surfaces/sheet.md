@@ -58,6 +58,12 @@ it sends each op to every client. A client shows its own edit at once, then reba
 server ops. Each user has a colour, a cursor and a selection. A paste or a fill is one undo step
 for the session.
 
+Drag the edge of a column header to change the column width. The other users see the width
+change while you drag: the sheet sends a `resizeCols` op about 10 times each second, and one
+op with the final width when you release the pointer. The arrow keys on the edge and a double
+click (a fit to the content) send an op too. The whole drag is one undo step. The workbook keeps
+the widths in `colSizes` of each sheet, so they load again with the doc (ADR 0035).
+
 The Node, Rails and Python servers each have a doc server. See
 [the collaborative sheet demo](/demos/collab-sheet.md).
 

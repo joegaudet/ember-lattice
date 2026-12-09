@@ -244,6 +244,22 @@ export class HeaderCellHarness extends ComponentHarness {
 
   /** Drags the resize handle by `dx` CSS px: pointerdown, pointermove, pointerup. */
   async resizeBy(dx: number): Promise<void> {
+    await this.#dragHandle(dx, 1)
+  }
+
+  /**
+   * Drags the resize handle until the column is `width` CSS px wide, in `steps` pointer moves (a
+   * live drag). It reads the scale of the page and the text direction. In-page only.
+   */
+  async resizeTo(width: number, steps = 1): Promise<void> {
+    const header = await this.#element()
+    const scale =
+      header.offsetWidth > 0 ? header.getBoundingClientRect().width / header.offsetWidth : 1
+    const direction = getComputedStyle(header).direction === 'rtl' ? -1 : 1
+    await this.#dragHandle(direction * (width - (await this.width())) * scale, steps)
+  }
+
+  async #dragHandle(dx: number, steps: number): Promise<void> {
     const handle = await this.#handle()
     const box = handle.getBoundingClientRect()
     const x = Math.round(box.left + box.width / 2)
@@ -258,7 +274,10 @@ export class HeaderCellHarness extends ComponentHarness {
       clientY: Math.round(box.top + box.height / 2),
     }
     handle.dispatchEvent(new PointerEvent('pointerdown', { ...init, clientX: x, buttons: 1 }))
-    handle.dispatchEvent(new PointerEvent('pointermove', { ...init, clientX: x + dx, buttons: 1 }))
+    for (let i = 1; i <= steps; i++) {
+      const clientX = x + (dx * i) / steps
+      handle.dispatchEvent(new PointerEvent('pointermove', { ...init, clientX, buttons: 1 }))
+    }
     handle.dispatchEvent(new PointerEvent('pointerup', { ...init, clientX: x + dx, buttons: 0 }))
     await this.self.waitFor('visible')
   }
