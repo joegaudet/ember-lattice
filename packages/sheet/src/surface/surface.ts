@@ -152,8 +152,13 @@ export class SheetSurface {
   #again = false
   #watchKey = ''
   #destroyed = false
-  /** The column resize drag in progress: its undo group, its sizes and the time of the last op. */
-  #drag: { group: string; sizes: Record<string, number | null>; sent: number } | null = null
+  /** The resize drag in progress: its op, its undo group, its sizes and the time of the last op. */
+  #drag: {
+    type: 'resizeCols' | 'resizeRows'
+    group: string
+    sizes: Record<string, number | null>
+    sent: number
+  } | null = null
   #drags = 0
 
   constructor(
@@ -493,19 +498,35 @@ export class SheetSurface {
    */
   columnResized = (columnId: string, size: number, phase: 'move' | 'end'): void => {
     if (columnId === ROW_COLUMN) return
-    const value = size === COLUMN_SIZE ? null : size
-    if (!this.#drag) {
+    this.#resized('resizeCols', columnId, size === COLUMN_SIZE ? null : size, phase)
+  }
+
+  /** The `@onRowResize` of the grid: as `columnResized`, with `resizeRows` ops. */
+  rowResized = (rowId: string, size: number, phase: 'move' | 'end'): void => {
+    this.#resized('resizeRows', rowId, size === this.rowHeight ? null : size, phase)
+  }
+
+  #resized(
+    type: 'resizeCols' | 'resizeRows',
+    id: string,
+    value: number | null,
+    phase: 'move' | 'end',
+  ) {
+    if (this.#drag?.type !== type) {
+      const sizes = untrack(() =>
+        type === 'resizeCols' ? this.sheet.colSizes : this.sheet.rowSizes,
+      )
       // A click on the separator, or a step with no change: no drag starts, no op.
-      if (value === (untrack(() => this.sheet.colSizes)[columnId] ?? null)) return
-      this.#drag = { group: `resize ${++this.#drags}`, sizes: {}, sent: -Infinity }
+      if (value === (sizes[id] ?? null)) return
+      this.#drag = { type, group: `resize ${++this.#drags}`, sizes: {}, sent: -Infinity }
     }
     const drag = this.#drag
-    drag.sizes[columnId] = value
+    drag.sizes[id] = value
     const now = Date.now()
     if (phase === 'end' || now - drag.sent >= RESIZE_THROTTLE) {
       drag.sent = now
-      // The grid shows the new width already: a failed op only logs.
-      this.apply([{ type: 'resizeCols', sheet: this.sheetId, sizes: { ...drag.sizes } }], {
+      // The grid shows the new size already: a failed op only logs.
+      this.apply([{ type, sheet: this.sheetId, sizes: { ...drag.sizes } }], {
         group: drag.group,
       }).catch((error: unknown) => console.error(error))
     }
@@ -603,7 +624,7 @@ export class SheetSurface {
         selection: this.#selection(),
       })
     }
-    const first = Math.floor(this.#top() / this.rowHeight)
+    const first = this.#firstRow()
     const { rows, cols } = this.sheet.frozen
     const key = [
       this.sheetId,
@@ -622,6 +643,22 @@ export class SheetSurface {
 
   #top(): number {
     return this.stateHost.read().scroll?.top ?? 0
+  }
+
+  /** The index of the first row in view, from the scroll offset and the row heights. */
+  #firstRow(): number {
+    const top = this.#top()
+    const sizes = this.sheet.rowSizes
+    if (Object.keys(sizes).length === 0) return Math.floor(top / this.rowHeight)
+    // shortcut: a walk from the first row, O(first row) for each scroll sync. Keep a prefix sum
+    // of the heights when sheets with row sizes and many rows scroll slowly.
+    const rows = this.sheet.rows
+    let at = 0
+    for (let i = 0; i < rows.length; i++) {
+      at += sizes[rows[i]!] ?? this.rowHeight
+      if (at > top) return i
+    }
+    return rows.length
   }
 
   /** The index of the first center column in view, from the scroll offset and the column sizes. */
@@ -681,7 +718,7 @@ export class SheetSurface {
         this.#again = false
         if (!engine.watch || this.#destroyed) return
         const sheet = this.sheet
-        const first = Math.floor(this.#top() / this.rowHeight)
+        const first = this.#firstRow()
         const frozen = sheet.frozen.rows
         const from = Math.max(frozen, first - WATCH_BEFORE)
         const rows = [
