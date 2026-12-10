@@ -194,21 +194,36 @@ for (const name of names) {
       const cell = (row, col) => `[data-row-id="r${row}"] .lt-cell[aria-colindex="${col}"]`
       const header = col => `.lt-header-cell[aria-colindex="${col}"]`
       const pageText = () => page.evaluate(() => window.getSelection().toString())
+      // The editor drag. The facts tell why a drag selects no text: the element at the press
+      // point, the focus and the user-select of the input.
+      const input = await page.locator('.lt-editor input').boundingBox()
+      const y = input.y + input.height / 2
+      await drag([input.x + 4, y], [input.x + input.width - 4, y])
+      const editor = await page.evaluate(
+        ([x, y]) => {
+          const field = document.querySelector('.lt-editor input')
+          const style = window.getComputedStyle(field)
+          return {
+            text: field.value.slice(field.selectionStart, field.selectionEnd),
+            at: document.elementFromPoint(x, y)?.className ?? null,
+            focused: document.activeElement === field,
+            range: [field.selectionStart, field.selectionEnd],
+            userSelect: style.userSelect || style.webkitUserSelect,
+          }
+        },
+        [input.x + 4, y],
+      )
+      // A new page for the range drags: the focused input keeps its selection in getSelection().
+      await page.goto(`${origin}/packages/theme/fixtures/editing.html?noeditor`)
+      await page.waitForFunction(() => window.fixtureReady)
       await drag(await middle(cell(0, 2)), await middle(cell(3, 5)))
       const cells = await pageText()
       await drag(await middle(header(2)), await middle(header(5)))
       const headers = await pageText()
-      const input = await page.locator('.lt-editor input').boundingBox()
-      const y = input.y + input.height / 2
-      await drag([input.x + 4, y], [input.x + input.width - 4, y])
-      const editor = await page.evaluate(() => {
-        const field = document.querySelector('.lt-editor input')
-        return field.value.slice(field.selectionStart, field.selectionEnd)
-      })
       Object.assign(results, { range_drag_text: cells, header_drag_text: headers, editor })
       assert.equal(cells, '', 'a cell drag')
       assert.equal(headers, '', 'a header drag')
-      assert.ok(editor.length > 3, `the editor selects "${editor}"`)
+      assert.ok(editor.text.length > 3, `the editor drag: ${JSON.stringify(editor)}`)
       await page.close()
     })
   })
