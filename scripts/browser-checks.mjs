@@ -198,7 +198,8 @@ for (const name of names) {
       // point, the focus and the user-select of the input.
       const input = await page.locator('.lt-editor input').boundingBox()
       const y = input.y + input.height / 2
-      await drag([input.x + 4, y], [input.x + input.width - 4, y])
+      // The press is in the middle of the input. At 4 px from its edge, WebKit hits the editor box.
+      await drag([input.x + input.width / 2, y], [input.x + 2, y])
       const editor = await page.evaluate(
         ([x, y]) => {
           const field = document.querySelector('.lt-editor input')
@@ -211,7 +212,7 @@ for (const name of names) {
             userSelect: style.userSelect || style.webkitUserSelect,
           }
         },
-        [input.x + 4, y],
+        [input.x + input.width / 2, y],
       )
       // A new page for the range drags: the focused input keeps its selection in getSelection().
       await page.goto(`${origin}/packages/theme/fixtures/editing.html?noeditor`)
