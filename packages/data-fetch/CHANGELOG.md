@@ -1,5 +1,12 @@
 # @ember-lattice/data-fetch
 
+## 1.4.1
+
+### Patch Changes
+
+- @ember-lattice/data@1.4.1
+  - @ember-lattice/protocol@1.4.1
+
 ## 1.4.0
 
 ### Patch Changes

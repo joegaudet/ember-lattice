@@ -1,5 +1,13 @@
 # @ember-lattice/sheet
 
+## 1.4.1
+
+### Patch Changes
+
+- @ember-lattice/core@1.4.1
+  - @ember-lattice/ember@1.4.1
+  - @ember-lattice/formula@1.4.1
+
 ## 1.4.0
 
 ### Minor Changes
