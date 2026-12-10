@@ -209,6 +209,7 @@ for (const name of names) {
             at: document.elementFromPoint(x, y)?.className ?? null,
             focused: document.activeElement === field,
             range: [field.selectionStart, field.selectionEnd],
+            height: field.getBoundingClientRect().height,
             userSelect: style.userSelect || style.webkitUserSelect,
           }
         },
