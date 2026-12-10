@@ -4,6 +4,7 @@ import { setupRenderingTest } from 'ember-qunit'
 import { render } from '@ember/test-helpers'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked.ts'
 import { LatticeGrid } from '@ember-lattice/ember'
+import { EditController } from '@ember-lattice/editing'
 import { GridEditHarness } from '@ember-lattice/test-support'
 import { createQuery, role } from '@harnessed-ts/core'
 import { ember } from '@harnessed-ts/ember'
@@ -52,6 +53,68 @@ module('Editing | range selection', function (hooks) {
     assert.strictEqual(await g.cell(0, 'qty').self.attribute('aria-selected'), 'false')
     const bg = (await g.cellStyle(2, 'due')).backgroundColor
     assert.notStrictEqual(bg, (await g.cellStyle(3, 'due')).backgroundColor, '--lt-range-bg')
+    await a11yAuditChecked()
+  })
+
+  test('a range drag selects the cells and no page text', async function (assert) {
+    const items = new EditableItems(5)
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
+      </template>,
+    )
+    const g = grid()
+    await g.dragRange(1, 'name', 3, 'due')
+    assert.deepEqual(await g.rangeCells(), [
+      '1:name',
+      '1:qty',
+      '1:due',
+      '2:name',
+      '2:qty',
+      '2:due',
+      '3:name',
+      '3:qty',
+      '3:due',
+    ])
+    assert.strictEqual(await g.pageSelectionText(), '', 'the cells show no page text selection')
+    await a11yAuditChecked()
+  })
+
+  test('after a range drag, the text of the open cell editor can be selected', async function (assert) {
+    const items = new EditableItems(5)
+    const editing = new EditController({ onCellEdit: items.onCellEdit })
+    await render(
+      <template>
+        <LatticeGrid
+          @data={{items.rows}}
+          @getRowId={{itemId}}
+          @features={{rangeFeatures}}
+          @tableOptions={{keepRanges}}
+          @label="Items"
+          @rowHeight={{ROW_H}}
+          @editing={{editing}}
+          as |g|
+        >
+          <ItemColumns @g={{g}} />
+        </LatticeGrid>
+      </template>,
+    )
+    const g = grid()
+    await g.dragRange(1, 'name', 2, 'qty')
+    await g.openEditor(1, 'name')
+    assert.true(await g.isEditorFocused('name'))
+    assert.notStrictEqual((await g.editorControlStyle()).userSelect, 'none')
+    await g.press('Escape')
     await a11yAuditChecked()
   })
 
