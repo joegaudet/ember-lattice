@@ -1,5 +1,13 @@
 # @ember-lattice/ember
 
+## 1.4.1
+
+### Patch Changes
+
+- @ember-lattice/core@1.4.1
+  - @ember-lattice/data@1.4.1
+  - @ember-lattice/virtual@1.4.1
+
 ## 1.4.0
 
 ### Minor Changes
