@@ -1,5 +1,9 @@
 # @ember-lattice/virtual
 
+## 1.5.0
+
+No changes in this release.
+
 ## 1.4.1
 
 No changes in this release.
