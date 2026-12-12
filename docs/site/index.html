@@ -66,6 +66,7 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt" />
     <link rel="stylesheet" href="workbench-footer.css" />
+    <link rel="stylesheet" href="workbench-works-on.css" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -887,7 +888,7 @@
       </section>
 
       <section id="servers">
-        <p class="eyebrow">Data</p>
+        <p class="eyebrow">Works on</p>
         <h2>
           Server packages for Node, Rails and Python<a
             class="section-link"
@@ -899,8 +900,128 @@
         <p>
           The Lattice protocol is one request for rows. The request has a range or a cursor, sorts,
           one filter tree, groups, aggregates and pivots. Three server packages answer it from SQL.
-          All three pass the same conformance suite.
+          All three pass the same conformance suite. Choose a server, a query layer or a database.
         </p>
+        <!-- workbench-works-on: written by scripts/workbench-works-on/works-on.mjs; do not edit -->
+        <!-- prettier-ignore -->
+        <div class="wo" data-works-on="ember-lattice" style="--wo-accent:light-dark(#a21caf,#f0abfc)">
+<nav class="wo-rack" aria-label="The hosts of Lattice">
+<div class="wo-shelf">
+<p class="wo-shelf-label"><span>Servers</span><span>2</span></p>
+<ul class="wo-gems">
+<li><a class="wo-gem" href="#servers-node" data-host="node" aria-current="true"><img src="https://ember-workbench.dev/images/hosts/node.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">Node</span></a></li>
+<li><a class="wo-gem" href="#servers-rails" data-host="rails"><img src="https://ember-workbench.dev/images/hosts/rails.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">Rails</span></a></li>
+</ul>
+</div>
+<div class="wo-shelf">
+<p class="wo-shelf-label"><span>Query layers</span><span>3</span></p>
+<ul class="wo-gems">
+<li><a class="wo-gem" href="#servers-kysely" data-host="kysely"><img src="https://ember-workbench.dev/images/hosts/kysely.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">Kysely</span></a></li>
+<li><a class="wo-gem" href="#servers-activerecord" data-host="activerecord"><img src="https://ember-workbench.dev/images/hosts/activerecord.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">Active Record</span></a></li>
+<li><a class="wo-gem" href="#servers-sqlalchemy" data-host="sqlalchemy"><img src="https://ember-workbench.dev/images/hosts/sqlalchemy.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">SQLAlchemy</span></a></li>
+</ul>
+</div>
+<div class="wo-shelf">
+<p class="wo-shelf-label"><span>Databases</span><span>3</span></p>
+<ul class="wo-gems">
+<li><a class="wo-gem" href="#servers-postgres" data-host="postgres"><img src="https://ember-workbench.dev/images/hosts/postgres.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">Postgres</span></a></li>
+<li><a class="wo-gem" href="#servers-mysql" data-host="mysql"><img src="https://ember-workbench.dev/images/hosts/mysql.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">MySQL</span></a></li>
+<li><a class="wo-gem" href="#servers-sqlite" data-host="sqlite"><img src="https://ember-workbench.dev/images/hosts/sqlite.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">SQLite</span></a></li>
+</ul>
+</div>
+</nav>
+<div class="wo-panels">
+<section class="wo-panel" id="servers-node" data-host="node" data-palette-section="Works on › Node" aria-labelledby="servers-node-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/node.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-node-title">Node</h3>
+<p>Answers the row requests from a Node server, and serves live collaboration over a WebSocket.</p></div>
+<span class="wo-status is-ok">On npm · 1.4.1</span></div>
+<div class="wo-install"><code>pnpm add @ember-lattice/server @ember-lattice/protocol kysely</code><button type="button" class="wo-copy" data-copy="pnpm add @ember-lattice/server @ember-lattice/protocol kysely" hidden>Copy</button></div>
+<ul class="wo-links">
+<li><a href="https://www.npmjs.com/package/@ember-lattice/server"><code>@ember-lattice/server</code> on npm</a></li>
+<li><a href="guide/data/servers.md#node">Guide: Node</a></li>
+<li><a href="https://github.com/joegaudet/ember-lattice/tree/main/packages/server">Source</a></li>
+</ul>
+</section>
+<section class="wo-panel" id="servers-rails" data-host="rails" data-palette-section="Works on › Rails" aria-labelledby="servers-rails-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/rails.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-rails-title">Rails <span class="wo-lang">Ruby</span></h3>
+<p>Answers the row requests in a Rails controller, and serves live collaboration over an Action Cable channel.</p></div>
+<span class="wo-status is-ok">On RubyGems · 0.2.0</span></div>
+<div class="wo-install"><code>bundle add lattice-grid</code><button type="button" class="wo-copy" data-copy="bundle add lattice-grid" hidden>Copy</button></div>
+<ul class="wo-links">
+<li><a href="https://rubygems.org/gems/lattice-grid"><code>lattice-grid</code> on RubyGems</a></li>
+<li><a href="guide/data/servers.md#rails">Guide: Rails</a></li>
+<li><a href="https://github.com/joegaudet/ember-lattice/tree/main/ruby/lattice-grid">Source</a></li>
+</ul>
+</section>
+<section class="wo-panel" id="servers-kysely" data-host="kysely" data-palette-section="Works on › Kysely" aria-labelledby="servers-kysely-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/kysely.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-kysely-title">Kysely <span class="wo-lang">Node</span></h3>
+<p>Changes each row request into SQL with Kysely, and binds each value as a parameter.</p></div>
+<span class="wo-status is-ok">On npm · 1.4.1</span></div>
+<div class="wo-install"><code>pnpm add @ember-lattice/server @ember-lattice/protocol kysely</code><button type="button" class="wo-copy" data-copy="pnpm add @ember-lattice/server @ember-lattice/protocol kysely" hidden>Copy</button></div>
+<ul class="wo-links">
+<li><a href="https://www.npmjs.com/package/@ember-lattice/server"><code>@ember-lattice/server</code> on npm</a></li>
+<li><a href="guide/data/servers.md#node">Guide: Kysely</a></li>
+<li><a href="https://github.com/joegaudet/ember-lattice/tree/main/packages/server">Source</a></li>
+</ul>
+</section>
+<section class="wo-panel" id="servers-activerecord" data-host="activerecord" data-palette-section="Works on › Active Record" aria-labelledby="servers-activerecord-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/activerecord.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-activerecord-title">Active Record <span class="wo-lang">Ruby</span></h3>
+<p>Answers each row request from an ActiveRecord relation with Arel, and keeps the tenant conditions of the relation.</p></div>
+<span class="wo-status is-ok">On RubyGems · 0.2.0</span></div>
+<div class="wo-install"><code>bundle add lattice-grid</code><button type="button" class="wo-copy" data-copy="bundle add lattice-grid" hidden>Copy</button></div>
+<ul class="wo-links">
+<li><a href="https://rubygems.org/gems/lattice-grid"><code>lattice-grid</code> on RubyGems</a></li>
+<li><a href="guide/data/servers.md#rails">Guide: Active Record</a></li>
+<li><a href="https://github.com/joegaudet/ember-lattice/tree/main/ruby/lattice-grid">Source</a></li>
+</ul>
+</section>
+<section class="wo-panel" id="servers-sqlalchemy" data-host="sqlalchemy" data-palette-section="Works on › SQLAlchemy" aria-labelledby="servers-sqlalchemy-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/sqlalchemy.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-sqlalchemy-title">SQLAlchemy <span class="wo-lang">Python</span></h3>
+<p>Answers each row request from a SQLAlchemy 2 Core Table or Select, with no web framework.</p></div>
+<span class="wo-status is-ok">On PyPI · 0.2.0</span></div>
+<div class="wo-install"><code>pip install &quot;lattice-grid[sqlalchemy]&quot;</code><button type="button" class="wo-copy" data-copy="pip install &quot;lattice-grid[sqlalchemy]&quot;" hidden>Copy</button></div>
+<ul class="wo-links">
+<li><a href="https://pypi.org/project/lattice-grid/"><code>lattice-grid</code> on PyPI</a></li>
+<li><a href="guide/data/servers.md#python">Guide: SQLAlchemy</a></li>
+<li><a href="https://github.com/joegaudet/ember-lattice/tree/main/python/lattice-grid">Source</a></li>
+</ul>
+</section>
+<section class="wo-panel" id="servers-postgres" data-host="postgres" data-palette-section="Works on › Postgres" aria-labelledby="servers-postgres-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/postgres.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-postgres-title">Postgres</h3>
+<p>All three servers pass the conformance suite on Postgres; set the session time zone of the pg pool to UTC.</p></div>
+<span class="wo-status is-ok">On npm · 1.4.1</span></div>
+<div class="wo-install"><code>pnpm add @ember-lattice/server @ember-lattice/protocol kysely pg</code><button type="button" class="wo-copy" data-copy="pnpm add @ember-lattice/server @ember-lattice/protocol kysely pg" hidden>Copy</button></div>
+<ul class="wo-links">
+<li><a href="https://www.npmjs.com/package/@ember-lattice/server"><code>@ember-lattice/server</code> on npm</a></li>
+<li><a href="guide/data/servers.md#node">Guide: Postgres</a></li>
+<li><a href="https://github.com/joegaudet/ember-lattice/tree/main/packages/server">Source</a></li>
+</ul>
+</section>
+<section class="wo-panel" id="servers-mysql" data-host="mysql" data-palette-section="Works on › MySQL" aria-labelledby="servers-mysql-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/mysql.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-mysql-title">MySQL</h3>
+<p>The three servers write MySQL 8 SQL, but no test runs it against a MySQL server yet.</p></div>
+<span class="wo-status is-ok">On npm · 1.4.1</span></div>
+<div class="wo-install"><code>pnpm add @ember-lattice/server @ember-lattice/protocol kysely</code><button type="button" class="wo-copy" data-copy="pnpm add @ember-lattice/server @ember-lattice/protocol kysely" hidden>Copy</button></div>
+<ul class="wo-links">
+<li><a href="https://www.npmjs.com/package/@ember-lattice/server"><code>@ember-lattice/server</code> on npm</a></li>
+<li><a href="guide/data/servers.md#node">Guide: MySQL</a></li>
+<li><a href="https://github.com/joegaudet/ember-lattice/tree/main/packages/server">Source</a></li>
+</ul>
+</section>
+<section class="wo-panel" id="servers-sqlite" data-host="sqlite" data-palette-section="Works on › SQLite" aria-labelledby="servers-sqlite-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/sqlite.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-sqlite-title">SQLite</h3>
+<p>All three servers pass the conformance suite on SQLite.</p></div>
+<span class="wo-status is-ok">On npm · 1.4.1</span></div>
+<div class="wo-install"><code>pnpm add @ember-lattice/server @ember-lattice/protocol kysely better-sqlite3</code><button type="button" class="wo-copy" data-copy="pnpm add @ember-lattice/server @ember-lattice/protocol kysely better-sqlite3" hidden>Copy</button></div>
+<ul class="wo-links">
+<li><a href="https://www.npmjs.com/package/@ember-lattice/server"><code>@ember-lattice/server</code> on npm</a></li>
+<li><a href="guide/data/servers.md#node">Guide: SQLite</a></li>
+<li><a href="https://github.com/joegaudet/ember-lattice/tree/main/packages/server">Source</a></li>
+</ul>
+</section>
+</div>
+</div>
+        <!-- /workbench-works-on -->
         <div class="jn-table-container" data-slot="table-container">
           <table class="jn-table site-table" data-slot="table">
             <thead class="jn-table-header" data-slot="table-header">
@@ -1452,5 +1573,6 @@
     <!-- /workbench-footer -->
 
     <script src="site.js"></script>
+    <script src="workbench-works-on.js" defer></script>
   </body>
 </html>

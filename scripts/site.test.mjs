@@ -23,7 +23,24 @@ import { BUILT, attributes, checkSite, guidePages, localLinks, serve } from './s
 const root = new URL('..', import.meta.url).pathname
 const site = join(root, 'docs', 'site')
 const html = readFileSync(join(site, 'index.html'), 'utf8')
-const sections = [...html.matchAll(/<section id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)]
+/**
+ * The top sections of a page with an id, as [open tag, id, body]. A section can hold sections
+ * (the panels of the Works on rack in #servers), so the body ends at the close tag of its level.
+ */
+function topSections(page) {
+  const found = []
+  let depth = 0
+  let open
+  for (const tag of page.matchAll(/<(\/?)section\b[^>]*>/g)) {
+    if (!tag[1] && depth++ === 0) open = tag
+    if (tag[1] && --depth === 0) {
+      const id = /^<section id="([^"]+)"/.exec(open[0])?.[1]
+      if (id) found.push([open[0], id, page.slice(open.index + open[0].length, tag.index)])
+    }
+  }
+  return found
+}
+const sections = topSections(html)
 const section = id => sections.find(([, name]) => name === id)?.[2] ?? ''
 const templates = join(root, 'docs-app', 'app', 'templates')
 /** The text of an HTML fragment: no tags, and the entities that the page uses decoded. */
