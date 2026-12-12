@@ -774,6 +774,17 @@ pre > code {
   color: var(--site-accent);
 }
 
+/* ---- the Works on rack -------------------------------------------------------------------- */
+
+/* The shared Ember Workbench rack (workbench-works-on.css) scrolls a long install command in its
+   box. The box cannot get the keyboard focus, so axe reports it (scrollable-region-focusable).
+   The install commands of Lattice are long, so a command wraps in its box. Copy copies it whole. */
+.wo .wo-install code {
+  overflow-x: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* ---- footer ------------------------------------------------------------------------------- */
 
 /* The shared Ember Workbench footer (workbench-footer.css): the accent and the width of the site. */
