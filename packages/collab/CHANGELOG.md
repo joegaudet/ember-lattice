@@ -1,5 +1,12 @@
 # @ember-lattice/collab
 
+## 1.5.0
+
+### Patch Changes
+
+- @ember-lattice/formula@1.5.0
+  - @ember-lattice/sheet@1.5.0
+
 ## 1.4.1
 
 ### Patch Changes
