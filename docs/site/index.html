@@ -198,6 +198,14 @@
             <span class="prompt" aria-hidden="true">$</span>
             <code>pnpm add @ember-lattice/core @ember-lattice/ember @ember-lattice/theme</code>
           </div>
+          <div class="install">
+            <span class="prompt" aria-hidden="true">$</span>
+            <code>npx ember-lattice add grid</code>
+          </div>
+          <p class="install-note">
+            Install the packages, or copy the source of a surface in and own it. The guide page
+            <a href="guide/start/copy.md">Copy the source</a> has the steps.
+          </p>
         </div>
 
         <!-- A static picture of the four surfaces, in Joinery tabs, tables and badges. The live
@@ -653,6 +661,48 @@
           <a href="guide/features/columns.md">columns</a> and
           <a href="guide/features/engine-api.md">the Engine API</a>.
         </p>
+        <p>
+          As with shadcn/ui, you can own the code. <code>npx ember-lattice add grid</code> copies
+          the source of the Grid into your app, so that you can change it. It also copies the files
+          that the Grid imports: the column declarations, the selection column, the keyboard model
+          and the types. The copy still uses the Lattice engine and the Lattice CSS, and
+          <code>GridHarness</code> still tests it.
+        </p>
+        <div class="pair">
+          <div>
+            <p class="label-above">Copy it in</p>
+            <pre
+              data-lang="console"
+            ><code><span class="line"><span style="color:#F0F3F6">$ npx ember-lattice add grid</span></span>
+<span class="line"><span style="color:#91CBFF">Created app/lattice/grid/lattice-grid.gts</span></span>
+<span class="line"><span style="color:#91CBFF">Created app/lattice/grid/cell-state.ts</span></span>
+<span class="line"><span style="color:#91CBFF">Created app/lattice/grid/clipboard.ts</span></span>
+<span class="line"><span style="color:#91CBFF">Created app/lattice/grid/types.ts</span></span>
+<span class="line"><span style="color:#91CBFF">Created app/lattice/grid/keyboard.ts</span></span>
+<span class="line"><span style="color:#91CBFF">Created app/lattice/grid/state-host.ts</span></span>
+<span class="line"><span style="color:#91CBFF">Created app/lattice/grid/alignment.ts</span></span>
+<span class="line"><span style="color:#91CBFF">Created app/lattice/grid/auto-columns.ts</span></span>
+<span class="line"><span style="color:#91CBFF">Created app/lattice/grid/columns/registry.ts</span></span>
+<span class="line"><span style="color:#91CBFF">Created app/lattice/grid/columns/column-def.ts</span></span>
+<span class="line"><span style="color:#91CBFF">Created app/lattice/grid/columns/owned-table.ts</span></span>
+<span class="line"><span style="color:#91CBFF">Created app/lattice/grid/columns/memo.ts</span></span>
+<span class="line"><span style="color:#91CBFF">Created app/lattice/grid/columns/declarations.gts</span></span>
+<span class="line"><span style="color:#91CBFF">Created app/lattice/grid/selection.gts</span></span>
+<span class="line"><span style="color:#91CBFF">Created app/lattice/grid/row-number.ts</span></span></code></pre>
+          </div>
+          <div>
+            <p class="label-above">Your copy, tested by the same harness</p>
+            <pre
+              data-lang="typescript"
+            ><code><span class="line"><span style="color:#FF9492">import</span><span style="color:#F0F3F6"> LatticeGrid </span><span style="color:#FF9492">from</span><span style="color:#ADDCFF"> 'my-app/lattice/grid/lattice-grid.gts'</span></span>
+<span class="line"><span style="color:#FF9492">import</span><span style="color:#F0F3F6"> { GridHarness } </span><span style="color:#FF9492">from</span><span style="color:#ADDCFF"> '@ember-lattice/test-support'</span></span>
+<span class="line"><span style="color:#FF9492">import</span><span style="color:#F0F3F6"> { ember } </span><span style="color:#FF9492">from</span><span style="color:#ADDCFF"> '@harnessed-ts/ember'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#FF9492">const</span><span style="color:#91CBFF"> grid</span><span style="color:#FF9492"> =</span><span style="color:#F0F3F6"> GridHarness.</span><span style="color:#DBB7FF">named</span><span style="color:#F0F3F6">(</span><span style="color:#DBB7FF">ember</span><span style="color:#F0F3F6">(), </span><span style="color:#ADDCFF">'Orders'</span><span style="color:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#F0F3F6">assert.</span><span style="color:#DBB7FF">strictEqual</span><span style="color:#F0F3F6">(</span><span style="color:#FF9492">await</span><span style="color:#F0F3F6"> grid.</span><span style="color:#DBB7FF">rowCount</span><span style="color:#F0F3F6">(), </span><span style="color:#91CBFF">48</span><span style="color:#F0F3F6">)</span></span>
+<span class="line"><span style="color:#FF9492">await</span><span style="color:#F0F3F6"> assert.</span><span style="color:#DBB7FF">harness</span><span style="color:#F0F3F6">(grid.</span><span style="color:#DBB7FF">cell</span><span style="color:#F0F3F6">(</span><span style="color:#91CBFF">0</span><span style="color:#F0F3F6">, </span><span style="color:#ADDCFF">'customer'</span><span style="color:#F0F3F6">)).</span><span style="color:#DBB7FF">readsAs</span><span style="color:#F0F3F6">(</span><span style="color:#ADDCFF">'Ada Lovelace'</span><span style="color:#F0F3F6">)</span></span></code></pre>
+          </div>
+        </div>
       </section>
 
       <section id="parity">
@@ -1205,6 +1255,34 @@
           Joinery components. Read <a href="guide/start/installation.md">installation</a>, the
           <a href="guide/reference/index.md">API reference</a>, the
           <a href="guide/demos/index.md">demos</a> and the <a href="stories/">stories</a>.
+        </p>
+        <h3>Or copy the source in</h3>
+        <p>
+          To change the markup or the behavior of a surface, copy its source into your app with the
+          <code>ember-lattice</code> CLI. The CLI is the <code>add</code> command of shadcn/ui for
+          Ember, with the same options. It copies the component and the files that it imports, and
+          it installs the npm packages that the copy imports, for example the engine. The copy keeps
+          the Lattice CSS and its harness. To update a copy, run <code>add</code> again. It shows
+          the changes, and it updates the copies that you did not change. It does not overwrite your
+          changes without a question.
+        </p>
+        <div class="pair">
+          <pre
+            data-lang="bash"
+          ><code><span class="line"><span style="color:#FFB757">npx</span><span style="color:#ADDCFF"> ember-lattice</span><span style="color:#ADDCFF"> add</span><span style="color:#ADDCFF"> grid</span><span style="color:#BDC4CC">              # copy it in</span></span>
+<span class="line"><span style="color:#FFB757">npx</span><span style="color:#ADDCFF"> ember-lattice</span><span style="color:#ADDCFF"> add</span><span style="color:#ADDCFF"> grid</span><span style="color:#91CBFF"> --diff</span><span style="color:#BDC4CC">       # later: the changes</span></span>
+<span class="line"><span style="color:#FFB757">npx</span><span style="color:#ADDCFF"> ember-lattice</span><span style="color:#ADDCFF"> add</span><span style="color:#ADDCFF"> grid</span><span style="color:#91CBFF"> --overwrite</span><span style="color:#BDC4CC">  # use the new version</span></span></code></pre>
+          <pre
+            data-lang="jsonc"
+          ><code><span class="line"><span style="color:#BDC4CC">// lattice.json: the folder of the copies, and a hash of each file</span></span>
+<span class="line"><span style="color:#F0F3F6">{</span></span>
+<span class="line"><span style="color:#72F088">  "path"</span><span style="color:#F0F3F6">: </span><span style="color:#ADDCFF">"app/lattice"</span><span style="color:#F0F3F6">,</span></span>
+<span class="line"><span style="color:#72F088">  "files"</span><span style="color:#F0F3F6">: { </span><span style="color:#72F088">"grid/lattice-grid.gts"</span><span style="color:#F0F3F6">: </span><span style="color:#ADDCFF">"befba27f…"</span><span style="color:#F0F3F6"> }</span></span>
+<span class="line"><span style="color:#F0F3F6">}</span></span></code></pre>
+        </div>
+        <p>
+          The guide page <a href="guide/start/copy.md">Copy the source</a> has the components, the
+          options and the steps to update a copy.
         </p>
       </section>
 

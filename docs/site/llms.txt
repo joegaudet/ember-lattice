@@ -13,6 +13,12 @@ Install `@ember-lattice/core`, `@ember-lattice/ember` and `@ember-lattice/theme`
 and `@ember-lattice/protocol`. The servers are `@ember-lattice/server` (Node), the gem
 `lattice-grid` (Rails) and the PyPI package `lattice-grid` (Python).
 
+To own the source of a component, copy it into the app with the `ember-lattice` CLI:
+`npx ember-lattice add grid` writes the Grid and the files that it imports into `app/lattice/`,
+and `npx ember-lattice list` shows the components (the surfaces, the grid UI, editing, the charts
+and the column types). The copy still imports `@ember-lattice/core` and uses
+`@ember-lattice/theme/lattice.css`.
+
 Guide: https://ember-workbench.dev/lattice/guide/
 API reference: https://ember-workbench.dev/lattice/guide/reference/index.md
 Parity matrix: https://ember-workbench.dev/lattice/guide/migrate/parity-matrix.md

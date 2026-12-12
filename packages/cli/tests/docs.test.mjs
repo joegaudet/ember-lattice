@@ -1,6 +1,6 @@
 // The guide, the landing page and the READMEs agree with the CLI: each `npx ember-lattice add`
 // names components that the CLI has, the guide page names each option, and the "Created" lines
-// that the guide shows are the real output of `add grid`.
+// that the guide and the site show are the real output of `add grid`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -40,7 +40,8 @@ const docs = {
       readFileSync(join(templates, file), 'utf8'),
     ]),
   ),
-  'docs/site/index.html': text(read('docs/site/index.html')),
+  // Each code element ends a line, so a command in the text ends where its code ends.
+  'docs/site/index.html': text(read('docs/site/index.html').replace(/<\/code>/g, '\n')),
   'docs/site/llms.txt': read('docs/site/llms.txt'),
   'README.md': read('README.md'),
   'packages/cli/README.md': read('packages/cli/README.md'),
@@ -86,7 +87,8 @@ test('each copy command names components that the CLI has', () => {
     }
   }
   assert.ok(copyCommands(copyPage).length >= 3, 'the guide page shows the commands')
-  assert.ok(commands >= 8, `${commands} commands`)
+  assert.ok(copyCommands(docs['docs/site/index.html']).length >= 3, 'the site shows the commands')
+  assert.ok(commands >= 12, `${commands} commands`)
 })
 
 test('the guide page names each option of the CLI, and the record file', async () => {
@@ -99,9 +101,9 @@ test('the guide page names each option of the CLI, and the record file', async (
   assert.ok(copyPage.includes(manifest.path), manifest.path)
 })
 
-test('the "Created" lines of the guide are the real output of add grid', async () => {
+test('the "Created" lines of the guide and the site are the real output of add grid', async () => {
   const real = await created('grid')
-  for (const file of ['docs-app/app/templates/start/copy.md']) {
+  for (const file of ['docs-app/app/templates/start/copy.md', 'docs/site/index.html']) {
     const shown = docs[file].match(/^(?:Created app\/lattice\/.+\n?)+/gm)
     assert.ok(shown, `${file} shows the output of add grid`)
     for (const block of shown) assert.deepEqual(block.trim().split('\n'), real, file)
@@ -111,4 +113,17 @@ test('the "Created" lines of the guide are the real output of add grid', async (
 test('the guide links the copy page from the installation page', () => {
   assert.ok(existsSync(join(templates, 'start', 'copy.md')))
   assert.match(read('docs-app/app/templates/start/installation.md'), /\(\/start\/copy\.md\)/)
+})
+
+test('the site shows the copy command in the hero, and links the guide page', () => {
+  const html = read('docs/site/index.html')
+  const hero = html.slice(html.indexOf('<h1>'), html.indexOf('<section class="preview"'))
+  assert.match(hero, /<code>npx ember-lattice add grid<\/code>/)
+  assert.match(hero, /class="install-note"/)
+  assert.match(html, /<h3>Or copy the source in<\/h3>/)
+  assert.match(html, /href="guide\/start\/copy\.md"/)
+})
+
+test('llms.txt names the CLI', () => {
+  assert.match(docs['docs/site/llms.txt'], /npx ember-lattice add grid/)
 })
