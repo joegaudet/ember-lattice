@@ -33,3 +33,5 @@ docs/site/stories/
 docs/site/joinery/
 # Written by `pnpm site:docs`: the skillsaw knowledge base as one bundle.
 docs/site/docs/
+# Built by packages/cli/lib/build-registry.mjs (the build and prepack scripts of ember-lattice).
+packages/cli/registry/

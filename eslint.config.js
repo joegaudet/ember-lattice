@@ -44,6 +44,8 @@ export default tseslint.config(
       'scripts/workbench-footer/**',
       'scripts/release-kit/**',
       'docs-app/app/components/workbench-footer.gts',
+      // Build output of the CLI: copies of the package sources, which are linted where they are.
+      'packages/cli/registry/**',
     ],
   },
   js.configs.recommended,
